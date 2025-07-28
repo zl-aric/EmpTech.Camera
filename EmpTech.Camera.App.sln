@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36109.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.Camera.App", "EmpTech.Camera.App\EmpTech.Camera.App.csproj", "{FE351348-C084-4E3D-8104-19043B68C874}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.Camera.Utils", "EmpTech.Camera.Utils\EmpTech.Camera.Utils.csproj", "{6D0474E9-D63E-F838-23EE-956549AB3795}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.Camera.Data", "EmpTech.Camera.Data\EmpTech.Camera.Data.csproj", "{C65F9EC0-DFC7-A611-75BC-C5FD91845ADD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.Camera.Service", "EmpTech.Camera.Service\EmpTech.Camera.Service.csproj", "{138F0A40-57F3-1B31-B08E-2B56204A73A9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FE351348-C084-4E3D-8104-19043B68C874}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FE351348-C084-4E3D-8104-19043B68C874}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FE351348-C084-4E3D-8104-19043B68C874}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FE351348-C084-4E3D-8104-19043B68C874}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6D0474E9-D63E-F838-23EE-956549AB3795}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D0474E9-D63E-F838-23EE-956549AB3795}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D0474E9-D63E-F838-23EE-956549AB3795}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6D0474E9-D63E-F838-23EE-956549AB3795}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C65F9EC0-DFC7-A611-75BC-C5FD91845ADD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C65F9EC0-DFC7-A611-75BC-C5FD91845ADD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C65F9EC0-DFC7-A611-75BC-C5FD91845ADD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C65F9EC0-DFC7-A611-75BC-C5FD91845ADD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{138F0A40-57F3-1B31-B08E-2B56204A73A9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{138F0A40-57F3-1B31-B08E-2B56204A73A9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{138F0A40-57F3-1B31-B08E-2B56204A73A9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{138F0A40-57F3-1B31-B08E-2B56204A73A9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
