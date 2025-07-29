@@ -1,18 +1,47 @@
 ﻿using Avalonia;
+using OpenTelemetry;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using System;
+using System.Diagnostics;
 
 namespace EmpTech.Camera.App;
 
-sealed class Program
+internal sealed class Program
 {
-    // Initialization code. Don't use any Avalonia, third-party APIs or any
-    // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
-    // yet and stuff might break.
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp()
-        .StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args)
+    {
+        // 1. 初始化 OpenTelemetry 追踪
+        InitOpenTelemetry();
 
-    // Avalonia configuration, don't remove; also used by visual designer.
+        // 2. 启动 Avalonia 应用
+        BuildAvaloniaApp()
+            .StartWithClassicDesktopLifetime(args);
+    }
+
+    private static void InitOpenTelemetry()
+    {
+        // 配置 Activity 默认使用 W3C TraceId 标准
+        Activity.DefaultIdFormat = ActivityIdFormat.W3C;
+        Activity.ForceDefaultIdFormat = true;
+
+        // 创建 TracerProvider
+        var tracerProvider = Sdk.CreateTracerProviderBuilder()
+            .AddSource("Camera.*")  // 自定义追踪源
+            .AddHttpClientInstrumentation()  // 自动追踪 HTTP 请求
+            .AddConsoleExporter()  // 输出到控制台
+            .SetResourceBuilder(ResourceBuilder.CreateDefault()
+                .AddService("Camera.App"))
+            .Build();
+
+        // 确保程序退出时正确关闭 TracerProvider
+        AppDomain.CurrentDomain.ProcessExit += (sender, eventArgs) =>
+        {
+            tracerProvider?.Dispose();
+        };
+    }
+
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
