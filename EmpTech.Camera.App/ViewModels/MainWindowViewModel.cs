@@ -4,6 +4,7 @@ using EmpTech.Camera.App.Trace;
 using EmpTech.Camera.Service.Logic;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;
+using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -12,6 +13,18 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     private readonly ILogger<MainWindowViewModel> _logger;
     private readonly AccountService _accountService;
+
+    public IAsyncRelayCommand<int> AsyncRelayCommand2 => new AsyncRelayCommand<int>(async (param) =>
+    {
+        _logger.LogInformation("AsyncRelayCommand with parameter {Param} executed", param);
+        await Task.Delay(1000); // Simulate some async work
+    }).WithAsyncTracing(); // Add tracing to the command
+
+    public IAsyncRelayCommand AsyncRelayCommand => new AsyncRelayCommand(async () =>
+    {
+        _logger.LogInformation("AsyncRelayCommand executed");
+        await Task.Delay(1000); // Simulate some async work
+    }).WithAsyncTracing(); // Add tracing to the command
 
     public ICommand OpenCameraCommand => new RelayCommand(() =>
     {

@@ -139,20 +139,33 @@ public static class CommandExtensions
             using var activity = StartActivity(_innerCommand.GetType().Name, parameter);
             try
             {
-                Log.Logger.Information("{CommandName} async execution started", _innerCommand.GetType().Name);
+                Log.Logger.Information("{CommandName}  execution started", _innerCommand.GetType().Name);
                 _innerCommand.Execute(parameter);
                 activity?.SetStatus(ActivityStatusCode.Ok);
-                Log.Logger.Information("{CommandName} async execution completed", _innerCommand.GetType().Name);
+                Log.Logger.Information("{CommandName}  execution completed", _innerCommand.GetType().Name);
             }
             catch (Exception ex)
             {
                 activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
-                Log.Logger.Error(ex, "{CommandName} async execution failed", _innerCommand.GetType().Name);
+                Log.Logger.Error(ex, "{CommandName}  execution failed", _innerCommand.GetType().Name);
                 throw;
             }
         }
 
-        public Task ExecuteAsync(object? parameter) => _innerCommand.ExecuteAsync(parameter);
+        public Task ExecuteAsync(object? parameter)
+        {
+            using var activity = StartActivity(_innerCommand.GetType().Name, parameter);
+            try
+            {
+                Log.Logger.Information("{CommandName} async execution started", _innerCommand.GetType().Name);
+                return _innerCommand.ExecuteAsync(parameter);
+            }
+            finally
+            {
+                activity?.SetStatus(ActivityStatusCode.Ok);
+                Log.Logger.Information("{CommandName} async execution completed", _innerCommand.GetType().Name);
+            }
+        }
 
         public void Cancel()
         {
@@ -195,10 +208,10 @@ public static class CommandExtensions
             using var activity = StartActivity(_innerCommand.GetType().Name, parameter);
             try
             {
-                Log.Logger.Information("{CommandName} async execution started", _innerCommand.GetType().Name);
-                _innerCommand.ExecuteAsync(parameter);
+                Log.Logger.Information("{CommandName}  execution started", _innerCommand.GetType().Name);
+                _innerCommand.Execute(parameter);
                 activity?.SetStatus(ActivityStatusCode.Ok);
-                Log.Logger.Information("{CommandName} async execution completed", _innerCommand.GetType().Name);
+                Log.Logger.Information("{CommandName}  execution completed", _innerCommand.GetType().Name);
             }
             catch (Exception ex)
             {
@@ -211,11 +224,53 @@ public static class CommandExtensions
         // 显式实现非泛型接口
         bool ICommand.CanExecute(object? parameter) => CanExecute((T?)parameter);
 
-        void ICommand.Execute(object? parameter) => Execute((T?)parameter);
+        void ICommand.Execute(object? parameter)
+        {
+            using var activity = StartActivity(_innerCommand.GetType().Name, parameter);
+            try
+            {
+                Log.Logger.Information("{CommandName}  execution started", _innerCommand.GetType().Name);
+                _innerCommand.Execute(parameter);
+                activity?.SetStatus(ActivityStatusCode.Ok);
+                Log.Logger.Information("{CommandName}  execution completed", _innerCommand.GetType().Name);
+            }
+            catch (Exception ex)
+            {
+                activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
+                Log.Logger.Error(ex, "{CommandName} async execution failed", _innerCommand.GetType().Name);
+                throw;
+            }
+        }
 
-        public Task ExecuteAsync(T? parameter) => _innerCommand.ExecuteAsync(parameter);
+        public Task ExecuteAsync(T? parameter)
+        {
+            using var activity = StartActivity(_innerCommand.GetType().Name, parameter);
+            try
+            {
+                Log.Logger.Information("{CommandName} async execution started", _innerCommand.GetType().Name);
+                return _innerCommand.ExecuteAsync(parameter);
+            }
+            finally
+            {
+                activity?.SetStatus(ActivityStatusCode.Ok);
+                Log.Logger.Information("{CommandName} async execution completed", _innerCommand.GetType().Name);
+            }
+        }
 
-        public Task ExecuteAsync(object? parameter) => _innerCommand.ExecuteAsync(parameter);
+        public Task ExecuteAsync(object? parameter)
+        {
+            using var activity = StartActivity(_innerCommand.GetType().Name, parameter);
+            try
+            {
+                Log.Logger.Information("{CommandName} async execution started", _innerCommand.GetType().Name);
+                return _innerCommand.ExecuteAsync(parameter);
+            }
+            finally
+            {
+                activity?.SetStatus(ActivityStatusCode.Ok);
+                Log.Logger.Information("{CommandName} async execution completed", _innerCommand.GetType().Name);
+            }
+        }
 
         public void Cancel() => _innerCommand.Cancel();
 
