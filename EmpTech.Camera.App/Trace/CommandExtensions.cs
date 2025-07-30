@@ -1,5 +1,6 @@
 ﻿// CommandExtensions.cs
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Windows.Input;
 
@@ -25,9 +26,11 @@ public static class CommandExtensions
 
         public void Execute(object? parameter)
         {
-            using var activity = ActivitySource.StartActivity("Command.Execute");
-            activity?.SetTag("command.type", _innerCommand.GetType().Name);
-            activity?.SetTag("command.parameter", parameter?.ToString());
+            var parentContext = Activity.Current?.Context ?? default;
+            using var activity = ActivitySource.StartActivity($"Command.Execute.{_innerCommand.GetType().Name}", ActivityKind.Internal, parentContext,
+                 [
+                    new KeyValuePair<string, object?>("messaging.parameter", parameter?.ToString())
+                ]);
 
             try
             {

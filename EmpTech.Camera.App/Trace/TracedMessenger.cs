@@ -32,9 +32,7 @@ namespace EmpTech.Camera.App.Trace
         {
             MessageHandler<TRecipient, TMessage> tracedHandler = (r, m) =>
             {
-                // 检查是否存在来自 Send 的 Activity 上下文
                 var parentContext = Activity.Current?.Context ?? default;
-
                 using var activity = ActivitySource.StartActivity($"Messaging.Handle.{typeof(TMessage).Name}", ActivityKind.Consumer, parentContext,
                      [
                         new KeyValuePair<string, object?>("messaging.message_type", typeof(TMessage).FullName),
@@ -66,9 +64,12 @@ namespace EmpTech.Camera.App.Trace
             where TMessage : class
             where TToken : IEquatable<TToken>
         {
-            using var activity = ActivitySource.StartActivity($"Messaging.Send.{typeof(TMessage).Name}");
-            activity?.SetTag("messaging.message_type", typeof(TMessage).FullName);
-            activity?.SetTag("messaging.token", token?.ToString());
+            var parentContext = Activity.Current?.Context ?? default;
+            using var activity = ActivitySource.StartActivity($"Messaging.Send.{typeof(TMessage).Name}", ActivityKind.Producer, parentContext,
+                [
+                   new KeyValuePair<string, object?>("messaging.message_type", typeof(TMessage).FullName),
+                   new KeyValuePair<string, object?>("messaging.token", token?.ToString())
+                ]);
 
             try
             {
