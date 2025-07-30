@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -12,6 +13,11 @@ namespace EmpTech.Camera.App.Trace
     {
         private static readonly ActivitySource ActivitySource = new("Camera.Messaging");
         private readonly IMessenger _innerMessenger = innerMessenger;
+
+        /// <summary>
+        /// Gets the default <see cref="TracedMessenger"/> instance.
+        /// </summary>
+        public static TracedMessenger Default { get; } = new(WeakReferenceMessenger.Default);
 
         public void Cleanup()
         {
@@ -36,18 +42,22 @@ namespace EmpTech.Camera.App.Trace
                 using var activity = ActivitySource.StartActivity($"Messaging.Handle.{typeof(TMessage).Name}", ActivityKind.Consumer, parentContext,
                      [
                         new KeyValuePair<string, object?>("messaging.message_type", typeof(TMessage).FullName),
-                        new KeyValuePair<string, object?>("messaging.recipient", typeof(TRecipient).FullName)
+                        new KeyValuePair<string, object?>("messaging.recipient", typeof(TRecipient).FullName),
+                        new KeyValuePair<string, object?>("messaging.token", token?.ToString())
                     ]);
 
                 try
                 {
+                    Log.Logger.Information("{Message} has been received and processing has begun.", typeof(TMessage).Name);
                     handler(r, m);
                     activity?.SetStatus(ActivityStatusCode.Ok);
+                    Log.Logger.Information("{Message} has been processed", typeof(TMessage).Name);
                 }
                 catch (Exception ex)
                 {
                     activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
                     activity?.AddException(ex);
+                    Log.Logger.Error(ex, "{Message} processing exception", typeof(TMessage).Name);
                     throw;
                 }
             };
@@ -73,14 +83,17 @@ namespace EmpTech.Camera.App.Trace
 
             try
             {
+                Log.Logger.Information("{Message} has been sent and is awaiting consumption.", typeof(TMessage).Name);
                 var result = _innerMessenger.Send(message, token);
                 activity?.SetStatus(ActivityStatusCode.Ok);
+                Log.Logger.Information("{Message} has been consumed", typeof(TMessage).Name);
                 return result;
             }
             catch (Exception ex)
             {
                 activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
                 activity?.AddException(ex);
+                Log.Logger.Error(ex, "{Message} sending or consumption failure", typeof(TMessage).Name);
                 throw;
             }
         }

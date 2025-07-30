@@ -30,9 +30,8 @@ internal sealed class Program
         var tracerProvider = Sdk.CreateTracerProviderBuilder()
             .AddSource("Camera.*")  // 自定义追踪源
             .AddHttpClientInstrumentation()  // 自动追踪 HTTP 请求
-            .AddConsoleExporter()  // 输出到控制台
             .SetResourceBuilder(ResourceBuilder.CreateDefault()
-                .AddService("Camera.App"))
+            .AddService("Camera.App"))
             .Build();
 
         // 确保程序退出时正确关闭 TracerProvider

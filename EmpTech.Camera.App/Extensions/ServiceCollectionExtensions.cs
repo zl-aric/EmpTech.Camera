@@ -40,7 +40,7 @@ namespace EmpTech.Camera.App.Extensions
 
             // CommunityToolkit 默认实现
             var messenger = new WeakReferenceMessenger(); 
-            var tracedMessenger = new TracedMessenger(messenger);
+            var tracedMessenger = new TracedMessenger(WeakReferenceMessenger.Default);
 
             collection.AddSingleton<IMessenger>(tracedMessenger);
 
