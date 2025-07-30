@@ -19,7 +19,6 @@ public partial class MainWindowViewModel : ViewModelBase
         TracedMessenger.Default.Send(new MyMessage("Camera opened successfully!"));
     }).WithTracing(); // Add tracing to the command
 
-    AsyncRelayCommand
 
     public ICommand CloseCameraCommand => new RelayCommand(() =>
     {

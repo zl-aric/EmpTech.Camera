@@ -134,13 +134,13 @@ public static class CommandExtensions
 
         public bool CanExecute(object? parameter) => _innerCommand.CanExecute(parameter);
 
-        public async void Execute(object? parameter)
+        public void Execute(object? parameter)
         {
             using var activity = StartActivity(_innerCommand.GetType().Name, parameter);
             try
             {
                 Log.Logger.Information("{CommandName} async execution started", _innerCommand.GetType().Name);
-                await _innerCommand.ExecuteAsync(parameter).ConfigureAwait(false);
+                _innerCommand.Execute(parameter);
                 activity?.SetStatus(ActivityStatusCode.Ok);
                 Log.Logger.Information("{CommandName} async execution completed", _innerCommand.GetType().Name);
             }
@@ -190,13 +190,13 @@ public static class CommandExtensions
 
         public bool CanExecute(T? parameter) => _innerCommand.CanExecute(parameter);
 
-        public async void Execute(T? parameter)
+        public void Execute(T? parameter)
         {
             using var activity = StartActivity(_innerCommand.GetType().Name, parameter);
             try
             {
                 Log.Logger.Information("{CommandName} async execution started", _innerCommand.GetType().Name);
-                await _innerCommand.ExecuteAsync(parameter).ConfigureAwait(false);
+                _innerCommand.ExecuteAsync(parameter);
                 activity?.SetStatus(ActivityStatusCode.Ok);
                 Log.Logger.Information("{CommandName} async execution completed", _innerCommand.GetType().Name);
             }

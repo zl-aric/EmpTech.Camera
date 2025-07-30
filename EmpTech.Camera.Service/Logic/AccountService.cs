@@ -1,15 +1,16 @@
 ﻿using EmpTech.Camera.Data;
+using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
 using Microsoft.EntityFrameworkCore;
 using NETCore.Encrypt;
 
 namespace EmpTech.Camera.Service.Logic
-{ 
+{
     /// <summary>
     /// 账号服务
     /// </summary>
     /// <param name="contextFactory"></param>
-    public class AccountService(IDbContextFactory<EmpTechDbContext> contextFactory)
+    public class AccountService(IDbContextFactory<EmpTechDbContext> contextFactory) : ITransientService
     {
         private string _currentAccount;
 
