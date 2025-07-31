@@ -1,13 +1,11 @@
-﻿using CommunityToolkit.Mvvm.Messaging;
-using EmpTech.Camera.App.Trace;
+﻿using Avalonia.Controls;
 using EmpTech.Camera.App.ViewModels;
 using EmpTech.Camera.Data.Extensions;
 using EmpTech.Camera.Service.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
-using Serilog.Enrichers.OpenTelemetry;
-using System.Diagnostics;
+using System;
 using System.IO;
 
 namespace EmpTech.Camera.App.Extensions
@@ -16,19 +14,38 @@ namespace EmpTech.Camera.App.Extensions
     {
         public static void AddEmpServices(this IServiceCollection collection)
         {
-            // 1. 加载 appsettings.json
-            var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                .Build();
+            if (!Design.IsDesignMode)
+            {
+                // 1. 加载 appsettings.json
+                var configuration = new ConfigurationBuilder()
+                    .SetBasePath(Directory.GetCurrentDirectory())
+                    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                    .Build();
 
+                Log.Logger = new LoggerConfiguration()
+                            .ReadFrom.Configuration(configuration)
+                            .CreateLogger();
 
-            Log.Logger = new LoggerConfiguration()
-                        .ReadFrom.Configuration(configuration)
-                        .CreateLogger();
+                // 注册 IConfiguration
+                collection.AddSingleton<IConfiguration>(configuration);
+            }
+            else
+            {
+                // 在设计模式下，使用默认配置
+                var basePath = AppContext.BaseDirectory;
+                // 1. 加载 appsettings.json
+                var configuration = new ConfigurationBuilder()
+                    .SetBasePath(basePath)
+                    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                    .Build();
 
-            // 注册 IConfiguration
-            collection.AddSingleton<IConfiguration>(configuration);
+                Log.Logger = new LoggerConfiguration()
+                            .ReadFrom.Configuration(configuration)
+                            .CreateLogger();
+
+                // 注册 IConfiguration
+                collection.AddSingleton<IConfiguration>(configuration);
+            }
 
             collection.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
 
@@ -37,12 +54,6 @@ namespace EmpTech.Camera.App.Extensions
 
             // 注册服务层服务
             collection.AddServiceModule();
-
-            // CommunityToolkit 默认实现
-            var messenger = new WeakReferenceMessenger(); 
-            var tracedMessenger = new TracedMessenger(WeakReferenceMessenger.Default);
-
-            collection.AddSingleton<IMessenger>(tracedMessenger);
 
             // 批量注册ViewModel
             collection.Scan(scan => scan

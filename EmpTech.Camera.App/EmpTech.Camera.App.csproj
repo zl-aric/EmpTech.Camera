@@ -14,6 +14,16 @@
     </ItemGroup>
 
     <ItemGroup>
+      <None Remove="appsettings.json" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Content Include="appsettings.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="Avalonia" Version="11.3.2" />
         <PackageReference Include="Avalonia.Desktop" Version="11.3.2" />
         <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.2" />
@@ -43,11 +53,5 @@
       <ProjectReference Include="..\EmpTech.Camera.Data\EmpTech.Camera.Data.csproj" />
       <ProjectReference Include="..\EmpTech.Camera.Service\EmpTech.Camera.Service.csproj" />
       <ProjectReference Include="..\EmpTech.Camera.Utils\EmpTech.Camera.Utils.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <None Update="appsettings.json">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </None>
     </ItemGroup>
 </Project>

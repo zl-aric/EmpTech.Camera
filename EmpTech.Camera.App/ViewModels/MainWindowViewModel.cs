@@ -14,6 +14,31 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly ILogger<MainWindowViewModel> _logger;
     private readonly AccountService _accountService;
 
+    public MainWindowViewModel()
+    {
+        
+    }
+
+    public MainWindowViewModel(ILogger<MainWindowViewModel> logger, AccountService accountService)
+    {
+        _logger = logger;
+        var parentContext = Activity.Current?.Context ?? default;
+        _logger.LogInformation("MainWindowViewModel created");
+        _accountService = accountService;
+
+        TracedMessenger.Default.Register<MyMessage>(this, (obj, message) =>
+        {
+            _logger.LogInformation($"Received: {message.Content}");
+            CloseCameraCommand.Execute(null); // Example of executing a command in response to a message
+        });
+    }
+
+    [RelayCommand]
+    public void Mytest()
+    {
+        _logger.LogInformation("Mytest");
+    }
+
     public IAsyncRelayCommand<int> AsyncRelayCommand2 => new AsyncRelayCommand<int>(async (param) =>
     {
         _logger.LogInformation("AsyncRelayCommand with parameter {Param} executed", param);
@@ -49,20 +74,6 @@ public partial class MainWindowViewModel : ViewModelBase
             }
         });
     }).WithTracing(); // Add tracing to the command
-
-    public MainWindowViewModel(ILogger<MainWindowViewModel> logger, AccountService accountService)
-    {
-        _logger = logger;
-        var parentContext = Activity.Current?.Context ?? default;
-        _logger.LogInformation("MainWindowViewModel created");
-        _accountService = accountService;
-
-        TracedMessenger.Default.Register<MyMessage>(this, (obj, message) =>
-        {
-            _logger.LogInformation($"Received: {message.Content}");
-            CloseCameraCommand.Execute(null); // Example of executing a command in response to a message
-        });
-    }
 
     public string Greeting { get; } = "Welcome to Avalonia!";
 

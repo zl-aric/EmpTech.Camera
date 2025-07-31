@@ -17,6 +17,7 @@
 
 	<StackPanel>
 		<Button Command="{Binding OpenCameraCommand}">SendMessage</Button>
-		<Button Command="{Binding AsyncRelayCommand}">SendMessage</Button>
+		<Button Command="{Binding AsyncRelayCommand}">SendMessageAsync</Button>
+		<Button Command="{Binding MytestCommand}">AttributeCommond</Button>
 	</StackPanel>
 </Window>
