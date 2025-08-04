@@ -1,0 +1,42 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+        xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+        mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
+        x:Class="EmpTech.Camera.App.Views.Main"
+        x:DataType="vm:MainViewModel">
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainViewModel/>
+    </Design.DataContext>
+    <UserControl.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.welcome-text">
+            <Setter Property="FontSize" Value="29" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="TextBlock.AppName-Text">
+            <Setter Property="FontSize" Value="42" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+    </UserControl.Styles>
+    <Window.Background>
+        <ImageBrush Source="/Assets/main.png" Stretch="Fill"></ImageBrush>
+    </Window.Background>
+    <Viewbox Stretch="Fill">
+        <Grid Width="1280" Height="1024" RowDefinitions="96*,155*,37*,37*,39*,83*,330*,198*,38*,Auto">
+            <Image Grid.Row="1" Source="../Assets/logo.png" ></Image>
+            <TextBlock Classes="welcome-text" Grid.Row="2" Text="{x:Static lang:Resources.WelcomeTip}"></TextBlock>
+            <TextBlock Classes="AppName-Text" Grid.Row="4" Text="{x:Static lang:Resources.AppName}"></TextBlock>
+            <controls:TakePhotoButton Grid.Row="6" Height="250" ShowText="True" Text="{x:Static lang:Resources.BtnStartTip}"></controls:TakePhotoButton>
+            <TextBlock Grid.Row="8" Text="{x:Static lang:Resources.FooterTip}"></TextBlock>
+        </Grid>
+    </Viewbox>
+</UserControl>
