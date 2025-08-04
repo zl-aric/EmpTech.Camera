@@ -30,4 +30,10 @@
     <data name="WelcomeDetailsTip" xml:space="preserve">
         <value>欢迎使用智能自助拍照系统</value>
     </data>
+    <data name="BtnStartTip" xml:space="preserve">
+        <value>点击拍照</value>
+    </data>
+    <data name="FooterTip" xml:space="preserve">
+        <value>深圳市雄帝科技股份有限公司</value>
+    </data>
 </root>

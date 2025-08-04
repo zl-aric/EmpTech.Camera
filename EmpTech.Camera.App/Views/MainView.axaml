@@ -6,7 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
         mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
-        x:Class="EmpTech.Camera.App.Views.Main"
+        x:Class="EmpTech.Camera.App.Views.MainView"
         x:DataType="vm:MainViewModel">
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -27,9 +27,9 @@
             <Setter Property="Foreground" Value="#FFFFFF" />
         </Style>
     </UserControl.Styles>
-    <Window.Background>
+    <UserControl.Background>
         <ImageBrush Source="/Assets/main.png" Stretch="Fill"></ImageBrush>
-    </Window.Background>
+    </UserControl.Background>
     <Viewbox Stretch="Fill">
         <Grid Width="1280" Height="1024" RowDefinitions="96*,155*,37*,37*,39*,83*,330*,198*,38*,Auto">
             <Image Grid.Row="1" Source="../Assets/logo.png" ></Image>

@@ -2,8 +2,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:EmpTech.Camera.App.ViewModels"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="EmpTech.Camera.App.Views.ShellView"
-        Title="ShellView">
-    Welcome to Avalonia!
+        x:DataType="vm:ShellViewModel"
+        SystemDecorations="None"
+        WindowState="FullScreen">
+    <ContentControl Content="{Binding NavigationService.CurrentViewModel}"/>
 </Window>

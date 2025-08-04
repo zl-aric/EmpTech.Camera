@@ -1,6 +1,7 @@
-﻿namespace EmpTech.Camera.App.ViewModels;
+﻿using Microsoft.Extensions.Logging;
 
-public class MainViewModel
+namespace EmpTech.Camera.App.ViewModels;
+
+public partial class MainViewModel : ViewModelBase
 {
-    
 }

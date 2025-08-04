@@ -7,7 +7,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace EmpTech.Camera.App {
+namespace EmpTech.Camera.App.Lang {
     using System;
     
     
@@ -21,7 +21,7 @@ namespace EmpTech.Camera.App {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    internal class Resources_en {
+    public class Resources_en {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
@@ -35,10 +35,10 @@ namespace EmpTech.Camera.App {
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        internal static global::System.Resources.ResourceManager ResourceManager {
+        public static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("EmpTech.Camera.App.Resources.en", typeof(Resources_en).Assembly);
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("EmpTech.Camera.App.Lang.Resources.en", typeof(Resources_en).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;
@@ -50,7 +50,7 @@ namespace EmpTech.Camera.App {
         ///   resource lookups using this strongly typed resource class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        internal static global::System.Globalization.CultureInfo Culture {
+        public static global::System.Globalization.CultureInfo Culture {
             get {
                 return resourceCulture;
             }
@@ -62,16 +62,34 @@ namespace EmpTech.Camera.App {
         /// <summary>
         ///   Looks up a localized string similar to Intelligent Self-Service Camera System.
         /// </summary>
-        internal static string AppName {
+        public static string AppName {
             get {
                 return ResourceManager.GetString("AppName", resourceCulture);
             }
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Take Photo.
+        /// </summary>
+        public static string BtnStartTip {
+            get {
+                return ResourceManager.GetString("BtnStartTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shenzhen EMP Technology Co., Ltd..
+        /// </summary>
+        public static string FooterTip {
+            get {
+                return ResourceManager.GetString("FooterTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Starting...,Please wait a moment....
         /// </summary>
-        internal static string StartingTip {
+        public static string StartingTip {
             get {
                 return ResourceManager.GetString("StartingTip", resourceCulture);
             }
@@ -80,7 +98,7 @@ namespace EmpTech.Camera.App {
         /// <summary>
         ///   Looks up a localized string similar to Welcome To Intelligent Self-Service Camera System.
         /// </summary>
-        internal static string WelcomeDetailsTip {
+        public static string WelcomeDetailsTip {
             get {
                 return ResourceManager.GetString("WelcomeDetailsTip", resourceCulture);
             }
@@ -89,7 +107,7 @@ namespace EmpTech.Camera.App {
         /// <summary>
         ///   Looks up a localized string similar to Welcome.
         /// </summary>
-        internal static string WelcomeTip {
+        public static string WelcomeTip {
             get {
                 return ResourceManager.GetString("WelcomeTip", resourceCulture);
             }

@@ -30,4 +30,10 @@
     <data name="WelcomeDetailsTip" xml:space="preserve">
         <value>Welcome To Intelligent Self-Service Camera System</value>
     </data>
+    <data name="BtnStartTip" xml:space="preserve">
+        <value>Take Photo</value>
+    </data>
+    <data name="FooterTip" xml:space="preserve">
+        <value>Shenzhen EMP Technology Co., Ltd.</value>
+    </data>
 </root>

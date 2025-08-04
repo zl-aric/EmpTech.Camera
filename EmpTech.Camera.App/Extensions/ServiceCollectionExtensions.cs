@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using System;
 using System.IO;
+using EmpTech.Camera.App.Navigation;
 
 namespace EmpTech.Camera.App.Extensions
 {
@@ -49,6 +50,9 @@ namespace EmpTech.Camera.App.Extensions
 
             collection.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
 
+            //添加导航服务
+            collection.AddSingleton<INavigationService, NavigationService>();
+            
             // 注册数据层服务
             collection.AddDatabaseModule();
 

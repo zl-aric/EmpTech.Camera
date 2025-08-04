@@ -1,15 +1,13 @@
-<Window xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:EmpTech.Camera.App.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
         mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
-        x:Class="EmpTech.Camera.App.Views.Start"
-        x:DataType="vm:StartViewModel"
-        SystemDecorations="None"
-        WindowState="FullScreen">
-    <Window.Styles>
+        x:Class="EmpTech.Camera.App.Views.StartView"
+        x:DataType="vm:StartViewModel">
+    <UserControl.Styles>
         <Style Selector="TextBlock.welcome-text">
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -22,16 +20,16 @@
             <Setter Property="FontSize" Value="30" />
             <Setter Property="Foreground" Value="#FFFFFF" />
         </Style>
-    </Window.Styles>
+    </UserControl.Styles>
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:StartViewModel />
     </Design.DataContext>
 
-    <Window.Background>
+    <UserControl.Background>
         <ImageBrush Source="/Assets/start.png" Stretch="Fill"></ImageBrush>
-    </Window.Background>
+    </UserControl.Background>
     <Viewbox Stretch="Fill">
         <Grid RowDefinitions="1.5*,*,6*,2*" Width="1280" Height="1024">
             <TextBlock Classes="welcome-text" Grid.Row="1"
@@ -40,4 +38,4 @@
             <TextBlock Classes="tip-text" Grid.Row="3" Text="{x:Static lang:Resources.StartingTip}"></TextBlock>
         </Grid>
     </Viewbox>
-</Window>
+</UserControl>

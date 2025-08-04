@@ -1,47 +1,49 @@
-﻿namespace EmpTech.Camera.App.Navigation;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace EmpTech.Camera.App.Navigation;
 
 // NavigationService.cs
-public class NavigationService : INavigationService
+public partial class NavigationService : ObservableObject, INavigationService
 {
     private readonly IServiceProvider _serviceProvider;
-    private readonly Stack<ViewModelBase> _backStack = new();
+    private readonly Stack<ViewModelBase> _navigationStack = new();
     
-    public ViewModelBase? CurrentViewModel { get; private set; }
-    public event EventHandler<NavigationEventArgs>? Navigated;
-    
+    [ObservableProperty]
+    private ViewModelBase? _currentViewModel;
+
     public NavigationService(IServiceProvider serviceProvider)
     {
         _serviceProvider = serviceProvider;
     }
-    
-    public void NavigateTo<TViewModel>() where TViewModel : ViewModelBase 
-        => NavigateTo<TViewModel>(null);
-    
-    public void NavigateTo<TViewModel>(object? parameter) where TViewModel : ViewModelBase
+
+    public void NavigateTo<T>() where T : ViewModelBase => NavigateTo<T>(null);
+
+    public void NavigateTo<T>(Action<T>? initAction) where T : ViewModelBase
     {
-        var previousVm = CurrentViewModel;
-        var nextVm = _serviceProvider.GetRequiredService<TViewModel>();
+        var viewModel = _serviceProvider.GetRequiredService<T>();
+        initAction?.Invoke(viewModel);
         
-        _backStack.Push(nextVm); // 压入返回栈
-        CurrentViewModel = nextVm;
+        if (CurrentViewModel != null)
+        {
+            _navigationStack.Push(CurrentViewModel);
+        }
         
-        OnNavigated(previousVm, nextVm, parameter);
+        CurrentViewModel = viewModel;
     }
-    
-    public bool GoBack()
+
+    public bool CanGoBack() => _navigationStack.Count > 0;
+
+    public void GoBack()
     {
-        if (_backStack.Count <= 1) 
-            return false;
-        
-        var previousVm = _backStack.Pop(); // 移除当前页
-        var nextVm = _backStack.Peek();   // 获取上一页
-        
-        CurrentViewModel = nextVm;
-        OnNavigated(previousVm, nextVm, null);
-        
-        return true;
+        if (CanGoBack())
+        {
+            CurrentViewModel = _navigationStack.Pop();
+        }
     }
-    
-    protected virtual void OnNavigated(ViewModelBase? from, ViewModelBase? to, object? parameter)
-        => Navigated?.Invoke(this, new NavigationEventArgs(from, to, parameter));
 }
