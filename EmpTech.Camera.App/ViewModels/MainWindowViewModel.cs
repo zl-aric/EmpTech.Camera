@@ -4,11 +4,11 @@ using EmpTech.Camera.App.Navigation;
 
 namespace EmpTech.Camera.App.ViewModels;
 
-public class ShellViewModel : ViewModelBase
+public class MainWindowViewModel : ViewModelBase
 {
     public INavigationService NavigationService { get; }
     
-    public ShellViewModel(INavigationService navigationService)
+    public MainWindowViewModel(INavigationService navigationService)
     {
         NavigationService = navigationService;
         NavigationService.NavigateTo<StartViewModel>();

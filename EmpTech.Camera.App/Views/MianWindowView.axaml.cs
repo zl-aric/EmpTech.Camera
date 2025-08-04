@@ -2,9 +2,9 @@
 
 namespace EmpTech.Camera.App.Views;
 
-public partial class ShellView : Window
+public partial class MianWindowView : Window
 {
-    public ShellView()
+    public MianWindowView()
     {
         InitializeComponent();
     }

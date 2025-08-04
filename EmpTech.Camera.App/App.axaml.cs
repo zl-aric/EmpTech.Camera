@@ -36,14 +36,14 @@ public partial class App : Application
         if (!Design.IsDesignMode)
             serviceProvider.Mirate();
 
-        var vm = serviceProvider.GetRequiredService<ShellViewModel>();
+        var vm = serviceProvider.GetRequiredService<MainWindowViewModel>();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             // Avoid duplicate validations from both Avalonia and the CommunityToolkit.
             // More info: https://docs.avaloniaui.net/docs/guides/development-guides/data-validation#manage-validationplugins
             DisableAvaloniaDataAnnotationValidation();
 
-            desktop.MainWindow = new ShellView()
+            desktop.MainWindow = new MianWindowView()
             {
                 DataContext = vm
             };

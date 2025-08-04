@@ -5,8 +5,8 @@
         xmlns:vm="using:EmpTech.Camera.App.ViewModels"
 		xmlns:local="using:EmpTech.Camera.App.Views"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-        x:Class="EmpTech.Camera.App.Views.ShellView"
-        x:DataType="vm:ShellViewModel"
+        x:Class="EmpTech.Camera.App.Views.MianWindowView"
+        x:DataType="vm:MainWindowViewModel"
         SystemDecorations="None"
         WindowState="FullScreen">
     <ContentControl Content="{Binding NavigationService.CurrentViewModel}"/>
