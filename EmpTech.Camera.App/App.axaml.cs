@@ -25,8 +25,8 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         // 初始化全局异常处理
-        AppDomain.CurrentDomain.UnhandledException += GlobalExceptionHandler.HandleUnhandledException;
-        TaskScheduler.UnobservedTaskException += GlobalExceptionHandler.HandleUnobservedTaskException;
+        // AppDomain.CurrentDomain.UnhandledException += GlobalExceptionHandler.HandleUnhandledException;
+        // TaskScheduler.UnobservedTaskException += GlobalExceptionHandler.HandleUnobservedTaskException;
   
         var collection = new ServiceCollection();
         collection.AddEmpServices();

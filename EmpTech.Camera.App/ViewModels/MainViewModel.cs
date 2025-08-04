@@ -2,6 +2,6 @@
 
 namespace EmpTech.Camera.App.ViewModels;
 
-public partial class MainViewModel : ViewModelBase
+public class MainViewModel : ViewModelBase
 {
 }

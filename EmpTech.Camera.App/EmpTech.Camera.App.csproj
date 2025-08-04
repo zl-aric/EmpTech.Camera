@@ -77,5 +77,6 @@
         <AutoGen>True</AutoGen>
         <DependentUpon>Resources.en.resx</DependentUpon>
       </Compile>
+      <Compile Remove="Extensions\GlobalExceptionHandler.cs" />
     </ItemGroup>
 </Project>

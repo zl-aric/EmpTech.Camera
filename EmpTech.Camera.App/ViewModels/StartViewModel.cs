@@ -9,6 +9,6 @@ using System.Windows.Input;
 
 namespace EmpTech.Camera.App.ViewModels;
 
-public partial class StartViewModel : ViewModelBase
+public class StartViewModel : ViewModelBase
 {
 }
