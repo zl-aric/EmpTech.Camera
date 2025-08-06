@@ -1,9 +1,11 @@
-﻿using Newtonsoft.Json;
+﻿using EmpTech.Camera.Utils;
+using Newtonsoft.Json;
 
-namespace EmpTech.Camera.Service.Models;
+namespace EmpTech.Camera.Service.DISWrapper;
 
 /// <summary>
 /// DIS请求对象
+/// DIS接口代码规范,实属难见
 /// </summary>
 public class DisRequestModel : DisRequestModel<string>
 {
@@ -39,7 +41,7 @@ public class DisRequestModel<TParam> where TParam : class
     /// 请求指令的超时时间，必填，单位毫秒；
     /// </summary>
     [JsonProperty("Timeout")]
-    public string Timeout { get; set; } = "60000";
+    public string Timeout { get; set; } = EmpTechUnity.DisWebSocketOutTime.ToString();
 
     /// <summary>
     /// 是测试模式的选择字段

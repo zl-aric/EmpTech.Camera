@@ -4,142 +4,130 @@ using System.Text;
 using EmpTech.Camera.Service.Lifetime;
 using Microsoft.Extensions.Logging;
 
-namespace EmpTech.Camera.Service.Logic;
+namespace EmpTech.Camera.Service.DISWrapper;
 
-public class DisWebSocketWrapper : ISingletonService
+public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
 {
     private readonly ILogger<DisWebSocketWrapper> _logger;
     private readonly string _url = "ws://127.0.0.1:16001/dis/perso";
-    private ClientWebSocket _clientWebSocket;
-    private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
-    private readonly ConcurrentQueue<string> _messageQueue = new ConcurrentQueue<string>();
-    private readonly BlockingCollection<string> _receivedMessages = new BlockingCollection<string>();
-    private CancellationTokenSource _cts;
+    private ClientWebSocket _clientWebSocket = new();
+    private readonly SemaphoreSlim _sendLock = new(1, 1);
+    private readonly BlockingCollection<string> _receivedMessages = new();
+    private readonly CancellationTokenSource _cts = new();
+    private volatile bool _isReceiving;
+    private bool _disposed;
 
     public DisWebSocketWrapper(ILogger<DisWebSocketWrapper> logger)
     {
         _logger = logger;
-        _clientWebSocket = new ClientWebSocket();
-        _cts = new CancellationTokenSource();
     }
 
     /// <summary>
-    /// 连接到 WebSocket 服务器（异步）
+    /// 确保连接已建立
     /// </summary>
-    public async Task ConnectAsync(CancellationToken cancellationToken = default)
+    private async Task EnsureConnectedAsync()
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        if (_clientWebSocket.State == WebSocketState.Open) return;
+
         try
         {
-            if (_clientWebSocket.State == WebSocketState.Open)
+            if (_clientWebSocket.State is WebSocketState.Aborted or WebSocketState.Closed)
             {
-                _logger.LogInformation("WebSocket is already open.");
-                return;
-            }
-
-            if (_clientWebSocket.State == WebSocketState.Aborted)
-            {
-                _logger.LogInformation("WebSocket was aborted. Creating a new one.");
+                _clientWebSocket.Dispose();
                 _clientWebSocket = new ClientWebSocket();
             }
 
-            await _clientWebSocket.ConnectAsync(new Uri(_url), cancellationToken);
-            _logger.LogInformation("WebSocket connected to {Url}", _url);
+            await _clientWebSocket.ConnectAsync(new Uri(_url), _cts.Token);
+            _logger.LogInformation("Connected to {Url}", _url);
 
-            // 启动后台接收消息任务
-            _ = Task.Run(() => StartReceivingMessagesAsync(_cts.Token), _cts.Token);
+            if (!_isReceiving)
+            {
+                _isReceiving = true;
+                _ = Task.Run(ReceiveMessagesLoopAsync, _cts.Token);
+            }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "WebSocket connection failed.");
+            _logger.LogError(ex, "WebSocket connection failed");
             throw;
         }
     }
 
     /// <summary>
-    /// 异步接收消息并存入 BlockingCollection
+    /// 接收消息循环
     /// </summary>
-    private async Task StartReceivingMessagesAsync(CancellationToken cancellationToken)
+    private async Task ReceiveMessagesLoopAsync()
     {
-        var buffer = new byte[1024 * 1024]; // 1MB buffer
+        var buffer = new byte[1024 * 1024];
+        var memoryStream = new MemoryStream();
 
         try
         {
-            while (!cancellationToken.IsCancellationRequested && _clientWebSocket.State == WebSocketState.Open)
+            while (!_cts.Token.IsCancellationRequested && _clientWebSocket.State == WebSocketState.Open)
             {
-                var result = await _clientWebSocket.ReceiveAsync(
-                    new ArraySegment<byte>(buffer),
-                    cancellationToken
-                );
-
+                var result = await _clientWebSocket.ReceiveAsync(new ArraySegment<byte>(buffer), _cts.Token);
                 if (result.MessageType == WebSocketMessageType.Close)
                 {
                     await _clientWebSocket.CloseAsync(
                         WebSocketCloseStatus.NormalClosure,
                         "Closed by server",
-                        cancellationToken
-                    );
+                        CancellationToken.None);
                     break;
                 }
-
-                string message = Encoding.UTF8.GetString(buffer, 0, result.Count);
-                _logger.LogInformation("Received: {Message}", message);
-
-                // 将消息加入 BlockingCollection（线程安全）
-                _receivedMessages.Add(message, cancellationToken);
+                memoryStream.Write(buffer, 0, result.Count);
+                if (!result.EndOfMessage) continue;
+                var message = Encoding.UTF8.GetString(memoryStream.ToArray());
+                _logger.LogDebug("Received message: {Message}", message);
+                _receivedMessages.Add(message, _cts.Token);
+                memoryStream.SetLength(0);
             }
         }
         catch (OperationCanceledException)
         {
-            _logger.LogInformation("WebSocket receive operation was canceled.");
+            _logger.LogDebug("Receive operation canceled");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "WebSocket receive error.");
+            _logger.LogWarning("WebSocket receive error: {Message}", ex.Message);
         }
         finally
         {
-            _receivedMessages.CompleteAdding(); // 通知消费者不再有新消息
-        }
-    }
-
-    /// <summary>
-    /// 同步获取下一条消息（阻塞直到有消息或取消）
-    /// </summary>
-    public string GetNextMessage(CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            return _receivedMessages.Take(cancellationToken); // 阻塞直到有消息
-        }
-        catch (InvalidOperationException)
-        {
-            _logger.LogInformation("No more messages will be received.");
-            throw;
+            _isReceiving = false;
+            await memoryStream.DisposeAsync();
+            _receivedMessages.CompleteAdding();
         }
     }
 
     /// <summary>
     /// 异步获取下一条消息
     /// </summary>
-    public async Task<string> GetNextMessageAsync(CancellationToken cancellationToken = default)
+    public async Task<string> GetNextMessageAsync()
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
         try
         {
-            return await Task.Run(() => _receivedMessages.Take(cancellationToken), cancellationToken);
+            return await Task.Run(() => _receivedMessages.Take(_cts.Token), _cts.Token);
         }
-        catch (InvalidOperationException)
+        catch (Exception)
         {
-            _logger.LogInformation("No more messages will be received.");
+            _logger.LogInformation("No more messages available");
             throw;
         }
     }
 
     /// <summary>
-    /// 发送消息（异步，线程安全）
+    /// 发送消息（线程安全）
     /// </summary>
     public async Task SendMessageAsync(string message)
     {
-        await _sendLock.WaitAsync();
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        await EnsureConnectedAsync();
+
+        await _sendLock.WaitAsync(_cts.Token);
         try
         {
             var bytes = Encoding.UTF8.GetBytes(message);
@@ -149,11 +137,11 @@ public class DisWebSocketWrapper : ISingletonService
                 true,
                 _cts.Token
             );
-            _logger.LogInformation("Sent: {Message}", message);
+            _logger.LogInformation("Sent message: {Message}", message);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "WebSocket send failed.");
+            _logger.LogError(ex,"WebSocket send error");
             throw;
         }
         finally
@@ -163,13 +151,16 @@ public class DisWebSocketWrapper : ISingletonService
     }
 
     /// <summary>
-    /// 断开连接并清理资源
+    /// 断开连接
     /// </summary>
     public async Task DisconnectAsync()
     {
+        if (_disposed) return;
+
         try
         {
-            _cts.Cancel(); // 取消所有操作
+            _cts.Cancel();
+
             if (_clientWebSocket.State == WebSocketState.Open)
             {
                 await _clientWebSocket.CloseAsync(
@@ -179,14 +170,27 @@ public class DisWebSocketWrapper : ISingletonService
                 );
             }
 
-            _clientWebSocket.Dispose();
-            _receivedMessages.Dispose();
-            _logger.LogInformation("WebSocket disconnected.");
+            _logger.LogInformation("WebSocket disconnected");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "WebSocket disconnect error.");
-            throw;
+            _logger.LogError(ex,"Disconnect error");
         }
+    }
+
+    /// <summary>
+    /// 释放资源
+    /// </summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+
+        _disposed = true;
+        _cts.Cancel();
+        _clientWebSocket.Dispose();
+        _receivedMessages.Dispose();
+        _sendLock.Dispose();
+        _cts.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

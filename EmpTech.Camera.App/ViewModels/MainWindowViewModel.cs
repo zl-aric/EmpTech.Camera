@@ -11,6 +11,6 @@ public class MainWindowViewModel : ViewModelBase
     public MainWindowViewModel(INavigationService navigationService)
     {
         NavigationService = navigationService;
-        NavigationService.NavigateTo<StartViewModel>();
+        NavigationService.NavigateTo<AuthenticationViewModel>();
     }
 }

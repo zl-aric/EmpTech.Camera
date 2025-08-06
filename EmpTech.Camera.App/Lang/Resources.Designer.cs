@@ -69,6 +69,51 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 刷身份证.
+        /// </summary>
+        public static string Auth_ReadIdCard_Text {
+            get {
+                return ResourceManager.GetString("Auth_ReadIdCard_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 请根据图示，将您的居民二代身份证放置在身份证读取处.
+        /// </summary>
+        public static string Auth_ScanIdCard_Tip {
+            get {
+                return ResourceManager.GetString("Auth_ScanIdCard_Tip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 取消.
+        /// </summary>
+        public static string Btn_Cancel_Text {
+            get {
+                return ResourceManager.GetString("Btn_Cancel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 下一步.
+        /// </summary>
+        public static string Btn_Next_Text {
+            get {
+                return ResourceManager.GetString("Btn_Next_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 上一步.
+        /// </summary>
+        public static string Btn_Pre_Text {
+            get {
+                return ResourceManager.GetString("Btn_Pre_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 点击拍照.
         /// </summary>
         public static string BtnStartTip {

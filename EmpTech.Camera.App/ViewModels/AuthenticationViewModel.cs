@@ -1,6 +1,51 @@
-﻿namespace EmpTech.Camera.App.ViewModels;
+﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.Service.IDCard;
 
-public class AuthenticationViewModel
+namespace EmpTech.Camera.App.ViewModels;
+
+public partial class AuthenticationViewModel : ViewModelBase
 {
-    
+    private readonly IdCardReader? _idCardReader;
+
+    public AuthenticationViewModel()
+    {
+    }
+
+    public AuthenticationViewModel(IdCardReader idCardReader)
+    {
+        this._idCardReader = idCardReader;
+    }
+
+    [RelayCommand]
+    private async Task StartReading()
+    {
+        try
+        {
+            if (this._idCardReader != null)
+            {
+                _ = await this._idCardReader.OpenAsync();
+                var idCardInfo = await this._idCardReader.ReadAsync();
+            }
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            throw;
+        }
+    }
+
+    [RelayCommand]
+    private async Task StopReading()
+    {
+        if (this._idCardReader != null)
+        {
+            await _idCardReader.StopAsync();
+            await _idCardReader.CloseAsync();
+        }
+    }
 }

@@ -36,4 +36,19 @@
     <data name="FooterTip" xml:space="preserve">
         <value>深圳市雄帝科技股份有限公司</value>
     </data>
+    <data name="Auth_ReadIdCard_Text" xml:space="preserve">
+        <value>刷身份证</value>
+    </data>
+    <data name="Auth_ScanIdCard_Tip" xml:space="preserve">
+        <value>请根据图示，将您的居民二代身份证放置在身份证读取处</value>
+    </data>
+    <data name="Btn_Pre_Text" xml:space="preserve">
+        <value>上一步</value>
+    </data>
+    <data name="Btn_Cancel_Text" xml:space="preserve">
+        <value>取消</value>
+    </data>
+    <data name="Btn_Next_Text" xml:space="preserve">
+        <value>下一步</value>
+    </data>
 </root>

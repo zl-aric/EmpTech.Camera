@@ -1,12 +1,15 @@
 ﻿// CommandExtensions.cs
-using CommunityToolkit.Mvvm.Input;
-using Serilog;
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using CommunityToolkit.Mvvm.Input;
+using Serilog;
+
+namespace EmpTech.Camera.App.Trace;
 
 public static class CommandExtensions
 {

@@ -1,130 +1,187 @@
 ﻿using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Lifetime;
-using EmpTech.Camera.Service.Models;
+using EmpTech.Camera.Utils;
+using EmpTech.Camera.Utils.Exceptions;
+using EmpTech.Camera.Utils.Extension;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace EmpTech.Camera.Service.Logic;
+namespace EmpTech.Camera.Service.IDCard;
 
-public class IDCardReader : ISingletonService
+public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disWebSocketWrapper)
+    : ISingletonService
 {
-    private readonly ILogger<IDCardReader> _logger;
-    private readonly DisWebSocketWrapper _disWebSocket;
-    private TaskCompletionSource<string> messageCompletionSource;
-    private readonly string OpenCmd = "Open";
-    private readonly string CloseCmd = "Close";
-    private readonly string ReadCmd = "Read";
-    private readonly string StopCmd = "Stop";
-    private readonly string DeviceName = "Dev_IDCard";
+    private const string OpenCmd = "Open";
+    private const string CloseCmd = "Close";
+    private const string ReadCmd = "Read";
+    private const string StopCmd = "Stop";
+    private const string DeviceName = "Dev_IDCard";
 
     private string BuildSeq(string cmd)
     {
         return $"{DeviceName}_{cmd}_{DateTime.Now:yyyyMMddHHmmssfff}";
     }
 
-    public IDCardReader(ILogger<IDCardReader> logger, DisWebSocketWrapper disWebSocketWrapper)
-    {
-        this._logger = logger;
-        this._disWebSocket = disWebSocketWrapper;
-    }
-
-    public async Task<string> Read(CancellationTokenSource readCancellationTokenSource)
+    public async Task<bool> OpenAsync()
     {
         try
         {
-            JObject requestobj = new JObject();
-            requestobj["PhotoPath"] = "";
-            requestobj["posidx"] = "00";
+            DisRequestModel requestModel = new()
+            {
+                Cmd = OpenCmd,
+                Seq = BuildSeq(OpenCmd)
+            };
+            await disWebSocketWrapper.SendMessageAsync(JsonConvert.SerializeObject(requestModel));
+            var message = await disWebSocketWrapper.GetNextMessageAsync()
+                .WithDisTimeOutAsync(EmpTechUnity.DisWebSocketOutTime);
 
-            this._logger.LogInformation("IDCardReader Read Request");
+            var receiveMsg = JObject.Parse(message);
+            if (receiveMsg["seq"]?.ToString().Contains(DeviceName) ?? false)
+            {
+                if (receiveMsg.ContainsKey("cmd") && receiveMsg["cmd"]?.ToString() == OpenCmd)
+                {
+                    if (receiveMsg["code"]?.ToString() == "0")
+                        return true;
+                    else
+                        throw new EmpTechException("dis error",
+                            receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+                }
+            }
 
-            // 创建 TaskCompletionSource 用于等待消息
-            messageCompletionSource = new TaskCompletionSource<string>();
+            throw new EmpTechException("The content read by the IDCardReader does not meet the requirements. ",
+                ErrorCodeUnity.DisWebSocketResponseFormatError);
+        }
+        catch (DisWebSocketTimeOutException)
+        {
+            logger.LogError("IdCardReader OpenAsync operation timed out");
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "IdCardReader OpenAsync operation exception");
+            throw;
+        }
+    }
 
-            await _disWebSocket.ConnectAsync(readCancellationTokenSource.Token);
-
+    public async Task<string> ReadAsync()
+    {
+        try
+        {
             DisRequestModel requestModel = new()
             {
                 Cmd = ReadCmd,
                 Seq = BuildSeq(ReadCmd)
             };
-            
-            _ = _disWebSocket.SendMessageAsync("DEV_IDCard", "Read", "00", nTimeOutSec.ToString(), requestobj);
 
-            // 等待响应
-            Task<string> receiveTask = messageCompletionSource.Task;
-            Task delayTask = Task.Delay(nTimeOut + 10000, readCancellationTokenSource.Token); // 任务超时 + 10秒
-
-            Task completedTask = await Task.WhenAny(receiveTask, delayTask);
-            if (completedTask.Status == TaskStatus.Canceled)
+            await disWebSocketWrapper.SendMessageAsync(JsonConvert.SerializeObject(requestModel));
+            var message = await disWebSocketWrapper.GetNextMessageAsync()
+                .WithDisTimeOutAsync(EmpTechUnity.DisWebSocketOutTime);
+            var receiveMsg = JObject.Parse(message);
+            if (receiveMsg["seq"]?.ToString().Contains(DeviceName) ?? false)
             {
-                LogLib.Logger.Add("DEV_IDCard_Read 操作被取消");
-                return "";
-            }
-            else if (completedTask == delayTask)
-            {
-                LogLib.Logger.Add("DEV_IDCard_Open 超时未收到消息");
-
-                OnReadIDCardFail?.Invoke("刷身份证超时，请联系管理员检查DIS服务是否启动或者身份证阅读器是否断开连接");
-                return "";
-            }
-
-            string ret = await receiveTask; // 获取收到的消息
-            return ParseResponse(ret);
-        }
-        catch (OperationCanceledException)
-        {
-            LogLib.Logger.Add("DEV_IDCard_Read 操作被取消");
-            return "";
-        }
-        finally
-        {
-            //readCancellationTokenSource.Dispose();
-            //readCancellationTokenSource = null;
-        }
-    }
-
-    private void DisWebSocketWrapper_OnMessageReceived(string message)
-    {
-        try
-        {
-            Newtonsoft.Json.Linq.JObject retobj = Newtonsoft.Json.Linq.JObject.Parse(message);
-
-            if (retobj["seq"].ToString().Contains("DEV_IDCard"))
-            {
-                this._logger.LogInformation("Received message {message}", message);
-                messageCompletionSource?.SetResult(message);
-                if (retobj.ContainsKey("cmd") && retobj["cmd"].ToString() == "Read")
+                if (receiveMsg.ContainsKey("cmd") && receiveMsg["cmd"]?.ToString() == ReadCmd)
                 {
-                    //打开指令
-                    if (retobj["code"].ToString() == "0")
-                    {
-                        OnGetIDInfo?.Invoke(retobj["data"].ToString());
-                        return;
-                    }
+                    if (receiveMsg["code"]?.ToString() == "0")
+                        return receiveMsg["data"]?.ToString() ?? string.Empty;
                     else
-                    {
-                        OnReadIDCardFail?.Invoke(retobj["msg"].ToString());
-                    }
-                }
-                else if (retobj.ContainsKey("cmd") && retobj["cmd"].ToString() == "Stop")
-                {
-                }
-                else if (retobj.ContainsKey("cmd") && retobj["cmd"].ToString() == "Close")
-                {
-                }
-                else if (retobj.ContainsKey("cmd") && retobj["cmd"].ToString() == "Open")
-                {
-                }
-                else
-                {
-                    OnReadIDCardFail?.Invoke(retobj["msg"].ToString());
+                        throw new EmpTechException("dis error", receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
                 }
             }
+
+            throw new EmpTechException("The content read by the IDCardReader does not meet the requirements. ");
+        }
+        catch (DisWebSocketTimeOutException)
+        {
+            logger.LogError("IdCardReader ReadAsync operation timed out");
+            throw;
         }
         catch (Exception ex)
         {
-            this._logger.LogError(ex, "IDCardReader Handler Message Error");
+            logger.LogError(ex, "IdCardReader ReadAsync operation exception");
+            throw;
+        }
+    }
+
+    public async Task<bool> CloseAsync()
+    {
+        try
+        {
+            DisRequestModel requestModel = new()
+            {
+                Cmd = CloseCmd,
+                Seq = BuildSeq(CloseCmd)
+            };
+            await disWebSocketWrapper.SendMessageAsync(JsonConvert.SerializeObject(requestModel));
+            var message = await disWebSocketWrapper.GetNextMessageAsync()
+                .WithDisTimeOutAsync(EmpTechUnity.DisWebSocketOutTime);
+
+            var receiveMsg = JObject.Parse(message);
+            if (receiveMsg["seq"]?.ToString().Contains(DeviceName) ?? false)
+            {
+                if (receiveMsg.ContainsKey("cmd") && receiveMsg["cmd"]?.ToString() == CloseCmd)
+                {
+                    if (receiveMsg["code"]?.ToString() == "0")
+                        return true;
+                    else
+                        throw new EmpTechException("dis error",
+                            receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+                }
+            }
+
+            throw new EmpTechException("The content read by the IDCardReader does not meet the requirements. ",
+                ErrorCodeUnity.DisWebSocketResponseFormatError);
+        }
+        catch (DisWebSocketTimeOutException)
+        {
+            logger.LogError("IdCardReader OpenAsync operation timed out");
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "IdCardReader OpenAsync operation exception");
+            throw;
+        }
+    }
+
+    public async Task<bool> StopAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            DisRequestModel requestModel = new()
+            {
+                Cmd = StopCmd,
+                Seq = BuildSeq(StopCmd),
+                Async = "1"
+            };
+            await disWebSocketWrapper.SendMessageAsync(JsonConvert.SerializeObject(requestModel));
+            var message = await disWebSocketWrapper.GetNextMessageAsync()
+                .WithDisTimeOutAsync(EmpTechUnity.DisWebSocketOutTime);
+            ;
+            var receiveMsg = JObject.Parse(message);
+            if (receiveMsg["seq"]?.ToString().Contains(DeviceName) ?? false)
+            {
+                if (receiveMsg.ContainsKey("cmd") && receiveMsg["cmd"]?.ToString() == StopCmd)
+                {
+                    if (receiveMsg["code"]?.ToString() == "0")
+                        return true;
+                    else
+                        throw new EmpTechException("dis error",
+                            receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+                }
+            }
+
+            throw new EmpTechException("The content read by the IDCardReader does not meet the requirements. ",
+                ErrorCodeUnity.DisWebSocketResponseFormatError);
+        }
+        catch (DisWebSocketTimeOutException)
+        {
+            logger.LogError("IdCardReader StopAsync operation timed out");
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "IdCardReader StopAsync operation exception");
             throw;
         }
     }

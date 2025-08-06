@@ -69,6 +69,51 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Scan the IDCard.
+        /// </summary>
+        public static string Auth_ReadIdCard_Text {
+            get {
+                return ResourceManager.GetString("Auth_ReadIdCard_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please place your second-generation resident ID card as shown in the picture at the ID card reading area..
+        /// </summary>
+        public static string Auth_ScanIdCard_Tip {
+            get {
+                return ResourceManager.GetString("Auth_ScanIdCard_Tip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string Btn_Cancel_Text {
+            get {
+                return ResourceManager.GetString("Btn_Cancel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next.
+        /// </summary>
+        public static string Btn_Next_Text {
+            get {
+                return ResourceManager.GetString("Btn_Next_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back.
+        /// </summary>
+        public static string Btn_Pre_Text {
+            get {
+                return ResourceManager.GetString("Btn_Pre_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Take Photo.
         /// </summary>
         public static string BtnStartTip {

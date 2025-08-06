@@ -1,12 +1,15 @@
-﻿namespace EmpTech.Camera.App.Converters;
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Avalonia.Data.Converters;
+
+namespace EmpTech.Camera.App.Converters;
 
 public class ScaleConverter : IMultiValueConverter
 {
-    public object Convert(IList<object> values, Type targetType, object parameter, CultureInfo culture)
+    public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (values.Count >= 2 && 
-            values[0] is double actualWidth && 
-            values[1] is double designWidth)
+        if (values is [double actualWidth, double designWidth, ..])
         {
             return actualWidth / designWidth;
         }

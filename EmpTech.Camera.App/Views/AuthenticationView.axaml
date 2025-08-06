@@ -2,7 +2,120 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="EmpTech.Camera.App.Views.AuthenticationView">
-    Welcome to Avalonia!
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
+             xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:viewModels="clr-namespace:EmpTech.Camera.App.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="520"
+             x:Class="EmpTech.Camera.App.Views.AuthenticationView"
+             x:DataType="viewModels:AuthenticationViewModel">
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:AuthenticationViewModel />
+    </Design.DataContext>
+    <Interaction.Behaviors>
+        <!-- 当控件附加到可视化树时执行命令 -->
+        <EventTriggerBehavior EventName="AttachedToVisualTree">
+            <InvokeCommandAction Command="{Binding StartReadingCommand}" />
+        </EventTriggerBehavior>
+        <EventTriggerBehavior EventName="DetachedFromVisualTree">
+            <InvokeCommandAction Command="{Binding StopReadingCommand}"></InvokeCommandAction>
+        </EventTriggerBehavior>
+    </Interaction.Behaviors>
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Height" Value="60"></Setter>
+            <Setter Property="Width" Value="180"></Setter>
+            <Setter Property="CornerRadius" Value="6"></Setter>
+            <Setter Property="FontSize" Value="30"></Setter>
+            <Setter Property="FontWeight" Value="400"></Setter>
+            <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
+            <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
+        </Style>
+        <Style Selector="Button.Btn-Next:disabled">
+            <Setter Property="Foreground" Value="#CCCCCC"></Setter>
+            <Setter Property="Background" Value="#FFFFFF"></Setter>
+            <Setter Property="BorderBrush" Value="#EAEAEA"></Setter>
+        </Style>
+        <Style Selector="Button.Btn-Pre">
+            <Setter Property="Foreground" Value="#FFFFFF"></Setter>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#027BF7" Offset="0.0" />
+                        <GradientStop Color="#0090FF" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderBrush" Value="#1573FF"></Setter>
+        </Style>
+        <Style Selector="Button.Btn-Cancel">
+            <Setter Property="Foreground" Value="#333333"></Setter>
+            <Setter Property="Background" Value="#F3F8FF"></Setter>
+            <Setter Property="BorderBrush" Value="#ADADAD"></Setter>
+        </Style>
+        <Style Selector="TextBlock.Footer-Text">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="TextBlock.AppName-Text">
+            <Setter Property="FontSize" Value="42" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="TextBlock.Scan-IDCard-Tip">
+            <Setter Property="FontSize" Value="26"></Setter>
+            <Setter Property="FontWeight" Value="400"></Setter>
+            <Setter Property="Foreground" Value="#0066FF"></Setter>
+        </Style>
+        <Style Selector="TextBlock.Operation-Text">
+            <Setter Property="FontSize" Value="32"></Setter>
+            <Setter Property="LineHeight" Value="40"></Setter>
+            <Setter Property="FontWeight" Value="400"></Setter>
+            <Setter Property="Foreground">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#004EFF" Offset="0.0" />
+                        <GradientStop Color="#179FFF" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Styles>
+    <UserControl.Resources>
+        <converters:ScaleConverter x:Key="ScaleConverter" />
+    </UserControl.Resources>
+    <UserControl.Background>
+        <ImageBrush Source="/Assets/anuthentication.png" Stretch="Fill"></ImageBrush>
+    </UserControl.Background>
+    <Viewbox Stretch="Fill">
+        <Canvas Width="1280" Height="1024">
+            <Image Source="../Assets/logo.png" Width="88" Height="92" Canvas.Left="24" Canvas.Top="9"></Image>
+            <TextBlock Classes="AppName-Text" Text="{x:Static lang:Resources.AppName}" Canvas.Top="25"
+                       Canvas.Left="130">
+            </TextBlock>
+            <TextBlock Classes="Operation-Text" Text="{x:Static lang:Resources.Auth_ReadIdCard_Text}" Canvas.Left="574"
+                       Canvas.Top="144">
+            </TextBlock>
+            <TextBlock Classes="Scan-IDCard-Tip" Text="{x:Static lang:Resources.Auth_ScanIdCard_Tip}" Width="286"
+                       Height="101" TextWrapping="WrapWithOverflow" Canvas.Left="168" Canvas.Top="287">
+            </TextBlock>
+            <Border BorderThickness="1" CornerRadius="10" BorderBrush="#0260FA" Width="600" Height="500"
+                    Canvas.Right="66" Canvas.Bottom="235">
+                <Image></Image>
+            </Border>
+            <Button Classes="Btn-Pre" Content="{x:Static lang:Resources.Btn_Pre_Text}" Canvas.Left="20"
+                    Canvas.Bottom="60">
+            </Button>
+            <Button Classes="Btn-Cancel" Content="{x:Static lang:Resources.Btn_Cancel_Text}" Canvas.Left="220"
+                    Canvas.Bottom="60">
+            </Button>
+            <Button Classes="Btn-Next" IsEnabled="False" Content="{x:Static lang:Resources.Btn_Next_Text}"
+                    Canvas.Right="20" Canvas.Bottom="60">
+            </Button>
+            <TextBlock Classes="Footer-Text" Text="{x:Static lang:Resources.FooterTip}" Canvas.Bottom="11"
+                       Canvas.Left="513">
+            </TextBlock>
+        </Canvas>
+    </Viewbox>
 </UserControl>

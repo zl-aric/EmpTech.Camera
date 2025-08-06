@@ -6,6 +6,8 @@
     public class EmpTechUnity
     {
 
+        public const int DisWebSocketOutTime = 60000;
+        
         /// <summary>
         /// 默认系统账号
         /// </summary>
