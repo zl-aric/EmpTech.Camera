@@ -44,7 +44,7 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                     if (receiveMsg["code"]?.ToString() == "0")
                         return true;
                     else
-                        throw new EmpTechException("dis error",
+                        throw new EmpTechException($"dis error: {receiveMsg["msg"]?.ToString()}",
                             receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
                 }
             }
@@ -85,11 +85,11 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                     if (receiveMsg["code"]?.ToString() == "0")
                         return receiveMsg["data"]?.ToString() ?? string.Empty;
                     else
-                        throw new EmpTechException("dis error", receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+                        throw new EmpTechException($"dis error: {receiveMsg["msg"]?.ToString()}", receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
                 }
             }
 
-            throw new EmpTechException("The content read by the IDCardReader does not meet the requirements. ");
+            throw new EmpTechException($"The content read by the IDCardReader does not meet the requirements:{message} ", ErrorCodeUnity.DisWebSocketResponseFormatError);
         }
         catch (DisWebSocketTimeOutException)
         {
@@ -124,7 +124,7 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                     if (receiveMsg["code"]?.ToString() == "0")
                         return true;
                     else
-                        throw new EmpTechException("dis error",
+                        throw new EmpTechException($"dis error: {receiveMsg["msg"]?.ToString()}",
                             receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
                 }
             }
@@ -166,7 +166,7 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                     if (receiveMsg["code"]?.ToString() == "0")
                         return true;
                     else
-                        throw new EmpTechException("dis error",
+                        throw new EmpTechException($"dis error: {receiveMsg["msg"]?.ToString()}",
                             receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
                 }
             }

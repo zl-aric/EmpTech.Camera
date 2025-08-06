@@ -43,7 +43,7 @@
         /// 业务错误码（不可为null）
         /// </summary>
         public string ErrorCode { get; }
-        
+
         /// <summary>
         /// 重写ToString()包含错误码信息
         /// </summary>
