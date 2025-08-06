@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.App.Trace;
 using EmpTech.Camera.Service.IDCard;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -11,6 +12,8 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class AuthenticationViewModel : ViewModelBase
 {
     private readonly IdCardReader? _idCardReader;
+    public IAsyncRelayCommand? StartReadingCommand { get; set; }
+    public IAsyncRelayCommand? StopReadingCommand { get; set; }
 
     public AuthenticationViewModel()
     {
@@ -19,9 +22,11 @@ public partial class AuthenticationViewModel : ViewModelBase
     public AuthenticationViewModel(IdCardReader idCardReader)
     {
         this._idCardReader = idCardReader;
+        this.StartReadingCommand = new AsyncRelayCommand(StartReading).WithAsyncTracing();
+        this.StopReadingCommand = new AsyncRelayCommand(StopReading).WithAsyncTracing();
     }
 
-    [RelayCommand]
+
     private async Task StartReading()
     {
         try
@@ -39,7 +44,6 @@ public partial class AuthenticationViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
     private async Task StopReading()
     {
         if (this._idCardReader != null)

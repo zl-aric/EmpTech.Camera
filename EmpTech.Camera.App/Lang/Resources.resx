@@ -51,4 +51,7 @@
     <data name="Btn_Next_Text" xml:space="preserve">
         <value>下一步</value>
     </data>
+    <data name="Auth_ScanIdCard_Action" xml:space="preserve">
+        <value>请在此处刷身份证</value>
+    </data>
 </root>

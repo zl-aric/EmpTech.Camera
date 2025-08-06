@@ -78,6 +78,15 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 请在此处刷身份证.
+        /// </summary>
+        public static string Auth_ScanIdCard_Action {
+            get {
+                return ResourceManager.GetString("Auth_ScanIdCard_Action", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 请根据图示，将您的居民二代身份证放置在身份证读取处.
         /// </summary>
         public static string Auth_ScanIdCard_Tip {

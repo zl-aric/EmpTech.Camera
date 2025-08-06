@@ -6,6 +6,7 @@
              xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              xmlns:viewModels="clr-namespace:EmpTech.Camera.App.ViewModels"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="520"
              x:Class="EmpTech.Camera.App.Views.AuthenticationView"
              x:DataType="viewModels:AuthenticationViewModel">
@@ -81,6 +82,17 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style Selector="TextBlock.Scan-IDCard-Action">
+            <Setter Property="FontSize" Value="24"></Setter>
+            <Setter Property="Foreground">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="DarkRed" Offset="0.0" />
+                        <GradientStop Color="Red" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Styles>
     <UserControl.Resources>
         <converters:ScaleConverter x:Key="ScaleConverter" />
@@ -102,12 +114,13 @@
             </TextBlock>
             <Border BorderThickness="1" CornerRadius="10" BorderBrush="#0260FA" Width="600" Height="500"
                     Canvas.Right="66" Canvas.Bottom="235">
-                <Image></Image>
+                <gif:GifImage Source="avares://EmpTech.Camera.App/Assets/auth.gif"  Stretch="Uniform"/>
             </Border>
+            <TextBlock Classes="Scan-IDCard-Action" Text="{x:Static lang:Resources.Auth_ScanIdCard_Action}" Canvas.Left="800" Canvas.Bottom="403"></TextBlock>
             <Button Classes="Btn-Pre" Content="{x:Static lang:Resources.Btn_Pre_Text}" Canvas.Left="20"
                     Canvas.Bottom="60">
             </Button>
-            <Button Classes="Btn-Cancel" Content="{x:Static lang:Resources.Btn_Cancel_Text}" Canvas.Left="220"
+            <Button Classes="Btn-Cancel" Command="{Binding StopReadingCommand}" Content="{x:Static lang:Resources.Btn_Cancel_Text}" Canvas.Left="220"
                     Canvas.Bottom="60">
             </Button>
             <Button Classes="Btn-Next" IsEnabled="False" Content="{x:Static lang:Resources.Btn_Next_Text}"

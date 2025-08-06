@@ -1,11 +1,7 @@
 ﻿using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Lifetime;
-using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
-using EmpTech.Camera.Utils.Extension;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace EmpTech.Camera.Service.IDCard;
 
@@ -32,25 +28,28 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                 Cmd = OpenCmd,
                 Seq = BuildSeq(OpenCmd)
             };
-            await disWebSocketWrapper.SendMessageAsync(JsonConvert.SerializeObject(requestModel));
-            var message = await disWebSocketWrapper.GetNextMessageAsync()
-                .WithDisTimeOutAsync(EmpTechUnity.DisWebSocketOutTime);
+            await disWebSocketWrapper.SendMessageAsync(requestModel);
+            var responseModel = await disWebSocketWrapper.GetNextMessageAsync(requestModel.Seq);
 
-            var receiveMsg = JObject.Parse(message);
-            if (receiveMsg["seq"]?.ToString().Contains(DeviceName) ?? false)
+            if (responseModel != null)
             {
-                if (receiveMsg.ContainsKey("cmd") && receiveMsg["cmd"]?.ToString() == OpenCmd)
+                switch (responseModel.Code)
                 {
-                    if (receiveMsg["code"]?.ToString() == "0")
+                    case "0":
                         return true;
-                    else
-                        throw new EmpTechException($"dis error: {receiveMsg["msg"]?.ToString()}",
-                            receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+
+                    case "1030":
+                    case "1031":
+                        //1030 任务被强制取消，1031 外设库的trace消息，触发音频或者动作，咨询DIS团队，可以忽略
+                        logger.LogWarning("ignoring response.{code}", responseModel.Code);
+                        return true;
+
+                    default:
+                        throw new EmpTechException($"dis error: {responseModel.Message}", responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
                 }
             }
 
-            throw new EmpTechException("The content read by the IDCardReader does not meet the requirements. ",
-                ErrorCodeUnity.DisWebSocketResponseFormatError);
+            throw new EmpTechException($"The content read by the IDCardReader does not meet the requirements", ErrorCodeUnity.DisWebSocketResponseFormatError);
         }
         catch (DisWebSocketTimeOutException)
         {
@@ -74,22 +73,28 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                 Seq = BuildSeq(ReadCmd)
             };
 
-            await disWebSocketWrapper.SendMessageAsync(JsonConvert.SerializeObject(requestModel));
-            var message = await disWebSocketWrapper.GetNextMessageAsync()
-                .WithDisTimeOutAsync(EmpTechUnity.DisWebSocketOutTime);
-            var receiveMsg = JObject.Parse(message);
-            if (receiveMsg["seq"]?.ToString().Contains(DeviceName) ?? false)
+            await disWebSocketWrapper.SendMessageAsync(requestModel);
+            var responseModel = await disWebSocketWrapper.GetNextMessageAsync(requestModel.Seq);
+
+            if (responseModel != null)
             {
-                if (receiveMsg.ContainsKey("cmd") && receiveMsg["cmd"]?.ToString() == ReadCmd)
+                switch (responseModel.Code)
                 {
-                    if (receiveMsg["code"]?.ToString() == "0")
-                        return receiveMsg["data"]?.ToString() ?? string.Empty;
-                    else
-                        throw new EmpTechException($"dis error: {receiveMsg["msg"]?.ToString()}", receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+                    case "0":
+                        return responseModel.Data;
+
+                    case "1030":
+                    case "1031":
+                        //1030 任务被强制取消，1031 外设库的trace消息，触发音频或者动作，咨询DIS团队，可以忽略
+                        logger.LogWarning("ignoring response.{code}", responseModel.Code);
+                        return default;
+
+                    default:
+                        throw new EmpTechException($"dis error: {responseModel.Message}", responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
                 }
             }
 
-            throw new EmpTechException($"The content read by the IDCardReader does not meet the requirements:{message} ", ErrorCodeUnity.DisWebSocketResponseFormatError);
+            throw new EmpTechException($"The content read by the IDCardReader does not meet the requirements", ErrorCodeUnity.DisWebSocketResponseFormatError);
         }
         catch (DisWebSocketTimeOutException)
         {
@@ -112,25 +117,28 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                 Cmd = CloseCmd,
                 Seq = BuildSeq(CloseCmd)
             };
-            await disWebSocketWrapper.SendMessageAsync(JsonConvert.SerializeObject(requestModel));
-            var message = await disWebSocketWrapper.GetNextMessageAsync()
-                .WithDisTimeOutAsync(EmpTechUnity.DisWebSocketOutTime);
+            await disWebSocketWrapper.SendMessageAsync(requestModel);
+            var responseModel = await disWebSocketWrapper.GetNextMessageAsync(requestModel.Seq);
 
-            var receiveMsg = JObject.Parse(message);
-            if (receiveMsg["seq"]?.ToString().Contains(DeviceName) ?? false)
+            if (responseModel != null)
             {
-                if (receiveMsg.ContainsKey("cmd") && receiveMsg["cmd"]?.ToString() == CloseCmd)
+                switch (responseModel.Code)
                 {
-                    if (receiveMsg["code"]?.ToString() == "0")
+                    case "0":
                         return true;
-                    else
-                        throw new EmpTechException($"dis error: {receiveMsg["msg"]?.ToString()}",
-                            receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+
+                    case "1030":
+                    case "1031":
+                        //1030 任务被强制取消，1031 外设库的trace消息，触发音频或者动作，咨询DIS团队，可以忽略
+                        logger.LogWarning("ignoring response.{code}", responseModel.Code);
+                        return true;
+
+                    default:
+                        throw new EmpTechException($"dis error: {responseModel.Message}", responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
                 }
             }
 
-            throw new EmpTechException("The content read by the IDCardReader does not meet the requirements. ",
-                ErrorCodeUnity.DisWebSocketResponseFormatError);
+            throw new EmpTechException($"The content read by the IDCardReader does not meet the requirements", ErrorCodeUnity.DisWebSocketResponseFormatError);
         }
         catch (DisWebSocketTimeOutException)
         {
@@ -154,25 +162,28 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                 Seq = BuildSeq(StopCmd),
                 Async = "1"
             };
-            await disWebSocketWrapper.SendMessageAsync(JsonConvert.SerializeObject(requestModel));
-            var message = await disWebSocketWrapper.GetNextMessageAsync()
-                .WithDisTimeOutAsync(EmpTechUnity.DisWebSocketOutTime);
-            ;
-            var receiveMsg = JObject.Parse(message);
-            if (receiveMsg["seq"]?.ToString().Contains(DeviceName) ?? false)
+            await disWebSocketWrapper.SendMessageAsync(requestModel);
+            var responseModel = await disWebSocketWrapper.GetNextMessageAsync(requestModel.Seq);
+
+            if (responseModel != null)
             {
-                if (receiveMsg.ContainsKey("cmd") && receiveMsg["cmd"]?.ToString() == StopCmd)
+                switch (responseModel.Code)
                 {
-                    if (receiveMsg["code"]?.ToString() == "0")
+                    case "0":
                         return true;
-                    else
-                        throw new EmpTechException($"dis error: {receiveMsg["msg"]?.ToString()}",
-                            receiveMsg["code"]?.ToString() ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+
+                    case "1030":
+                    case "1031":
+                        //1030 任务被强制取消，1031 外设库的trace消息，触发音频或者动作，咨询DIS团队，可以忽略
+                        logger.LogWarning("ignoring response.{code}", responseModel.Code);
+                        return true;
+
+                    default:
+                        throw new EmpTechException($"dis error: {responseModel.Message}", responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
                 }
             }
 
-            throw new EmpTechException("The content read by the IDCardReader does not meet the requirements. ",
-                ErrorCodeUnity.DisWebSocketResponseFormatError);
+            throw new EmpTechException($"The content read by the IDCardReader does not meet the requirements", ErrorCodeUnity.DisWebSocketResponseFormatError);
         }
         catch (DisWebSocketTimeOutException)
         {

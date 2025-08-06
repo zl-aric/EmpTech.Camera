@@ -78,6 +78,15 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Please place your IDCard here.
+        /// </summary>
+        public static string Auth_ScanIdCard_Action {
+            get {
+                return ResourceManager.GetString("Auth_ScanIdCard_Action", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Please place your second-generation resident ID card as shown in the picture at the ID card reading area..
         /// </summary>
         public static string Auth_ScanIdCard_Tip {

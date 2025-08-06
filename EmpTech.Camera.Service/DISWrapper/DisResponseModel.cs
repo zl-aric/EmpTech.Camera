@@ -1,0 +1,55 @@
+﻿using EmpTech.Camera.Utils;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EmpTech.Camera.Service.DISWrapper
+{
+    public class DisResponseModel
+    {
+        /// <summary>
+        ///  消息唯一标识符，必填。
+        /// </summary>
+        [JsonProperty("seq")]
+        public string Seq { get; set; }
+
+        /// <summary>
+        /// 需要执行的指令类别，必填
+        /// </summary>
+        [JsonProperty("cmd")]
+        public string Cmd { get; set; }
+
+        [JsonProperty("code")]
+        public string Code { get; set; }
+
+        [JsonProperty("msg")]
+        public string Message { get; set; }
+
+        /// <summary>
+        /// 下发指令的日期时间，YYYYMMDDhhmmss，bcd 字符串格式；
+        /// </summary>
+        [JsonProperty("datetime")]
+        public string Datetime { get; set; }
+
+        /// <summary>
+        /// 必填，多个同款设备的工位号；"00"~"99" 个，默认从"00"开始
+        /// </summary>
+        [JsonProperty("posidx")]
+        public string Posidx { get; set; }
+
+        /// <summary>
+        /// 请求指令的超时时间，必填，单位毫秒；
+        /// </summary>
+        [JsonProperty("Timeout")]
+        public string Timeout { get; set; }
+
+        /// <summary>
+        /// Json对象
+        /// </summary>
+        [JsonProperty("data")]
+        public string? Data { get; set; }
+    }
+}

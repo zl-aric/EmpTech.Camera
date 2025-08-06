@@ -51,4 +51,7 @@
     <data name="Btn_Cancel_Text" xml:space="preserve">
         <value>Cancel</value>
     </data>
+    <data name="Auth_ScanIdCard_Action" xml:space="preserve">
+        <value>Please place your IDCard here</value>
+    </data>
 </root>

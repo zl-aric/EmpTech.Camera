@@ -11,7 +11,7 @@ public class DisRequestModel : DisRequestModel<string>
 {
 }
 
-public class DisRequestModel<TParam> where TParam : class
+public class DisRequestModel<TParam>
 {
     /// <summary>
     ///  消息唯一标识符，必填。
