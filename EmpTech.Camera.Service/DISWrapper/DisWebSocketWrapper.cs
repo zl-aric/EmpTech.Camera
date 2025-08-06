@@ -92,10 +92,14 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 var responseModel = JsonConvert.DeserializeObject<DisResponseModel>(message);
                 if (responseModel != null && !string.IsNullOrEmpty(responseModel.Seq))
                 {
-                    if (_receivedMessages.TryGetValue(responseModel.Seq, out var messageQueue))
-                    {
-                        messageQueue.Add(responseModel);
-                    }
+                    // 双重保障：如果队列不存在则创建
+                    var messageQueue = _receivedMessages.GetOrAdd(
+                        responseModel.Seq,
+                        _ => new BlockingCollection<DisResponseModel>());
+
+                    messageQueue.Add(responseModel);
+                    messageQueue.CompleteAdding();
+
                 }
             }
             catch (OperationCanceledException)
@@ -129,25 +133,30 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         {
             return await Task.Run(() =>
             {
-                //新增1000ms,防止DIS意外
                 using var timeoutCts = new CancellationTokenSource(EmpTechUnity.DisWebSocketOutTime + 1000);
                 using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token, timeoutCts.Token);
 
-                if (_receivedMessages.TryRemove(seq, out var messageQueue))
+                // 先获取队列
+                if (!_receivedMessages.TryGetValue(seq, out var messageQueue))
                 {
-                    using (messageQueue)
-                    {
-                        try
-                        {
-                            return messageQueue.Take(linkedCts.Token);
-                        }
-                        catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
-                        {
-                            throw new DisWebSocketTimeOutException();
-                        }
-                    }
+                    throw new KeyNotFoundException($"No message queue found for Seq: {seq}");
                 }
-                throw new KeyNotFoundException($"No message queue found for Seq: {seq}");
+
+                try
+                {
+                    // 等待消息到达
+                    var result = messageQueue.Take(linkedCts.Token);
+
+                    // 成功获取消息后移除队列
+                    _receivedMessages.TryRemove(seq, out _);
+                    return result;
+                }
+                catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
+                {
+                    // 超时后移除队列
+                    _receivedMessages.TryRemove(seq, out _);
+                    throw new DisWebSocketTimeOutException();
+                }
             }, _cts.Token);
         }
         catch (Exception ex)
@@ -169,6 +178,9 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         await _sendLock.WaitAsync(_cts.Token);
         try
         {
+            // 如果队列已存在则复用，否则创建新队列
+            _receivedMessages.GetOrAdd(requestModel.Seq, _ => new BlockingCollection<DisResponseModel>());
+
             var message = JsonConvert.SerializeObject(requestModel);
             var bytes = Encoding.UTF8.GetBytes(message);
             await _clientWebSocket.SendAsync(
@@ -177,9 +189,6 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 true,
                 _cts.Token
             );
-
-            // 如果队列已存在则复用，否则创建新队列
-            _receivedMessages.GetOrAdd(requestModel.Seq, _ => new BlockingCollection<DisResponseModel>());
 
             _logger.LogInformation("Sent message with Seq: {Seq}", requestModel.Seq);
         }

@@ -59,5 +59,5 @@ public class DisRequestModel<TParam>
     /// Json对象
     /// </summary>
     [JsonProperty("param")]
-    public TParam? Param { get; set; } = null;
+    public TParam? Param { get; set; } = default;
 }
