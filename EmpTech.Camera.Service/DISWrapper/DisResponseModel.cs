@@ -1,5 +1,6 @@
 ﻿using EmpTech.Camera.Utils;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -50,6 +51,6 @@ namespace EmpTech.Camera.Service.DISWrapper
         /// Json对象
         /// </summary>
         [JsonProperty("data")]
-        public string? Data { get; set; }
+        public JObject? Data { get; set; }
     }
 }

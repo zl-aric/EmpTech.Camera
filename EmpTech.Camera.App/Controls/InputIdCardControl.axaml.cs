@@ -1,13 +1,111 @@
-﻿using Avalonia;
+﻿using System;
+using System.Buffers;
+using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Controls;
 
-public partial class InputIdCardContorl : UserControl
+public partial class InputIdCardControl : UserControl, IDisposable
 {
-    public InputIdCardContorl()
+    private const int MaxLength = 18;
+    private readonly char[] _buffer = ArrayPool<char>.Shared.Rent(MaxLength);
+    private int _position;
+    private bool _disposed;
+
+    public InputIdCardControl()
     {
         InitializeComponent();
+        Array.Clear(_buffer, 0, MaxLength);
     }
+
+    // 添加依赖属性代替普通属性
+    public static readonly StyledProperty<string> IdCardNoProperty =
+        AvaloniaProperty.Register<InputIdCardControl, string>(nameof(IdCardNo));
+
+    public static readonly StyledProperty<string> IdCardNoShowTextProperty =
+        AvaloniaProperty.Register<InputIdCardControl, string>(nameof(IdCardNoShowText));
+
+    public static readonly StyledProperty<bool?> IsIdCardValidProperty =
+        AvaloniaProperty.Register<InputIdCardControl, bool?>(nameof(IsIdCardValid));
+
+    public static readonly StyledProperty<string> ErorrTextProperty =
+        AvaloniaProperty.Register<InputIdCardControl, string>(nameof(ErrorText),"");
+
+    public string ErrorText
+    {
+        get => GetValue(ErorrTextProperty);
+        private set => SetValue(ErorrTextProperty, value);
+    }
+
+    public bool? IsIdCardValid
+    {
+        get => GetValue(IsIdCardValidProperty);
+        private set => SetValue(IsIdCardValidProperty, value);
+    }
+
+    public string IdCardNoShowText
+    {
+        get => GetValue(IdCardNoShowTextProperty);
+        private set => SetValue(IdCardNoShowTextProperty, value);
+    }
+
+    public string IdCardNo
+    {
+        get => GetValue(IdCardNoProperty);
+        private set => SetValue(IdCardNoProperty, value);
+    }
+
+    [RelayCommand]
+    private void Input(string c)
+    {
+        if (_position >= MaxLength) return;
+
+        _buffer[_position++] = c.AsSpan()[0];
+        IdCardNo = new string(_buffer.AsSpan(0, _position));
+        IdCardNoShowText = EmpTechUnity.EncodeIdCardNo(IdCardNo);
+
+        if (_position == MaxLength)
+        {
+            // 调用身份证校验方法
+            var valid = EmpTechUnity.ValidateIdCard(IdCardNo); // 你自己实现这个方法
+            IsIdCardValid = valid;
+            ErrorText = !valid ? Lang.Resources.Auth_IdCard_Error : string.Empty;
+        }
+        else
+        {
+            IsIdCardValid = null; // 输入未完成
+            ErrorText = string.Empty;
+        }
+    }
+
+    [RelayCommand]
+    private void Clear()
+    {
+        if (_position <= 0) return;
+        _buffer[--_position] = '\0';
+        IdCardNo = _position > 0
+            ? new string(_buffer.AsSpan(0, _position))
+            : string.Empty;
+        IdCardNoShowText = EmpTechUnity.EncodeIdCardNo(IdCardNo);
+        IsIdCardValid = null;
+        ErrorText = string.Empty;
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
+        {
+            ArrayPool<char>.Shared.Return(_buffer);
+            _disposed = true;
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
+    ~InputIdCardControl() => Dispose();
 }

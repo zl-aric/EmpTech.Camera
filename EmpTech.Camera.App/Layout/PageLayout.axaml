@@ -1,16 +1,134 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="using:EmpTech.Camera.App.Layout">
+        xmlns:controls="using:EmpTech.Camera.App.Layout"
+        xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang">
     <Design.PreviewWith>
-        <controls:PageLayout />
+        <controls:PageLayout Width="640" Height="512" ShowNextStep="False">
+        </controls:PageLayout>
     </Design.PreviewWith>
-
     <Style Selector="controls|PageLayout">
-        <!-- Set Defaults -->
+        <!-- 设置默认模板 -->
         <Setter Property="Template">
             <ControlTemplate>
-                <TextBlock Text="Templated Control" />
+                <Viewbox Stretch="Fill">
+                    <Border Background="{TemplateBinding Background}">
+                        <StackPanel Width="1280" Height="1024">
+                            <!-- Header -->
+                            <ContentPresenter Name="PART_Header"
+                                              Content="{TemplateBinding HeaderContent}"
+                                              Width="1280" Height="120"
+                                              IsVisible="{TemplateBinding ShowHeader}" />
+
+                            <!-- Title部分，绑定可见性 -->
+                            <ContentPresenter Name="PART_Title"
+                                              Content="{TemplateBinding TitleContent}"
+                                              Width="1280" Height="80"
+                                              IsVisible="{TemplateBinding ShowTitle}" />
+                            <!-- Main部分 -->
+                            <Canvas Width="1280" Height="684">
+                                <TextBlock Width="310" Height="200"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Center"
+                                           Canvas.Left="142"
+                                           Canvas.Top="40"
+                                           Margin="20,30"
+                                           Foreground="#0066FF"
+                                           LineHeight="38"
+                                           FontSize="26"
+                                           TextWrapping="WrapWithOverflow"
+                                           Text="{TemplateBinding MainText}">
+                                </TextBlock>
+                                <ContentPresenter Name="PART_MainContent"
+                                                  Content="{TemplateBinding MainContent}"
+                                                  Width="768" Height="684"
+                                                  Canvas.Right="0"
+                                                  Canvas.Top="0"
+                                                  IsVisible="{TemplateBinding ShowMain}" />
+                            </Canvas>
+
+
+                            <!-- Action部分 -->
+                            <ContentPresenter Name="PART_Action"
+                                              Content="{TemplateBinding ActionContent}"
+                                              Width="1280" Height="100"
+                                              IsVisible="{TemplateBinding ShowAction}" />
+
+                            <!-- Footer部分 -->
+                            <ContentPresenter Name="PART_Footer"
+                                              Content="{TemplateBinding FooterContent}"
+                                              Width="1280" Height="40"
+                                              IsVisible="{TemplateBinding ShowFooter}" />
+
+                        </StackPanel>
+                    </Border>
+                </Viewbox>
             </ControlTemplate>
+        </Setter>
+
+        <!-- 背景图 -->
+        <Setter Property="Background">
+            <ImageBrush Source="avares://EmpTech.Camera.App/Assets/anuthentication.png" Stretch="Fill" />
+        </Setter>
+
+        <!-- Header内容 -->
+        <Setter Property="Logo" Value="avares://EmpTech.Camera.App/Assets/logo.png" />
+
+        <Setter Property="HeaderContent">
+            <Template>
+                <StackPanel Orientation="Horizontal" Spacing="20">
+                    <Image Source="{Binding Logo, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                           Width="88" Height="92" Margin="20,0,0,0" />
+                    <TextBlock Classes="Emp_Title"
+                               Text="{Binding Title, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                               LineHeight="120" />
+                </StackPanel>
+            </Template>
+        </Setter>
+
+        <!-- TitleContent内容 -->
+        <Setter Property="TitleContent">
+            <Template>
+                <TextBlock Classes="Emp_SubTitle"
+                           Text="{Binding SubTitle, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}" />
+            </Template>
+        </Setter>
+
+        <!-- ActionContent内容 -->
+        <Setter Property="ActionContent">
+            <Template>
+                <Canvas>
+                    <Button Classes="Btn-Pre"
+                            Content="{x:Static lang:Resources.Btn_Pre_Text}"
+                            Canvas.Left="20"
+                            Canvas.Bottom="20"
+                            Command="{Binding PreStepCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                            IsVisible="{Binding ShowPreStep, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
+                    </Button>
+                    <Button Classes="Btn-Cancel"
+                            Content="{x:Static lang:Resources.Btn_Cancel_Text}"
+                            Canvas.Left="220"
+                            Canvas.Bottom="20"
+                            Command="{Binding CancelCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                            IsVisible="{Binding ShowCancel, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
+                    </Button>
+                    <Button Classes="Btn-Next"
+                            Content="{x:Static lang:Resources.Btn_Next_Text}"
+                            Canvas.Right="20"
+                            Canvas.Bottom="20"
+                            Command="{Binding NextStepCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                            IsVisible="{Binding ShowNextStep, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
+                    </Button>
+                </Canvas>
+            </Template>
+        </Setter>
+
+        <!-- FooterContent内容 -->
+        <Setter Property="FooterContent">
+            <Template>
+                <TextBlock Classes="Footer-Text"
+                           Text="{Binding FooterText, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
+                </TextBlock>
+            </Template>
         </Setter>
     </Style>
 </Styles>

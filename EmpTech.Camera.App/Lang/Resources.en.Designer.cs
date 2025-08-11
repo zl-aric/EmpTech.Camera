@@ -69,29 +69,74 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Scan the IDCard.
+        ///   Looks up a localized string similar to Incorrect ID number.
         /// </summary>
-        public static string Auth_ReadIdCard_Text {
+        public static string Auth_IdCard_Error {
             get {
-                return ResourceManager.GetString("Auth_ReadIdCard_Text", resourceCulture);
+                return ResourceManager.GetString("Auth_IdCard_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please manually enter your ID number on the right side.
+        /// </summary>
+        public static string Auth_Input_MainText {
+            get {
+                return ResourceManager.GetString("Auth_Input_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter your ID number.
+        /// </summary>
+        public static string Auth_Input_SubTitle {
+            get {
+                return ResourceManager.GetString("Auth_Input_SubTitle", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Please place your IDCard here.
         /// </summary>
-        public static string Auth_ScanIdCard_Action {
+        public static string Auth_Scan_GifTip {
             get {
-                return ResourceManager.GetString("Auth_ScanIdCard_Action", resourceCulture);
+                return ResourceManager.GetString("Auth_Scan_GifTip", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Please place your second-generation resident ID card as shown in the picture at the ID card reading area..
         /// </summary>
-        public static string Auth_ScanIdCard_Tip {
+        public static string Auth_Scan_MainText {
             get {
-                return ResourceManager.GetString("Auth_ScanIdCard_Tip", resourceCulture);
+                return ResourceManager.GetString("Auth_Scan_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan the IDCard.
+        /// </summary>
+        public static string Auth_Scan_SubTitle {
+            get {
+                return ResourceManager.GetString("Auth_Scan_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please select the appropriate ID card recognition method on the right as needed..
+        /// </summary>
+        public static string Auth_SelectType_MainText {
+            get {
+                return ResourceManager.GetString("Auth_SelectType_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select ID card recognition method.
+        /// </summary>
+        public static string Auth_SelectType_SubTitle {
+            get {
+                return ResourceManager.GetString("Auth_SelectType_SubTitle", resourceCulture);
             }
         }
         

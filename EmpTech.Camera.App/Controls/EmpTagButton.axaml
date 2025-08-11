@@ -2,15 +2,40 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:EmpTech.Camera.App.Controls">
     <Design.PreviewWith>
-        <controls:EmpTagButton />
+        <controls:EmpTagButton Width="370" Height="230">
+        </controls:EmpTagButton>
     </Design.PreviewWith>
 
     <Style Selector="controls|EmpTagButton">
         <!-- Set Defaults -->
         <Setter Property="Template">
             <ControlTemplate>
-                <TextBlock Text="Templated Control" />
+                <Border BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Background="{TemplateBinding Background}">
+                    <TextBlock Text="{TemplateBinding Text}"
+                               Foreground="{TemplateBinding Foreground}"
+                               FontWeight="{TemplateBinding FontWeight}"
+                               FontSize="{TemplateBinding FontSize}"
+                               FontFamily="{TemplateBinding FontFamily}"
+                               VerticalAlignment="Bottom"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,20"
+                               IsVisible="{TemplateBinding ShowText}"></TextBlock>
+                </Border>
             </ControlTemplate>
         </Setter>
+        <Setter Property="Background">
+            <Setter.Value>
+                <ImageBrush Source="avares://EmpTech.Camera.App/Assets/AuthType_Input.png"></ImageBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="FontSize" Value="32"></Setter>
+        <Setter Property="FontWeight" Value="500"></Setter>
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
     </Style>
 </Styles>

@@ -2,7 +2,111 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
-             x:Class="EmpTech.Camera.App.Controls.InputIdCardContorl">
-    Welcome to Avalonia!
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
+             mc:Ignorable="d" d:DesignWidth="580" d:DesignHeight="520"
+             x:Class="EmpTech.Camera.App.Controls.InputIdCardControl"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+             x:Name="Root">
+    <UserControl.Resources>
+        <converters:IdCardBorderBrushConverter x:Key="IdCardBorderBrushConverter" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Width" Value="180"></Setter>
+            <Setter Property="Height" Value="85"></Setter>
+            <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
+            <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
+            <Setter Property="FontSize" Value="46"></Setter>
+            <Setter Property="FontWeight" Value="500"></Setter>
+            <Setter Property="BorderThickness" Value="1"></Setter>
+            <Setter Property="BorderBrush" Value="#98C4FF"></Setter>
+            <Setter Property="Background" Value="#E6F0FF"></Setter>
+            <Setter Property="Foreground" Value="#0066FF"></Setter>
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,Auto,Auto">
+        <Border Grid.Row="0" Height="80"
+                BorderThickness="1"
+                CornerRadius="6"
+                VerticalAlignment="Center"
+                Margin="0,5,0,10"
+                BorderBrush="{Binding #Root.IsIdCardValid, Converter={StaticResource IdCardBorderBrushConverter}}">
+            <Grid ColumnDefinitions="163*,417*">
+                <TextBlock Grid.Column="0" Text="身份证号"
+                           LineHeight="80" FontSize="30"
+                           TextAlignment="Center"
+                           Foreground="#FFFFFF"
+                           Background="#007EFF">
+                </TextBlock>
+                <TextBlock Grid.Column="1"
+                           LineHeight="80" FontSize="32"
+                           Foreground="#333333"
+                           Text="{Binding #Root.IdCardNoShowText}"
+                           Margin="10,0">
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="1" 
+                   FontSize="32"
+                   Text="{Binding #Root.ErrorText}"
+                   LineHeight="40"
+                   Foreground="Red"
+                   Margin="163,0,0,10" />
+        
+        <Grid Grid.Row="2" RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto"
+              HorizontalAlignment="Center" VerticalAlignment="Center"
+              RowSpacing="15" ColumnSpacing="20">
+            <Button Command="{Binding #Root.InputCommand}"
+                    CommandParameter="1"
+                    Grid.Row="0" Grid.Column="0" Content="1">
+            </Button>
+            <Button Command="{Binding #Root.InputCommand}"
+                    CommandParameter="2"
+                    Grid.Row="0" Grid.Column="1" Content="2">
+            </Button>
+            <Button Command="{Binding #Root.InputCommand}"
+                    CommandParameter="3"
+                    Grid.Row="0" Grid.Column="2" Content="3">
+            </Button>
+            <Button Command="{Binding #Root.InputCommand}"
+                    CommandParameter="4"
+                    Grid.Row="1" Grid.Column="0" Content="4">
+            </Button>
+            <Button Command="{Binding #Root.InputCommand}"
+                    CommandParameter="5"
+                    Grid.Row="1" Grid.Column="1" Content="5">
+            </Button>
+            <Button Command="{Binding #Root.InputCommand}"
+                    CommandParameter="6"
+                    Grid.Row="1" Grid.Column="2" Content="6">
+            </Button>
+            <Button Command="{Binding #Root.InputCommand}"
+                    CommandParameter="7"
+                    Grid.Row="2" Grid.Column="0" Content="7">
+            </Button>
+            <Button Command="{Binding #Root.InputCommand}"
+                    CommandParameter="8"
+                    Grid.Row="2" Grid.Column="1" Content="8">
+            </Button>
+            <Button Command="{Binding #Root.InputCommand}"
+                    CommandParameter="9"
+                    Grid.Row="2" Grid.Column="2" Content="9">
+            </Button>
+            <Button Command="{Binding #Root.InputCommand}"
+                    CommandParameter="X"
+                    Grid.Row="3" Grid.Column="0" Content="X">
+            </Button>
+            <Button Command="{Binding #Root.InputCommand}"
+                    CommandParameter="0"
+                    Grid.Row="3" Grid.Column="1" Content="0">
+            </Button>
+            <Button Command="{Binding #Root.ClearCommand}"
+                    Grid.Row="3" Grid.Column="2">
+                <Button.Content>
+                    <Image Width="58" Height="32" Source="avares://EmpTech.Camera.App/Assets/ClearIcon.png"></Image>
+                </Button.Content>
+            </Button>
+        </Grid>
+    </Grid>
 </UserControl>

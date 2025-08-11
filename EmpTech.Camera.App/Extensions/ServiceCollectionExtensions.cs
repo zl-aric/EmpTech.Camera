@@ -58,7 +58,7 @@ namespace EmpTech.Camera.App.Extensions
 
             // 注册服务层服务
             collection.AddServiceModule();
-
+            
             // 批量注册ViewModel
             collection.Scan(scan => scan
                     .FromAssembliesOf(typeof(ViewModelBase))

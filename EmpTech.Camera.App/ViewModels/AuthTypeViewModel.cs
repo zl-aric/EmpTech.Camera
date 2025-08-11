@@ -1,6 +1,14 @@
-﻿namespace EmpTech.Camera.App.ViewModels;
+﻿using EmpTech.Camera.App.Navigation;
 
-public class AuthTypeViewModel
+namespace EmpTech.Camera.App.ViewModels;
+
+public partial class AuthTypeViewModel : ViewModelBase
 {
-    
+    public AuthTypeViewModel()
+    {
+    }
+
+    public AuthTypeViewModel(INavigationService navigationService) : base(navigationService)
+    {
+    }
 }

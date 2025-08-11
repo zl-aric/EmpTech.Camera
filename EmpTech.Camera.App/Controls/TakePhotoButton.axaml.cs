@@ -11,10 +11,10 @@ public class TakePhotoButton : TemplatedControl
     public static readonly StyledProperty<string> TextProperty =
         AvaloniaProperty.Register<TakePhotoButton, string>(nameof(Text), "拍照");
 
-    private static readonly StyledProperty<ICommand?> CommandProperty =
+    public static readonly StyledProperty<ICommand?> CommandProperty =
         AvaloniaProperty.Register<TakePhotoButton, ICommand?>(nameof(Command));
 
-    private static readonly StyledProperty<object?> CommandParameterProperty =
+    public static readonly StyledProperty<object?> CommandParameterProperty =
         AvaloniaProperty.Register<TakePhotoButton, object?>(nameof(CommandParameter));
 
     public static readonly StyledProperty<bool> ShowTextProperty =

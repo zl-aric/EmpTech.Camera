@@ -13,17 +13,18 @@ using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
 
-public partial class AuthByScanViewModel : ViewModelBase
+public partial class AuthByScanIdCardViewModel : ViewModelBase
 {
     private readonly IdCardReader? _idCardReader;
-    private readonly ILogger<AuthByScanViewModel>? _logger;
+    private readonly ILogger<AuthByScanIdCardViewModel>? _logger;
     
-    public AuthByScanViewModel() : base()
+    public AuthByScanIdCardViewModel()
     {
+        this.CanNextStep = false;
     }
 
-    public AuthByScanViewModel(IdCardReader idCardReader, INavigationService navigationService,
-        ILogger<AuthByScanViewModel> logger) : base(navigationService)
+    public AuthByScanIdCardViewModel(IdCardReader idCardReader, INavigationService navigationService,
+        ILogger<AuthByScanIdCardViewModel> logger) : base(navigationService)
     {
         this._idCardReader = idCardReader;
         this._logger = logger;

@@ -22,8 +22,20 @@ public partial class NavigationService : ObservableObject, INavigationService
         _serviceProvider = serviceProvider;
     }
 
-    public void NavigateTo<T>() where T : ViewModelBase => NavigateTo<T>(null);
+    public void NavigateTo(Type viewModelType)
+    {
+        if (!typeof(ViewModelBase).IsAssignableFrom(viewModelType))
+            throw new ArgumentException("无效的ViewModel类型");
 
+        var method = GetType()
+            .GetMethod(nameof(NavigateTo),types:[])!
+            .MakeGenericMethod(viewModelType);
+        
+        method.Invoke(this, null);
+    }
+
+    public void NavigateTo<T>() where T : ViewModelBase => NavigateTo<T>(null);
+   
     public void NavigateTo<T>(Action<T>? initAction) where T : ViewModelBase
     {
         var viewModel = _serviceProvider.GetRequiredService<T>();

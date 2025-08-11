@@ -36,10 +36,10 @@
     <data name="FooterTip" xml:space="preserve">
         <value>Shenzhen EMP Technology Co., Ltd.</value>
     </data>
-    <data name="Auth_ReadIdCard_Text" xml:space="preserve">
+    <data name="Auth_Scan_SubTitle" xml:space="preserve">
         <value>Scan the IDCard</value>
     </data>
-    <data name="Auth_ScanIdCard_Tip" xml:space="preserve">
+    <data name="Auth_Scan_MainText" xml:space="preserve">
         <value>Please place your second-generation resident ID card as shown in the picture at the ID card reading area.</value>
     </data>
     <data name="Btn_Pre_Text" xml:space="preserve">
@@ -51,7 +51,22 @@
     <data name="Btn_Cancel_Text" xml:space="preserve">
         <value>Cancel</value>
     </data>
-    <data name="Auth_ScanIdCard_Action" xml:space="preserve">
+    <data name="Auth_Scan_GifTip" xml:space="preserve">
         <value>Please place your IDCard here</value>
+    </data>
+    <data name="Auth_SelectType_SubTitle" xml:space="preserve">
+        <value>Select ID card recognition method</value>
+    </data>
+    <data name="Auth_SelectType_MainText" xml:space="preserve">
+        <value>Please select the appropriate ID card recognition method on the right as needed.</value>
+    </data>
+    <data name="Auth_Input_SubTitle" xml:space="preserve">
+        <value>Enter your ID number</value>
+    </data>
+    <data name="Auth_Input_MainText" xml:space="preserve">
+        <value>Please manually enter your ID number on the right side</value>
+    </data>
+    <data name="Auth_IdCard_Error" xml:space="preserve">
+        <value>Incorrect ID number</value>
     </data>
 </root>

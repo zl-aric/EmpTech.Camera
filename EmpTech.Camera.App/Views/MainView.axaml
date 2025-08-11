@@ -35,7 +35,10 @@
             <Image Grid.Row="1" Source="../Assets/logo.png" ></Image>
             <TextBlock Classes="welcome-text" Grid.Row="2" Text="{x:Static lang:Resources.WelcomeTip}"></TextBlock>
             <TextBlock Classes="AppName-Text" Grid.Row="4" Text="{x:Static lang:Resources.AppName}"></TextBlock>
-            <controls:TakePhotoButton Grid.Row="6" Height="250" ShowText="True" Text="{x:Static lang:Resources.BtnStartTip}"></controls:TakePhotoButton>
+            <controls:TakePhotoButton Grid.Row="6" Height="250" ShowText="True"  
+                                      Command="{Binding NextStepCommand}"
+                                      CommandParameter="{x:Type vm:AuthTypeViewModel}"
+                                      Text="{x:Static lang:Resources.BtnStartTip}"></controls:TakePhotoButton>
             <TextBlock Grid.Row="8" Text="{x:Static lang:Resources.FooterTip}"></TextBlock>
         </Grid>
     </Viewbox>

@@ -36,10 +36,10 @@
     <data name="FooterTip" xml:space="preserve">
         <value>深圳市雄帝科技股份有限公司</value>
     </data>
-    <data name="Auth_ReadIdCard_Text" xml:space="preserve">
+    <data name="Auth_Scan_SubTitle" xml:space="preserve">
         <value>刷身份证</value>
     </data>
-    <data name="Auth_ScanIdCard_Tip" xml:space="preserve">
+    <data name="Auth_Scan_MainText" xml:space="preserve">
         <value>请根据图示，将您的居民二代身份证放置在身份证读取处</value>
     </data>
     <data name="Btn_Pre_Text" xml:space="preserve">
@@ -51,7 +51,22 @@
     <data name="Btn_Next_Text" xml:space="preserve">
         <value>下一步</value>
     </data>
-    <data name="Auth_ScanIdCard_Action" xml:space="preserve">
+    <data name="Auth_Scan_GifTip" xml:space="preserve">
         <value>请在此处刷身份证</value>
+    </data>
+    <data name="Auth_SelectType_SubTitle" xml:space="preserve">
+        <value>选择身份证识别方式</value>
+    </data>
+    <data name="Auth_SelectType_MainText" xml:space="preserve">
+        <value>请根据需要，在右侧选择合适的身份证识别方式</value>
+    </data>
+    <data name="Auth_Input_SubTitle" xml:space="preserve">
+        <value>输入身份证号</value>
+    </data>
+    <data name="Auth_Input_MainText" xml:space="preserve">
+        <value>请在右侧手动输入您的身份证号码</value>
+    </data>
+    <data name="Auth_IdCard_Error" xml:space="preserve">
+        <value>身份证号错误</value>
     </data>
 </root>

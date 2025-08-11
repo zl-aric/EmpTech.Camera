@@ -7,9 +7,12 @@ namespace EmpTech.Camera.App.Navigation;
 public interface INavigationService
 {
     ViewModelBase? CurrentViewModel { get; }
+
+    void NavigateTo(Type viewModelType);
+
     void NavigateTo<T>() where T : ViewModelBase;
+
     void NavigateTo<T>(Action<T>? initAction) where T : ViewModelBase;
     bool CanGoBack();
     void GoBack();
 }
-

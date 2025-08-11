@@ -2,7 +2,24 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="EmpTech.Camera.App.Views.AuthByInputIdCardView">
-    Welcome to Avalonia!
+             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+             xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
+             xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
+             x:Class="EmpTech.Camera.App.Views.AuthByInputIdCardView"
+             x:DataType="vm:AuthByInputIdCardViewModel">
+    <Design.DataContext>
+        <vm:AuthByInputIdCardViewModel />
+    </Design.DataContext>
+    <layout:PageLayout Title="{x:Static lang:Resources.AppName}"
+                       SubTitle="{x:Static lang:Resources.Auth_Input_SubTitle}"
+                       MainText="{x:Static lang:Resources.Auth_Input_MainText}"
+                       PreStepCommand="{Binding PrevStepCommand}"
+                       NextStepCommand="{Binding NextStepCommand}"
+                       CancelCommand="{Binding CancelCommand}">
+        <layout:PageLayout.MainContent>
+            <controls:InputIdCardControl IsIdCardValid="{Binding CanNextStep,Mode=TwoWay}" Width="580" Height="540"></controls:InputIdCardControl>
+        </layout:PageLayout.MainContent>
+    </layout:PageLayout>
 </UserControl>

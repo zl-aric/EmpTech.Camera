@@ -69,29 +69,74 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 刷身份证.
+        ///   Looks up a localized string similar to 身份证号错误.
         /// </summary>
-        public static string Auth_ReadIdCard_Text {
+        public static string Auth_IdCard_Error {
             get {
-                return ResourceManager.GetString("Auth_ReadIdCard_Text", resourceCulture);
+                return ResourceManager.GetString("Auth_IdCard_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 请在右侧手动输入您的身份证号码.
+        /// </summary>
+        public static string Auth_Input_MainText {
+            get {
+                return ResourceManager.GetString("Auth_Input_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 输入身份证号.
+        /// </summary>
+        public static string Auth_Input_SubTitle {
+            get {
+                return ResourceManager.GetString("Auth_Input_SubTitle", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to 请在此处刷身份证.
         /// </summary>
-        public static string Auth_ScanIdCard_Action {
+        public static string Auth_Scan_GifTip {
             get {
-                return ResourceManager.GetString("Auth_ScanIdCard_Action", resourceCulture);
+                return ResourceManager.GetString("Auth_Scan_GifTip", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to 请根据图示，将您的居民二代身份证放置在身份证读取处.
         /// </summary>
-        public static string Auth_ScanIdCard_Tip {
+        public static string Auth_Scan_MainText {
             get {
-                return ResourceManager.GetString("Auth_ScanIdCard_Tip", resourceCulture);
+                return ResourceManager.GetString("Auth_Scan_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 刷身份证.
+        /// </summary>
+        public static string Auth_Scan_SubTitle {
+            get {
+                return ResourceManager.GetString("Auth_Scan_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 请根据需要，在右侧选择合适的身份证识别方式.
+        /// </summary>
+        public static string Auth_SelectType_MainText {
+            get {
+                return ResourceManager.GetString("Auth_SelectType_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 选择身份证识别方式.
+        /// </summary>
+        public static string Auth_SelectType_SubTitle {
+            get {
+                return ResourceManager.GetString("Auth_SelectType_SubTitle", resourceCulture);
             }
         }
         

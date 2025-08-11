@@ -5,14 +5,79 @@
     /// </summary>
     public class EmpTechUnity
     {
-
         public const int DisWebSocketOutTime = 60000;
-        
+
         /// <summary>
         /// 默认系统账号
         /// </summary>
         public const string SystemUser = "SystemUser";
 
+        public static string EncodeIdCardNo(string idCardNo)
+        {
+            if (string.IsNullOrEmpty(idCardNo) || idCardNo.Length <= 10)
+                return idCardNo;
+            else if (idCardNo.Length <= 14)
+            {
+                int starsCount = idCardNo.Length - 10;
+                return idCardNo[..10] + new string('*', starsCount);
+            }
+            else
+            {
+                int endsCount = idCardNo.Length - 14;
+                return idCardNo[..10] + "****" + idCardNo[^endsCount..];
+            }
+        }
+
+        public static bool ValidateIdCard(string idCard)
+        {
+            if (string.IsNullOrEmpty(idCard) || idCard.Length != 18)
+            {
+                return false;
+            }
+
+            // 验证前17位是否为数字
+            for (int i = 0; i < 17; i++)
+            {
+                if (!char.IsDigit(idCard[i]))
+                {
+                    return false;
+                }
+            }
+
+            // 验证最后一位是否为数字或X/x
+            char lastChar = idCard[17];
+            if (!(char.IsDigit(lastChar) || lastChar == 'X' || lastChar == 'x'))
+            {
+                return false;
+            }
+
+            string birthDateStr = idCard.Substring(6, 8);
+            var isDate = DateTime.TryParseExact(birthDateStr, "yyyyMMdd", null,
+                System.Globalization.DateTimeStyles.None, out var birthDate);
+            if (!isDate)
+                return false;
+            // 验证生日是否合理（不能是未来日期）
+            if (birthDate > DateTime.Today)
+            {
+                return false;
+            }
+
+            // 计算校验码
+            int[] weights = { 7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2 };
+            char[] checkCodes = { '1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2' };
+
+            int sum = 0;
+            for (int i = 0; i < 17; i++)
+            {
+                sum += (idCard[i] - '0') * weights[i];
+            }
+
+            int mod = sum % 11;
+            char correctCheckCode = checkCodes[mod];
+
+            // 比较校验码（不区分大小写）
+            return char.ToUpperInvariant(lastChar) == correctCheckCode;
+        }
 
         /// <summary>
         /// 卡证号加密
@@ -47,6 +112,7 @@
                     {
                         str += "*";
                     }
+
                     return name[0] + str + name[(name.Length - 1)..];
                 }
             }
@@ -77,53 +143,6 @@
             {
                 yield return source.GetRange(i, Math.Min(size, source.Count - i));
             }
-        }
-
-        /// <summary>
-        /// 计算BoxId显示信息
-        /// </summary>
-        /// <param name="boxId"></param>
-        /// <param name="rowCount"></param>
-        /// <returns></returns>
-        public static string GetBoxDescription(int boxId)
-        {
-            if (boxId <= 800)
-            {
-                string chars = "ABCDEFGH";
-                var index = boxId / 100;
-                var value = boxId % 100;
-                return $"{chars[index]}{value.ToString().PadLeft(3, '0')}";
-            }
-            else
-            {
-                var newBoxId = boxId - 800;
-                string chars = "IJKLMNOPQRSTUVWXYZ";
-                var index = newBoxId / 200;
-                var value = newBoxId % 200;
-                return $"{chars[index]}{value.ToString().PadLeft(3, '0')}";
-            }
-        }
-
-        /// <summary>
-        /// 快递单号生成
-        /// </summary>
-        /// <param name="prefix"></param>
-        /// <param name="suffix"></param>
-        /// <param name="value"></param>
-        /// <returns></returns>
-        public static string CaclePostNo(string prefix, string suffix, string value)
-        {
-            int iTmp = 0;
-            int[] ipow = [8, 6, 4, 2, 3, 5, 9, 7];
-            for (int t = 0; t < 8; t++)
-            {
-                iTmp += Convert.ToInt32(value.Substring(t, 1)) * ipow[t];
-            }
-            iTmp %= 11;
-            var iCheck = iTmp == 0 ? 5 : iTmp == 1 ? 0 : 11 - iTmp;
-
-            string strCheck = iCheck.ToString();
-            return $"{prefix}{value}{strCheck}{suffix}";
         }
     }
 }

@@ -2,6 +2,7 @@
 using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json.Linq;
 
 namespace EmpTech.Camera.Service.IDCard;
 
@@ -63,7 +64,7 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
         }
     }
 
-    public async Task<string> ReadAsync()
+    public async Task<JObject> ReadAsync()
     {
         try
         {
@@ -75,7 +76,6 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
 
             await disWebSocketWrapper.SendMessageAsync(requestModel);
             var responseModel = await disWebSocketWrapper.GetNextMessageAsync(requestModel.Seq);
-
             if (responseModel != null)
             {
                 switch (responseModel.Code)
