@@ -6,9 +6,9 @@ using EmpTech.Camera.App.ViewModels;
 
 namespace EmpTech.Camera.App.Views;
 
-public partial class AuthenticationView : UserControl
+public partial class AuthByScanIdCardView : UserControl
 {
-    public AuthenticationView()
+    public AuthByScanIdCardView()
     {
         InitializeComponent();
     }
