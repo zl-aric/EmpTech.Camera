@@ -11,36 +11,6 @@ namespace EmpTech.Camera.App.Layout;
 
 public class PageLayout : TemplatedControl
 {
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-    }
-
-    private void StartCountdown()
-    {
-        if (_countdownText == null)
-            return;
-
-        var _timer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromSeconds(1)
-        };
-        _timer.Tick += (sender, args) =>
-        {
-            if (this.Countdown > 0)
-            {
-                this.Countdown--;
-                _countdownText.Text = $"倒计时: {_countdownValue}";
-            }
-            else
-            {
-                _timer.Stop();
-                _countdownText.Text = "倒计时结束";
-            }
-        };
-        _timer.Start();
-    }
-
     // 定义可绑定的依赖属性
     public static readonly StyledProperty<object> HeaderContentProperty =
         AvaloniaProperty.Register<PageLayout, object>(nameof(HeaderContent));
@@ -83,7 +53,7 @@ public class PageLayout : TemplatedControl
 
     public static readonly StyledProperty<string> SubTitleProperty =
         AvaloniaProperty.Register<PageLayout, string>(nameof(SubTitle), "二级标题");
-    
+
     public static readonly StyledProperty<IImage?> LogoProperty =
         AvaloniaProperty.Register<PageLayout, IImage?>(nameof(SubTitle));
 
@@ -112,10 +82,29 @@ public class PageLayout : TemplatedControl
     public static readonly StyledProperty<int> CountdownProperty =
         AvaloniaProperty.Register<PageLayout, int>(nameof(Countdown), 180);
 
+    public static readonly StyledProperty<bool> ShowCountdownProperty =
+        AvaloniaProperty.Register<PageLayout, bool>(nameof(ShowCountdown), true);
+
+    
+    public static readonly StyledProperty<object?> PreStepCommandParameterProperty =
+        AvaloniaProperty.Register<PageLayout, object?>(nameof(PreStepCommandParameter));
+    
+    public static readonly StyledProperty<object?> CancelCommandParameterProperty =
+        AvaloniaProperty.Register<PageLayout, object?>(nameof(CancelCommandParameter));
+    
+    public static readonly StyledProperty<object?> NextStepCommandParameterProperty =
+        AvaloniaProperty.Register<PageLayout, object?>(nameof(NextStepCommandParameter));
+    
     public int Countdown
     {
         get => GetValue(CountdownProperty);
         set => SetValue(CountdownProperty, value);
+    }
+
+    public bool ShowCountdown
+    {
+        get => GetValue(ShowCountdownProperty);
+        set => SetValue(ShowCountdownProperty, value);
     }
 
     public string MainText
@@ -153,15 +142,29 @@ public class PageLayout : TemplatedControl
         get => GetValue(PreStepCommandProperty);
         set => SetValue(PreStepCommandProperty, value);
     }
+    
+    public object? PreStepCommandParameter
+    {
+        get => GetValue(PreStepCommandParameterProperty);
+        set => SetValue(PreStepCommandParameterProperty, value);
+    }
+    
+    public object? CancelCommandParameter
+    {
+        get => GetValue(CancelCommandParameterProperty);
+        set => SetValue(CancelCommandParameterProperty, value);
+    }
+    
+    public object? NextStepCommandParameter
+    {
+        get => GetValue(NextStepCommandParameterProperty);
+        set => SetValue(NextStepCommandParameterProperty, value);
+    }
 
     public ICommand CancelCommand
     {
         get => GetValue(CancelCommandProperty);
-        set
-        {
-            SetValue(CancelCommandProperty, value);
-            Console.WriteLine($"CancelCommand set to: {value != null}");
-        }
+        set => SetValue(CancelCommandProperty, value);
     }
 
     public ICommand NextStepCommand
@@ -252,5 +255,37 @@ public class PageLayout : TemplatedControl
     {
         get => GetValue(ShowFooterProperty);
         set => SetValue(ShowFooterProperty, value);
+    }
+
+    /// <summary>
+    /// 倒计时结束，自动调用取消指令
+    /// </summary>
+    private void StartCountdown()
+    {
+        var _timer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+        _timer.Tick += (s, e) =>
+        {
+            if (this.Countdown > 0)
+            {
+                this.Countdown--;
+            }
+            else
+            {
+                _timer?.Stop();
+                CancelCommand?.Execute(CancelCommandParameter);
+            }
+        };
+        _timer.Start();
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        //只有在倒计时可用时才会触发
+        if (ShowCountdown)
+            StartCountdown();
     }
 }

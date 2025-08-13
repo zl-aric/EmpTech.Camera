@@ -17,9 +17,12 @@
                        MainText="{x:Static lang:Resources.Auth_Input_MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        NextStepCommand="{Binding NextStepCommand}"
+                       NextStepCommandParameter="{x:Type vm:BusinessTypeSelectViewModel}"
                        CancelCommand="{Binding CancelCommand}">
         <layout:PageLayout.MainContent>
-            <controls:InputIdCardControl IsIdCardValid="{Binding IsNextStepAllowed,Mode=TwoWay}" Width="580" Height="540"></controls:InputIdCardControl>
+            <controls:InputIdCardControl IsIdCardValid="{Binding IsNextStepAllowed,Mode=TwoWay}" 
+                                         IdCardNo="{Binding IdCardNo,Mode=TwoWay}"
+                                         Width="580" Height="540"></controls:InputIdCardControl>
         </layout:PageLayout.MainContent>
     </layout:PageLayout>
 </UserControl>

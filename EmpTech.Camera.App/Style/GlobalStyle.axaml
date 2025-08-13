@@ -32,7 +32,7 @@
         <Setter Property="Foreground" Value="#FFFFFF"></Setter>
         <Setter Property="Background">
             <Setter.Value>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
                     <GradientStop Color="#23BA2B" Offset="0.0" />
                     <GradientStop Color="#27CE30" Offset="1.0" />
                 </LinearGradientBrush>
@@ -44,7 +44,7 @@
         <Setter Property="Foreground" Value="#FFFFFF"></Setter>
         <Setter Property="Background">
             <Setter.Value>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
                     <GradientStop Color="#027BF7" Offset="0.0" />
                     <GradientStop Color="#0090FF" Offset="1.0" />
                 </LinearGradientBrush>
@@ -76,9 +76,25 @@
         <Setter Property="FontWeight" Value="400"></Setter>
         <Setter Property="Foreground">
             <Setter.Value>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
                     <GradientStop Color="#004EFF" Offset="0.0" />
                     <GradientStop Color="#179FFF" Offset="1.0" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style Selector="TextBlock.Emp_Countdown">
+        <Setter Property="HorizontalAlignment" Value="Center"></Setter>
+        <Setter Property="VerticalAlignment" Value="Center"></Setter>
+        <Setter Property="FontSize" Value="32"></Setter>
+        <Setter Property="LineHeight" Value="80"></Setter>
+        <Setter Property="FontWeight" Value="400"></Setter>
+        <Setter Property="Foreground">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                    <GradientStop Color="#FF6B6B" Offset="0.0" />
+                    <GradientStop Color="#FF8E53" Offset="0.5" />
+                    <GradientStop Color="#FF5E3A" Offset="1.0" />
                 </LinearGradientBrush>
             </Setter.Value>
         </Setter>

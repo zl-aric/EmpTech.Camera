@@ -26,22 +26,53 @@ public partial class ViewModelBase : ObservableObject
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
     private bool canCancel = true;
-    
+
     [RelayCommand(CanExecute = nameof(CanPrevStep))]
     public void PrevStep()
     {
+        OnBeforePrevStep();
         this.NavigationService?.GoBack();
+        OnAfterPrevStep();
     }
+
+    protected virtual void OnBeforePrevStep()
+    {
+    }
+
+    protected virtual void OnAfterPrevStep()
+    {
+    }
+
 
     [RelayCommand(CanExecute = nameof(CanNextStep))]
     public void NextStep(Type viewModelType)
     {
+        OnBeforeNextStep();
         this.NavigationService?.NavigateTo(viewModelType);
+        OnAfterNextStep();
+    }
+
+    protected virtual void OnBeforeNextStep()
+    {
+    }
+
+    protected virtual void OnAfterNextStep()
+    {
     }
 
     [RelayCommand(CanExecute = nameof(CanCancel))]
     public void Cancel()
     {
+        OnBeforeCancel();
         this.NavigationService?.NavigateTo<MainViewModel>();
+        OnAfterCancel();
+    }
+
+    protected virtual void OnBeforeCancel()
+    {
+    }
+
+    protected virtual void OnAfterCancel()
+    {
     }
 }

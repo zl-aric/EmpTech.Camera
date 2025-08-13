@@ -47,6 +47,7 @@
                        MainText="{x:Static lang:Resources.Auth_Scan_MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        NextStepCommand="{Binding NextStepCommand}"
+                       NextStepCommandParameter="{x:Type vm:BusinessTypeSelectViewModel}"
                        CancelCommand="{Binding CancelCommand}">
         <layout:PageLayout.MainContent>
             <Canvas>

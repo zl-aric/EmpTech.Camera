@@ -51,13 +51,13 @@ public partial class InputIdCardControl : UserControl, IDisposable
     public string IdCardNoShowText
     {
         get => GetValue(IdCardNoShowTextProperty);
-        private set => SetValue(IdCardNoShowTextProperty, value);
+        set => SetValue(IdCardNoShowTextProperty, value);
     }
 
     public string IdCardNo
     {
         get => GetValue(IdCardNoProperty);
-        private set => SetValue(IdCardNoProperty, value);
+        set => SetValue(IdCardNoProperty, value);
     }
 
     [RelayCommand]

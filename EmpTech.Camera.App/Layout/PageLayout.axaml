@@ -63,7 +63,7 @@
 
         <!-- 背景图 -->
         <Setter Property="Background">
-            <ImageBrush Source="avares://EmpTech.Camera.App/Assets/anuthentication.png" Stretch="Fill" />
+            <ImageBrush Source="avares://EmpTech.Camera.App/Assets/main-background.png" Stretch="Fill" />
         </Setter>
 
         <!-- Header内容 -->
@@ -84,8 +84,11 @@
         <!-- TitleContent内容 -->
         <Setter Property="TitleContent">
             <Template>
-                <TextBlock Classes="Emp_SubTitle"
-                           Text="{Binding SubTitle, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}" />
+                <Grid ColumnDefinitions="6*,*">
+                    <TextBlock Grid.ColumnSpan="2" Classes="Emp_SubTitle"
+                               Text="{Binding SubTitle, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}" />
+                    <TextBlock Grid.Column="1"  DockPanel.Dock="Right" Classes="Emp_Countdown" Text="{Binding Countdown, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"></TextBlock>
+                </Grid>
             </Template>
         </Setter>
 
@@ -98,6 +101,7 @@
                             Canvas.Left="20"
                             Canvas.Bottom="20"
                             Command="{Binding PreStepCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                            CommandParameter="{Binding PreStepCommandParameter, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
                             IsVisible="{Binding ShowPreStep, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                     </Button>
                     <Button Classes="Btn-Cancel"
@@ -105,6 +109,7 @@
                             Canvas.Left="220"
                             Canvas.Bottom="20"
                             Command="{Binding CancelCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                            CommandParameter="{Binding CancelCommandParameter, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
                             IsVisible="{Binding ShowCancel, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                     </Button>
                     <Button Classes="Btn-Next"
@@ -112,6 +117,7 @@
                             Canvas.Right="20"
                             Canvas.Bottom="20"
                             Command="{Binding NextStepCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                            CommandParameter="{Binding NextStepCommandParameter, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
                             IsVisible="{Binding ShowNextStep, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                     </Button>
                 </Canvas>
