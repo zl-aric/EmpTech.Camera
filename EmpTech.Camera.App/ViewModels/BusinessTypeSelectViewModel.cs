@@ -1,6 +1,14 @@
-﻿namespace EmpTech.Camera.App.ViewModels;
+﻿using EmpTech.Camera.App.Navigation;
 
-public class BusinessTypeSelectViewModel
+namespace EmpTech.Camera.App.ViewModels;
+
+public partial class BusinessTypeSelectViewModel : ViewModelBase
 {
-    
+    public BusinessTypeSelectViewModel()
+    {
+    }
+
+    public BusinessTypeSelectViewModel(INavigationService navigationService) : base(navigationService)
+    {
+    }
 }

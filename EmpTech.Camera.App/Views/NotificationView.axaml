@@ -2,7 +2,108 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="EmpTech.Camera.App.Views.NotificationView">
-    Welcome to Avalonia!
+             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+             xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
+             xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
+             x:Class="EmpTech.Camera.App.Views.NotificationView"
+             x:DataType="vm:NotificationViewModel">
+    <Design.DataContext>
+        <vm:NotificationViewModel />
+    </Design.DataContext>
+    <UserControl.Styles>
+        <Style Selector="Border.Border">
+            <Setter Property="CornerRadius" Value="10"></Setter>
+            <Setter Property="Background" Value="#FFFFFF"></Setter>
+            <Setter Property="BorderThickness" Value="1"></Setter>
+            <Setter Property="BoxShadow" Value="0 4 15 0 #A9A9A9"></Setter>
+            <Setter Property="Margin" Value="80,41,40,104"></Setter>
+        </Style>
+        <Style Selector="ItemsControl.ListItem">
+            <Setter Property="Margin" Value="40,64,5,69"></Setter>
+        </Style>
+        <Style Selector="StackPanel.VerticalStackPanel">
+            <Setter Property="Spacing" Value="26"></Setter>
+        </Style>
+        <Style Selector="StackPanel.HorizontalStackPanel TextBlock">
+            <Setter Property="Width" Value="528"></Setter>
+            <Setter Property="Margin" Value="5,0"></Setter>
+            <Setter Property="FontSize" Value="22"></Setter>
+            <Setter Property="Foreground" Value="#333333"></Setter>
+            <Setter Property="LineHeight" Value="36"></Setter>
+            <Setter Property="TextWrapping" Value="Wrap"></Setter>
+        </Style>
+        <Style Selector="StackPanel.HorizontalStackPanel Image">
+            <Setter Property="Width" Value="9"></Setter>
+            <Setter Property="Height" Value="15"></Setter>
+            <Setter Property="Margin" Value="0,0,19,0"></Setter>
+            <Setter Property="Source" Value="avares://EmpTech.Camera.App/Assets/list-icon.png"></Setter>
+        </Style>
+    </UserControl.Styles>
+    <layout:PageLayout Title="{x:Static lang:Resources.AppName}"
+                       SubTitle="{x:Static lang:Resources.Notification_SubTitle}"
+                       MainText="{x:Static lang:Resources.Notification_MainText}"
+                       MainTextFontSize="24">
+        <layout:PageLayout.MainContent>
+                <Border Classes="Border">
+                    <StackPanel>
+                        <ItemsControl Classes="ListItem">
+                            <ItemsControl.Items>
+                                <StackPanel Classes="VerticalStackPanel" Orientation="Vertical">
+                                    <StackPanel Orientation="Horizontal" Classes="HorizontalStackPanel">
+                                        <Image></Image>
+                                        <TextBlock Text="{x:Static lang:Resources.Notification_Text1}" />
+                                    </StackPanel>
+                                    <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal">
+                                        <Image></Image>
+                                        <TextBlock Text="{x:Static lang:Resources.Notification_Text2}" />
+                                    </StackPanel>
+                                    <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal">
+                                        <Image></Image>
+                                        <TextBlock Text="{x:Static lang:Resources.Notification_Text3}" />
+                                    </StackPanel>
+                                    <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal">
+                                        <Image></Image>
+                                        <TextBlock Text="{x:Static lang:Resources.Notification_Text4}" />
+                                    </StackPanel>
+                                    <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal">
+                                        <Image></Image>
+                                        <TextBlock Text="{x:Static lang:Resources.Notification_Text5}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </ItemsControl.Items>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+        </layout:PageLayout.MainContent>
+        <layout:PageLayout.ActionContent>
+            <!-- 覆盖按钮 -->
+            <Canvas>
+                <Button Content="{x:Static lang:Resources.Btn_Cancel_Text}" 
+                        Canvas.Right="463"
+                        Canvas.Bottom="20"
+                        Background="#FFFFFF"
+                        CornerRadius="6"
+                        Foreground="#333333"
+                        FontSize="30" 
+                        Command="{Binding CancelCommand}"></Button>
+                <Button Content="{Binding ButtonReadedContent}"
+                        Width="350"
+                        Canvas.Right="73"
+                        Canvas.Bottom="20"
+                        CornerRadius="6"
+                        Foreground="#FFFFFF"
+                        FontSize="30"
+                        Command="{Binding NextStepCommand}">
+                    <Button.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#F76F02" Offset="0.0" />
+                            <GradientStop Color="#FFA800" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Button.Background>
+                </Button>
+            </Canvas>
+        </layout:PageLayout.ActionContent>
+    </layout:PageLayout>
 </UserControl>

@@ -69,4 +69,34 @@
     <data name="Auth_IdCard_Error" xml:space="preserve">
         <value>Incorrect ID number</value>
     </data>
+    <data name="BusinessType_SubTitle" xml:space="preserve">
+        <value>Select the photo type</value>
+    </data>
+    <data name="BusinessType_MainText" xml:space="preserve">
+        <value>Please select your type of photo taking from the options on the right as needed</value>
+    </data>
+    <data name="Notification_SubTitle" xml:space="preserve">
+        <value>Photography Instructions</value>
+    </data>
+    <data name="Notification_MainText" xml:space="preserve">
+        <value>Please carefully read the photography instructions on the right. If you do not agree, please click the "Cancel" button to exit. If you agree, please click the "I have read and understood the instructions" button</value>
+    </data>
+    <data name="Btn_Readed_Text" xml:space="preserve">
+        <value>I have read and understood the instructions</value>
+    </data>
+    <data name="Notification_Text1" xml:space="preserve">
+        <value>Before taking photos, please remove your glasses and do not wear any jewelry, earrings or necklaces.</value>
+    </data>
+    <data name="Notification_Text2" xml:space="preserve">
+        <value>You are not allowed to wear white clothes. You should wear dark-colored clothes, preferably black, dark blue, or dark brown for the photos.</value>
+    </data>
+    <data name="Notification_Text3" xml:space="preserve">
+        <value>To style a regular hairstyle, not an exaggerated one. If the hair is too long and protrudes too much above the top of the head, the equipment won't be able to take a photo.</value>
+    </data>
+    <data name="Notification_Text4" xml:space="preserve">
+        <value>The photo-taking requirements are: the eyebrows, ears and the entire face must be exposed. Do not dye your hair in bright colors and do not wear heavy makeup.</value>
+    </data>
+    <data name="Notification_Text5" xml:space="preserve">
+        <value>When taking a photo, stand in the right position, sit upright, look directly into the camera with your glasses, have a natural expression, and keep smiling.</value>
+    </data>
 </root>

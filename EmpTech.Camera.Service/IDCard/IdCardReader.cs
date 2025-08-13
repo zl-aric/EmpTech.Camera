@@ -7,7 +7,7 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.Camera.Service.IDCard;
 
 public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disWebSocketWrapper)
-    : ISingletonService
+    : IIdCardReader, ISingletonService
 {
     private const string OpenCmd = "Open";
     private const string CloseCmd = "Close";
@@ -152,7 +152,7 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
         }
     }
 
-    public async Task<bool> StopAsync(CancellationToken cancellationToken = default)
+    public async Task<bool> StopAsync()
     {
         try
         {

@@ -69,4 +69,34 @@
     <data name="Auth_IdCard_Error" xml:space="preserve">
         <value>身份证号错误</value>
     </data>
+    <data name="BusinessType_SubTitle" xml:space="preserve">
+        <value>选择拍照类型</value>
+    </data>
+    <data name="BusinessType_MainText" xml:space="preserve">
+        <value>请根据需要，在右侧选择您的拍照类型</value>
+    </data>
+    <data name="Notification_SubTitle" xml:space="preserve">
+        <value>拍照须知</value>
+    </data>
+    <data name="Notification_MainText" xml:space="preserve">
+        <value>请您仔细阅读右侧的照相须知，不同意请点击“取消”按钮退出，同意请点击“我已阅读并理解须知”按钮</value>
+    </data>
+    <data name="Notification_Text1" xml:space="preserve">
+        <value>拍照前请摘下眼镜，不得佩戴首饰、耳环、项链等。</value>
+    </data>
+    <data name="Notification_Text2" xml:space="preserve">
+        <value>不可以着装白色衣服，要着深色衣服，最好黑色、深蓝色、深棕色等拍照。</value>
+    </data>
+    <data name="Notification_Text3" xml:space="preserve">
+        <value>要梳普通的发型，不要梳爆炸式发型，如果头发高出头顶太多，设备无法拍照。</value>
+    </data>
+    <data name="Notification_Text4" xml:space="preserve">
+        <value>拍照要求眉毛和耳朵面部全部露出，不要染颜色鲜艳的头发，不要化浓妆。</value>
+    </data>
+    <data name="Notification_Text5" xml:space="preserve">
+        <value>拍照时，摆正位置，端正坐好，眼镜直视摄像头，神情自然，保持微笑。</value>
+    </data>
+    <data name="Btn_Readed_Text" xml:space="preserve">
+        <value>我已阅读并理解须知</value>
+    </data>
 </root>

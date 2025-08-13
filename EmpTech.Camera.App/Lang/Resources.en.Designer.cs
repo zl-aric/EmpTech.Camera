@@ -168,6 +168,15 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to I have read and understood the instructions.
+        /// </summary>
+        public static string Btn_Readed_Text {
+            get {
+                return ResourceManager.GetString("Btn_Readed_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Take Photo.
         /// </summary>
         public static string BtnStartTip {
@@ -177,11 +186,92 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Please select your type of photo taking from the options on the right as needed.
+        /// </summary>
+        public static string BusinessType_MainText {
+            get {
+                return ResourceManager.GetString("BusinessType_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the photo type.
+        /// </summary>
+        public static string BusinessType_SubTitle {
+            get {
+                return ResourceManager.GetString("BusinessType_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Shenzhen EMP Technology Co., Ltd..
         /// </summary>
         public static string FooterTip {
             get {
                 return ResourceManager.GetString("FooterTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please carefully read the photography instructions on the right. If you do not agree, please click the &quot;Cancel&quot; button to exit. If you agree, please click the &quot;I have read and understood the instructions&quot; button.
+        /// </summary>
+        public static string Notification_MainText {
+            get {
+                return ResourceManager.GetString("Notification_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photography Instructions.
+        /// </summary>
+        public static string Notification_SubTitle {
+            get {
+                return ResourceManager.GetString("Notification_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Before taking photos, please remove your glasses and do not wear any jewelry, earrings or necklaces..
+        /// </summary>
+        public static string Notification_Text1 {
+            get {
+                return ResourceManager.GetString("Notification_Text1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are not allowed to wear white clothes. You should wear dark-colored clothes, preferably black, dark blue, or dark brown for the photos..
+        /// </summary>
+        public static string Notification_Text2 {
+            get {
+                return ResourceManager.GetString("Notification_Text2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To style a regular hairstyle, not an exaggerated one. If the hair is too long and protrudes too much above the top of the head, the equipment won&apos;t be able to take a photo..
+        /// </summary>
+        public static string Notification_Text3 {
+            get {
+                return ResourceManager.GetString("Notification_Text3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The photo-taking requirements are: the eyebrows, ears and the entire face must be exposed. Do not dye your hair in bright colors and do not wear heavy makeup..
+        /// </summary>
+        public static string Notification_Text4 {
+            get {
+                return ResourceManager.GetString("Notification_Text4", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When taking a photo, stand in the right position, sit upright, look directly into the camera with your glasses, have a natural expression, and keep smiling..
+        /// </summary>
+        public static string Notification_Text5 {
+            get {
+                return ResourceManager.GetString("Notification_Text5", resourceCulture);
             }
         }
         

@@ -168,6 +168,15 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 我已阅读并理解须知.
+        /// </summary>
+        public static string Btn_Readed_Text {
+            get {
+                return ResourceManager.GetString("Btn_Readed_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 点击拍照.
         /// </summary>
         public static string BtnStartTip {
@@ -177,11 +186,92 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 请根据需要，在右侧选择您的拍照类型.
+        /// </summary>
+        public static string BusinessType_MainText {
+            get {
+                return ResourceManager.GetString("BusinessType_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 选择拍照类型.
+        /// </summary>
+        public static string BusinessType_SubTitle {
+            get {
+                return ResourceManager.GetString("BusinessType_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 深圳市雄帝科技股份有限公司.
         /// </summary>
         public static string FooterTip {
             get {
                 return ResourceManager.GetString("FooterTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 请您仔细阅读右侧的照相须知，不同意请点击“取消”按钮退出，同意请点击“我已阅读并理解须知”按钮.
+        /// </summary>
+        public static string Notification_MainText {
+            get {
+                return ResourceManager.GetString("Notification_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 拍照须知.
+        /// </summary>
+        public static string Notification_SubTitle {
+            get {
+                return ResourceManager.GetString("Notification_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 拍照前请摘下眼镜，不得佩戴首饰、耳环、项链等。.
+        /// </summary>
+        public static string Notification_Text1 {
+            get {
+                return ResourceManager.GetString("Notification_Text1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 不可以着装白色衣服，要着深色衣服，最好黑色、深蓝色、深棕色等拍照。.
+        /// </summary>
+        public static string Notification_Text2 {
+            get {
+                return ResourceManager.GetString("Notification_Text2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 要梳普通的发型，不要梳爆炸式发型，如果头发高出头顶太多，设备无法拍照。.
+        /// </summary>
+        public static string Notification_Text3 {
+            get {
+                return ResourceManager.GetString("Notification_Text3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 拍照要求眉毛和耳朵面部全部露出，不要染颜色鲜艳的头发，不要化浓妆。.
+        /// </summary>
+        public static string Notification_Text4 {
+            get {
+                return ResourceManager.GetString("Notification_Text4", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 拍照时，摆正位置，端正坐好，眼镜直视摄像头，神情自然，保持微笑。.
+        /// </summary>
+        public static string Notification_Text5 {
+            get {
+                return ResourceManager.GetString("Notification_Text5", resourceCulture);
             }
         }
         

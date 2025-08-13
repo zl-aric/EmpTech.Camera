@@ -5,13 +5,25 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class AuthByInputIdCardViewModel : ViewModelBase
 {
+    private bool? isNextStepAllowed;
+
+    public bool? IsNextStepAllowed
+    {
+        get => isNextStepAllowed;
+        set
+        {
+            if (SetProperty(ref isNextStepAllowed, value))
+            {
+                CanNextStep = value ?? false;
+            }
+        }
+    }
+    
     public AuthByInputIdCardViewModel()
     {
-        this.CanNextStep = false;
     }
 
     public AuthByInputIdCardViewModel(INavigationService navigationService) : base(navigationService)
     {
-        this.CanNextStep = false;
     }
 }

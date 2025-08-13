@@ -26,7 +26,7 @@ public partial class ViewModelBase : ObservableObject
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
     private bool canCancel = true;
-
+    
     [RelayCommand(CanExecute = nameof(CanPrevStep))]
     public void PrevStep()
     {

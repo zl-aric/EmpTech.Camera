@@ -18,7 +18,6 @@
                                               Content="{TemplateBinding HeaderContent}"
                                               Width="1280" Height="120"
                                               IsVisible="{TemplateBinding ShowHeader}" />
-
                             <!-- Title部分，绑定可见性 -->
                             <ContentPresenter Name="PART_Title"
                                               Content="{TemplateBinding TitleContent}"
@@ -28,14 +27,15 @@
                             <Canvas Width="1280" Height="684">
                                 <TextBlock Width="310" Height="200"
                                            VerticalAlignment="Center"
-                                           HorizontalAlignment="Center"
+                                           HorizontalAlignment="Left"
+                                           TextAlignment="Left"
                                            Canvas.Left="142"
                                            Canvas.Top="40"
-                                           Margin="20,30"
+                                           Margin="20,20"
                                            Foreground="#0066FF"
                                            LineHeight="38"
-                                           FontSize="26"
-                                           TextWrapping="WrapWithOverflow"
+                                           FontSize="{TemplateBinding MainTextFontSize}"
+                                           TextWrapping="Wrap"
                                            Text="{TemplateBinding MainText}">
                                 </TextBlock>
                                 <ContentPresenter Name="PART_MainContent"
@@ -45,20 +45,16 @@
                                                   Canvas.Top="0"
                                                   IsVisible="{TemplateBinding ShowMain}" />
                             </Canvas>
-
-
                             <!-- Action部分 -->
                             <ContentPresenter Name="PART_Action"
                                               Content="{TemplateBinding ActionContent}"
                                               Width="1280" Height="100"
                                               IsVisible="{TemplateBinding ShowAction}" />
-
                             <!-- Footer部分 -->
                             <ContentPresenter Name="PART_Footer"
                                               Content="{TemplateBinding FooterContent}"
                                               Width="1280" Height="40"
                                               IsVisible="{TemplateBinding ShowFooter}" />
-
                         </StackPanel>
                     </Border>
                 </Viewbox>

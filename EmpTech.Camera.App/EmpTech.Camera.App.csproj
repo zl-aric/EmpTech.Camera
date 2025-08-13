@@ -50,6 +50,7 @@
         <PackageReference Include="Serilog.Extensions.Logging" Version="9.0.2" />
         <PackageReference Include="Serilog.Settings.Configuration" Version="9.0.0" />
         <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+        <PackageReference Include="SkiaSharp" Version="3.119.0" />
     </ItemGroup>
 
     <ItemGroup>
@@ -81,5 +82,9 @@
         <DependentUpon>Resources.en.resx</DependentUpon>
       </Compile>
       <Compile Remove="Extensions\GlobalExceptionHandler.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="Shaders\grayscale.ps" />
     </ItemGroup>
 </Project>

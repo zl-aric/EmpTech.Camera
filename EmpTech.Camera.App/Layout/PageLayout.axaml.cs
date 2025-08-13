@@ -5,11 +5,42 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 
 namespace EmpTech.Camera.App.Layout;
 
 public class PageLayout : TemplatedControl
 {
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+    }
+
+    private void StartCountdown()
+    {
+        if (_countdownText == null)
+            return;
+
+        var _timer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+        _timer.Tick += (sender, args) =>
+        {
+            if (this.Countdown > 0)
+            {
+                this.Countdown--;
+                _countdownText.Text = $"倒计时: {_countdownValue}";
+            }
+            else
+            {
+                _timer.Stop();
+                _countdownText.Text = "倒计时结束";
+            }
+        };
+        _timer.Start();
+    }
+
     // 定义可绑定的依赖属性
     public static readonly StyledProperty<object> HeaderContentProperty =
         AvaloniaProperty.Register<PageLayout, object>(nameof(HeaderContent));
@@ -36,13 +67,10 @@ public class PageLayout : TemplatedControl
         AvaloniaProperty.Register<PageLayout, bool>(nameof(ShowMain), true);
 
     public static readonly StyledProperty<string> MainTextProperty =
-        AvaloniaProperty.Register<PageLayout, string>(nameof(MainText),"请根据图示，将您的居民二代身份证放置在身份证读取处");
+        AvaloniaProperty.Register<PageLayout, string>(nameof(MainText), "请根据图示，将您的居民二代身份证放置在身份证读取处");
 
-    public string MainText
-    {
-        get => GetValue(MainTextProperty);
-        set => SetValue(MainTextProperty, value);
-    }
+    public static readonly StyledProperty<double> MainTextFontSizeProperty =
+        AvaloniaProperty.Register<PageLayout, double>(nameof(MainTextFontSize), 26);
 
     public static readonly StyledProperty<bool> ShowActionProperty =
         AvaloniaProperty.Register<PageLayout, bool>(nameof(ShowAction), true);
@@ -55,7 +83,7 @@ public class PageLayout : TemplatedControl
 
     public static readonly StyledProperty<string> SubTitleProperty =
         AvaloniaProperty.Register<PageLayout, string>(nameof(SubTitle), "二级标题");
-
+    
     public static readonly StyledProperty<IImage?> LogoProperty =
         AvaloniaProperty.Register<PageLayout, IImage?>(nameof(SubTitle));
 
@@ -80,6 +108,27 @@ public class PageLayout : TemplatedControl
 
     public static readonly StyledProperty<bool> ShowNextStepProperty =
         AvaloniaProperty.Register<PageLayout, bool>(nameof(ShowNextStep), true);
+
+    public static readonly StyledProperty<int> CountdownProperty =
+        AvaloniaProperty.Register<PageLayout, int>(nameof(Countdown), 180);
+
+    public int Countdown
+    {
+        get => GetValue(CountdownProperty);
+        set => SetValue(CountdownProperty, value);
+    }
+
+    public string MainText
+    {
+        get => GetValue(MainTextProperty);
+        set => SetValue(MainTextProperty, value);
+    }
+
+    public double MainTextFontSize
+    {
+        get => GetValue(MainTextFontSizeProperty);
+        set => SetValue(MainTextFontSizeProperty, value);
+    }
 
     public bool ShowPreStep
     {
@@ -112,7 +161,7 @@ public class PageLayout : TemplatedControl
         {
             SetValue(CancelCommandProperty, value);
             Console.WriteLine($"CancelCommand set to: {value != null}");
-        } 
+        }
     }
 
     public ICommand NextStepCommand
