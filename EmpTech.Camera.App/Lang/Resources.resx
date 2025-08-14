@@ -99,4 +99,13 @@
     <data name="Btn_Readed_Text" xml:space="preserve">
         <value>我已阅读并理解须知</value>
     </data>
+    <data name="Menu_WorkTimeSetting" xml:space="preserve">
+        <value>工作时间段</value>
+    </data>
+    <data name="Menu_BusinessTypeSetting" xml:space="preserve">
+        <value>业务类型</value>
+    </data>
+    <data name="Menu_IdentityAuthSetting" xml:space="preserve">
+        <value>身份认证</value>
+    </data>
 </root>

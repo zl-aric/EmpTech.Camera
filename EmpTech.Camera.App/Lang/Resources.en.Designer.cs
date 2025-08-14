@@ -213,6 +213,33 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Business type.
+        /// </summary>
+        public static string Menu_BusinessTypeSetting {
+            get {
+                return ResourceManager.GetString("Menu_BusinessTypeSetting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Identity auth.
+        /// </summary>
+        public static string Menu_IdentityAuthSetting {
+            get {
+                return ResourceManager.GetString("Menu_IdentityAuthSetting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Working hours.
+        /// </summary>
+        public static string Menu_WorkTimeSetting {
+            get {
+                return ResourceManager.GetString("Menu_WorkTimeSetting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Please carefully read the photography instructions on the right. If you do not agree, please click the &quot;Cancel&quot; button to exit. If you agree, please click the &quot;I have read and understood the instructions&quot; button.
         /// </summary>
         public static string Notification_MainText {

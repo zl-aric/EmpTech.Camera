@@ -35,35 +35,4 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         _logger = logger;
         CanNextStep = false;
     }
-
-    protected override void OnBeforeNextStep()
-    {
-        _logger.LogInformation($"OnBeforeNextStep:{IdCardNo}");
-    }
-
-    protected override void OnAfterNextStep()
-    {
-        _logger.LogInformation($"OnAfterNextStep:{IdCardNo}");
-    }
-
-    protected override void OnAfterCancel()
-    {
-        _logger.LogInformation($"OnAfterCancel");
-        IdCardNo = string.Empty;
-    }
-
-    protected override void OnBeforeCancel()
-    {
-        _logger.LogInformation($"OnBeforeCancel");
-    }
-
-    protected override void OnBeforePrevStep()
-    {
-        _logger.LogInformation($"OnBeforePrevStep");
-    }
-
-    protected override void OnAfterPrevStep()
-    {
-        _logger.LogInformation($"OnAfterPrevStep");
-    }
 }

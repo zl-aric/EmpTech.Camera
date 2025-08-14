@@ -213,6 +213,33 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 业务类型.
+        /// </summary>
+        public static string Menu_BusinessTypeSetting {
+            get {
+                return ResourceManager.GetString("Menu_BusinessTypeSetting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 身份认证.
+        /// </summary>
+        public static string Menu_IdentityAuthSetting {
+            get {
+                return ResourceManager.GetString("Menu_IdentityAuthSetting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 工作时间段.
+        /// </summary>
+        public static string Menu_WorkTimeSetting {
+            get {
+                return ResourceManager.GetString("Menu_WorkTimeSetting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 请您仔细阅读右侧的照相须知，不同意请点击“取消”按钮退出，同意请点击“我已阅读并理解须知”按钮.
         /// </summary>
         public static string Notification_MainText {

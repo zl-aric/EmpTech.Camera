@@ -1,0 +1,54 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+             xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
+             x:Class="EmpTech.Camera.App.Views.SettingView"
+             x:DataType="{x:Type vm:SettingViewModel}">
+    <Design.DataContext>
+      <vm:SettingViewModel />
+    </Design.DataContext>
+
+    <Grid ColumnDefinitions="*,4*">
+        <!-- 左侧菜单  -->
+        <ListBox Grid.Column="0" ItemsSource="{Binding MenuItems}"
+                 SelectedItem="{Binding SelectedMenuItem, Mode=TwoWay}"
+                 BorderThickness="0"
+                 Background="#EEE">
+
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Title}" Padding="12 8" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+
+            <ListBox.Styles>
+                <!-- 默认样式 -->
+                <Style Selector="ListBoxItem">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Foreground" Value="Black" />
+                    <Setter Property="Margin" Value="0 2" />
+                </Style>
+
+                <!-- 选中样式 -->
+                <Style Selector="ListBoxItem:selected">
+                    <Setter Property="Background" Value="#DDEEFF" />
+                    <Setter Property="Foreground" Value="Black" />
+                </Style>
+            </ListBox.Styles>
+        </ListBox>
+        <!-- 右侧配置内容，带切换动画 -->
+        <TransitioningContentControl Grid.Column="1"
+                                        Content="{Binding CurrentSettingPage}">
+            <TransitioningContentControl.PageTransition>
+                <CompositePageTransition>
+                    <PageSlide Duration="0:0:0.3" Orientation="Horizontal"/>
+                    <CrossFade Duration="0:0:0.3"/>
+                </CompositePageTransition>
+            </TransitioningContentControl.PageTransition>
+        </TransitioningContentControl>
+    </Grid>
+</UserControl>

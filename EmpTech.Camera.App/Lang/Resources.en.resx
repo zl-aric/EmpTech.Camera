@@ -99,4 +99,13 @@
     <data name="Notification_Text5" xml:space="preserve">
         <value>When taking a photo, stand in the right position, sit upright, look directly into the camera with your glasses, have a natural expression, and keep smiling.</value>
     </data>
+    <data name="Menu_WorkTimeSetting" xml:space="preserve">
+        <value>Working hours</value>
+    </data>
+    <data name="Menu_BusinessTypeSetting" xml:space="preserve">
+        <value>Business type</value>
+    </data>
+    <data name="Menu_IdentityAuthSetting" xml:space="preserve">
+        <value>Identity auth</value>
+    </data>
 </root>
