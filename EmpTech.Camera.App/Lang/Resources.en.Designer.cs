@@ -303,6 +303,24 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The camera automatically adjusts its height.
+        /// </summary>
+        public static string Photograph_SubTitle {
+            get {
+                return ResourceManager.GetString("Photograph_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photo requirements: Clear portrait, rich in layers, natural expression, no obvious distortion..
+        /// </summary>
+        public static string Photograph_Tip {
+            get {
+                return ResourceManager.GetString("Photograph_Tip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Starting...,Please wait a moment....
         /// </summary>
         public static string StartingTip {

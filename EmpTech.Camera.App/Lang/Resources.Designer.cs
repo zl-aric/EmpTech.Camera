@@ -303,6 +303,24 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 镜头自动调节高度.
+        /// </summary>
+        public static string Photograph_SubTitle {
+            get {
+                return ResourceManager.GetString("Photograph_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 照片要求：人像清晰，层次丰富，神态自然，无明显畸变.
+        /// </summary>
+        public static string Photograph_Tip {
+            get {
+                return ResourceManager.GetString("Photograph_Tip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 启动中,请稍后....
         /// </summary>
         public static string StartingTip {

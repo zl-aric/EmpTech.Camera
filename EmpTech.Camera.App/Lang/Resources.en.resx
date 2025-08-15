@@ -108,4 +108,10 @@
     <data name="Menu_IdentityAuthSetting" xml:space="preserve">
         <value>Identity auth</value>
     </data>
+    <data name="Photograph_Tip" xml:space="preserve">
+        <value>Photo requirements: Clear portrait, rich in layers, natural expression, no obvious distortion.</value>
+    </data>
+    <data name="Photograph_SubTitle" xml:space="preserve">
+        <value>The camera automatically adjusts its height</value>
+    </data>
 </root>

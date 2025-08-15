@@ -108,4 +108,10 @@
     <data name="Menu_IdentityAuthSetting" xml:space="preserve">
         <value>身份认证</value>
     </data>
+    <data name="Photograph_Tip" xml:space="preserve">
+        <value>照片要求：人像清晰，层次丰富，神态自然，无明显畸变</value>
+    </data>
+    <data name="Photograph_SubTitle" xml:space="preserve">
+        <value>镜头自动调节高度</value>
+    </data>
 </root>
