@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Trace;
 using EmpTech.Camera.Service.IDCard;
+using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -17,14 +18,14 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
 {
     private readonly IdCardReader? _idCardReader;
     private readonly ILogger<AuthByScanIdCardViewModel>? _logger;
-    
+
     public AuthByScanIdCardViewModel()
     {
         this.CanNextStep = false;
     }
 
     public AuthByScanIdCardViewModel(IdCardReader idCardReader, INavigationService navigationService,
-        ILogger<AuthByScanIdCardViewModel> logger) : base(navigationService)
+        FlowData flowData, ILogger<AuthByScanIdCardViewModel> logger) : base(navigationService, flowData)
     {
         this._idCardReader = idCardReader;
         this._logger = logger;

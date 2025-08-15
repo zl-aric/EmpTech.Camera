@@ -49,7 +49,7 @@
                        NextStepCommand="{Binding NextStepCommand}"
                        NextStepCommandParameter="{x:Type vm:BusinessTypeSelectViewModel}"
                        CancelCommand="{Binding CancelCommand}">
-        <layout:PageLayout.MainContent>
+        <layout:PageLayout.MainRightContent>
             <Canvas>
                 <Border BorderThickness="1" CornerRadius="10" BorderBrush="#0260FA" Width="600" Height="500"
                         Canvas.Right="66" Canvas.Bottom="92">
@@ -59,6 +59,6 @@
                            Canvas.Left="300" Canvas.Bottom="258">
                 </TextBlock>
             </Canvas>
-        </layout:PageLayout.MainContent>
+        </layout:PageLayout.MainRightContent>
     </layout:PageLayout>
 </UserControl>

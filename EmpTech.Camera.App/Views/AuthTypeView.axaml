@@ -20,7 +20,7 @@
                        PreStepCommand="{Binding PrevStepCommand}"
                        CancelCommand="{Binding CancelCommand}"
                        ShowNextStep="False">
-        <layout:PageLayout.MainContent>
+        <layout:PageLayout.MainRightContent>
             <StackPanel Spacing="40" Margin="0,84">
                 <controls:EmpTagButton Width="370" Height="230"
                                        Command="{Binding NextStepCommand}"
@@ -39,6 +39,6 @@
                     </controls:EmpTagButton.Background>
                 </controls:EmpTagButton>
             </StackPanel>
-        </layout:PageLayout.MainContent>
+        </layout:PageLayout.MainRightContent>
     </layout:PageLayout>
 </UserControl>

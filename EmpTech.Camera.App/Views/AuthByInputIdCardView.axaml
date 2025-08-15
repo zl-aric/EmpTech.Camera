@@ -19,10 +19,10 @@
                        NextStepCommand="{Binding NextStepCommand}"
                        NextStepCommandParameter="{x:Type vm:BusinessTypeSelectViewModel}"
                        CancelCommand="{Binding CancelCommand}">
-        <layout:PageLayout.MainContent>
+        <layout:PageLayout.MainRightContent>
             <controls:InputIdCardControl IsIdCardValid="{Binding IsNextStepAllowed,Mode=TwoWay}" 
                                          IdCardNo="{Binding IdCardNo,Mode=TwoWay}"
                                          Width="580" Height="540"></controls:InputIdCardControl>
-        </layout:PageLayout.MainContent>
+        </layout:PageLayout.MainRightContent>
     </layout:PageLayout>
 </UserControl>

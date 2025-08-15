@@ -11,7 +11,7 @@ namespace EmpTech.Camera.Service.Extensions
                     .FromAssembliesOf(typeof(ServiceCollectionExtensions))
                     .AddClasses(classes => classes.AssignableTo<ISingletonService>()).AsSelf().WithSingletonLifetime()
                     .AddClasses(classes => classes.AssignableTo<ITransientService>()).AsSelf().WithTransientLifetime()
-                    .AddClasses(classes => classes.AssignableTo<IScopedService>()).AsSelf().WithTransientLifetime());
+                    .AddClasses(classes => classes.AssignableTo<IScopedService>()).AsSelf().WithScopedLifetime());
         }
     }
 }

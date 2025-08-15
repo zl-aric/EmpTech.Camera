@@ -12,50 +12,75 @@
             <ControlTemplate>
                 <Viewbox Stretch="Fill">
                     <Border Background="{TemplateBinding Background}">
-                        <StackPanel Width="1280" Height="1024">
+                        <Grid Width="1280" Height="1024" RowDefinitions="Auto,Auto,*,Auto,Auto">
                             <!-- Header -->
                             <ContentPresenter Name="PART_Header"
                                               Content="{TemplateBinding HeaderContent}"
-                                              Width="1280" Height="120"
-                                              IsVisible="{TemplateBinding ShowHeader}" />
-                            <!-- Title部分，绑定可见性 -->
+                                              Height="120"
+                                              IsVisible="{TemplateBinding ShowHeader}"
+                                              Grid.Row="0" />
+
+                            <!-- Title部分 -->
                             <ContentPresenter Name="PART_Title"
                                               Content="{TemplateBinding TitleContent}"
-                                              Width="1280" Height="80"
-                                              IsVisible="{TemplateBinding ShowTitle}" />
-                            <!-- Main部分 -->
-                            <Canvas Width="1280" Height="684">
-                                <TextBlock Width="310" Height="200"
-                                           VerticalAlignment="Center"
-                                           HorizontalAlignment="Left"
-                                           TextAlignment="Left"
-                                           Canvas.Left="142"
-                                           Canvas.Top="40"
-                                           Margin="20,20"
-                                           Foreground="#0066FF"
-                                           LineHeight="38"
-                                           FontSize="{TemplateBinding MainTextFontSize}"
-                                           TextWrapping="Wrap"
-                                           Text="{TemplateBinding MainText}">
-                                </TextBlock>
-                                <ContentPresenter Name="PART_MainContent"
-                                                  Content="{TemplateBinding MainContent}"
-                                                  Width="768" Height="684"
-                                                  Canvas.Right="0"
-                                                  Canvas.Top="0"
-                                                  IsVisible="{TemplateBinding ShowMain}" />
-                            </Canvas>
+                                              Height="80"
+                                              IsVisible="{TemplateBinding ShowTitle}"
+                                              Grid.Row="1" />
+
+                            <!-- 主内容区域 -->
+                            <Grid Grid.Row="2">
+                                <Panel
+                                        IsVisible="{Binding MainContent, 
+                                        RelativeSource={RelativeSource TemplatedParent}, 
+                                        Converter={x:Static ObjectConverters.IsNull}}">
+                                    <Grid ColumnDefinitions="4*,6*">
+                                        <!-- 左侧固定文本 -->
+                                        <Canvas Grid.Column="0">
+                                            <Grid Canvas.Left="138" Canvas.Top="40"
+                                                  Width="360" Height="200">
+                                                <TextBlock Text="{TemplateBinding MainText}"
+                                                           FontSize="{TemplateBinding MainTextFontSize}"
+                                                           TextWrapping="Wrap"
+                                                           TextAlignment="Left"
+                                                           VerticalAlignment="Center"
+                                                           HorizontalAlignment="Center"
+                                                           Padding="20"
+                                                           LineHeight="38"
+                                                           Foreground="#0066FF" />
+                                            </Grid>
+                                        </Canvas>
+
+                                        <!-- 右侧动态内容 -->
+                                        <ContentPresenter Grid.Column="1"
+                                                          Content="{TemplateBinding MainRightContent}"
+                                                          VerticalAlignment="Stretch"
+                                                          HorizontalAlignment="Stretch" />
+                                    </Grid>
+                                </Panel>
+
+                                <!-- 自定义 MainContent 覆盖 -->
+                                <ContentPresenter
+                                    IsVisible="{Binding MainContent, 
+                                          RelativeSource={RelativeSource TemplatedParent}, 
+                                          Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    Content="{TemplateBinding MainContent}" />
+                            </Grid>
+
+
                             <!-- Action部分 -->
                             <ContentPresenter Name="PART_Action"
                                               Content="{TemplateBinding ActionContent}"
-                                              Width="1280" Height="100"
-                                              IsVisible="{TemplateBinding ShowAction}" />
+                                              Height="100"
+                                              IsVisible="{TemplateBinding ShowAction}"
+                                              Grid.Row="3" />
+
                             <!-- Footer部分 -->
                             <ContentPresenter Name="PART_Footer"
                                               Content="{TemplateBinding FooterContent}"
-                                              Width="1280" Height="40"
-                                              IsVisible="{TemplateBinding ShowFooter}" />
-                        </StackPanel>
+                                              Height="40"
+                                              IsVisible="{TemplateBinding ShowFooter}"
+                                              Grid.Row="4" />
+                        </Grid>
                     </Border>
                 </Viewbox>
             </ControlTemplate>
@@ -87,7 +112,9 @@
                 <Grid ColumnDefinitions="6*,*">
                     <TextBlock Grid.ColumnSpan="2" Classes="Emp_SubTitle"
                                Text="{Binding SubTitle, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}" />
-                    <TextBlock Grid.Column="1"  DockPanel.Dock="Right" Classes="Emp_Countdown" Text="{Binding Countdown, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"></TextBlock>
+                    <TextBlock Grid.Column="1" DockPanel.Dock="Right" Classes="Emp_Countdown"
+                               Text="{Binding Countdown, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
+                    </TextBlock>
                 </Grid>
             </Template>
         </Setter>

@@ -1,4 +1,5 @@
 ﻿using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.Service.WorkFlow;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -8,7 +9,8 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     {
     }
 
-    public BusinessTypeSelectViewModel(INavigationService navigationService) : base(navigationService)
+    public BusinessTypeSelectViewModel(INavigationService navigationService, FlowData flowData) : base(
+        navigationService, flowData)
     {
     }
 }

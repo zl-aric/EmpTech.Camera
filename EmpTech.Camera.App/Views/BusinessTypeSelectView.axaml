@@ -18,7 +18,7 @@
                        PreStepCommand="{Binding PrevStepCommand}"
                        ShowNextStep="False"
                        CancelCommand="{Binding CancelCommand}">
-        <layout:PageLayout.MainContent>
+        <layout:PageLayout.MainRightContent>
             <Canvas>
                 <controls:EmpTagButton2
                     Width="242" Height="317"
@@ -44,6 +44,6 @@
                     Icon="avares://EmpTech.Camera.App/Assets/driving-icon.png" Text="驾驶证">
                 </controls:EmpTagButton2>
             </Canvas>
-        </layout:PageLayout.MainContent>
+        </layout:PageLayout.MainRightContent>
     </layout:PageLayout>
 </UserControl>

@@ -44,8 +44,8 @@
     <layout:PageLayout Title="{x:Static lang:Resources.AppName}"
                        SubTitle="{x:Static lang:Resources.Notification_SubTitle}"
                        MainText="{x:Static lang:Resources.Notification_MainText}"
-                       MainTextFontSize="24">
-        <layout:PageLayout.MainContent>
+                       MainTextFontSize="22">
+        <layout:PageLayout.MainRightContent>
                 <Border Classes="Border">
                     <StackPanel>
                         <ItemsControl Classes="ListItem">
@@ -76,7 +76,7 @@
                         </ItemsControl>
                     </StackPanel>
                 </Border>
-        </layout:PageLayout.MainContent>
+        </layout:PageLayout.MainRightContent>
         <layout:PageLayout.ActionContent>
             <!-- 覆盖按钮 -->
             <Canvas>

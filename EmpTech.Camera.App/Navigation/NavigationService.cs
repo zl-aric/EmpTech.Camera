@@ -11,7 +11,8 @@ namespace EmpTech.Camera.App.Navigation;
 // NavigationService.cs
 public partial class NavigationService : ObservableObject, INavigationService
 {
-    private readonly IServiceProvider _serviceProvider;
+    private readonly IServiceProvider _rootProvider;
+    private IServiceScope? _currentFlowScope;
     private readonly Stack<ViewModelBase> _navigationStack = new();
     
     [ObservableProperty]
@@ -19,9 +20,17 @@ public partial class NavigationService : ObservableObject, INavigationService
 
     public NavigationService(IServiceProvider serviceProvider)
     {
-        _serviceProvider = serviceProvider;
+        _rootProvider = serviceProvider;
     }
 
+    // 启动新流程
+    public void StartNewFlow<T>() where T : ViewModelBase
+    {
+        _currentFlowScope?.Dispose(); // 清空上一次流程
+        _currentFlowScope = _rootProvider.CreateScope();
+        NavigateTo<T>();
+    }
+    
     public void NavigateTo(Type viewModelType)
     {
         if (!typeof(ViewModelBase).IsAssignableFrom(viewModelType))
@@ -34,18 +43,16 @@ public partial class NavigationService : ObservableObject, INavigationService
         method.Invoke(this, null);
     }
 
-    public void NavigateTo<T>() where T : ViewModelBase => NavigateTo<T>(null);
-   
-    public void NavigateTo<T>(Action<T>? initAction) where T : ViewModelBase
+    public void NavigateTo<T>() where T : ViewModelBase
     {
-        var viewModel = _serviceProvider.GetRequiredService<T>();
-        initAction?.Invoke(viewModel);
-        
+        var provider = _currentFlowScope?.ServiceProvider ?? _rootProvider;
+        var viewModel = provider.GetRequiredService<T>();
+
         if (CurrentViewModel != null)
         {
             _navigationStack.Push(CurrentViewModel);
         }
-        
+
         CurrentViewModel = viewModel;
     }
 

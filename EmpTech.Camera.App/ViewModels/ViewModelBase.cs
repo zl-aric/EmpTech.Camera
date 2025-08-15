@@ -2,12 +2,14 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.Service.WorkFlow;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class ViewModelBase : ObservableObject
 {
-    protected readonly INavigationService? NavigationService;
+    protected INavigationService? NavigationService { get; private set; }
+    protected FlowData? FlowData { get; private set; }
 
     protected ViewModelBase()
     {
@@ -16,6 +18,12 @@ public partial class ViewModelBase : ObservableObject
     protected ViewModelBase(INavigationService navigationService)
     {
         this.NavigationService = navigationService;
+    }
+    
+    protected ViewModelBase(INavigationService navigationService, FlowData flowData)
+    {
+        this.NavigationService = navigationService;
+        this.FlowData = flowData;
     }
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(NextStepCommand))]
@@ -47,16 +55,16 @@ public partial class ViewModelBase : ObservableObject
     [RelayCommand(CanExecute = nameof(CanNextStep))]
     public void NextStep(Type viewModelType)
     {
-        OnBeforeNextStep();
+        OnBeforeNextStep(viewModelType);
         this.NavigationService?.NavigateTo(viewModelType);
-        OnAfterNextStep();
+        OnAfterNextStep(viewModelType);
     }
 
-    protected virtual void OnBeforeNextStep()
+    protected virtual void OnBeforeNextStep(Type viewModelType)
     {
     }
 
-    protected virtual void OnAfterNextStep()
+    protected virtual void OnAfterNextStep(Type viewModelType)
     {
     }
 

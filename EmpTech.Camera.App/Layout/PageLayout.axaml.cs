@@ -18,8 +18,11 @@ public class PageLayout : TemplatedControl
     public static readonly StyledProperty<object> TitleContentProperty =
         AvaloniaProperty.Register<PageLayout, object>(nameof(TitleContent));
 
-    public static readonly StyledProperty<object> MainContentProperty =
-        AvaloniaProperty.Register<PageLayout, object>(nameof(MainContent));
+    public static readonly StyledProperty<object> MainRightContentProperty =
+        AvaloniaProperty.Register<PageLayout, object>(nameof(MainRightContent));
+
+    public static readonly StyledProperty<object?> MainContentProperty =
+        AvaloniaProperty.Register<PageLayout, object?>(nameof(MainContent));
 
     public static readonly StyledProperty<object> ActionContentProperty =
         AvaloniaProperty.Register<PageLayout, object>(nameof(ActionContent));
@@ -32,9 +35,6 @@ public class PageLayout : TemplatedControl
 
     public static readonly StyledProperty<bool> ShowTitleProperty =
         AvaloniaProperty.Register<PageLayout, bool>(nameof(ShowTitle), true);
-
-    public static readonly StyledProperty<bool> ShowMainProperty =
-        AvaloniaProperty.Register<PageLayout, bool>(nameof(ShowMain), true);
 
     public static readonly StyledProperty<string> MainTextProperty =
         AvaloniaProperty.Register<PageLayout, string>(nameof(MainText), "请根据图示，将您的居民二代身份证放置在身份证读取处");
@@ -85,16 +85,16 @@ public class PageLayout : TemplatedControl
     public static readonly StyledProperty<bool> ShowCountdownProperty =
         AvaloniaProperty.Register<PageLayout, bool>(nameof(ShowCountdown), true);
 
-    
+
     public static readonly StyledProperty<object?> PreStepCommandParameterProperty =
         AvaloniaProperty.Register<PageLayout, object?>(nameof(PreStepCommandParameter));
-    
+
     public static readonly StyledProperty<object?> CancelCommandParameterProperty =
         AvaloniaProperty.Register<PageLayout, object?>(nameof(CancelCommandParameter));
-    
+
     public static readonly StyledProperty<object?> NextStepCommandParameterProperty =
         AvaloniaProperty.Register<PageLayout, object?>(nameof(NextStepCommandParameter));
-    
+
     public int Countdown
     {
         get => GetValue(CountdownProperty);
@@ -142,19 +142,19 @@ public class PageLayout : TemplatedControl
         get => GetValue(PreStepCommandProperty);
         set => SetValue(PreStepCommandProperty, value);
     }
-    
+
     public object? PreStepCommandParameter
     {
         get => GetValue(PreStepCommandParameterProperty);
         set => SetValue(PreStepCommandParameterProperty, value);
     }
-    
+
     public object? CancelCommandParameter
     {
         get => GetValue(CancelCommandParameterProperty);
         set => SetValue(CancelCommandParameterProperty, value);
     }
-    
+
     public object? NextStepCommandParameter
     {
         get => GetValue(NextStepCommandParameterProperty);
@@ -209,10 +209,19 @@ public class PageLayout : TemplatedControl
         set => SetValue(TitleContentProperty, value);
     }
 
-    public object MainContent
+    /// <summary>
+    /// MainContent 将会覆盖 MainRightContent ，MainText
+    /// </summary>
+    public object? MainContent
     {
         get => GetValue(MainContentProperty);
         set => SetValue(MainContentProperty, value);
+    }
+
+    public object MainRightContent
+    {
+        get => GetValue(MainRightContentProperty);
+        set => SetValue(MainRightContentProperty, value);
     }
 
     public object ActionContent
@@ -237,12 +246,6 @@ public class PageLayout : TemplatedControl
     {
         get => GetValue(ShowTitleProperty);
         set => SetValue(ShowTitleProperty, value);
-    }
-
-    public bool ShowMain
-    {
-        get => GetValue(ShowMainProperty);
-        set => SetValue(ShowMainProperty, value);
     }
 
     public bool ShowAction
