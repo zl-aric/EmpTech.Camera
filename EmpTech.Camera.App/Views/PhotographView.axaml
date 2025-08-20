@@ -12,6 +12,17 @@
     <Design.DataContext>
         <vm:PhotographViewModel />
     </Design.DataContext>
+    
+    <Interaction.Behaviors>
+        <!-- 当控件附加到可视化树时执行命令 -->
+        <EventTriggerBehavior EventName="AttachedToVisualTree">
+            <InvokeCommandAction Command="{Binding StartCaptureCommand}" />
+        </EventTriggerBehavior>
+        <!-- <EventTriggerBehavior EventName="DetachedFromVisualTree"> -->
+        <!--     <InvokeCommandAction Command="{Binding StopCaptureCommand}" /> -->
+        <!-- </EventTriggerBehavior> -->
+    </Interaction.Behaviors>
+    
     <layout:PageLayout Title="{x:Static lang:Resources.AppName}"
                        SubTitle="{x:Static lang:Resources.Photograph_SubTitle}"
                        ShowAction="False">
@@ -25,12 +36,12 @@
                            Source="avares://EmpTech.Camera.App/Assets/face_placehoder.png"></Image>
                 </Border>
                 <Canvas Grid.Column="1" Background="#FFFFFF">
-                    <Image Source="avares://EmpTech.Camera.App/Assets/face_placehoder.png" Width="358" Height="441" Canvas.Right="50" Canvas.Top="50"></Image>
+                    <Image Source="{Binding TipImageUrl}" Width="358" Height="441" Canvas.Right="50" Canvas.Top="50"></Image>
                     <TextBlock Width="358" Height="100" FontSize="22" LineHeight="33"
                                Padding="0,22,0,0"
                                TextWrapping="Wrap"
                                Canvas.Right="50" Canvas.Bottom="195"
-                               Text="{x:Static lang:Resources.Photograph_Tip}"></TextBlock>
+                               Text="{Binding TipText}"></TextBlock>
                     <Button Content="终止拍照" Width="180" Height="60" 
                             Canvas.Right="140" Canvas.Bottom="85"
                             CornerRadius="6"
@@ -38,7 +49,8 @@
                             BorderThickness="1"
                             Background="#F3F8FF"
                             Foreground="#333333"
-                            FontSize="30"></Button>
+                            FontSize="30"
+                            Command="{Binding CancelCommand}"></Button>
                 </Canvas>
             </Grid>
         </layout:PageLayout.MainContent>

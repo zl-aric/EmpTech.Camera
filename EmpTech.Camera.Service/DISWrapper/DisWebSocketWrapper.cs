@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System.Collections.Concurrent;
 using System.Net.WebSockets;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace EmpTech.Camera.Service.DISWrapper;
@@ -83,6 +84,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                             CancellationToken.None);
                         return;
                     }
+
                     memoryStream.Write(buffer, 0, result.Count);
                 } while (!result.EndOfMessage);
 
@@ -98,8 +100,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                         _ => new BlockingCollection<DisResponseModel>());
 
                     messageQueue.Add(responseModel);
-                    messageQueue.CompleteAdding();
-
+                    if (responseModel.IsFinished)
+                        messageQueue.CompleteAdding();
                 }
             }
             catch (OperationCanceledException)
@@ -121,6 +123,46 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
 
         _isReceiving = false;
     }
+
+    /// <summary>
+    /// 异步获取消息队列中的所有消息（按序逐条返回）
+    /// </summary>
+    public async IAsyncEnumerable<DisResponseModel> GetMessagesAsync(string seq)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        using var timeoutCts = new CancellationTokenSource(EmpTechUnity.DisWebSocketOutTime + 1000);
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token, timeoutCts.Token);
+
+        // 先获取队列
+        if (!_receivedMessages.TryGetValue(seq, out var messageQueue))
+        {
+            throw new KeyNotFoundException($"No message queue found for Seq: {seq}");
+        }
+
+        while (true)
+        {
+            DisResponseModel result;
+            try
+            {
+                result = await Task.Run(() => messageQueue.Take(linkedCts.Token), linkedCts.Token);
+            }
+            catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
+            {
+                // 超时后移除队列
+                _receivedMessages.TryRemove(seq, out _);
+                throw new DisWebSocketTimeOutException();
+            }
+
+            yield return result;
+
+            // 如果队列已经完成并消费干净，则移除
+            if (!messageQueue.IsCompleted) continue;
+            _receivedMessages.TryRemove(seq, out _);
+            break;
+        }
+    }
+
 
     /// <summary>
     /// 异步获取下一条消息
@@ -148,7 +190,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                     var result = messageQueue.Take(linkedCts.Token);
 
                     // 成功获取消息后移除队列
-                    _receivedMessages.TryRemove(seq, out _);
+                    if (messageQueue.IsCompleted)
+                        _receivedMessages.TryRemove(seq, out _);
                     return result;
                 }
                 catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
@@ -245,6 +288,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         {
             queue.Dispose();
         }
+
         _receivedMessages.Clear();
         _clientWebSocket.Dispose();
         _sendLock.Dispose();

@@ -23,11 +23,9 @@ namespace EmpTech.Camera.Service.DISWrapper
         [JsonProperty("cmd")]
         public string Cmd { get; set; }
 
-        [JsonProperty("code")]
-        public string Code { get; set; }
+        [JsonProperty("code")] public string Code { get; set; }
 
-        [JsonProperty("msg")]
-        public string Message { get; set; }
+        [JsonProperty("msg")] public string Message { get; set; }
 
         /// <summary>
         /// 下发指令的日期时间，YYYYMMDDhhmmss，bcd 字符串格式；
@@ -52,5 +50,16 @@ namespace EmpTech.Camera.Service.DISWrapper
         /// </summary>
         [JsonProperty("data")]
         public JObject? Data { get; set; }
+
+
+        /// <summary>
+        /// 1031 代表trace消息，
+        /// </summary>
+        public bool IsFinished => this.Code != "1031";
+        
+        /// <summary>
+        /// 是否成功
+        /// </summary>
+        public bool IsSuccess => this.Code == "0";
     }
 }

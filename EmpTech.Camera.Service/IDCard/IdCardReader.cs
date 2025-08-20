@@ -17,7 +17,7 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
 
     private string BuildSeq(string cmd)
     {
-        return $"{DeviceName}_{cmd}_{DateTime.Now:yyyyMMddHHmmssfff}";
+        return $"{DeviceName}_{cmd}_{DateTime.Now.Ticks}";
     }
 
     public async Task<bool> OpenAsync()
@@ -40,8 +40,7 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                         return true;
 
                     case "1030":
-                    case "1031":
-                        //1030 任务被强制取消，1031 外设库的trace消息，触发音频或者动作，咨询DIS团队，可以忽略
+                        //1030 任务被强制取消
                         logger.LogWarning("ignoring response.{code}", responseModel.Code);
                         return true;
 
@@ -84,8 +83,7 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                         return responseModel.Data;
 
                     case "1030":
-                    case "1031":
-                        //1030 任务被强制取消，1031 外设库的trace消息，触发音频或者动作，咨询DIS团队，可以忽略
+                        //1030 任务被强制取消
                         logger.LogWarning("ignoring response.{code}", responseModel.Code);
                         return default;
 
@@ -128,8 +126,7 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                         return true;
 
                     case "1030":
-                    case "1031":
-                        //1030 任务被强制取消，1031 外设库的trace消息，触发音频或者动作，咨询DIS团队，可以忽略
+                        //1030 任务被强制取消
                         logger.LogWarning("ignoring response.{code}", responseModel.Code);
                         return true;
 
@@ -173,8 +170,7 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
                         return true;
 
                     case "1030":
-                    case "1031":
-                        //1030 任务被强制取消，1031 外设库的trace消息，触发音频或者动作，咨询DIS团队，可以忽略
+                        //1030 任务被强制取消
                         logger.LogWarning("ignoring response.{code}", responseModel.Code);
                         return true;
 
