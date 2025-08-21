@@ -95,7 +95,8 @@
                         CornerRadius="6"
                         Foreground="#FFFFFF"
                         FontSize="30"
-                        Command="{Binding NextStepCommand}">
+                        Command="{Binding NextStepCommand}"
+                        CommandParameter="{x:Type vm:PhotographViewModel}">
                     <Button.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                             <GradientStop Color="#F76F02" Offset="0.0" />

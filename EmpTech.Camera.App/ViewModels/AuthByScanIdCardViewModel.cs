@@ -16,7 +16,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class AuthByScanIdCardViewModel : ViewModelBase
 {
-    private readonly IdCardReader? _idCardReader;
+    private readonly IIdCardReader? _idCardReader;
     private readonly ILogger<AuthByScanIdCardViewModel>? _logger;
 
     public AuthByScanIdCardViewModel()
@@ -24,7 +24,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         this.CanNextStep = false;
     }
 
-    public AuthByScanIdCardViewModel(IdCardReader idCardReader, INavigationService navigationService,
+    public AuthByScanIdCardViewModel(IIdCardReader idCardReader, INavigationService navigationService,
         FlowData flowData, ILogger<AuthByScanIdCardViewModel> logger) : base(navigationService, flowData)
     {
         this._idCardReader = idCardReader;
@@ -39,6 +39,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         {
             _ = await this._idCardReader.OpenAsync();
             var idCardInfo = await this._idCardReader.ReadAsync();
+            this.FlowData!.IdCardNo = idCardInfo["zjhm"].ToString();
             CanNextStep = true;
         }
     }

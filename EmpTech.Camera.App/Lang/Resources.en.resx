@@ -114,4 +114,22 @@
     <data name="Photograph_SubTitle" xml:space="preserve">
         <value>The camera automatically adjusts its height</value>
     </data>
+    <data name="BusinessType_EntryAndExit" xml:space="preserve">
+        <value>Entry&amp;Exit</value>
+    </data>
+    <data name="BusinessType_IdCard" xml:space="preserve">
+        <value>Id Card</value>
+    </data>
+    <data name="BusinessType_SocialInsuranceCard" xml:space="preserve">
+        <value>Social Insuranc eCard</value>
+    </data>
+    <data name="BusinessType_DrivingLicence" xml:space="preserve">
+        <value>Driving Licence</value>
+    </data>
+    <data name="Photograph_TakePhoto" xml:space="preserve">
+        <value>Take Photo</value>
+    </data>
+    <data name="Photograph_StopPhoto" xml:space="preserve">
+        <value>Stop Photo</value>
+    </data>
 </root>

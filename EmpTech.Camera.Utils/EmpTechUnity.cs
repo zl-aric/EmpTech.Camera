@@ -5,8 +5,8 @@
     /// </summary>
     public class EmpTechUnity
     {
-        //10分钟超时时间
-        public const int DisWebSocketOutTime = 600000;
+        //1分钟超时时间
+        public const int DisWebSocketOutTime = 60000;
 
         /// <summary>
         /// 默认系统账号

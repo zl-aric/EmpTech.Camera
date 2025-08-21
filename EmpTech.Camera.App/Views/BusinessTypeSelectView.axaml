@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
              xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+             xmlns:enum="clr-namespace:EmpTech.Camera.Service.Enums;assembly=EmpTech.Camera.Service"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
@@ -23,25 +24,37 @@
                 <controls:EmpTagButton2
                     Width="242" Height="317"
                     Canvas.Top="66" Canvas.Right="350"
-                    Icon="avares://EmpTech.Camera.App/Assets/passport-icon.png" Text="出入境">
+                    Command="{Binding GoToNotificationCommand}"
+                    CommandParameter="{x:Static enum:BusinessType.EntryAndExit}"
+                    Icon="avares://EmpTech.Camera.App/Assets/passport-icon.png" 
+                    Text="{x:Static lang:Resources.BusinessType_EntryAndExit}">
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
                     Width="242" Height="234"
                     Canvas.Bottom="70" Canvas.Right="350"
-                    Icon="avares://EmpTech.Camera.App/Assets/sscard-icon.png" Text="社保卡">
+                    Command="{Binding GoToNotificationCommand}"
+                    CommandParameter="{x:Static enum:BusinessType.SocialInsuranceCard}"
+                    Icon="avares://EmpTech.Camera.App/Assets/sscard-icon.png" 
+                    Text="{x:Static lang:Resources.BusinessType_SocialInsuranceCard}">
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
                     Width="242" Height="234"
                     Canvas.Top="66" Canvas.Right="113"
-                    Icon="avares://EmpTech.Camera.App/Assets/idcard-icon.png" Text="身份证">
+                    Command="{Binding GoToNotificationCommand}"
+                    CommandParameter="{x:Static enum:BusinessType.IdCard}"
+                    Icon="avares://EmpTech.Camera.App/Assets/idcard-icon.png" 
+                    Text="{x:Static lang:Resources.BusinessType_IdCard}">
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
                     Width="242" Height="317"
                     Canvas.Bottom="70" Canvas.Right="113"
-                    Icon="avares://EmpTech.Camera.App/Assets/driving-icon.png" Text="驾驶证">
+                    Command="{Binding GoToNotificationCommand}"
+                    CommandParameter="{x:Static enum:BusinessType.DrivingLicence}"
+                    Icon="avares://EmpTech.Camera.App/Assets/driving-icon.png" 
+                    Text="{x:Static lang:Resources.BusinessType_DrivingLicence}">
                 </controls:EmpTagButton2>
             </Canvas>
         </layout:PageLayout.MainRightContent>

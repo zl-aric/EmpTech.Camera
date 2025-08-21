@@ -8,29 +8,29 @@ public interface IPhotoCaptureService
     /// 相机初始化
     /// </summary>
     /// <returns></returns>
-    Task<bool> InitAsync();
-    
+    Task<bool> InitAsync(int? timeout = null);
+
     /// <summary>
     /// 链接相机
     /// </summary>
     /// <returns></returns>
-    Task<string> OpenAsync();
-    
+    Task<string> OpenAsync(int? timeout = null);
+
     /// <summary>
     /// 开始拍照
     /// </summary>
     /// <returns></returns>
-    IAsyncEnumerable<DisResponseModel> StartCaptureAsync(StartCaptureParam  startCaptureParam);
-    
+    IAsyncEnumerable<DisResponseModel> StartCaptureAsync(StartCaptureParam startCaptureParam, int? timeout = null);
+
     /// <summary>
     /// 终止拍照
     /// </summary>
     /// <returns></returns>
-    Task<bool> StopCaptureAsync();
-    
+    Task<bool> StopCaptureAsync(int? timeout = null);
+
     /// <summary>
     /// 抓拍
     /// </summary>
     /// <returns></returns>
-    Task<bool> TakePhotoAsync();
+    Task<bool> TakePhotoAsync(int? timeout = null);
 }

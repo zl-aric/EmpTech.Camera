@@ -186,11 +186,47 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 驾驶证.
+        /// </summary>
+        public static string BusinessType_DrivingLicence {
+            get {
+                return ResourceManager.GetString("BusinessType_DrivingLicence", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 出入境.
+        /// </summary>
+        public static string BusinessType_EntryAndExit {
+            get {
+                return ResourceManager.GetString("BusinessType_EntryAndExit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 身份证.
+        /// </summary>
+        public static string BusinessType_IdCard {
+            get {
+                return ResourceManager.GetString("BusinessType_IdCard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 请根据需要，在右侧选择您的拍照类型.
         /// </summary>
         public static string BusinessType_MainText {
             get {
                 return ResourceManager.GetString("BusinessType_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 社保卡.
+        /// </summary>
+        public static string BusinessType_SocialInsuranceCard {
+            get {
+                return ResourceManager.GetString("BusinessType_SocialInsuranceCard", resourceCulture);
             }
         }
         
@@ -303,11 +339,29 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 停止拍照.
+        /// </summary>
+        public static string Photograph_StopPhoto {
+            get {
+                return ResourceManager.GetString("Photograph_StopPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 镜头自动调节高度.
         /// </summary>
         public static string Photograph_SubTitle {
             get {
                 return ResourceManager.GetString("Photograph_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 辅助拍照.
+        /// </summary>
+        public static string Photograph_TakePhoto {
+            get {
+                return ResourceManager.GetString("Photograph_TakePhoto", resourceCulture);
             }
         }
         

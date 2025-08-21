@@ -1,33 +1,42 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.IO;
+using System.Net.WebSockets;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Lang;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.Service.IDCard;
 using EmpTech.Camera.Service.PhotoCapture;
 using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.Logging;
-using OpenTelemetry.Resources;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotographViewModel : ViewModelBase
 {
-    private readonly PhotoCaptureService? _photoCaptureService;
+    private readonly IPhotoCaptureService? _photoCaptureService;
     private readonly ILogger<PhotographViewModel>? _logger;
+    private ClientWebSocket? _videoWSClient;
+
 
     public PhotographViewModel()
     {
         this.CanNextStep = false;
+        this.IsHanding = true;
     }
 
-    public PhotographViewModel(PhotoCaptureService photoCaptureService, INavigationService navigationService,
+    public PhotographViewModel(IPhotoCaptureService photoCaptureService, INavigationService navigationService,
         FlowData flowData, ILogger<PhotographViewModel> logger) : base(navigationService, flowData)
     {
         this._photoCaptureService = photoCaptureService;
         this._logger = logger;
         this.CanNextStep = false;
     }
+
+    [ObservableProperty] private string videoUrl = "avares://EmpTech.Camera.App/Assets/face_placehoder.png";
 
     /// <summary>
     /// 提示消息
@@ -47,55 +56,116 @@ public partial class PhotographViewModel : ViewModelBase
     [RelayCommand]
     public async Task StartCapture()
     {
-        if (this._photoCaptureService != null)
+        try
         {
-            CanCancel = false;
-            _ = await this._photoCaptureService.InitAsync();
-            CanCancel = true;
-            var video_url = await this._photoCaptureService.OpenAsync();
-            var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
+            if (this._photoCaptureService != null)
             {
-                PhotoType = "ExitAndEntry",
-                Language = "zh-CN"
-            });
-            await foreach (var subReponse in results)
-            {
-                if (subReponse.IsFinished)
+                CanCancel = false;
+                _ = await this._photoCaptureService.InitAsync();
+                CanCancel = true;
+                var video_url = await this._photoCaptureService.OpenAsync();
+                var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
                 {
-                    //trace 消息处理
-                    var responseType = subReponse.Data["type"].ToString();
-                    switch (responseType)
+                    PhotoType = "ExitAndEntry",
+                    Language = "zh-CN"
+                }, 1800000);
+                await foreach (var subReponse in results)
+                {
+                    if (!subReponse.IsFinished)
                     {
-                        case "NotifyStartFinished":
-                            //开始执行
-                            break;
-                        case "NotifyCaptureReady":
-                            //照相设备初始化完成,此时可以开始显示视频流
-                            break;
-                        case "NotifyCameraClosed":
-                            //相机已关闭,此时隐藏视频流，显示处理中动画
-                            this.IsHanding = true;
-                            break;
-                        case "NotifyButtonStatus":
-                            //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
-                            CanCancel = false;
-                            break;
-                        case "NotifyMessage":
-                            this.TipText = subReponse.Data["msg"].ToString();
-                            this.TipImageUrl = subReponse.Data["imgPath"].ToString();
-                            //提示消息,
-                            break;
+                        //trace 消息处理
+                        var responseType = subReponse.Data["type"].ToString();
+                        switch (responseType)
+                        {
+                            case "NotifyStartFinished":
+                                //开始执行
+                                break;
+                            case "NotifyCaptureReady":
+                                //照相设备初始化完成,此时可以开始显示视频流
+                                // 不阻塞当前方法
+                                _ = Task.Run(async () =>
+                                {
+                                    await ConnectWebSocketAsync(video_url, content => { VideoUrl = content; });
+                                });
+                                break;
+                            case "NotifyCameraClosed":
+                                //相机已关闭,此时隐藏视频流，显示处理中动画
+                                if (_videoWSClient != null)
+                                {
+                                    _videoWSClient.Dispose();
+                                }
+                                this.IsHanding = true;
+                                break;
+                            case "NotifyButtonStatus":
+                                //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
+                                CanCancel = false;
+                                break;
+                            case "NotifyMessage":
+                                //提示消息,
+                                this.TipText = subReponse.Data["msg"].ToString();
+                                this.TipImageUrl = subReponse.Data["imgPath"].ToString();
+                                break;
+                        }
                     }
-                }
-                else if (subReponse.IsSuccess)
-                {
-                    //拍照成功
-                }
-                else
-                {
-                    //拍照失败
+                    else if (subReponse.IsSuccess)
+                    {
+                        //拍照成功,进入下一步
+                        CanCancel = true;
+                    }
+                    else
+                    {
+                        //拍照失败
+                        throw new EmpTechException($"dis error: {subReponse.Message}",
+                            subReponse.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+                    }
                 }
             }
         }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// 连接 WebSocket 并开始接收视频流
+    /// </summary>
+    /// <param name="url">WebSocket 地址</param>
+    /// <param name="onMessageReceived">消息回调</param>
+    private async Task ConnectWebSocketAsync(string url, Action<string> onMessageReceived)
+    {
+        _videoWSClient = new ClientWebSocket();
+        var buffer = new byte[1024 * 1024];
+        await _videoWSClient.ConnectAsync(new Uri(url), CancellationToken.None);
+        while (_videoWSClient.State == WebSocketState.Open)
+        {
+            using var memoryStream = new MemoryStream();
+            WebSocketReceiveResult result;
+            do
+            {
+                result = await _videoWSClient.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+                if (result.MessageType == WebSocketMessageType.Close)
+                {
+                    await _videoWSClient.CloseAsync(
+                        WebSocketCloseStatus.NormalClosure,
+                        "Closed by server",
+                        CancellationToken.None);
+                    return;
+                }
+
+                memoryStream.Write(buffer, 0, result.Count);
+            } while (!result.EndOfMessage);
+
+            var message = Encoding.UTF8.GetString(memoryStream.ToArray());
+            onMessageReceived?.Invoke(message);
+        }
+    }
+
+    [RelayCommand]
+    public async Task TakePhoto()
+    {
+        if (this._photoCaptureService != null)
+            await this._photoCaptureService.TakePhotoAsync();
     }
 }

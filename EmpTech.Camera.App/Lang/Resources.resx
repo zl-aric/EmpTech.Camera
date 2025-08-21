@@ -114,4 +114,22 @@
     <data name="Photograph_SubTitle" xml:space="preserve">
         <value>镜头自动调节高度</value>
     </data>
+    <data name="BusinessType_EntryAndExit" xml:space="preserve">
+        <value>出入境</value>
+    </data>
+    <data name="BusinessType_IdCard" xml:space="preserve">
+        <value>身份证</value>
+    </data>
+    <data name="BusinessType_SocialInsuranceCard" xml:space="preserve">
+        <value>社保卡</value>
+    </data>
+    <data name="BusinessType_DrivingLicence" xml:space="preserve">
+        <value>驾驶证</value>
+    </data>
+    <data name="Photograph_TakePhoto" xml:space="preserve">
+        <value>辅助拍照</value>
+    </data>
+    <data name="Photograph_StopPhoto" xml:space="preserve">
+        <value>停止拍照</value>
+    </data>
 </root>

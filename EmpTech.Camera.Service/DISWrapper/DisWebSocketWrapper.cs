@@ -17,6 +17,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     private ClientWebSocket _clientWebSocket = new();
     private readonly SemaphoreSlim _sendLock = new(1, 1);
     private readonly ConcurrentDictionary<string, BlockingCollection<DisResponseModel>> _receivedMessages = [];
+    private readonly ConcurrentDictionary<string, int> _outTimestamps = [];
     private readonly CancellationTokenSource _cts = new();
     private volatile bool _isReceiving;
     private bool _disposed;
@@ -131,7 +132,12 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        using var timeoutCts = new CancellationTokenSource(EmpTechUnity.DisWebSocketOutTime + 1000);
+        //超时时间
+        if (!_outTimestamps.TryGetValue(seq, out var outTime))
+            outTime = EmpTechUnity.DisWebSocketOutTime + 1000;
+        else
+            outTime += 1000;
+        using var timeoutCts = new CancellationTokenSource(outTime);
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token, timeoutCts.Token);
 
         // 先获取队列
@@ -151,6 +157,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             {
                 // 超时后移除队列
                 _receivedMessages.TryRemove(seq, out _);
+                _outTimestamps.TryRemove(seq, out _);
                 throw new DisWebSocketTimeOutException();
             }
 
@@ -159,6 +166,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             // 如果队列已经完成并消费干净，则移除
             if (!messageQueue.IsCompleted) continue;
             _receivedMessages.TryRemove(seq, out _);
+            _outTimestamps.TryRemove(seq, out _);
             break;
         }
     }
@@ -175,7 +183,12 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         {
             return await Task.Run(() =>
             {
-                using var timeoutCts = new CancellationTokenSource(EmpTechUnity.DisWebSocketOutTime + 1000);
+                //超时时间
+                if (!_outTimestamps.TryGetValue(seq, out var outTime))
+                    outTime = EmpTechUnity.DisWebSocketOutTime + 1000;
+                else
+                    outTime += 1000;
+                using var timeoutCts = new CancellationTokenSource(outTime);
                 using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token, timeoutCts.Token);
 
                 // 先获取队列
@@ -191,19 +204,23 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
 
                     // 成功获取消息后移除队列
                     if (messageQueue.IsCompleted)
+                    {
                         _receivedMessages.TryRemove(seq, out _);
+                        _outTimestamps.TryRemove(seq, out _);
+                    }
+
                     return result;
                 }
                 catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
                 {
-                    // 超时后移除队列
-                    _receivedMessages.TryRemove(seq, out _);
                     throw new DisWebSocketTimeOutException();
                 }
             }, _cts.Token);
         }
         catch (Exception ex)
         {
+            _receivedMessages.TryRemove(seq, out _);
+            _outTimestamps.TryRemove(seq, out _);
             _logger.LogError(ex, "Failed to get next message for Seq: {Seq}", seq);
             throw;
         }
@@ -221,8 +238,10 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         await _sendLock.WaitAsync(_cts.Token);
         try
         {
+            var timeout = int.Parse(requestModel.Timeout);
             // 如果队列已存在则复用，否则创建新队列
             _receivedMessages.GetOrAdd(requestModel.Seq, _ => new BlockingCollection<DisResponseModel>());
+            _outTimestamps.GetOrAdd(requestModel.Seq, timeout);
 
             var message = JsonConvert.SerializeObject(requestModel);
             var bytes = Encoding.UTF8.GetBytes(message);
@@ -237,6 +256,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         }
         catch (Exception ex)
         {
+            _receivedMessages.TryRemove(requestModel.Seq, out _);
+            _outTimestamps.TryRemove(requestModel.Seq, out _);
             _logger.LogError(ex, "WebSocket send error");
             throw;
         }
@@ -290,6 +311,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         }
 
         _receivedMessages.Clear();
+        _outTimestamps.Clear();
         _clientWebSocket.Dispose();
         _sendLock.Dispose();
         _cts.Dispose();

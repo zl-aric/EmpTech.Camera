@@ -6,13 +6,16 @@
              xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
              x:Class="EmpTech.Camera.App.Views.PhotographView"
              x:DataType="vm:PhotographViewModel">
     <Design.DataContext>
         <vm:PhotographViewModel />
     </Design.DataContext>
-    
+    <UserControl.Resources>
+        <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
+    </UserControl.Resources>
     <Interaction.Behaviors>
         <!-- 当控件附加到可视化树时执行命令 -->
         <EventTriggerBehavior EventName="AttachedToVisualTree">
@@ -22,36 +25,53 @@
         <!--     <InvokeCommandAction Command="{Binding StopCaptureCommand}" /> -->
         <!-- </EventTriggerBehavior> -->
     </Interaction.Behaviors>
-    
+
     <layout:PageLayout Title="{x:Static lang:Resources.AppName}"
                        SubTitle="{x:Static lang:Resources.Photograph_SubTitle}"
                        ShowAction="False">
         <layout:PageLayout.MainContent>
-            <Grid ColumnDefinitions="82*,46*">
-                <Border Grid.Column="0" Background="#B4BDC0">
-                    <Image Margin="120,0" 
-                           Stretch="Fill" 
-                           HorizontalAlignment="Stretch"
-                           VerticalAlignment="Stretch"
-                           Source="avares://EmpTech.Camera.App/Assets/face_placehoder.png"></Image>
+            <Grid>
+                <Grid ColumnDefinitions="82*,46*" IsVisible="{Binding !IsHanding}">
+                    <Border Grid.Column="0" Background="#B4BDC0">
+                        <Image Margin="120,0"
+                               Stretch="Fill"
+                               HorizontalAlignment="Stretch"
+                               VerticalAlignment="Stretch"
+                               Source="{Binding VideoUrl, Converter={StaticResource StringToBitmapConverter}}">
+                        </Image>
+                    </Border>
+                    <Canvas Grid.Column="1" Background="#FFFFFF">
+                        <Image Source="{Binding TipImageUrl,Converter={StaticResource StringToBitmapConverter}}"
+                               Width="358" Height="441" Canvas.Right="50" Canvas.Top="50">
+                        </Image>
+                        <TextBlock Width="358" Height="100" FontSize="22" LineHeight="33"
+                                   Padding="0,22,0,0"
+                                   TextWrapping="Wrap"
+                                   Canvas.Right="50" Canvas.Bottom="195"
+                                   Text="{Binding TipText}">
+                        </TextBlock>
+
+                        <Button Classes="Btn-Next"
+                                Content="{x:Static lang:Resources.Photograph_TakePhoto}" Width="180" Height="60"
+                                Canvas.Right="140" Canvas.Bottom="85"
+                                Command="{Binding TakePhotoCommand}"
+                                IsVisible="{Binding !CanCancel}">
+                        </Button>
+
+                        <Button Classes="Btn-Cancel"
+                                Content="{x:Static lang:Resources.Photograph_StopPhoto}" Width="180" Height="60"
+                                Canvas.Right="140" Canvas.Bottom="85"
+                                Command="{Binding CancelCommand}"
+                                IsVisible="{Binding CanCancel}">
+                        </Button>
+                    </Canvas>
+                </Grid>
+                <Border Background="#FFFFFF" IsVisible="{Binding IsHanding}">
+                    <Grid>
+                            
+                    </Grid>
                 </Border>
-                <Canvas Grid.Column="1" Background="#FFFFFF">
-                    <Image Source="{Binding TipImageUrl}" Width="358" Height="441" Canvas.Right="50" Canvas.Top="50"></Image>
-                    <TextBlock Width="358" Height="100" FontSize="22" LineHeight="33"
-                               Padding="0,22,0,0"
-                               TextWrapping="Wrap"
-                               Canvas.Right="50" Canvas.Bottom="195"
-                               Text="{Binding TipText}"></TextBlock>
-                    <Button Content="终止拍照" Width="180" Height="60" 
-                            Canvas.Right="140" Canvas.Bottom="85"
-                            CornerRadius="6"
-                            BorderBrush="#ADADAD"
-                            BorderThickness="1"
-                            Background="#F3F8FF"
-                            Foreground="#333333"
-                            FontSize="30"
-                            Command="{Binding CancelCommand}"></Button>
-                </Canvas>
+
             </Grid>
         </layout:PageLayout.MainContent>
     </layout:PageLayout>

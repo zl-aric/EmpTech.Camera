@@ -186,11 +186,47 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Driving Licence.
+        /// </summary>
+        public static string BusinessType_DrivingLicence {
+            get {
+                return ResourceManager.GetString("BusinessType_DrivingLicence", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Entry&amp;Exit.
+        /// </summary>
+        public static string BusinessType_EntryAndExit {
+            get {
+                return ResourceManager.GetString("BusinessType_EntryAndExit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Id Card.
+        /// </summary>
+        public static string BusinessType_IdCard {
+            get {
+                return ResourceManager.GetString("BusinessType_IdCard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Please select your type of photo taking from the options on the right as needed.
         /// </summary>
         public static string BusinessType_MainText {
             get {
                 return ResourceManager.GetString("BusinessType_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Social Insuranc eCard.
+        /// </summary>
+        public static string BusinessType_SocialInsuranceCard {
+            get {
+                return ResourceManager.GetString("BusinessType_SocialInsuranceCard", resourceCulture);
             }
         }
         
@@ -303,11 +339,29 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stop Photo.
+        /// </summary>
+        public static string Photograph_StopPhoto {
+            get {
+                return ResourceManager.GetString("Photograph_StopPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The camera automatically adjusts its height.
         /// </summary>
         public static string Photograph_SubTitle {
             get {
                 return ResourceManager.GetString("Photograph_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Take Photo.
+        /// </summary>
+        public static string Photograph_TakePhoto {
+            get {
+                return ResourceManager.GetString("Photograph_TakePhoto", resourceCulture);
             }
         }
         

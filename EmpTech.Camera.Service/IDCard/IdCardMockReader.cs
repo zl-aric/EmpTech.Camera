@@ -4,28 +4,33 @@ using Newtonsoft.Json.Linq;
 
 namespace EmpTech.Camera.Service.IDCard
 {
-    public class IdCardMockReader(ILogger<IdCardMockReader> logger) : IIdCardReader, ISingletonService
+    public class IdCardMockReader(ILogger<IdCardMockReader> logger) : IIdCardReader
     {
-        public Task<bool> CloseAsync()
+        public async Task<bool> CloseAsync(int? timeout = null)
         {
-            logger.LogDebug("CloseAsync excuting");
-            return Task.FromResult(true);
+            logger.LogDebug("CloseAsync executed");
+            await Task.Delay(100);
+            return true;
         }
 
-        public Task<bool> OpenAsync()
+        public async Task<bool> OpenAsync(int? timeout = null)
         {
-            logger.LogDebug("OpenAsync excuting");
-            return Task.FromResult(true);
+            logger.LogDebug("OpenAsync executed");
+            await Task.Delay(100);
+            return true;
         }
 
-        public Task<JObject> ReadAsync()
+        public Task<JObject> ReadAsync(int? timeout = null)
         {
+            logger.LogDebug("ReadAsync executed");
             throw new NotImplementedException();
         }
 
-        public Task<bool> StopAsync()
+        public async Task<bool> StopAsync(int? timeout = null)
         {
-            throw new NotImplementedException();
+            logger.LogDebug("StopAsync executed");
+            await Task.Delay(100);
+            return true;
         }
     }
 }
