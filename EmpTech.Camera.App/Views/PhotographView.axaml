@@ -7,6 +7,7 @@
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
              x:Class="EmpTech.Camera.App.Views.PhotographView"
              x:DataType="vm:PhotographViewModel">
@@ -67,11 +68,16 @@
                     </Canvas>
                 </Grid>
                 <Border Background="#FFFFFF" IsVisible="{Binding IsHanding}">
-                    <Grid>
-                            
+                    <Grid RowDefinitions="4*,*">
+                        <gif:GifImage Grid.Row="0" Margin="0,60,0,0"
+                                      Source="avares://EmpTech.Camera.App/Assets/handingphoto.gif" Stretch="Uniform" />
+                        <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" TextAlignment="Center"
+                                   FontSize="40"
+                                   Foreground="Red"
+                                   Grid.Row="1" Text="{x:Static lang:Resources.Photograph_PhotoHanding}">
+                        </TextBlock>
                     </Grid>
                 </Border>
-
             </Grid>
         </layout:PageLayout.MainContent>
     </layout:PageLayout>

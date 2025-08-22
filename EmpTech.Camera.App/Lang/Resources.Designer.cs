@@ -249,6 +249,51 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 请选择您的身份.
+        /// </summary>
+        public static string IdentitySelect_MainText {
+            get {
+                return ResourceManager.GetString("IdentitySelect_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 选择身份.
+        /// </summary>
+        public static string IdentitySelect_SubTitle {
+            get {
+                return ResourceManager.GetString("IdentitySelect_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 外国人.
+        /// </summary>
+        public static string IdentityType_Foreigner {
+            get {
+                return ResourceManager.GetString("IdentityType_Foreigner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 内地居民.
+        /// </summary>
+        public static string IdentityType_MainlandResidents {
+            get {
+                return ResourceManager.GetString("IdentityType_MainlandResidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 港澳台居民/华侨.
+        /// </summary>
+        public static string IdentityType_OtherResidents {
+            get {
+                return ResourceManager.GetString("IdentityType_OtherResidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 业务类型.
         /// </summary>
         public static string Menu_BusinessTypeSetting {
@@ -339,6 +384,15 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 照片正在处理中,请稍后....
+        /// </summary>
+        public static string Photograph_PhotoHanding {
+            get {
+                return ResourceManager.GetString("Photograph_PhotoHanding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 停止拍照.
         /// </summary>
         public static string Photograph_StopPhoto {
@@ -371,6 +425,33 @@ namespace EmpTech.Camera.App.Lang {
         public static string Photograph_Tip {
             get {
                 return ResourceManager.GetString("Photograph_Tip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 重拍.
+        /// </summary>
+        public static string PhotographSelect_Btn_ReTake {
+            get {
+                return ResourceManager.GetString("PhotographSelect_Btn_ReTake", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 请在右侧选择一张满意的照片，若两张照片均不满意，您可以选择重拍.
+        /// </summary>
+        public static string PhotographSelect_MainText {
+            get {
+                return ResourceManager.GetString("PhotographSelect_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 选择照片.
+        /// </summary>
+        public static string PhotographSelect_SubTitle {
+            get {
+                return ResourceManager.GetString("PhotographSelect_SubTitle", resourceCulture);
             }
         }
         

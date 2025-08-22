@@ -20,6 +20,6 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     public void StartFlow()
     {
-        this.NavigationService!.StartNewFlow<AuthTypeViewModel>();
+        this.NavigationService!.StartNewFlow<IdentitySelectViewModel>();
     }
 }

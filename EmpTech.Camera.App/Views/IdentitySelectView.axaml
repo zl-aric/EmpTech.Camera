@@ -1,0 +1,58 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+             xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
+             xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
+             xmlns:enum="clr-namespace:EmpTech.Camera.Service.Enums;assembly=EmpTech.Camera.Service"
+             mc:Ignorable="d" d:DesignWidth="624" d:DesignHeight="512"
+             x:Class="EmpTech.Camera.App.Views.IdentitySelectView"
+             x:DataType="vm:IdentitySelectViewModel">
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:IdentitySelectViewModel />
+    </Design.DataContext>
+    <UserControl.Styles>
+        <Style Selector="Button.identityselect">
+            <Setter Property="Width" Value="500"></Setter>
+            <Setter Property="Height" Value="140"></Setter>
+            <Setter Property="CornerRadius" Value="10"></Setter>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <ImageBrush Source="avares://EmpTech.Camera.App/Assets/identity-back.png"></ImageBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="FontSize" Value="40"></Setter>
+            <Setter Property="Foreground" Value="#FFFFFF"></Setter>
+        </Style>
+    </UserControl.Styles>
+    <layout:PageLayout Title="{x:Static lang:Resources.AppName}"
+                       SubTitle="{x:Static lang:Resources.IdentitySelect_SubTitle}"
+                       MainText="{x:Static lang:Resources.IdentitySelect_MainText}"
+                       PreStepCommand="{Binding PrevStepCommand}"
+                       ShowNextStep="False"
+                       CancelCommand="{Binding CancelCommand}">
+        <layout:PageLayout.MainRightContent>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="60">
+                <Button Classes="identityselect" 
+                        Command="{Binding ChangedIdentityCommand}"
+                        CommandParameter="{x:Static enum:IdentityType.MainlandResidents}"
+                        Content="{x:Static lang:Resources.IdentityType_MainlandResidents}">
+                </Button>
+                <Button Classes="identityselect" 
+                        Command="{Binding ChangedIdentityCommand}"
+                        CommandParameter="{x:Static enum:IdentityType.Foreigner}"
+                        Content="{x:Static lang:Resources.IdentityType_Foreigner}">
+                </Button>
+                <Button Classes="identityselect" 
+                        Command="{Binding ChangedIdentityCommand}"
+                        CommandParameter="{x:Static enum:IdentityType.OtherResidents}"
+                        Content="{x:Static lang:Resources.IdentityType_OtherResidents}">
+                </Button>
+            </StackPanel>
+        </layout:PageLayout.MainRightContent>
+    </layout:PageLayout>
+</UserControl>

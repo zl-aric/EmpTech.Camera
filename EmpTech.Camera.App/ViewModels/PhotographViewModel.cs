@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net.WebSockets;
 using System.Text;
@@ -12,6 +13,7 @@ using EmpTech.Camera.Service.PhotoCapture;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json.Linq;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -25,7 +27,7 @@ public partial class PhotographViewModel : ViewModelBase
     public PhotographViewModel()
     {
         this.CanNextStep = false;
-        this.IsHanding = true;
+        this.IsHanding = false;
     }
 
     public PhotographViewModel(IPhotoCaptureService photoCaptureService, INavigationService navigationService,
@@ -34,6 +36,7 @@ public partial class PhotographViewModel : ViewModelBase
         this._photoCaptureService = photoCaptureService;
         this._logger = logger;
         this.CanNextStep = false;
+        this.IsHanding = false;
     }
 
     [ObservableProperty] private string videoUrl = "avares://EmpTech.Camera.App/Assets/face_placehoder.png";
@@ -91,9 +94,7 @@ public partial class PhotographViewModel : ViewModelBase
                             case "NotifyCameraClosed":
                                 //相机已关闭,此时隐藏视频流，显示处理中动画
                                 if (_videoWSClient != null)
-                                {
                                     _videoWSClient.Dispose();
-                                }
                                 this.IsHanding = true;
                                 break;
                             case "NotifyButtonStatus":
@@ -111,6 +112,22 @@ public partial class PhotographViewModel : ViewModelBase
                     {
                         //拍照成功,进入下一步
                         CanCancel = true;
+                        FlowData.Photos = [];
+                        if (subReponse.Data["photos"] is JArray photos)
+                        {
+                            foreach (var photo in photos)
+                            {
+                                var photoItem = new PhotoItem
+                                {
+                                    NotValidatedReason = photo["nopassReason"].ToString(),
+                                    OriginalPath = photo["photoPath_Org"].ToString(),
+                                    PhotoPath = photo["photoPath"].ToString(),
+                                    Validated = bool.Parse(photo["passed"].ToString())
+                                };
+                                FlowData.Photos.Add(photoItem);
+                            }
+                        }
+                        this.NavigationService!.NavigateTo<PhotographSelectViewModel>();
                     }
                     else
                     {
@@ -123,7 +140,6 @@ public partial class PhotographViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
             throw;
         }
     }

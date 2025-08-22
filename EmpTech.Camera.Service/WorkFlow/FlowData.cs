@@ -26,7 +26,7 @@ public class FlowData : IScopedService
     /// <summary>
     /// 认证主体
     /// </summary>
-    public AuthObjectType AuthObjectType { get; set; }
+    public IdentityType IdentityType { get; set; }
 
     /// <summary>
     /// 业务类型
@@ -37,4 +37,14 @@ public class FlowData : IScopedService
     /// 身份证号码
     /// </summary>
     public string IdCardNo { get; set; }
+
+    /// <summary>
+    /// 拍摄后的照片
+    /// </summary>
+    public List<PhotoItem> Photos { get; set; }
+
+    /// <summary>
+    /// 用户最终选择的照片
+    /// </summary>
+    public PhotoItem SelectedPhoto { get; set; }
 }

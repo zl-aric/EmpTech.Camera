@@ -1,0 +1,169 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+             xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
+             xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
+             xmlns:services="clr-namespace:EmpTech.Camera.Service.WorkFlow;assembly=EmpTech.Camera.Service"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="EmpTech.Camera.App.Views.PhotographSelectView"
+             x:DataType="vm:PhotographSelectViewModel">
+    <Design.DataContext>
+        <vm:PhotographSelectViewModel />
+    </Design.DataContext>
+    <UserControl.Resources>
+        <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button.Btn-ReTake">
+            <Setter Property="Foreground" Value="#FFFFFF"></Setter>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                        <GradientStop Color="#F76F02" Offset="0.0" />
+                        <GradientStop Color="#FFA800" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderBrush" Value="#40BD47"></Setter>
+        </Style>
+    </UserControl.Styles>
+    <layout:PageLayout Title="{x:Static lang:Resources.AppName}"
+                       SubTitle="{x:Static lang:Resources.PhotographSelect_SubTitle}"
+                       MainText="{x:Static lang:Resources.PhotographSelect_MainText}"
+                       PreStepCommand="{Binding PrevStepCommand}"
+                       CancelCommand="{Binding CancelCommand}">
+        <layout:PageLayout.MainRightContent>
+            <!-- 图片选择器 -->
+            <ListBox ItemsSource="{Binding Photos}"
+                     SelectedItem="{Binding SelectedPhoto}"
+                     SelectionMode="Single">
+
+                <ListBox.Styles>
+                    <!-- 自定义样式 -->
+                    <Style Selector="ListBoxItem:selected Border#border">
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="BorderBrush" Value="Green" />
+                    </Style>
+                    <Style Selector="ListBoxItem:selected">
+                        <Setter Property="Padding" Value="0"></Setter>
+                        <Setter Property="Margin" Value="0"></Setter>
+                    </Style>
+                    <Style Selector="ListBoxItem:pointerover">
+                        <Setter Property="Padding" Value="0"></Setter>
+                        <Setter Property="Margin" Value="0"></Setter>
+                    </Style>
+
+                    <Style Selector="ListBoxItem" x:DataType="services:PhotoItem">
+                        <Setter Property="IsEnabled" Value="{Binding Validated}" />
+                    </Style>
+
+                    <!-- 源码中的样式 -->
+                    <!--  PointerOver State  -->
+                    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Foreground" Value="Transparent" />
+                    </Style>
+
+                    <!--  Pressed State  -->
+                    <Style Selector="ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Foreground" Value="Transparent" />
+                    </Style>
+
+                    <!--  Selected State  -->
+                    <Style Selector="ListBoxItem:selected">
+                        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="Transparent" />
+                        </Style>
+
+                        <!--  Selected Unfocused State  -->
+                        <Style Selector="^:not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="Transparent" />
+                        </Style>
+
+                        <!--  Selected PointerOver State  -->
+                        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="Transparent" />
+                        </Style>
+
+                        <!--  Selected Pressed State  -->
+                        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="Transparent" />
+                        </Style>
+                    </Style>
+                </ListBox.Styles>
+
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="services:PhotoItem">
+                        <Grid RowDefinitions="Auto,Auto">
+                            <Border Margin="10,0"
+                                    CornerRadius="6"
+                                    Name="border">
+                                <Grid RowDefinitions="Auto,Auto">
+                                    <Image Grid.Row="0"
+                                           Source="{Binding PhotoPath ,Converter={StaticResource StringToBitmapConverter}}"
+                                           Width="270"
+                                           Height="360"
+                                           Stretch="Fill" />
+                                    <Image Grid.Row="0"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top"
+                                           Name="selectedTag1" Width="110" Height="110"
+                                           IsVisible="{Binding $parent[ListBoxItem].IsSelected}"
+                                           Source="avares://EmpTech.Camera.App/Assets/SelectedTag.png">
+                                    </Image>
+                                </Grid>
+                            </Border>
+                            <TextBlock Grid.Row="1" Width="270"
+                                       Margin="0,20,0,0"
+                                       Height="80"
+                                       FontSize="20"
+                                       Foreground="#E10011"
+                                       Text="{Binding  NotValidatedReason}"
+                                       HorizontalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding !Validated}" />
+                        </Grid>
+
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </layout:PageLayout.MainRightContent>
+        <layout:PageLayout.ActionContent>
+            <Canvas>
+                <Button Classes="Btn-ReTake"
+                        Content="{x:Static lang:Resources.PhotographSelect_Btn_ReTake}"
+                        Canvas.Left="20"
+                        Canvas.Bottom="20"
+                        Command="{Binding PrevStepCommand}"
+                        CommandParameter="{x:Type vm:PhotographViewModel}">
+                </Button>
+                <Button Classes="Btn-Cancel"
+                        Content="{x:Static lang:Resources.Btn_Cancel_Text}"
+                        Canvas.Left="220"
+                        Canvas.Bottom="20"
+                        Command="{Binding CancelCommand}">
+                </Button>
+                <Button Classes="Btn-Next"
+                        Content="{x:Static lang:Resources.Btn_Next_Text}"
+                        Canvas.Right="20"
+                        Canvas.Bottom="20"
+                        Command="{Binding NextStepCommand}">
+                </Button>
+            </Canvas>
+        </layout:PageLayout.ActionContent>
+    </layout:PageLayout>
+</UserControl>

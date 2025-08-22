@@ -249,6 +249,51 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Please select your identity.
+        /// </summary>
+        public static string IdentitySelect_MainText {
+            get {
+                return ResourceManager.GetString("IdentitySelect_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select Identity.
+        /// </summary>
+        public static string IdentitySelect_SubTitle {
+            get {
+                return ResourceManager.GetString("IdentitySelect_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Foreigner.
+        /// </summary>
+        public static string IdentityType_Foreigner {
+            get {
+                return ResourceManager.GetString("IdentityType_Foreigner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mainland Residents.
+        /// </summary>
+        public static string IdentityType_MainlandResidents {
+            get {
+                return ResourceManager.GetString("IdentityType_MainlandResidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other Residents.
+        /// </summary>
+        public static string IdentityType_OtherResidents {
+            get {
+                return ResourceManager.GetString("IdentityType_OtherResidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Business type.
         /// </summary>
         public static string Menu_BusinessTypeSetting {
@@ -339,6 +384,15 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The photo is being processed. Please wait a moment....
+        /// </summary>
+        public static string Photograph_PhotoHanding {
+            get {
+                return ResourceManager.GetString("Photograph_PhotoHanding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stop Photo.
         /// </summary>
         public static string Photograph_StopPhoto {
@@ -371,6 +425,33 @@ namespace EmpTech.Camera.App.Lang {
         public static string Photograph_Tip {
             get {
                 return ResourceManager.GetString("Photograph_Tip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rephotograph.
+        /// </summary>
+        public static string PhotographSelect_Btn_ReTake {
+            get {
+                return ResourceManager.GetString("PhotographSelect_Btn_ReTake", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please select a satisfactory photo from the options on the right. If neither of the two photos is to your liking, you can choose to take a new one..
+        /// </summary>
+        public static string PhotographSelect_MainText {
+            get {
+                return ResourceManager.GetString("PhotographSelect_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a photo.
+        /// </summary>
+        public static string PhotographSelect_SubTitle {
+            get {
+                return ResourceManager.GetString("PhotographSelect_SubTitle", resourceCulture);
             }
         }
         

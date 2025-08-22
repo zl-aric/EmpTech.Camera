@@ -66,6 +66,15 @@ public class PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger) : 
         return await Task.FromResult("ws://localhost:5000/ws/");
     }
 
+    private string ReadTestImage()
+    {
+        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "testphoto.jpg");
+        byte[] imageBytes = File.ReadAllBytes(path);
+        // 转换成 Base64 字符串
+        var base64String = Convert.ToBase64String(imageBytes);
+        return base64String;
+    }
+
     /// <summary>
     /// 根据文字生成图片
     /// </summary>
@@ -156,7 +165,7 @@ public class PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger) : 
         //模拟视频流，往ws中插入图片 持续十秒，前9秒的图片，提示消息
         for (var index = 0; index < 100; index++)
         {
-            var imageBase64 = CreateTextImage($"This is frame {index + 1}", 400, 600);
+            var imageBase64 = ReadTestImage();
             try
             {
                 //每0.1秒一张图片，插入发送到ws中
@@ -212,7 +221,7 @@ public class PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger) : 
         };
 
         //最后 返回数据（拍照完成）格式   
-        await Task.Delay(100);
+        await Task.Delay(5000);
         yield return new DisResponseModel()
         {
             Cmd = StartCaptureCmd,
@@ -230,16 +239,16 @@ public class PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger) : 
                     new JObject()
                     {
                         ["passed"] = "true",
-                        ["photoPath_Org"] = "",
-                        ["photoPath"] = "",
+                        ["photoPath_Org"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
+                        ["photoPath"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
                         ["nopassReason"] = "",
                         ["needChangeClothes"] = "false"
                     },
                     new JObject()
                     {
                         ["passed"] = "true",
-                        ["photoPath_Org"] = "",
-                        ["photoPath"] = "",
+                        ["photoPath_Org"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
+                        ["photoPath"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
                         ["nopassReason"] = "",
                         ["needChangeClothes"] = "false"
                     }

@@ -132,4 +132,31 @@
     <data name="Photograph_StopPhoto" xml:space="preserve">
         <value>停止拍照</value>
     </data>
+    <data name="Photograph_PhotoHanding" xml:space="preserve">
+        <value>照片正在处理中,请稍后...</value>
+    </data>
+    <data name="PhotographSelect_SubTitle" xml:space="preserve">
+        <value>选择照片</value>
+    </data>
+    <data name="PhotographSelect_MainText" xml:space="preserve">
+        <value>请在右侧选择一张满意的照片，若两张照片均不满意，您可以选择重拍</value>
+    </data>
+    <data name="PhotographSelect_Btn_ReTake" xml:space="preserve">
+        <value>重拍</value>
+    </data>
+    <data name="IdentitySelect_SubTitle" xml:space="preserve">
+        <value>选择身份</value>
+    </data>
+    <data name="IdentitySelect_MainText" xml:space="preserve">
+        <value>请选择您的身份</value>
+    </data>
+    <data name="IdentityType_MainlandResidents" xml:space="preserve">
+        <value>内地居民</value>
+    </data>
+    <data name="IdentityType_OtherResidents" xml:space="preserve">
+        <value>港澳台居民/华侨</value>
+    </data>
+    <data name="IdentityType_Foreigner" xml:space="preserve">
+        <value>外国人</value>
+    </data>
 </root>

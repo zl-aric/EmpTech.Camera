@@ -3,7 +3,7 @@
 /// <summary>
 /// 身份认证的主体
 /// </summary>
-public enum AuthObjectType
+public enum IdentityType
 {
     /// <summary>
     /// 未知的

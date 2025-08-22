@@ -132,4 +132,31 @@
     <data name="Photograph_StopPhoto" xml:space="preserve">
         <value>Stop Photo</value>
     </data>
+    <data name="Photograph_PhotoHanding" xml:space="preserve">
+        <value>The photo is being processed. Please wait a moment...</value>
+    </data>
+    <data name="PhotographSelect_SubTitle" xml:space="preserve">
+        <value>Select a photo</value>
+    </data>
+    <data name="PhotographSelect_MainText" xml:space="preserve">
+        <value>Please select a satisfactory photo from the options on the right. If neither of the two photos is to your liking, you can choose to take a new one.</value>
+    </data>
+    <data name="PhotographSelect_Btn_ReTake" xml:space="preserve">
+        <value>Rephotograph</value>
+    </data>
+    <data name="IdentitySelect_SubTitle" xml:space="preserve">
+        <value>Select Identity</value>
+    </data>
+    <data name="IdentitySelect_MainText" xml:space="preserve">
+        <value>Please select your identity</value>
+    </data>
+    <data name="IdentityType_MainlandResidents" xml:space="preserve">
+        <value>Mainland Residents</value>
+    </data>
+    <data name="IdentityType_OtherResidents" xml:space="preserve">
+        <value>Other Residents</value>
+    </data>
+    <data name="IdentityType_Foreigner" xml:space="preserve">
+        <value>Foreigner</value>
+    </data>
 </root>
