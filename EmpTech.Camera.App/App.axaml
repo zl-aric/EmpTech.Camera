@@ -3,10 +3,10 @@
              x:Class="EmpTech.Camera.App.App"
              xmlns:local="using:EmpTech.Camera.App"
              RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.DataTemplates>
-        <local:ViewLocator/>
+        <local:ViewLocator />
     </Application.DataTemplates>
     <Application.Styles>
         <FluentTheme />
@@ -14,6 +14,6 @@
         <StyleInclude Source="Controls/EmpTagButton.axaml"></StyleInclude>
         <StyleInclude Source="Controls/EmpTagButton2.axaml"></StyleInclude>
         <StyleInclude Source="avares://EmpTech.Camera.App/Style/GlobalStyle.axaml" />
-        <StyleInclude Source="avares://EmpTech.Camera.App/Layout/PageLayout.axaml"/>
+        <StyleInclude Source="avares://EmpTech.Camera.App/Layout/PageLayout.axaml" />
     </Application.Styles>
 </Application>

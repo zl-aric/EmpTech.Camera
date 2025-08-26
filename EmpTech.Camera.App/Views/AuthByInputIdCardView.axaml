@@ -22,7 +22,7 @@
         <layout:PageLayout.MainRightContent>
             <controls:InputIdCardControl IsIdCardValid="{Binding IsNextStepAllowed,Mode=TwoWay}" 
                                          IdCardNo="{Binding IdCardNo,Mode=TwoWay}"
-                                         Width="580" Height="540"></controls:InputIdCardControl>
+                                         Width="580" Height="550"></controls:InputIdCardControl>
         </layout:PageLayout.MainRightContent>
     </layout:PageLayout>
 </UserControl>

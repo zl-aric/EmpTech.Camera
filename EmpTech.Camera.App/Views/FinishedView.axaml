@@ -1,0 +1,47 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:EmpTech.Camera.App.Controls"
+             xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:lang="using:EmpTech.Camera.App.Lang"
+             xmlns:layout="using:EmpTech.Camera.App.Layout"
+             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
+             x:Class="EmpTech.Camera.App.Views.FinishedView"
+             x:DataType="vm:FinishedViewModel">
+    <Design.DataContext>
+        <vm:FinishedViewModel />
+    </Design.DataContext>
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Foreground" Value="#FFFFFF"></Setter>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                        <GradientStop Color="#23BA2B" Offset="0.0" />
+                        <GradientStop Color="#27CE30" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderBrush" Value="#40BD47"></Setter>
+        </Style>
+    </UserControl.Styles>
+    <layout:PageLayout Title="{x:Static lang:Resources.AppName}"
+                       SubTitle="{x:Static lang:Resources.Finished_SubTitle}"
+                       MainText="{x:Static lang:Resources.Finished_MainText}"
+                       ShowCancel="False" ShowPreStep="False">
+        <layout:PageLayout.MainRightContent>
+            <Canvas>
+                <Image Width="413" Height="496"  Canvas.Right="134" Canvas.Bottom="84"
+                       Source="avares://EmpTech.Camera.App/Assets/finished.png"></Image>
+            </Canvas>
+        </layout:PageLayout.MainRightContent>
+        <layout:PageLayout.ActionContent>
+            <Canvas>
+                <Button Canvas.Right="20" Canvas.Bottom="20" 
+                        Command="{Binding CancelCommand}"
+                        Content="{x:Static lang:Resources.Btn_BackHome_Text}"></Button>
+            </Canvas>
+        </layout:PageLayout.ActionContent>
+    </layout:PageLayout>
+</UserControl>

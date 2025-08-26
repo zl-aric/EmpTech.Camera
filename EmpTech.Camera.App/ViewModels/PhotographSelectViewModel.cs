@@ -1,4 +1,6 @@
-﻿using System.Collections.ObjectModel;
+﻿using System;
+using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Navigation;
@@ -13,21 +15,22 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
     public PhotographSelectViewModel()
     {
+        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "testphoto.jpg");
         this.CanNextStep = false;
         this.Photos.Clear();
         this.Photos.Add(new PhotoItem()
         {
             Validated = true,
             NotValidatedReason = "不符合要求，不符合要求，不符合要求不符合要求不符合要求不符合要求不符合要求，不符合要求",
-            OriginalPath = @"C:\Users\sz03852\Pictures\1231.jpg",
-            PhotoPath = @"C:\Users\sz03852\Pictures\1231.jpg"
+            OriginalPath = path,
+            PhotoPath = path
         });
         this.Photos.Add(new PhotoItem()
         {
             Validated = true,
             NotValidatedReason = "不符合要求，不符合要求，不符合要求不符合要求不符合要求不符合要求不符合要求，不符合要求",
-            OriginalPath = @"C:\Users\sz03852\Pictures\1231.jpg",
-            PhotoPath = @"C:\Users\sz03852\Pictures\1231.jpg"
+            OriginalPath = path,
+            PhotoPath = path
         });
         this.SelectedPhoto = this.Photos.FirstOrDefault(r => r.Validated);
     }
@@ -46,6 +49,11 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
     partial void OnSelectedPhotoChanged(PhotoItem? value)
     {
-        CanNextStep = value != null;
+        if (value is not { Validated: true }) return;
+        if (this.FlowData != null)
+        {
+            this.FlowData!.SelectedPhoto = value;
+            CanNextStep = true;
+        }
     }
 }

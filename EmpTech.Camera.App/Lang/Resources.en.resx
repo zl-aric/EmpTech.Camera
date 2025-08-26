@@ -159,4 +159,31 @@
     <data name="IdentityType_Foreigner" xml:space="preserve">
         <value>Foreigner</value>
     </data>
+    <data name="Finished_SubTitle" xml:space="preserve">
+        <value>Photo Finished</value>
+    </data>
+    <data name="Finished_MainText" xml:space="preserve">
+        <value>The photo-taking is complete. Please take the receipt and go to the front desk to handle your business.</value>
+    </data>
+    <data name="Btn_BackHome_Text" xml:space="preserve">
+        <value>Back Home</value>
+    </data>
+    <data name="Instruction_SubTitle" xml:space="preserve">
+        <value>Please carefully read the illustration and take a photo after maintaining the correct posture.</value>
+    </data>
+    <data name="Instruction_Tip1" xml:space="preserve">
+        <value>Sit upright</value>
+    </data>
+    <data name="Instruction_Tip3" xml:space="preserve">
+        <value>Level-viewing camera</value>
+    </data>
+    <data name="Instruction_Tip2" xml:space="preserve">
+        <value>Horizontal on both shoulders</value>
+    </data>
+    <data name="Instruction_Btn_Stop" xml:space="preserve">
+        <value>Stop Photo</value>
+    </data>
+    <data name="PhotoTemplate_SubTitle" xml:space="preserve">
+        <value>Please select a print template</value>
+    </data>
 </root>

@@ -67,7 +67,7 @@
         <value>请在右侧手动输入您的身份证号码</value>
     </data>
     <data name="Auth_IdCard_Error" xml:space="preserve">
-        <value>身份证号错误</value>
+        <value>身份证号码错误，请重新填写</value>
     </data>
     <data name="BusinessType_SubTitle" xml:space="preserve">
         <value>选择拍照类型</value>
@@ -148,7 +148,7 @@
         <value>选择身份</value>
     </data>
     <data name="IdentitySelect_MainText" xml:space="preserve">
-        <value>请选择您的身份</value>
+        <value>请根据实际情况选择办理人类型</value>
     </data>
     <data name="IdentityType_MainlandResidents" xml:space="preserve">
         <value>内地居民</value>
@@ -158,5 +158,32 @@
     </data>
     <data name="IdentityType_Foreigner" xml:space="preserve">
         <value>外国人</value>
+    </data>
+    <data name="Finished_SubTitle" xml:space="preserve">
+        <value>拍照完成</value>
+    </data>
+    <data name="Finished_MainText" xml:space="preserve">
+        <value>拍照完成，请取走回执，到前台办理业务</value>
+    </data>
+    <data name="Btn_BackHome_Text" xml:space="preserve">
+        <value>返回首页</value>
+    </data>
+    <data name="Instruction_SubTitle" xml:space="preserve">
+        <value>请认真阅读图示，端正姿势后拍照</value>
+    </data>
+    <data name="Instruction_Tip1" xml:space="preserve">
+        <value>坐姿端正</value>
+    </data>
+    <data name="Instruction_Tip2" xml:space="preserve">
+        <value>双肩自然水平</value>
+    </data>
+    <data name="Instruction_Tip3" xml:space="preserve">
+        <value>平视摄像头</value>
+    </data>
+    <data name="Instruction_Btn_Stop" xml:space="preserve">
+        <value>中止拍照</value>
+    </data>
+    <data name="PhotoTemplate_SubTitle" xml:space="preserve">
+        <value>请选择打印模板</value>
     </data>
 </root>

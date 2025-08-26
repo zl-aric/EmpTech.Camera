@@ -8,6 +8,7 @@
         x:Class="EmpTech.Camera.App.Views.MianWindowView"
         x:DataType="vm:MainWindowViewModel"
         SystemDecorations="None"
-        WindowState="FullScreen">
+        WindowState="FullScreen"
+        RenderOptions.BitmapInterpolationMode="HighQuality">
     <ContentControl Content="{Binding NavigationService.CurrentViewModel}"/>
 </Window>

@@ -15,12 +15,13 @@
                         CornerRadius="{TemplateBinding CornerRadius}"
                         Background="{TemplateBinding Background}">
                     <TextBlock Text="{TemplateBinding Text}"
+                               TextAlignment="Center"
                                Foreground="{TemplateBinding Foreground}"
                                FontWeight="{TemplateBinding FontWeight}"
                                FontSize="{TemplateBinding FontSize}"
                                FontFamily="{TemplateBinding FontFamily}"
                                VerticalAlignment="Bottom"
-                               HorizontalAlignment="Center"
+                               HorizontalAlignment="Stretch"
                                Margin="0,0,0,20"
                                IsVisible="{TemplateBinding ShowText}"></TextBlock>
                 </Border>

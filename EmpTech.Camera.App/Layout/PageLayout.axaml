@@ -11,7 +11,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Viewbox Stretch="Fill">
-                    <Border Background="{TemplateBinding Background}">
+                    <Border Background="{TemplateBinding Background}" >
                         <Grid Width="1280" Height="1024" RowDefinitions="Auto,Auto,*,Auto,Auto">
                             <!-- Header -->
                             <ContentPresenter Name="PART_Header"
@@ -123,7 +123,7 @@
         <Setter Property="ActionContent">
             <Template>
                 <Canvas>
-                    <Button Classes="Btn-Pre"
+                    <Button Classes="Btn-Default"
                             Content="{x:Static lang:Resources.Btn_Pre_Text}"
                             Canvas.Left="20"
                             Canvas.Bottom="20"
@@ -131,7 +131,7 @@
                             CommandParameter="{Binding PreStepCommandParameter, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
                             IsVisible="{Binding ShowPreStep, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                     </Button>
-                    <Button Classes="Btn-Cancel"
+                    <Button Classes="Btn-Normal"
                             Content="{x:Static lang:Resources.Btn_Cancel_Text}"
                             Canvas.Left="220"
                             Canvas.Bottom="20"
@@ -139,7 +139,7 @@
                             CommandParameter="{Binding CancelCommandParameter, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
                             IsVisible="{Binding ShowCancel, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                     </Button>
-                    <Button Classes="Btn-Next"
+                    <Button Classes="Btn-Success"
                             Content="{x:Static lang:Resources.Btn_Next_Text}"
                             Canvas.Right="20"
                             Canvas.Bottom="20"

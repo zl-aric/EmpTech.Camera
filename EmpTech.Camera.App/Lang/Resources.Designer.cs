@@ -69,7 +69,7 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 身份证号错误.
+        ///   Looks up a localized string similar to 身份证号码错误，请重新填写.
         /// </summary>
         public static string Auth_IdCard_Error {
             get {
@@ -137,6 +137,15 @@ namespace EmpTech.Camera.App.Lang {
         public static string Auth_SelectType_SubTitle {
             get {
                 return ResourceManager.GetString("Auth_SelectType_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 返回首页.
+        /// </summary>
+        public static string Btn_BackHome_Text {
+            get {
+                return ResourceManager.GetString("Btn_BackHome_Text", resourceCulture);
             }
         }
         
@@ -240,6 +249,24 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to 拍照完成，请取走回执，到前台办理业务.
+        /// </summary>
+        public static string Finished_MainText {
+            get {
+                return ResourceManager.GetString("Finished_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 拍照完成.
+        /// </summary>
+        public static string Finished_SubTitle {
+            get {
+                return ResourceManager.GetString("Finished_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to 深圳市雄帝科技股份有限公司.
         /// </summary>
         public static string FooterTip {
@@ -249,7 +276,7 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 请选择您的身份.
+        ///   Looks up a localized string similar to 请根据实际情况选择办理人类型.
         /// </summary>
         public static string IdentitySelect_MainText {
             get {
@@ -290,6 +317,51 @@ namespace EmpTech.Camera.App.Lang {
         public static string IdentityType_OtherResidents {
             get {
                 return ResourceManager.GetString("IdentityType_OtherResidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 中止拍照.
+        /// </summary>
+        public static string Instruction_Btn_Stop {
+            get {
+                return ResourceManager.GetString("Instruction_Btn_Stop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 请认真阅读图示，端正姿势后拍照.
+        /// </summary>
+        public static string Instruction_SubTitle {
+            get {
+                return ResourceManager.GetString("Instruction_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 坐姿端正.
+        /// </summary>
+        public static string Instruction_Tip1 {
+            get {
+                return ResourceManager.GetString("Instruction_Tip1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 双肩自然水平.
+        /// </summary>
+        public static string Instruction_Tip2 {
+            get {
+                return ResourceManager.GetString("Instruction_Tip2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 平视摄像头.
+        /// </summary>
+        public static string Instruction_Tip3 {
+            get {
+                return ResourceManager.GetString("Instruction_Tip3", resourceCulture);
             }
         }
         
@@ -452,6 +524,15 @@ namespace EmpTech.Camera.App.Lang {
         public static string PhotographSelect_SubTitle {
             get {
                 return ResourceManager.GetString("PhotographSelect_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 请选择打印模板.
+        /// </summary>
+        public static string PhotoTemplate_SubTitle {
+            get {
+                return ResourceManager.GetString("PhotoTemplate_SubTitle", resourceCulture);
             }
         }
         

@@ -141,6 +141,15 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Back Home.
+        /// </summary>
+        public static string Btn_BackHome_Text {
+            get {
+                return ResourceManager.GetString("Btn_BackHome_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Cancel.
         /// </summary>
         public static string Btn_Cancel_Text {
@@ -240,6 +249,24 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The photo-taking is complete. Please take the receipt and go to the front desk to handle your business..
+        /// </summary>
+        public static string Finished_MainText {
+            get {
+                return ResourceManager.GetString("Finished_MainText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photo Finished.
+        /// </summary>
+        public static string Finished_SubTitle {
+            get {
+                return ResourceManager.GetString("Finished_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Shenzhen EMP Technology Co., Ltd..
         /// </summary>
         public static string FooterTip {
@@ -290,6 +317,51 @@ namespace EmpTech.Camera.App.Lang {
         public static string IdentityType_OtherResidents {
             get {
                 return ResourceManager.GetString("IdentityType_OtherResidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop Photo.
+        /// </summary>
+        public static string Instruction_Btn_Stop {
+            get {
+                return ResourceManager.GetString("Instruction_Btn_Stop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please carefully read the illustration and take a photo after maintaining the correct posture..
+        /// </summary>
+        public static string Instruction_SubTitle {
+            get {
+                return ResourceManager.GetString("Instruction_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sit upright.
+        /// </summary>
+        public static string Instruction_Tip1 {
+            get {
+                return ResourceManager.GetString("Instruction_Tip1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Horizontal on both shoulders.
+        /// </summary>
+        public static string Instruction_Tip2 {
+            get {
+                return ResourceManager.GetString("Instruction_Tip2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Level-viewing camera.
+        /// </summary>
+        public static string Instruction_Tip3 {
+            get {
+                return ResourceManager.GetString("Instruction_Tip3", resourceCulture);
             }
         }
         
@@ -452,6 +524,15 @@ namespace EmpTech.Camera.App.Lang {
         public static string PhotographSelect_SubTitle {
             get {
                 return ResourceManager.GetString("PhotographSelect_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please select a print template.
+        /// </summary>
+        public static string PhotoTemplate_SubTitle {
+            get {
+                return ResourceManager.GetString("PhotoTemplate_SubTitle", resourceCulture);
             }
         }
         

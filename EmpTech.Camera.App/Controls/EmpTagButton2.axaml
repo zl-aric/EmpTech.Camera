@@ -4,7 +4,6 @@
     <Design.PreviewWith>
         <controls:EmpTagButton2
             Width="274" Height="317"
-            IsEnabled="False"
             Icon="avares://EmpTech.Camera.App/Assets/passport-icon.png" Text="出入境">
         </controls:EmpTagButton2>
     </Design.PreviewWith>
@@ -17,24 +16,17 @@
                         BorderThickness="{TemplateBinding BorderThickness}"
                         CornerRadius="{TemplateBinding CornerRadius}"
                         Background="{TemplateBinding Background}">
-                    <Grid RowDefinitions="Auto,Auto">
-                        <Image Grid.Row="0"
-                               Margin="0,30,0,0"
-                               Width="150"
-                               Height="150"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Image Width="132"
+                               Height="132"
                                Source="{TemplateBinding Icon}">
                         </Image>
-                        <TextBlock Grid.Row="1"
-                                   Text="{TemplateBinding Text}"
-                                   TextAlignment="Center"
+                        <TextBlock  Text="{TemplateBinding Text}"
                                    HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
                                    FontSize="{TemplateBinding FontSize}"
                                    Foreground="{TemplateBinding Foreground}">
                         </TextBlock>
-                    </Grid>
+                    </StackPanel>
                 </Border>
             </ControlTemplate>
         </Setter>

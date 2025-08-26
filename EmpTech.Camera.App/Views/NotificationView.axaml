@@ -37,7 +37,7 @@
         <Style Selector="StackPanel.HorizontalStackPanel Image">
             <Setter Property="Width" Value="9"></Setter>
             <Setter Property="Height" Value="15"></Setter>
-            <Setter Property="Margin" Value="0,0,19,0"></Setter>
+            <Setter Property="Margin" Value="0,11,19,0"></Setter>
             <Setter Property="Source" Value="avares://EmpTech.Camera.App/Assets/list-icon.png"></Setter>
         </Style>
     </UserControl.Styles>
@@ -55,7 +55,7 @@
                                         <Image></Image>
                                         <TextBlock Text="{x:Static lang:Resources.Notification_Text1}" />
                                     </StackPanel>
-                                    <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal">
+                                    <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal" VerticalAlignment="Top">
                                         <Image></Image>
                                         <TextBlock Text="{x:Static lang:Resources.Notification_Text2}" />
                                     </StackPanel>
@@ -80,29 +80,18 @@
         <layout:PageLayout.ActionContent>
             <!-- 覆盖按钮 -->
             <Canvas>
-                <Button Content="{x:Static lang:Resources.Btn_Cancel_Text}" 
+                <Button Classes="Btn-Normal"
+                        Content="{x:Static lang:Resources.Btn_Cancel_Text}" 
                         Canvas.Right="463"
                         Canvas.Bottom="20"
-                        Background="#FFFFFF"
-                        CornerRadius="6"
-                        Foreground="#333333"
-                        FontSize="30" 
                         Command="{Binding CancelCommand}"></Button>
-                <Button Content="{Binding ButtonReadedContent}"
+                <Button Classes="Btn-Danger"
+                        Content="{Binding ButtonReadedContent}"
                         Width="350"
                         Canvas.Right="73"
                         Canvas.Bottom="20"
-                        CornerRadius="6"
-                        Foreground="#FFFFFF"
-                        FontSize="30"
                         Command="{Binding NextStepCommand}"
-                        CommandParameter="{x:Type vm:PhotographViewModel}">
-                    <Button.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#F76F02" Offset="0.0" />
-                            <GradientStop Color="#FFA800" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Button.Background>
+                        CommandParameter="{x:Type vm:InstructionViewModel}">
                 </Button>
             </Canvas>
         </layout:PageLayout.ActionContent>

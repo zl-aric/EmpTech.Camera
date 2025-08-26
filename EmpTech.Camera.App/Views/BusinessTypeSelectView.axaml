@@ -22,8 +22,8 @@
         <layout:PageLayout.MainRightContent>
             <Canvas>
                 <controls:EmpTagButton2
-                    Width="242" Height="317"
-                    Canvas.Top="66" Canvas.Right="350"
+                    Width="242" Height="285"
+                    Canvas.Top="72" Canvas.Right="377"
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.EntryAndExit}"
                     Icon="avares://EmpTech.Camera.App/Assets/passport-icon.png" 
@@ -31,8 +31,8 @@
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
-                    Width="242" Height="234"
-                    Canvas.Bottom="70" Canvas.Right="350"
+                    Width="242" Height="224"
+                    Canvas.Bottom="70" Canvas.Right="377"
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.SocialInsuranceCard}"
                     Icon="avares://EmpTech.Camera.App/Assets/sscard-icon.png" 
@@ -40,8 +40,8 @@
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
-                    Width="242" Height="234"
-                    Canvas.Top="66" Canvas.Right="113"
+                    Width="242" Height="224"
+                    Canvas.Top="72" Canvas.Right="114"
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.IdCard}"
                     Icon="avares://EmpTech.Camera.App/Assets/idcard-icon.png" 
@@ -49,8 +49,8 @@
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
-                    Width="242" Height="317"
-                    Canvas.Bottom="70" Canvas.Right="113"
+                    Width="242" Height="285"
+                    Canvas.Bottom="70" Canvas.Right="114"
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.DrivingLicence}"
                     Icon="avares://EmpTech.Camera.App/Assets/driving-icon.png" 

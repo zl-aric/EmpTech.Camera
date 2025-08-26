@@ -52,14 +52,14 @@
                                    Text="{Binding TipText}">
                         </TextBlock>
 
-                        <Button Classes="Btn-Next"
+                        <Button Classes="Btn-Success"
                                 Content="{x:Static lang:Resources.Photograph_TakePhoto}" Width="180" Height="60"
                                 Canvas.Right="140" Canvas.Bottom="85"
                                 Command="{Binding TakePhotoCommand}"
                                 IsVisible="{Binding !CanCancel}">
                         </Button>
 
-                        <Button Classes="Btn-Cancel"
+                        <Button Classes="Btn-Normal"
                                 Content="{x:Static lang:Resources.Photograph_StopPhoto}" Width="180" Height="60"
                                 Canvas.Right="140" Canvas.Bottom="85"
                                 Command="{Binding CancelCommand}"

@@ -15,17 +15,17 @@
 
         public static string EncodeIdCardNo(string idCardNo)
         {
-            if (string.IsNullOrEmpty(idCardNo) || idCardNo.Length <= 10)
+            if (string.IsNullOrEmpty(idCardNo) || idCardNo.Length <= 4)
                 return idCardNo;
             else if (idCardNo.Length <= 14)
             {
-                int starsCount = idCardNo.Length - 10;
-                return idCardNo[..10] + new string('*', starsCount);
+                int starsCount = idCardNo.Length - 4;
+                return idCardNo[..4] + new string('*', starsCount);
             }
             else
             {
                 int endsCount = idCardNo.Length - 14;
-                return idCardNo[..10] + "****" + idCardNo[^endsCount..];
+                return idCardNo[..4] + "**********" + idCardNo[^endsCount..];
             }
         }
 
