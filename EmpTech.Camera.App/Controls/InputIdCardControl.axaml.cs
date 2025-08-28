@@ -34,7 +34,7 @@ public partial class InputIdCardControl : UserControl, IDisposable
         AvaloniaProperty.Register<InputIdCardControl, bool?>(nameof(IsIdCardValid));
 
     public static readonly StyledProperty<string> ErorrTextProperty =
-        AvaloniaProperty.Register<InputIdCardControl, string>(nameof(ErrorText),"");
+        AvaloniaProperty.Register<InputIdCardControl, string>(nameof(ErrorText), "");
 
     public string ErrorText
     {
@@ -74,6 +74,8 @@ public partial class InputIdCardControl : UserControl, IDisposable
             // 调用身份证校验方法
             var valid = EmpTechUnity.ValidateIdCard(IdCardNo); // 你自己实现这个方法
             IsIdCardValid = valid;
+            if (!valid)
+                IdCardNoShowText = IdCardNo;
             ErrorText = !valid ? Lang.Resources.Auth_IdCard_Error : string.Empty;
         }
         else
