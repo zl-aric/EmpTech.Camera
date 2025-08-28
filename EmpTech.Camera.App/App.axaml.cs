@@ -12,6 +12,8 @@ using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 
 namespace EmpTech.Camera.App;
 
@@ -27,7 +29,7 @@ public partial class App : Application
         // 初始化全局异常处理
         // AppDomain.CurrentDomain.UnhandledException += GlobalExceptionHandler.HandleUnhandledException;
         // TaskScheduler.UnobservedTaskException += GlobalExceptionHandler.HandleUnobservedTaskException;
-  
+        
         var collection = new ServiceCollection();
         collection.AddEmpServices();
 

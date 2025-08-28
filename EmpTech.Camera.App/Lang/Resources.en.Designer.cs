@@ -285,7 +285,7 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select Identity.
+        ///   Looks up a localized string similar to Select Handler Type.
         /// </summary>
         public static string IdentitySelect_SubTitle {
             get {
@@ -533,6 +533,24 @@ namespace EmpTech.Camera.App.Lang {
         public static string PhotoTemplate_SubTitle {
             get {
                 return ResourceManager.GetString("PhotoTemplate_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1-inch photo.
+        /// </summary>
+        public static string PhotoTemplate_TypeA {
+            get {
+                return ResourceManager.GetString("PhotoTemplate_TypeA", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 2-inch photo.
+        /// </summary>
+        public static string PhotoTemplate_TypeB {
+            get {
+                return ResourceManager.GetString("PhotoTemplate_TypeB", resourceCulture);
             }
         }
         

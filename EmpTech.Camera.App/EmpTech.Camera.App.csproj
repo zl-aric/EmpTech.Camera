@@ -16,6 +16,7 @@
         <None Update="Assets\testphoto.jpg">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
+        <None Remove="Assets\Fonts\SourceHanSans.ttc" />
     </ItemGroup>
 
     <ItemGroup>

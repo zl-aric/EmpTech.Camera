@@ -145,7 +145,7 @@
         <value>Rephotograph</value>
     </data>
     <data name="IdentitySelect_SubTitle" xml:space="preserve">
-        <value>Select Identity</value>
+        <value>Select Handler Type</value>
     </data>
     <data name="IdentitySelect_MainText" xml:space="preserve">
         <value>Please select your identity</value>
@@ -185,5 +185,11 @@
     </data>
     <data name="PhotoTemplate_SubTitle" xml:space="preserve">
         <value>Please select a print template</value>
+    </data>
+    <data name="PhotoTemplate_TypeA" xml:space="preserve">
+        <value>1-inch photo</value>
+    </data>
+    <data name="PhotoTemplate_TypeB" xml:space="preserve">
+        <value>2-inch photo</value>
     </data>
 </root>

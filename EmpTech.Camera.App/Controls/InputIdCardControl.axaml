@@ -5,7 +5,6 @@
              xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
              mc:Ignorable="d" d:DesignWidth="580" d:DesignHeight="560"
              x:Class="EmpTech.Camera.App.Controls.InputIdCardControl"
-             xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
              x:Name="Root">
     <UserControl.Resources>
         <converters:IdCardBorderBrushConverter x:Key="IdCardBorderBrushConverter" />
@@ -16,43 +15,43 @@
         </LinearGradientBrush>
         <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#004eff" />
         <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF" />
-        
+
         <LinearGradientBrush x:Key="ButtonBackgroundPressed" StartPoint="0%,50%" EndPoint="100%,50%">
             <GradientStop Color="#004eff" Offset="0.0" />
             <GradientStop Color="#0787ff" Offset="1.0" />
         </LinearGradientBrush>
         <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#004eff" />
         <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF" />
-        
+
         <LinearGradientBrush x:Key="ButtonBackgroundDisabled" StartPoint="0%,50%" EndPoint="100%,50%">
             <GradientStop Color="#004eff" Offset="0.0" />
             <GradientStop Color="#0787ff" Offset="1.0" />
         </LinearGradientBrush>
-        
+
         <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#004eff" />
         <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#FFFFFF" />
-        
+
         <LinearGradientBrush x:Key="AccentButtonBackground" StartPoint="0%,50%" EndPoint="100%,50%">
             <GradientStop Color="#004eff" Offset="0.0" />
             <GradientStop Color="#0787ff" Offset="1.0" />
         </LinearGradientBrush>
         <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#004eff" />
         <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
-        
+
         <LinearGradientBrush x:Key="AccentButtonBackgroundPointerOver" StartPoint="0%,50%" EndPoint="100%,50%">
             <GradientStop Color="#004eff" Offset="0.0" />
             <GradientStop Color="#0787ff" Offset="1.0" />
         </LinearGradientBrush>
         <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#004eff" />
         <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
-        
+
         <LinearGradientBrush x:Key="AccentButtonBackgroundPressed" StartPoint="0%,50%" EndPoint="100%,50%">
             <GradientStop Color="#004eff" Offset="0.0" />
             <GradientStop Color="#0787ff" Offset="1.0" />
         </LinearGradientBrush>
         <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#004eff" />
         <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
-        
+
         <LinearGradientBrush x:Key="AccentButtonBackgroundDisabled" StartPoint="0%,50%" EndPoint="100%,50%">
             <GradientStop Color="#004eff" Offset="0.0" />
             <GradientStop Color="#0787ff" Offset="1.0" />
@@ -73,7 +72,6 @@
             <Setter Property="Background" Value="#E6F0FF"></Setter>
             <Setter Property="Foreground" Value="#0066FF"></Setter>
         </Style>
-
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,Auto,Auto">
         <TextBlock Grid.Row="0"
@@ -157,7 +155,8 @@
             <Button Command="{Binding #Root.ClearCommand}"
                     Grid.Row="3" Grid.Column="2">
                 <Button.Content>
-                    <Image Width="58" Height="32" Source="avares://EmpTech.Camera.App/Assets/ClearIcon.png"></Image>
+                    <!-- <Image x:Name="BtnImage" Width="58" Height="32" Source="avares://EmpTech.Camera.App/Assets/ClearIcon.png"></Image> -->
+                    <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont" Text="&#xE600;"></TextBlock>
                 </Button.Content>
             </Button>
         </Grid>

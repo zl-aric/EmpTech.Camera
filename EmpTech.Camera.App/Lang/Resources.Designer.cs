@@ -285,7 +285,7 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 选择身份.
+        ///   Looks up a localized string similar to 选择办理人类型.
         /// </summary>
         public static string IdentitySelect_SubTitle {
             get {
@@ -312,7 +312,7 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 港澳台居民/华侨.
+        ///   Looks up a localized string similar to 港澳台居民或华侨.
         /// </summary>
         public static string IdentityType_OtherResidents {
             get {
@@ -474,7 +474,7 @@ namespace EmpTech.Camera.App.Lang {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 镜头自动调节高度.
+        ///   Looks up a localized string similar to 智能调节中.
         /// </summary>
         public static string Photograph_SubTitle {
             get {
@@ -533,6 +533,24 @@ namespace EmpTech.Camera.App.Lang {
         public static string PhotoTemplate_SubTitle {
             get {
                 return ResourceManager.GetString("PhotoTemplate_SubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 一寸照片.
+        /// </summary>
+        public static string PhotoTemplate_TypeA {
+            get {
+                return ResourceManager.GetString("PhotoTemplate_TypeA", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 两寸照片.
+        /// </summary>
+        public static string PhotoTemplate_TypeB {
+            get {
+                return ResourceManager.GetString("PhotoTemplate_TypeB", resourceCulture);
             }
         }
         

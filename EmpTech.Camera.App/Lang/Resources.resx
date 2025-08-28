@@ -112,7 +112,7 @@
         <value>照片要求：人像清晰，层次丰富，神态自然，无明显畸变</value>
     </data>
     <data name="Photograph_SubTitle" xml:space="preserve">
-        <value>镜头自动调节高度</value>
+        <value>智能调节中</value>
     </data>
     <data name="BusinessType_EntryAndExit" xml:space="preserve">
         <value>出入境</value>
@@ -145,7 +145,7 @@
         <value>重拍</value>
     </data>
     <data name="IdentitySelect_SubTitle" xml:space="preserve">
-        <value>选择身份</value>
+        <value>选择办理人类型</value>
     </data>
     <data name="IdentitySelect_MainText" xml:space="preserve">
         <value>请根据实际情况选择办理人类型</value>
@@ -154,7 +154,7 @@
         <value>内地居民</value>
     </data>
     <data name="IdentityType_OtherResidents" xml:space="preserve">
-        <value>港澳台居民/华侨</value>
+        <value>港澳台居民或华侨</value>
     </data>
     <data name="IdentityType_Foreigner" xml:space="preserve">
         <value>外国人</value>
@@ -185,5 +185,11 @@
     </data>
     <data name="PhotoTemplate_SubTitle" xml:space="preserve">
         <value>请选择打印模板</value>
+    </data>
+    <data name="PhotoTemplate_TypeA" xml:space="preserve">
+        <value>一寸照片</value>
+    </data>
+    <data name="PhotoTemplate_TypeB" xml:space="preserve">
+        <value>两寸照片</value>
     </data>
 </root>

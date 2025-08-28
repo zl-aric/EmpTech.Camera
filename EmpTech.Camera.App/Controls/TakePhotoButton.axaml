@@ -3,68 +3,31 @@
         xmlns:controls="using:EmpTech.Camera.App.Controls"
         xmlns:conv="using:EmpTech.Camera.App.Converters">
     <Design.PreviewWith>
-        <controls:TakePhotoButton Height="200" Width="200" ShowText="True" Text="开始拍照">
+        <controls:TakePhotoButton Height="336" Width="343" ShowText="True" Text="点击拍照">
         </controls:TakePhotoButton>
     </Design.PreviewWith>
     <Style Selector="controls|TakePhotoButton">
         <Setter Property="Template">
             <ControlTemplate>
-                <Grid Width="{TemplateBinding Height}"
-                      MinWidth="64"
-                      MinHeight="64">
-                    <!-- 圆形背景 -->
-                    <Border Name="PART_Border"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{Binding Bounds.Height, RelativeSource={RelativeSource Self}, Converter={x:Static conv:RadiusConverters.ToHalf}}">
-                        <Border.Background>
-                            <ImageBrush Source="../Assets/start-btn-back.png"/>
-                        </Border.Background>
-                        <!-- 内容容器 -->
-                        <StackPanel Orientation="Vertical"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center">
-                            <!-- 相机图标 -->
-                            <Image  Source="../Assets/start-btn.png"
-                                    Margin="0,-20"
-                                    Width="{Binding #PART_Border.Bounds.Height, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static conv:SizeConverters.ToHalf}, ConverterParameter=0.7}"
-                                    Height="{Binding #PART_Border.Bounds.Height, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static conv:SizeConverters.ToHalf}, ConverterParameter=0.7}"/>
-
-                            <!-- 拍照文字 -->
-                            <TextBlock Text="{TemplateBinding Text}"
-                                       FontWeight="600"
-                                       Foreground="{TemplateBinding Foreground}"
-                                       FontSize="{Binding Bounds.Height, ElementName=PART_Border, Converter={x:Static conv:SizeConverters.ToHalf}, ConverterParameter=0.1}"
-                                       HorizontalAlignment="Center"
-                                       IsVisible="{TemplateBinding ShowText}" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
+                <Canvas>
+                    <Image Width="336" Height="343" Source="avares://EmpTech.Camera.App/Assets/starttakeback.png"
+                           Stretch="Fill">
+                    </Image>
+                    <TextBlock Text="{TemplateBinding Text}"
+                               FontWeight="600"
+                               Foreground="{TemplateBinding Foreground}"
+                               FontSize="33"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Stretch"
+                               Width="336"
+                               Height="40"
+                               Canvas.Bottom="99"
+                               IsVisible="{TemplateBinding ShowText}" />
+                </Canvas>
             </ControlTemplate>
         </Setter>
 
         <!-- 默认样式 -->
         <Setter Property="Foreground" Value="#0066FF" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Cursor" Value="Hand" />
-
-        <!-- 鼠标悬停效果 -->
-        <Style.Animations>
-            <Animation Duration="0:0:0.2">
-                <KeyFrame Cue="0%">
-                    <Setter Property="Background" Value="#FF4081" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="Background" Value="#F50057" />
-                </KeyFrame>
-            </Animation>
-        </Style.Animations>
-    </Style>
-
-    <!-- 按下状态 -->
-    <Style Selector="controls|TakePhotoButton:pressed /template/ Border#PART_Border">
-        <Setter Property="Background" Value="#C51162" />
-        <Setter Property="BorderBrush" Value="#9C0D4F" />
     </Style>
 </Styles>

@@ -3,15 +3,15 @@
         xmlns:controls="using:EmpTech.Camera.App.Layout"
         xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang">
     <Design.PreviewWith>
-        <controls:PageLayout Width="640" Height="512" ShowNextStep="False">
+        <controls:PageLayout Width="1280" Height="1024" ShowNextStep="False">
         </controls:PageLayout>
     </Design.PreviewWith>
     <Style Selector="controls|PageLayout">
         <!-- 设置默认模板 -->
         <Setter Property="Template">
             <ControlTemplate>
-                <Viewbox Stretch="Fill">
-                    <Border Background="{TemplateBinding Background}" >
+                <Border Background="{TemplateBinding Background}">
+                    <Viewbox Stretch="Fill">
                         <Grid Width="1280" Height="1024" RowDefinitions="Auto,Auto,*,Auto,Auto">
                             <!-- Header -->
                             <ContentPresenter Name="PART_Header"
@@ -30,7 +30,7 @@
                             <!-- 主内容区域 -->
                             <Grid Grid.Row="2">
                                 <Panel
-                                        IsVisible="{Binding MainContent, 
+                                    IsVisible="{Binding MainContent, 
                                         RelativeSource={RelativeSource TemplatedParent}, 
                                         Converter={x:Static ObjectConverters.IsNull}}">
                                     <Grid ColumnDefinitions="4*,6*">
@@ -81,8 +81,8 @@
                                               IsVisible="{TemplateBinding ShowFooter}"
                                               Grid.Row="4" />
                         </Grid>
-                    </Border>
-                </Viewbox>
+                    </Viewbox>
+                </Border>
             </ControlTemplate>
         </Setter>
 

@@ -1,0 +1,89 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="200"
+             x:Class="EmpTech.Camera.App.Controls.LanguageSelector"
+             x:Name="Root">
+
+    <UserControl.Styles>
+        <Style Selector="controls|LanguageSelector">
+            <Setter Property="FontSize" Value="34"></Setter>
+
+            <Style Selector="^ ListBox">
+                <Style Selector="^ ListBoxItem">
+                    <Setter Property="Background" Value="#F0F7FF" />
+                    <Setter Property="Foreground" Value="#007EF8"></Setter>
+                    <Setter Property="Padding" Value="6" />
+                    <Setter Property="Margin" Value="2" />
+                    <Setter Property="HorizontalContentAlignment" Value="Center" />
+                    <Setter Property="CornerRadius" Value="20"></Setter>
+                    <Setter Property="BorderThickness" Value="2"></Setter>
+                    <Setter Property="BorderBrush" Value="#B6D5FF"></Setter>
+                    <Style Selector="^:pointerover">
+                        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#F0F7FF"></Setter>
+                            <Setter Property="Foreground" Value="#007EF8"></Setter>
+                        </Style>
+                    </Style>
+                    <Style Selector="^:selected">
+                        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background">
+                                <Setter.Value>
+                                    <LinearGradientBrush StartPoint="50%,100%" EndPoint="50%,0%">
+                                        <GradientStop Color="#004ff0" Offset="0.0" />
+                                        <GradientStop Color="#008aff" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="Foreground" Value="#FFFFFF"></Setter>
+                        </Style>
+                    </Style>
+                    <Style Selector="^:pressed">
+                        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background">
+                                <Setter.Value>
+                                    <LinearGradientBrush StartPoint="50%,100%" EndPoint="50%,0%">
+                                        <GradientStop Color="#004ff0" Offset="0.0" />
+                                        <GradientStop Color="#008aff" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="Foreground" Value="#FFFFFF"></Setter>
+                        </Style>
+                    </Style>
+                </Style>
+            </Style>
+        </Style>
+    </UserControl.Styles>
+    <ListBox x:Name="PART_ListBox"
+             ItemsSource="{Binding #Root.Languages,Mode=TwoWay}"
+             SelectedItem="{Binding #Root.SelectedLanguage, Mode=TwoWay}"
+             BorderThickness="0"
+             Background="Transparent">
+        <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" ItemSpacing="30" HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+
+        <!-- 每个选项显示为文本 -->
+        <ListBox.ItemTemplate>
+            <DataTemplate>
+                <Grid ColumnDefinitions="8*,*">
+                    <TextBlock TextAlignment="Center" VerticalAlignment="Center"
+                               LineHeight="90"
+                               FontSize="{Binding #Root.FontSize}"
+                               Width="280" Height="90" Grid.ColumnSpan="2" Text="{Binding}"
+                               HorizontalAlignment="Center" />
+                    <Image Grid.Column="1" Stretch="Fill" Width="36" Height="25"
+                           IsVisible="{Binding $parent[ListBoxItem].IsSelected}"
+                           Source="avares://EmpTech.Camera.App/Assets/selectedicon.png">
+                    </Image>
+                </Grid>
+            </DataTemplate>
+        </ListBox.ItemTemplate>
+    </ListBox>
+</UserControl>

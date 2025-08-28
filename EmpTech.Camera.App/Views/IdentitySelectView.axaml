@@ -7,6 +7,7 @@
              xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:enum="clr-namespace:EmpTech.Camera.Service.Enums;assembly=EmpTech.Camera.Service"
+             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
              mc:Ignorable="d" d:DesignWidth="624" d:DesignHeight="512"
              x:Class="EmpTech.Camera.App.Views.IdentitySelectView"
              x:DataType="vm:IdentitySelectViewModel">
@@ -15,20 +16,6 @@
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:IdentitySelectViewModel />
     </Design.DataContext>
-    <UserControl.Styles>
-        <Style Selector="Button.identityselect">
-            <Setter Property="Width" Value="500"></Setter>
-            <Setter Property="Height" Value="140"></Setter>
-            <Setter Property="CornerRadius" Value="10"></Setter>
-            <Setter Property="Background">
-                <Setter.Value>
-                    <ImageBrush Source="avares://EmpTech.Camera.App/Assets/identity-back.png"></ImageBrush>
-                </Setter.Value>
-            </Setter>
-            <Setter Property="FontSize" Value="40"></Setter>
-            <Setter Property="Foreground" Value="#FFFFFF"></Setter>
-        </Style>
-    </UserControl.Styles>
     <layout:PageLayout Title="{x:Static lang:Resources.AppName}"
                        SubTitle="{x:Static lang:Resources.IdentitySelect_SubTitle}"
                        MainText="{x:Static lang:Resources.IdentitySelect_MainText}"
@@ -36,23 +23,43 @@
                        ShowNextStep="False"
                        CancelCommand="{Binding CancelCommand}">
         <layout:PageLayout.MainRightContent>
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="60">
-                <Button Classes="identityselect" 
-                        Command="{Binding ChangedIdentityCommand}"
-                        CommandParameter="{x:Static enum:IdentityType.MainlandResidents}"
-                        Content="{x:Static lang:Resources.IdentityType_MainlandResidents}">
-                </Button>
-                <Button Classes="identityselect" 
-                        Command="{Binding ChangedIdentityCommand}"
-                        CommandParameter="{x:Static enum:IdentityType.Foreigner}"
-                        Content="{x:Static lang:Resources.IdentityType_Foreigner}">
-                </Button>
-                <Button Classes="identityselect" 
-                        Command="{Binding ChangedIdentityCommand}"
-                        CommandParameter="{x:Static enum:IdentityType.OtherResidents}"
-                        Content="{x:Static lang:Resources.IdentityType_OtherResidents}">
-                </Button>
-            </StackPanel>
+            <Canvas>
+                <controls:EmpTagButton2 Width="345" Height="215"
+                                        Command="{Binding ChangedIdentityCommand}"
+                                        CommandParameter="{x:Static enum:IdentityType.MainlandResidents}"
+                                        Text="{x:Static lang:Resources.IdentityType_MainlandResidents}"
+                                        Canvas.Top="122" Canvas.Right="332">
+                    <controls:EmpTagButton2.Background>
+                        <ImageBrush Stretch="Fill"
+                                    Source="avares://EmpTech.Camera.App/Assets/MainlandResidents-back.png">
+                        </ImageBrush>
+                    </controls:EmpTagButton2.Background>
+                </controls:EmpTagButton2>
+
+                <controls:EmpTagButton2 Width="345" Height="215"
+                                        Command="{Binding ChangedIdentityCommand}"
+                                        CommandParameter="{x:Static enum:IdentityType.Foreigner}"
+                                        Text="{x:Static lang:Resources.IdentityType_Foreigner}"
+                                        Canvas.Top="354" Canvas.Right="332">
+                    <controls:EmpTagButton2.Background>
+                        <ImageBrush Stretch="Fill"
+                                    Source="avares://EmpTech.Camera.App/Assets/Foreigner-back.png">
+                        </ImageBrush>
+                    </controls:EmpTagButton2.Background>
+                </controls:EmpTagButton2>
+
+                <controls:EmpTagButton2 Width="260" Height="447"
+                                        Command="{Binding ChangedIdentityCommand}"
+                                        CommandParameter="{x:Static enum:IdentityType.OtherResidents}"
+                                        Text="{x:Static lang:Resources.IdentityType_OtherResidents}"
+                                        Canvas.Top="122" Canvas.Right="56">
+                    <controls:EmpTagButton2.Background>
+                        <ImageBrush Stretch="Fill"
+                                    Source="avares://EmpTech.Camera.App/Assets/OtherResidents-back.png">
+                        </ImageBrush>
+                    </controls:EmpTagButton2.Background>
+                </controls:EmpTagButton2>
+            </Canvas>
         </layout:PageLayout.MainRightContent>
     </layout:PageLayout>
 </UserControl>

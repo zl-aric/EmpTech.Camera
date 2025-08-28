@@ -119,7 +119,6 @@
                                        TextWrapping="Wrap"
                                        IsVisible="{Binding !Validated}" />
                         </Grid>
-
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
