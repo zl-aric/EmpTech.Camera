@@ -1,44 +1,55 @@
-﻿using System.Drawing;
+﻿﻿﻿﻿﻿﻿﻿﻿﻿using System.Collections.Concurrent;
 using System.Net;
-using System.Net.Mime;
 using System.Net.WebSockets;
 using System.Text;
 using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Utils;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
-using SkiaSharp;
 
 namespace EmpTech.Camera.Service.PhotoCapture;
 
-public class PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger) : IPhotoCaptureService
+public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
 {
+    // Mock服务专用常量
+    private const int MockDelayMs = 100;
+    private const int VideoStreamFrameCount = 100;
+    private const int ProcessingDelayMs = 5000;
+    private const int MessageIntervalFrames = 9;
+    private const string DefaultTestImageName = "testphoto.jpg";
+    private const string MockVideoStreamUrl = "http://localhost:5000/ws/";
+    
+    private readonly ILogger<PhotoCaptureMockService> _logger;
     private HttpListener? _httpListener;
-    private readonly List<WebSocket> _clients = [];
-    private const string InitCmd = "init";
-    private const string OpenCmd = "Open";
-    private const string StartCaptureCmd = "Start";
-    private const string StopCmd = "Stop";
-    private const string TakePhotoCmd = "TakeCandidPhoto";
-    private const string DeviceName = "TRSRT_PhotoCapturer";
+    private readonly ConcurrentBag<WebSocket> _clients = new();
+    private readonly CancellationTokenSource _cancellationTokenSource = new();
+    private bool _disposed;
+    
+    public PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger)
+    {
+        _logger = logger;
+    }
 
     private string BuildSeq(string cmd)
     {
-        return $"{DeviceName}_{cmd}_{DateTime.Now.Ticks}";
+        return $"{PhotoCaptureConstants.DeviceName}_{cmd}_{DateTime.Now.Ticks}";
     }
 
     public async Task<bool> InitAsync(int? timeout = null)
     {
-        logger.LogDebug("InitAsync executed");
-        await Task.Delay(100);
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _logger.LogDebug("InitAsync executed");
+        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
         return true;
     }
 
     public async Task<string> OpenAsync(int? timeout = null)
     {
-        logger.LogDebug("OpenAsync executed");
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _logger.LogDebug("OpenAsync executed");
+        
         _httpListener = new HttpListener();
-        var url = "http://localhost:5000/ws/";
+        const string url = MockVideoStreamUrl;
         _httpListener.Prefixes.Add(url);
         _httpListener.Start();
 
@@ -53,7 +64,7 @@ public class PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger) : 
 
                     _clients.Add(wsContext.WebSocket);
 
-                    logger.LogDebug("New WebSocket client connected");
+                    _logger.LogDebug("New WebSocket client connected");
                 }
                 else
                 {
@@ -68,181 +79,239 @@ public class PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger) : 
 
     private string ReadTestImage()
     {
-        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "testphoto.jpg");
+        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DefaultTestImageName);
+        
+        if (!File.Exists(path))
+        {
+            _logger.LogWarning("Test image not found at {Path}, using placeholder", path);
+            // 返回一个简单的占位符
+            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("placeholder_image"));
+        }
+        
         byte[] imageBytes = File.ReadAllBytes(path);
-        // 转换成 Base64 字符串
-        var base64String = Convert.ToBase64String(imageBytes);
-        return base64String;
+        return Convert.ToBase64String(imageBytes);
+    }
+
+    /// <summary>
+    /// 创建响应模型的辅助方法
+    /// </summary>
+    private DisResponseModel CreateResponse(string seq, string code, JObject data, int? timeout = null)
+    {
+        return new DisResponseModel()
+        {
+            Cmd = PhotoCaptureConstants.StartCaptureCmd,
+            Code = code,
+            Datetime = DateTime.Now.ToString("yyyyMMddHHmmss"),
+            Posidx = "00",
+            Seq = seq,
+            Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString(),
+            Data = data
+        };
     }
 
     public async IAsyncEnumerable<DisResponseModel> StartCaptureAsync(StartCaptureParam startCaptureParam,
         int? timeout = null)
     {
-        logger.LogDebug("StartCaptureAsync executed");
-        var seq = BuildSeq(StartCaptureCmd);
-        //模拟返回数据（开始执行）
-        await Task.Delay(100);
-        yield return new DisResponseModel()
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _logger.LogDebug("StartCaptureAsync executed");
+        var seq = BuildSeq(PhotoCaptureConstants.StartCaptureCmd);
+        
+        // 模拟返回数据（开始执行）
+        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
         {
-            Cmd = StartCaptureCmd,
-            Code = "1031",
-            Datetime = DateTime.Now.ToString("yyyyMMddHHmmss"),
-            Posidx = "00",
-            Seq = seq,
-            Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString(),
-            Data = new JObject()
-            {
-                ["type"] = "NotifyStartFinished"
-            }
-        };
-        //返回数据（照相设备初始化完成）此时可以开始显示视频流
-        await Task.Delay(100);
-        yield return new DisResponseModel()
+            ["type"] = PhotoCaptureConstants.NotifyStartFinished
+        }, timeout);
+        
+        // 返回数据（照相设备初始化完成）
+        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
         {
-            Cmd = StartCaptureCmd,
-            Code = "1031",
-            Datetime = DateTime.Now.ToString("yyyyMMddHHmmss"),
-            Posidx = "00",
-            Seq = seq,
-            Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString(),
-            Data = new JObject()
-            {
-                ["type"] = "NotifyCaptureReady"
-            }
-        };
-        //返回数据（按钮控制）格式  【控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用】
-        await Task.Delay(100);
-        yield return new DisResponseModel()
+            ["type"] = PhotoCaptureConstants.NotifyCaptureReady
+        }, timeout);
+        
+        // 返回数据（按钮控制）
+        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
         {
-            Cmd = StartCaptureCmd,
-            Code = "1031",
-            Datetime = DateTime.Now.ToString("yyyyMMddHHmmss"),
-            Posidx = "00",
-            Seq = seq,
-            Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString(),
-            Data = new JObject()
-            {
-                ["type"] = "NotifyButtonStatus",
-                ["button"] = "Stop",
-                ["enable"] = "false"
-            }
-        };
+            ["type"] = PhotoCaptureConstants.NotifyButtonStatus,
+            ["button"] = "Stop",
+            ["enable"] = "false"
+        }, timeout);
 
-        //模拟视频流，往ws中插入图片 持续十秒，前9秒的图片，提示消息
-        for (var index = 0; index < 100; index++)
+        // 模拟视频流，往ws中插入图片 持续一段时间
+        for (var index = 0; index < VideoStreamFrameCount; index++)
         {
+            if (_cancellationTokenSource.Token.IsCancellationRequested)
+                yield break;
+                
             var imageBase64 = ReadTestImage();
             try
             {
-                //每0.1秒一张图片，插入发送到ws中
-                await Task.Delay(100);
-                foreach (var client in _clients)
+                // 每0.1秒一张图片，插入发送到ws中
+                await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+                
+                var clientsArray = _clients.ToArray(); // 避免并发修改异常
+                foreach (var client in clientsArray)
                 {
-                    var bytes = Encoding.UTF8.GetBytes(imageBase64);
-                    await client.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true,
-                        CancellationToken.None);
+                    if (client.State == WebSocketState.Open)
+                    {
+                        var bytes = Encoding.UTF8.GetBytes(imageBase64);
+                        await client.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true,
+                            _cancellationTokenSource.Token);
+                    }
                 }
             }
-            catch (Exception e)
+            catch (OperationCanceledException)
             {
-                Console.WriteLine(e);
-                throw;
+                yield break;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error sending video frame");
+                // 不要重新抛出，继续处理其他帧
             }
 
-            //每1秒 发送一个提示消息
-            if (index % 9 == 0 && index != 99)
+            // 每隔一定帧数发送一个提示消息
+            if (index % MessageIntervalFrames == 0 && index != VideoStreamFrameCount - 1)
             {
-                yield return new DisResponseModel()
+                yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
                 {
-                    Cmd = StartCaptureCmd,
-                    Code = "1031",
-                    Datetime = DateTime.Now.ToString("yyyyMMddHHmmss"),
-                    Posidx = "00",
-                    Seq = seq,
-                    Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString(),
-                    Data = new JObject()
-                    {
-                        ["type"] = "NotifyMessage",
-                        ["msg"] = $"不符合要求{index + 1}",
-                        ["imgPath"] = imageBase64
-                    }
-                };
+                    ["type"] = PhotoCaptureConstants.NotifyMessage,
+                    ["msg"] = $"不符合要求{index + 1}",
+                    ["imgPath"] = imageBase64
+                }, timeout);
             }
         }
 
-        //返回数据（相机已关闭）格式   【此时隐藏视频流，显示处理中动画】
-        await Task.Delay(100);
-        yield return new DisResponseModel()
+        // 返回数据（相机已关闭）
+        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
         {
-            Cmd = StartCaptureCmd,
-            Code = "1031",
-            Datetime = DateTime.Now.ToString("yyyyMMddHHmmss"),
-            Posidx = "00",
-            Seq = seq,
-            Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString(),
-            Data = new JObject()
-            {
-                ["type"] = "NotifyCameraClosed"
-            }
-        };
+            ["type"] = PhotoCaptureConstants.NotifyCameraClosed
+        }, timeout);
 
-        //最后 返回数据（拍照完成）格式   
-        await Task.Delay(5000);
-        yield return new DisResponseModel()
+        // 最后返回数据（拍照完成）
+        await Task.Delay(ProcessingDelayMs, _cancellationTokenSource.Token);
+        yield return CreateResponse(seq, DisResponseCode.Success, new JObject()
         {
-            Cmd = StartCaptureCmd,
-            Code = "0",
-            Datetime = DateTime.Now.ToString("yyyyMMddHHmmss"),
-            Posidx = "00",
-            Seq = seq,
-            Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString(),
-            Data = new JObject()
+            ["type"] = PhotoCaptureConstants.CaptureFinish,
+            ["Result"] = "true",
+            ["photos"] = new JArray()
             {
-                ["type"] = "CaptureFinish",
-                ["Result"] = "true",
-                ["photos"] = new JArray()
+                new JObject()
                 {
-                    new JObject()
-                    {
-                        ["passed"] = "true",
-                        ["photoPath_Org"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
-                        ["photoPath"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
-                        ["nopassReason"] = "",
-                        ["needChangeClothes"] = "false"
-                    },
-                    new JObject()
-                    {
-                        ["passed"] = "true",
-                        ["photoPath_Org"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
-                        ["photoPath"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
-                        ["nopassReason"] = "",
-                        ["needChangeClothes"] = "false"
-                    }
+                    ["passed"] = "true",
+                    ["photoPath_Org"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
+                    ["photoPath"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
+                    ["nopassReason"] = "",
+                    ["needChangeClothes"] = "false"
+                },
+                new JObject()
+                {
+                    ["passed"] = "true",
+                    ["photoPath_Org"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
+                    ["photoPath"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
+                    ["nopassReason"] = "",
+                    ["needChangeClothes"] = "false"
                 }
             }
-        };
+        }, timeout);
     }
 
     public async Task<bool> StopCaptureAsync(int? timeout = null)
     {
-        logger.LogDebug("StopCaptureAsync executed");
-        await Task.Delay(100);
-        if (_httpListener != null)
-        {
-            if (_httpListener.IsListening)
-                _httpListener.Stop();
-
-            _httpListener.Close();
-            _httpListener = null;
-            this._clients.Clear();
-        }
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _logger.LogDebug("StopCaptureAsync executed");
+        
+        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        
+        await CleanupWebSocketResourcesAsync();
         return true;
     }
 
     public async Task<bool> TakePhotoAsync(int? timeout = null)
     {
-        logger.LogDebug("TakePhotoAsync executed");
-        await Task.Delay(100);
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _logger.LogDebug("TakePhotoAsync executed");
+        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
         return true;
+    }
+    
+    /// <summary>
+    /// 清理WebSocket资源
+    /// </summary>
+    private async Task CleanupWebSocketResourcesAsync()
+    {
+        if (_httpListener != null)
+        {
+            try
+            {
+                if (_httpListener.IsListening)
+                    _httpListener.Stop();
+                _httpListener.Close();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Error while stopping HTTP listener");
+            }
+            finally
+            {
+                _httpListener = null;
+            }
+        }
+
+        // 关闭所有WebSocket连接
+        var clientsArray = _clients.ToArray();
+        foreach (var client in clientsArray)
+        {
+            try
+            {
+                if (client.State == WebSocketState.Open)
+                {
+                    await client.CloseAsync(WebSocketCloseStatus.NormalClosure, "Service stopping", CancellationToken.None);
+                }
+                client.Dispose();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Error while closing WebSocket client");
+            }
+        }
+        
+        // 清空客户端集合（ConcurrentBag没有Clear方法，所以重新创建）
+        while (_clients.TryTake(out _)) { }
+    }
+    
+    /// <summary>
+    /// 释放资源
+    /// </summary>
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+    
+    /// <summary>
+    /// 释放资源的具体实现
+    /// </summary>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (!_disposed && disposing)
+        {
+            _cancellationTokenSource.Cancel();
+            
+            try
+            {
+                CleanupWebSocketResourcesAsync().GetAwaiter().GetResult();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during resource cleanup");
+            }
+            
+            _cancellationTokenSource.Dispose();
+            _disposed = true;
+        }
     }
 }

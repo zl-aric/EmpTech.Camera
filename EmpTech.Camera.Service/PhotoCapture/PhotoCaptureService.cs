@@ -1,4 +1,4 @@
-﻿using EmpTech.Camera.Service.DISWrapper;
+﻿﻿﻿using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
@@ -10,112 +10,103 @@ public class PhotoCaptureService(
     ILogger<PhotoCaptureService> logger,
     DisWebSocketWrapper disWebSocketWrapper) : IPhotoCaptureService
 {
-    private const string InitCmd = "init";
-    private const string OpenCmd = "Open";
-    private const string StartCaptureCmd = "Start";
-    private const string StopCmd = "Stop";
-    private const string TakePhotoCmd = "TakeCandidPhoto";
-    private const string DeviceName = "TRSRT_PhotoCapturer";
-
     private string BuildSeq(string cmd)
     {
-        return $"{DeviceName}_{cmd}_{DateTime.Now.Ticks}";
+        return $"{PhotoCaptureConstants.DeviceName}_{cmd}_{DateTime.Now.Ticks}";
+    }
+    
+    /// <summary>
+    /// 通用的响应处理方法
+    /// </summary>
+    private bool HandleStandardResponse(DisResponseModel? responseModel, string operationName)
+    {
+        if (responseModel == null)
+            throw new EmpTechException(
+                "The content read by the PhotoCaptureService does not meet the requirements",
+                ErrorCodeUnity.DisWebSocketResponseFormatError);
+                
+        return responseModel.Code switch
+        {
+            DisResponseCode.Success => true,
+            DisResponseCode.Cancelled => LogAndReturnTrue(operationName, responseModel.Code),
+            _ => throw new EmpTechException($"dis error: {responseModel.Message}",
+                responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError)
+        };
+    }
+    
+    private bool LogAndReturnTrue(string operationName, string code)
+    {
+        logger.LogWarning("Operation {Operation} was cancelled with code {Code}", operationName, code);
+        return true;
+    }
+    
+    /// <summary>
+    /// 通用的请求执行方法
+    /// </summary>
+    private async Task<T> ExecuteRequestAsync<T>(string cmd, Func<DisResponseModel, T> responseHandler, int? timeout = null)
+    {
+        try
+        {
+            DisRequestModel requestModel = new()
+            {
+                Cmd = cmd,
+                Seq = BuildSeq(cmd),
+                Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
+            };
+            await disWebSocketWrapper.SendMessageAsync(requestModel);
+            var responseModel = await disWebSocketWrapper.GetNextMessageAsync(requestModel.Seq);
+            
+            return responseHandler(responseModel);
+        }
+        catch (DisWebSocketTimeOutException)
+        {
+            logger.LogError("PhotoCaptureService {Command} operation timed out", cmd);
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "PhotoCaptureService {Command} operation exception", cmd);
+            throw;
+        }
     }
 
     public async Task<bool> InitAsync(int? timeout = null)
     {
-        try
-        {
-            DisRequestModel requestModel = new()
-            {
-                Cmd = InitCmd,
-                Seq = BuildSeq(InitCmd),
-                Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
-            };
-            await disWebSocketWrapper.SendMessageAsync(requestModel);
-            var responseModel = await disWebSocketWrapper.GetNextMessageAsync(requestModel.Seq);
-
-            if (responseModel == null)
-                throw new EmpTechException(
-                    $"The content read by the PhotoCaptureService does not meet the requirements",
-                    ErrorCodeUnity.DisWebSocketResponseFormatError);
-            switch (responseModel.Code)
-            {
-                case "0":
-                    return true;
-
-                case "1030":
-                    //1030 任务被强制取消
-                    logger.LogWarning("ignoring response.{code}", responseModel.Code);
-                    return true;
-
-                default:
-                    throw new EmpTechException($"dis error: {responseModel.Message}",
-                        responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
-            }
-        }
-        catch (DisWebSocketTimeOutException)
-        {
-            logger.LogError("PhotoCaptureService InitAsync operation timed out");
-            throw;
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "PhotoCaptureService InitAsync operation exception");
-            throw;
-        }
+        return await ExecuteRequestAsync(PhotoCaptureConstants.InitCmd, 
+            responseModel => HandleStandardResponse(responseModel, "InitAsync"), timeout);
     }
 
     public async Task<string> OpenAsync(int? timeout = null)
     {
-        try
+        return await ExecuteRequestAsync(PhotoCaptureConstants.OpenCmd, responseModel =>
         {
-            DisRequestModel requestModel = new()
-            {
-                Cmd = OpenCmd,
-                Seq = BuildSeq(OpenCmd),
-                Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
-            };
-            await disWebSocketWrapper.SendMessageAsync(requestModel);
-            var responseModel = await disWebSocketWrapper.GetNextMessageAsync(requestModel.Seq);
-
             if (responseModel == null)
                 throw new EmpTechException(
-                    $"The content read by the PhotoCaptureService does not meet the requirements",
+                    "The content read by the PhotoCaptureService does not meet the requirements",
                     ErrorCodeUnity.DisWebSocketResponseFormatError);
-            switch (responseModel.Code)
+                    
+            return responseModel.Code switch
             {
-                case "0":
-                    return responseModel.Data["video_url"][0][responseModel.Posidx].ToString();
-
-                case "1030":
-                    //1030 任务被强制取消
-                    logger.LogWarning("ignoring response.{code}", responseModel.Code);
-                    return string.Empty;
-
-                default:
-                    throw new EmpTechException($"dis error: {responseModel.Message}",
-                        responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
-            }
-        }
-        catch (DisWebSocketTimeOutException)
-        {
-            logger.LogError("PhotoCaptureService OpenAsync operation timed out");
-            throw;
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "PhotoCaptureService OpenAsync operation exception");
-            throw;
-        }
+                DisResponseCode.Success => responseModel.Data["video_url"][0][responseModel.Posidx].ToString(),
+                DisResponseCode.Cancelled => LogAndReturnEmpty(responseModel.Code),
+                _ => throw new EmpTechException($"dis error: {responseModel.Message}",
+                    responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError)
+            };
+        }, timeout);
+    }
+    
+    private string LogAndReturnEmpty(string code)
+    {
+        logger.LogWarning("OpenAsync was cancelled with code {Code}", code);
+        return string.Empty;
     }
 
-    public async IAsyncEnumerable<DisResponseModel> StartCaptureAsync(StartCaptureParam startCaptureParam,int? timeout = null)
+    public async IAsyncEnumerable<DisResponseModel> StartCaptureAsync(StartCaptureParam startCaptureParam, int? timeout = null)
     {
         DisRequestModel<StartCaptureParam> requestModel = new()
         {
-            Cmd = StartCaptureCmd,
-            Seq = BuildSeq(StartCaptureCmd),
+            Cmd = PhotoCaptureConstants.StartCaptureCmd,
+            Seq = BuildSeq(PhotoCaptureConstants.StartCaptureCmd),
             Param = startCaptureParam,
             Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
         };
@@ -126,92 +117,15 @@ public class PhotoCaptureService(
         }
     }
 
-
     public async Task<bool> StopCaptureAsync(int? timeout = null)
     {
-        try
-        {
-            DisRequestModel requestModel = new()
-            {
-                Cmd = StopCmd,
-                Seq = BuildSeq(StopCmd),
-                Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
-            };
-            await disWebSocketWrapper.SendMessageAsync(requestModel);
-            var responseModel = await disWebSocketWrapper.GetNextMessageAsync(requestModel.Seq);
-
-            if (responseModel == null)
-                throw new EmpTechException(
-                    $"The content read by the PhotoCaptureService does not meet the requirements",
-                    ErrorCodeUnity.DisWebSocketResponseFormatError);
-            switch (responseModel.Code)
-            {
-                case "0":
-                    return true;
-
-                case "1030":
-                    //1030 任务被强制取消
-                    logger.LogWarning("ignoring response.{code}", responseModel.Code);
-                    return true;
-
-                default:
-                    throw new EmpTechException($"dis error: {responseModel.Message}",
-                        responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
-            }
-        }
-        catch (DisWebSocketTimeOutException)
-        {
-            logger.LogError("PhotoCaptureService StopCaptureAsync operation timed out");
-            throw;
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "PhotoCaptureService StopCaptureAsync operation exception");
-            throw;
-        }
+        return await ExecuteRequestAsync(PhotoCaptureConstants.StopCmd, 
+            responseModel => HandleStandardResponse(responseModel, "StopCaptureAsync"), timeout);
     }
 
     public async Task<bool> TakePhotoAsync(int? timeout = null)
     {
-        try
-        {
-            DisRequestModel requestModel = new()
-            {
-                Cmd = TakePhotoCmd,
-                Seq = BuildSeq(TakePhotoCmd),
-                Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
-            };
-            await disWebSocketWrapper.SendMessageAsync(requestModel);
-            var responseModel = await disWebSocketWrapper.GetNextMessageAsync(requestModel.Seq);
-
-            if (responseModel == null)
-                throw new EmpTechException(
-                    $"The content read by the PhotoCaptureService does not meet the requirements",
-                    ErrorCodeUnity.DisWebSocketResponseFormatError);
-            switch (responseModel.Code)
-            {
-                case "0":
-                    return true;
-
-                case "1030":
-                    //1030 任务被强制取消
-                    logger.LogWarning("ignoring response.{code}", responseModel.Code);
-                    return true;
-
-                default:
-                    throw new EmpTechException($"dis error: {responseModel.Message}",
-                        responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
-            }
-        }
-        catch (DisWebSocketTimeOutException)
-        {
-            logger.LogError("PhotoCaptureService TakePhotoAsync operation timed out");
-            throw;
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "PhotoCaptureService TakePhotoAsync operation exception");
-            throw;
-        }
+        return await ExecuteRequestAsync(PhotoCaptureConstants.TakePhotoCmd, 
+            responseModel => HandleStandardResponse(responseModel, "TakePhotoAsync"), timeout);
     }
 }

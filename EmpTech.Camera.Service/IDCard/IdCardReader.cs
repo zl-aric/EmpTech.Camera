@@ -1,4 +1,4 @@
-﻿using EmpTech.Camera.Service.DISWrapper;
+﻿﻿﻿using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
@@ -158,7 +158,7 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
             {
                 Cmd = StopCmd,
                 Seq = BuildSeq(StopCmd),
-                Async = "1",
+                Async = DisWebSocketConstants.AsyncMode,
                 Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
             };
             await disWebSocketWrapper.SendMessageAsync(requestModel);

@@ -1,4 +1,4 @@
-﻿using EmpTech.Camera.Utils;
+﻿﻿﻿﻿using EmpTech.Camera.Utils;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -55,11 +55,22 @@ namespace EmpTech.Camera.Service.DISWrapper
         /// <summary>
         /// 1031 代表trace消息，
         /// </summary>
-        public bool IsFinished => this.Code != "1031";
+        public bool IsFinished => !string.IsNullOrEmpty(this.Code) && this.Code != DisResponseCode.Processing;
         
         /// <summary>
         /// 是否成功
         /// </summary>
-        public bool IsSuccess => this.Code == "0";
+        public bool IsSuccess => !string.IsNullOrEmpty(this.Code) && this.Code == DisResponseCode.Success;
+        
+        /// <summary>
+        /// 验证响应模型的必填字段
+        /// </summary>
+        /// <returns>验证是否通过</returns>
+        public bool IsValid()
+        {
+            return !string.IsNullOrWhiteSpace(Seq) &&
+                   !string.IsNullOrWhiteSpace(Cmd) &&
+                   !string.IsNullOrWhiteSpace(Code);
+        }
     }
 }
