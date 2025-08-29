@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿using EmpTech.Camera.Service.DISWrapper;
+﻿﻿using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
@@ -21,13 +21,13 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
     private bool HandleStandardResponse(DisResponseModel? responseModel, string operationName)
     {
         if (responseModel == null)
-            throw new EmpTechException(IdCardConstants.ContentFormatError, ErrorCodeUnity.DisWebSocketResponseFormatError);
+            throw new EmpTechException("The content read by the IDCardReader does not meet the requirements", ErrorCodeUnity.DisWebSocketResponseFormatError);
 
         return responseModel.Code switch
         {
             DisResponseCode.Success => true,
             DisResponseCode.Cancelled => LogAndReturnTrue(responseModel.Code),
-            _ => throw new EmpTechException(string.Format(IdCardConstants.DisErrorTemplate, responseModel.Message),
+            _ => throw new EmpTechException(string.Format("dis error: {0}", responseModel.Message),
                 responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError)
         };
     }
@@ -38,26 +38,26 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
     private JObject? HandleReadResponse(DisResponseModel? responseModel)
     {
         if (responseModel == null)
-            throw new EmpTechException(IdCardConstants.ContentFormatError, ErrorCodeUnity.DisWebSocketResponseFormatError);
+            throw new EmpTechException("The content read by the IDCardReader does not meet the requirements", ErrorCodeUnity.DisWebSocketResponseFormatError);
 
         return responseModel.Code switch
         {
             DisResponseCode.Success => responseModel.Data,
             DisResponseCode.Cancelled => LogAndReturnDefault(responseModel.Code),
-            _ => throw new EmpTechException(string.Format(IdCardConstants.DisErrorTemplate, responseModel.Message),
+            _ => throw new EmpTechException(string.Format("dis error: {0}", responseModel.Message),
                 responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError)
         };
     }
 
     private bool LogAndReturnTrue(string code)
     {
-        logger.LogWarning(IdCardConstants.IgnoreResponseLogTemplate, code);
+        logger.LogWarning("ignoring response.{code}", code);
         return true;
     }
 
     private JObject? LogAndReturnDefault(string code)
     {
-        logger.LogWarning(IdCardConstants.IgnoreResponseLogTemplate, code);
+        logger.LogWarning("ignoring response.{code}", code);
         return default;
     }
 
@@ -88,12 +88,12 @@ public class IdCardReader(ILogger<IdCardReader> logger, DisWebSocketWrapper disW
         }
         catch (DisWebSocketTimeOutException)
         {
-            logger.LogError(IdCardConstants.OperationTimeoutLogTemplate, cmd);
+            logger.LogError("IdCardReader {Command} operation timed out", cmd);
             throw;
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, IdCardConstants.OperationExceptionLogTemplate, cmd);
+            logger.LogError(ex, "IdCardReader {Command} operation exception", cmd);
             throw;
         }
     }

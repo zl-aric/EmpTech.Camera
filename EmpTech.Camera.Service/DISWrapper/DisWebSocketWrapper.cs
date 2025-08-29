@@ -1,4 +1,4 @@
-﻿using EmpTech.Camera.Service.Lifetime;
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.Configuration;
@@ -89,7 +89,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             }
 
             await _clientWebSocket.ConnectAsync(new Uri(_url), _cts.Token);
-            _logger.LogInformation(DisWebSocketConstants.ConnectedLogTemplate, _url);
+            _logger.LogInformation("Connected to {Url}", _url);
 
             if (!_isReceiving)
             {
@@ -99,7 +99,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, DisWebSocketConstants.ConnectionFailedError);
+            _logger.LogError(ex, "WebSocket connection failed");
             throw;
         }
     }
@@ -125,7 +125,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                     {
                         await _clientWebSocket.CloseAsync(
                             WebSocketCloseStatus.NormalClosure,
-                            DisWebSocketConstants.ClosedByServer,
+                            "Closed by server",
                             CancellationToken.None);
                         return;
                     }
@@ -134,7 +134,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 } while (!result.EndOfMessage);
 
                 var message = Encoding.UTF8.GetString(memoryStream.ToArray());
-                _logger.LogInformation(DisWebSocketConstants.ReceivedMessageLogTemplate, message);
+                _logger.LogInformation("Received message: {Message}", message);
 
                 var responseModel = JsonConvert.DeserializeObject<DisResponseModel>(message);
                 if (responseModel != null && responseModel.IsValid())
@@ -155,17 +155,17 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             }
             catch (OperationCanceledException)
             {
-                _logger.LogDebug(DisWebSocketConstants.ReceiveCancelledLogMessage);
+                _logger.LogDebug("Receive operation canceled");
                 break;
             }
             catch (WebSocketException ex) when (ex.WebSocketErrorCode == WebSocketError.ConnectionClosedPrematurely)
             {
-                _logger.LogWarning(DisWebSocketConstants.ConnectionClosedPrematurely);
+                _logger.LogWarning("Connection closed prematurely");
                 break;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, DisWebSocketConstants.ReceiveErrorMessage);
+                _logger.LogError(ex, "WebSocket receive error");
                 await Task.Delay(DisWebSocketConstants.RetryDelayMs); // 短暂等待后继续尝试接收
             }
         }
@@ -188,7 +188,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         // 先获取队列
         if (!_receivedMessages.TryGetValue(seq, out var messageQueue))
         {
-            throw new KeyNotFoundException(string.Format(DisWebSocketConstants.SeqNotFoundErrorTemplate, seq));
+            throw new KeyNotFoundException($"Sequence '{seq}' not found in received messages");
         }
 
         while (true)
@@ -234,7 +234,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 // 先获取队列
                 if (!_receivedMessages.TryGetValue(seq, out var messageQueue))
                 {
-                    throw new KeyNotFoundException(string.Format(DisWebSocketConstants.SeqNotFoundErrorTemplate, seq));
+                    throw new KeyNotFoundException($"Sequence '{seq}' not found in received messages");
                 }
 
                 try
@@ -259,7 +259,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         catch (Exception ex)
         {
             CleanupRequestResources(seq);
-            _logger.LogError(ex, DisWebSocketConstants.GetNextMessageFailedTemplate, seq);
+            _logger.LogError(ex, "Failed to get next message for Seq: {Seq}", seq);
             throw;
         }
     }
@@ -296,12 +296,12 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 _cts.Token
             );
 
-            _logger.LogInformation(DisWebSocketConstants.SentMessageLogTemplate, requestModel.Seq);
+            _logger.LogInformation("Sent message with Seq: {Seq}", requestModel.Seq);
         }
         catch (Exception ex)
         {
             CleanupRequestResources(requestModel.Seq);
-            _logger.LogError(ex, DisWebSocketConstants.SendErrorMessage);
+            _logger.LogError(ex, "WebSocket send error");
             throw;
         }
         finally
@@ -325,16 +325,16 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             {
                 await _clientWebSocket.CloseAsync(
                     WebSocketCloseStatus.NormalClosure,
-                    DisWebSocketConstants.ClosedByClient,
+                    "Client closed",
                     CancellationToken.None
                 );
             }
 
-            _logger.LogInformation(DisWebSocketConstants.DisconnectedLogMessage);
+            _logger.LogInformation("WebSocket disconnected");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, DisWebSocketConstants.DisconnectErrorMessage);
+            _logger.LogError(ex, "Disconnect error");
         }
     }
 
