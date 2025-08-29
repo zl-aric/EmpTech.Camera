@@ -5,7 +5,7 @@ using Avalonia.Media;
 
 namespace EmpTech.Camera.App.Converters;
 
-public class IdCardForegroundConverter : IValueConverter
+public class BoolToBorderBrushConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
@@ -13,8 +13,8 @@ public class IdCardForegroundConverter : IValueConverter
         {
             true => new SolidColorBrush(Colors.Green),  // 校验通过
             false => new SolidColorBrush(Color.Parse("#e73b3b")),   // 校验失败
-            null => new SolidColorBrush(Color.Parse("#333333")), // 默认颜色
-            _ => new SolidColorBrush(Color.Parse("#333333"))
+            null => new SolidColorBrush(Color.Parse("#007EFF")), // 默认颜色
+            _ => new SolidColorBrush(Color.Parse("#007EFF"))
         };
     }
 

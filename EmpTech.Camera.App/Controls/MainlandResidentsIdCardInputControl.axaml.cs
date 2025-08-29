@@ -10,14 +10,14 @@ using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Controls;
 
-public partial class InputIdCardControl : UserControl, IDisposable
+public partial class MainlandResidentsIdCardInputControl : UserControl, IDisposable
 {
     private const int MaxLength = 18;
     private readonly char[] _buffer = ArrayPool<char>.Shared.Rent(MaxLength);
     private int _position;
     private bool _disposed;
 
-    public InputIdCardControl()
+    public MainlandResidentsIdCardInputControl()
     {
         InitializeComponent();
         Array.Clear(_buffer, 0, MaxLength);
@@ -25,16 +25,16 @@ public partial class InputIdCardControl : UserControl, IDisposable
 
     // 添加依赖属性代替普通属性
     public static readonly StyledProperty<string> IdCardNoProperty =
-        AvaloniaProperty.Register<InputIdCardControl, string>(nameof(IdCardNo));
+        AvaloniaProperty.Register<MainlandResidentsIdCardInputControl, string>(nameof(IdCardNo));
 
     public static readonly StyledProperty<string> IdCardNoShowTextProperty =
-        AvaloniaProperty.Register<InputIdCardControl, string>(nameof(IdCardNoShowText));
+        AvaloniaProperty.Register<MainlandResidentsIdCardInputControl, string>(nameof(IdCardNoShowText));
 
     public static readonly StyledProperty<bool?> IsIdCardValidProperty =
-        AvaloniaProperty.Register<InputIdCardControl, bool?>(nameof(IsIdCardValid));
+        AvaloniaProperty.Register<MainlandResidentsIdCardInputControl, bool?>(nameof(IsIdCardValid));
 
     public static readonly StyledProperty<string> ErorrTextProperty =
-        AvaloniaProperty.Register<InputIdCardControl, string>(nameof(ErrorText), "");
+        AvaloniaProperty.Register<MainlandResidentsIdCardInputControl, string>(nameof(ErrorText), "");
 
     public string ErrorText
     {
@@ -109,5 +109,5 @@ public partial class InputIdCardControl : UserControl, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    ~InputIdCardControl() => Dispose();
+    ~MainlandResidentsIdCardInputControl() => Dispose();
 }

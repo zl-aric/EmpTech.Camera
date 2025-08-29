@@ -4,11 +4,11 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
              mc:Ignorable="d" d:DesignWidth="580" d:DesignHeight="560"
-             x:Class="EmpTech.Camera.App.Controls.InputIdCardControl"
+             x:Class="EmpTech.Camera.App.Controls.MainlandResidentsIdCardInputControl"
              x:Name="Root">
     <UserControl.Resources>
-        <converters:IdCardBorderBrushConverter x:Key="IdCardBorderBrushConverter" />
-        <converters:IdCardForegroundConverter x:Key="IdCardForegroundConverter" />
+        <converters:BoolToBorderBrushConverter x:Key="BoolToBorderBrushConverter" />
+        <converters:BoolToForegroundConverter x:Key="BoolToForegroundConverter" />
         <LinearGradientBrush x:Key="ButtonBackgroundPointerOver" StartPoint="0%,50%" EndPoint="100%,50%">
             <GradientStop Color="#004eff" Offset="0.0" />
             <GradientStop Color="#0787ff" Offset="1.0" />
@@ -87,23 +87,22 @@
                 CornerRadius="6"
                 VerticalAlignment="Center"
                 Margin="0,5,0,30"
-                BorderBrush="{Binding #Root.IsIdCardValid, Converter={StaticResource IdCardBorderBrushConverter}}">
+                BorderBrush="{Binding #Root.IsIdCardValid, Converter={StaticResource BoolToBorderBrushConverter}}">
             <Grid ColumnDefinitions="163*,417*">
                 <TextBlock Grid.Column="0" Text="身份证号"
                            LineHeight="80" FontSize="30"
                            TextAlignment="Center"
                            Foreground="#FFFFFF"
-                           Background="{Binding #Root.IsIdCardValid, Converter={StaticResource IdCardBorderBrushConverter}}">
+                           Background="{Binding #Root.IsIdCardValid, Converter={StaticResource BoolToBorderBrushConverter}}">
                 </TextBlock>
                 <TextBlock Grid.Column="1"
                            LineHeight="80" FontSize="32"
-                           Foreground="{Binding #Root.IsIdCardValid, Converter={StaticResource IdCardForegroundConverter}}"
+                           Foreground="{Binding #Root.IsIdCardValid, Converter={StaticResource BoolToForegroundConverter}}"
                            Text="{Binding #Root.IdCardNoShowText}"
                            Margin="20,0">
                 </TextBlock>
             </Grid>
         </Border>
-
 
         <Grid Grid.Row="2" RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,Auto,Auto"
               HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -155,8 +154,9 @@
             <Button Command="{Binding #Root.ClearCommand}"
                     Grid.Row="3" Grid.Column="2">
                 <Button.Content>
-                    <!-- <Image x:Name="BtnImage" Width="58" Height="32" Source="avares://EmpTech.Camera.App/Assets/ClearIcon.png"></Image> -->
-                    <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont" Text="&#xE600;"></TextBlock>
+                    <TextBlock FontSize="32" FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                               Text="&#xE600;">
+                    </TextBlock>
                 </Button.Content>
             </Button>
         </Grid>
