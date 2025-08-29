@@ -63,6 +63,7 @@ public partial class PhotographViewModel : ViewModelBase
         {
             if (this._photoCaptureService != null)
             {
+                this.IsHanding = false;
                 CanCancel = false;
                 _ = await this._photoCaptureService.InitAsync();
                 CanCancel = true;
@@ -136,6 +137,8 @@ public partial class PhotographViewModel : ViewModelBase
                             subReponse.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
                     }
                 }
+
+                await this._photoCaptureService.StopCaptureAsync();
             }
         }
         catch (Exception e)

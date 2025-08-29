@@ -13,8 +13,8 @@ namespace EmpTech.Camera.Service.PhotoCapture;
 
 public class PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger) : IPhotoCaptureService
 {
-    private HttpListener _httpListener;
-    private List<WebSocket> _clients = [];
+    private HttpListener? _httpListener;
+    private readonly List<WebSocket> _clients = [];
     private const string InitCmd = "init";
     private const string OpenCmd = "Open";
     private const string StartCaptureCmd = "Start";
@@ -38,7 +38,7 @@ public class PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger) : 
     {
         logger.LogDebug("OpenAsync executed");
         _httpListener = new HttpListener();
-        string url = "http://localhost:5000/ws/";
+        var url = "http://localhost:5000/ws/";
         _httpListener.Prefixes.Add(url);
         _httpListener.Start();
 
@@ -73,40 +73,6 @@ public class PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger) : 
         // 转换成 Base64 字符串
         var base64String = Convert.ToBase64String(imageBytes);
         return base64String;
-    }
-
-    /// <summary>
-    /// 根据文字生成图片
-    /// </summary>
-    private string CreateTextImage(string text, int width, int height)
-    {
-        using (var bitmap = new SKBitmap(width, height))
-        using (var canvas = new SKCanvas(bitmap))
-        {
-            // 设置背景白色
-            canvas.Clear(SKColors.White);
-
-            var paint = new SKPaint
-            {
-                Color = SKColors.Black,
-                IsAntialias = true,
-                TextSize = 48,
-                IsStroke = false
-            };
-
-            // 计算文字宽度，水平居中
-            float textWidth = paint.MeasureText(text);
-            float x = (width - textWidth) / 2;
-            float y = (height + paint.TextSize) / 2;
-
-            canvas.DrawText(text, x, y, paint);
-
-            using (var image = SKImage.FromBitmap(bitmap))
-            using (var data = image.Encode(SKEncodedImageFormat.Jpeg, 100))
-            {
-                return Convert.ToBase64String(data.ToArray());
-            }
-        }
     }
 
     public async IAsyncEnumerable<DisResponseModel> StartCaptureAsync(StartCaptureParam startCaptureParam,
@@ -261,6 +227,15 @@ public class PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger) : 
     {
         logger.LogDebug("StopCaptureAsync executed");
         await Task.Delay(100);
+        if (_httpListener != null)
+        {
+            if (_httpListener.IsListening)
+                _httpListener.Stop();
+
+            _httpListener.Close();
+            _httpListener = null;
+            this._clients.Clear();
+        }
         return true;
     }
 
