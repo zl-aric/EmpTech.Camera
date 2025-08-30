@@ -1,5 +1,6 @@
-﻿using CommunityToolkit.Mvvm.Input;
+﻿﻿using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Services.Localization;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
 
@@ -11,8 +12,8 @@ public partial class IdentitySelectViewModel : ViewModelBase
     {
     }
 
-    public IdentitySelectViewModel(INavigationService navigationService, FlowData flowData) : base(navigationService,
-        flowData)
+    public IdentitySelectViewModel(INavigationService navigationService, ILanguageService languageService, FlowData flowData) : base(navigationService,
+        languageService, flowData)
     {
     }
 

@@ -1,6 +1,7 @@
-﻿using System;
+﻿﻿using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Services.Localization;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 
@@ -23,16 +24,16 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         }
     }
 
-    [ObservableProperty] private string idCardNo;
+    [ObservableProperty] private string idCardNo = string.Empty;
 
     public AuthByInputIdCardViewModel()
     {
         CanNextStep = false;
     }
 
-    public AuthByInputIdCardViewModel(INavigationService navigationService, FlowData flowData,
+    public AuthByInputIdCardViewModel(INavigationService navigationService, ILanguageService languageService, FlowData flowData,
         ILogger<AuthByInputIdCardViewModel> logger)
-        : base(navigationService, flowData)
+        : base(navigationService, languageService, flowData)
     {
         _logger = logger;
         CanNextStep = false;

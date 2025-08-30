@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿﻿using System;
 using System.Buffers;
 using System.ComponentModel;
 using Avalonia;
@@ -6,7 +6,9 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.App.Services.Localization;
 using EmpTech.Camera.Utils;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.Controls;
 
@@ -16,11 +18,13 @@ public partial class MainlandResidentsIdCardInputControl : UserControl, IDisposa
     private readonly char[] _buffer = ArrayPool<char>.Shared.Rent(MaxLength);
     private int _position;
     private bool _disposed;
+    private readonly ILanguageService? _languageService;
 
     public MainlandResidentsIdCardInputControl()
     {
         InitializeComponent();
         Array.Clear(_buffer, 0, MaxLength);
+        _languageService = App.Services?.GetService<ILanguageService>();
     }
 
     // 添加依赖属性代替普通属性
@@ -76,7 +80,7 @@ public partial class MainlandResidentsIdCardInputControl : UserControl, IDisposa
             IsIdCardValid = valid;
             if (!valid)
                 IdCardNoShowText = IdCardNo;
-            ErrorText = !valid ? Lang.Resources.Auth_IdCard_Error : string.Empty;
+            ErrorText = !valid ? (_languageService?.GetString("Auth_IdCard_Error") ?? "Auth_IdCard_Error") : string.Empty;
         }
         else
         {

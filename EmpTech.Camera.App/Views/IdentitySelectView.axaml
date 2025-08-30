@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+             xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
@@ -16,9 +16,9 @@
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:IdentitySelectViewModel />
     </Design.DataContext>
-    <layout:PageLayout Title="{x:Static lang:Resources.AppName}"
-                       SubTitle="{x:Static lang:Resources.IdentitySelect_SubTitle}"
-                       MainText="{x:Static lang:Resources.IdentitySelect_MainText}"
+    <layout:PageLayout Title="{ext:Localize AppName}"
+                       SubTitle="{ext:Localize IdentitySelect_SubTitle}"
+                       MainText="{ext:Localize IdentitySelect_MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        ShowNextStep="False"
                        CancelCommand="{Binding CancelCommand}">
@@ -27,7 +27,7 @@
                 <controls:EmpTagButton2 Width="345" Height="215"
                                         Command="{Binding ChangedIdentityCommand}"
                                         CommandParameter="{x:Static enum:IdentityType.MainlandResidents}"
-                                        Text="{x:Static lang:Resources.IdentityType_MainlandResidents}"
+                                        Text="{ext:Localize IdentityType_MainlandResidents}"
                                         Canvas.Top="122" Canvas.Right="332">
                     <controls:EmpTagButton2.Background>
                         <ImageBrush Stretch="Fill"
@@ -39,7 +39,7 @@
                 <controls:EmpTagButton2 Width="345" Height="215"
                                         Command="{Binding ChangedIdentityCommand}"
                                         CommandParameter="{x:Static enum:IdentityType.Foreigner}"
-                                        Text="{x:Static lang:Resources.IdentityType_Foreigner}"
+                                        Text="{ext:Localize IdentityType_Foreigner}"
                                         Canvas.Top="354" Canvas.Right="332">
                     <controls:EmpTagButton2.Background>
                         <ImageBrush Stretch="Fill"
@@ -51,7 +51,7 @@
                 <controls:EmpTagButton2 Width="260" Height="447"
                                         Command="{Binding ChangedIdentityCommand}"
                                         CommandParameter="{x:Static enum:IdentityType.OtherResidents}"
-                                        Text="{x:Static lang:Resources.IdentityType_OtherResidents}"
+                                        Text="{ext:Localize IdentityType_OtherResidents}"
                                         Canvas.Top="122" Canvas.Right="56">
                     <controls:EmpTagButton2.Background>
                         <ImageBrush Stretch="Fill"

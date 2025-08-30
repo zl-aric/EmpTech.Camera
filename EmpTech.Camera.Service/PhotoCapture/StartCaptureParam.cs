@@ -11,7 +11,7 @@ public class StartCaptureParam
     public required string PhotoType { get; set; }
 
     /// <summary>
-    /// language: 提示信息和语音播放的语种，目前支持zh-CN, en；
+    /// language: 提示信息和语音播放的语种，目前支持zh, en；
     /// </summary>
     [JsonProperty("language")]
     public required string Language { get; set; }

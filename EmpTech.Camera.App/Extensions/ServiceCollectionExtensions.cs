@@ -1,5 +1,6 @@
-﻿using Avalonia.Controls;
+﻿﻿﻿using Avalonia.Controls;
 using EmpTech.Camera.App.ViewModels;
+using EmpTech.Camera.App.Services.Localization;
 using EmpTech.Camera.Data.Extensions;
 using EmpTech.Camera.Service.Extensions;
 using Microsoft.Extensions.Configuration;
@@ -52,6 +53,9 @@ namespace EmpTech.Camera.App.Extensions
 
             //添加导航服务
             collection.AddSingleton<INavigationService, NavigationService>();
+            
+            //添加多语言服务
+            collection.AddSingleton<ILanguageService, LanguageService>();
             
             // 注册数据层服务
             collection.AddDatabaseModule();

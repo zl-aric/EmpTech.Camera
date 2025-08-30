@@ -1,9 +1,9 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
-             xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+             xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
@@ -18,17 +18,13 @@
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
     </UserControl.Resources>
     <Interaction.Behaviors>
-        <!-- 当控件附加到可视化树时执行命令 -->
         <EventTriggerBehavior EventName="AttachedToVisualTree">
             <InvokeCommandAction Command="{Binding StartCaptureCommand}" />
         </EventTriggerBehavior>
-        <!-- <EventTriggerBehavior EventName="DetachedFromVisualTree"> -->
-        <!--     <InvokeCommandAction Command="{Binding StopCaptureCommand}" /> -->
-        <!-- </EventTriggerBehavior> -->
     </Interaction.Behaviors>
 
-    <layout:PageLayout Title="{x:Static lang:Resources.AppName}"
-                       SubTitle="{x:Static lang:Resources.Photograph_SubTitle}"
+    <layout:PageLayout Title="{ext:Localize AppName}"
+                       SubTitle="{ext:Localize Photograph_SubTitle}"
                        ShowAction="False">
         <layout:PageLayout.MainContent>
             <Grid>
@@ -53,14 +49,14 @@
                         </TextBlock>
 
                         <Button Classes="Btn-Success"
-                                Content="{x:Static lang:Resources.Photograph_TakePhoto}" Width="180" Height="60"
+                                Content="{ext:Localize Photograph_TakePhoto}" Width="180" Height="60"
                                 Canvas.Right="140" Canvas.Bottom="85"
                                 Command="{Binding TakePhotoCommand}"
                                 IsVisible="{Binding !CanCancel}">
                         </Button>
 
                         <Button Classes="Btn-Normal"
-                                Content="{x:Static lang:Resources.Photograph_StopPhoto}" Width="180" Height="60"
+                                Content="{ext:Localize Photograph_StopPhoto}" Width="180" Height="60"
                                 Canvas.Right="140" Canvas.Bottom="85"
                                 Command="{Binding CancelCommand}"
                                 IsVisible="{Binding CanCancel}">
@@ -74,7 +70,7 @@
                         <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" TextAlignment="Center"
                                    FontSize="40"
                                    Foreground="Red"
-                                   Grid.Row="1" Text="{x:Static lang:Resources.Photograph_PhotoHanding}">
+                                   Grid.Row="1" Text="{ext:Localize Photograph_PhotoHanding}">
                         </TextBlock>
                     </Grid>
                 </Border>

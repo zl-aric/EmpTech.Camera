@@ -1,10 +1,11 @@
-﻿using System;
+﻿﻿﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Controls.Shapes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Services.Localization;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
 using Path = System.IO.Path;
@@ -32,8 +33,8 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
         this.SelectedTemplate = this.Templates.FirstOrDefault(r => r.Template == PhotoTemplateType.SmallTemplate);
     }
 
-    public PhotoTemplateSelectViewModel(INavigationService navigationService, FlowData flowData) : base(
-        navigationService, flowData)
+    public PhotoTemplateSelectViewModel(INavigationService navigationService, ILanguageService languageService, FlowData flowData) : base(
+        navigationService, languageService, flowData)
     {
         this.PhotoPath = this.FlowData!.SelectedPhoto.PhotoPath;
 

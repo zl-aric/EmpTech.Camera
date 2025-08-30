@@ -19,6 +19,8 @@ namespace EmpTech.Camera.App;
 
 public partial class App : Application
 {
+    public static IServiceProvider? Services { get; private set; }
+    
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -34,6 +36,7 @@ public partial class App : Application
         collection.AddEmpServices();
 
         var serviceProvider = collection.BuildServiceProvider();
+        Services = serviceProvider;
 
         if (!Design.IsDesignMode)
             serviceProvider.Mirate();

@@ -1,5 +1,6 @@
-﻿using System;
+﻿﻿﻿﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Net.WebSockets;
 using System.Text;
@@ -7,8 +8,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EmpTech.Camera.App.Lang;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Services.Localization;
 using EmpTech.Camera.Service.PhotoCapture;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils.Exceptions;
@@ -31,7 +32,7 @@ public partial class PhotographViewModel : ViewModelBase
     }
 
     public PhotographViewModel(IPhotoCaptureService photoCaptureService, INavigationService navigationService,
-        FlowData flowData, ILogger<PhotographViewModel> logger) : base(navigationService, flowData)
+        ILanguageService languageService, FlowData flowData, ILogger<PhotographViewModel> logger) : base(navigationService, languageService, flowData)
     {
         this._photoCaptureService = photoCaptureService;
         this._logger = logger;
@@ -44,7 +45,7 @@ public partial class PhotographViewModel : ViewModelBase
     /// <summary>
     /// 提示消息
     /// </summary>
-    [ObservableProperty] private string tipText = Resources.Photograph_Tip;
+    [ObservableProperty] private string tipText = string.Empty;
 
     /// <summary>
     /// 提示图片
@@ -55,6 +56,18 @@ public partial class PhotographViewModel : ViewModelBase
     /// 处理中
     /// </summary>
     [ObservableProperty] private bool isHanding = false;
+
+    protected override void OnLanguageChanged(object sender, CultureInfo culture)
+    {
+        base.OnLanguageChanged(sender, culture);
+        TipText = GetLocalizedString("Photograph_Tip");
+    }
+
+    public override void OnActivated()
+    {
+        base.OnActivated();
+        TipText = GetLocalizedString("Photograph_Tip");
+    }
 
     [RelayCommand]
     public async Task StartCapture()
@@ -71,7 +84,7 @@ public partial class PhotographViewModel : ViewModelBase
                 var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
                 {
                     PhotoType = "ExitAndEntry",
-                    Language = "zh-CN"
+                    Language = "zh"
                 }, 1800000);
                 await foreach (var subReponse in results)
                 {

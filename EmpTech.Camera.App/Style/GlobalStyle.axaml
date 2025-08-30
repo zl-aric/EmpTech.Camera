@@ -1,34 +1,34 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang">
+        xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions">
     <Design.PreviewWith>
         <StackPanel Spacing="6">
             <Button Classes="Btn-Default"
-                    Content="{x:Static lang:Resources.Btn_Pre_Text}">
+                    Content="{ext:Localize Btn_Pre_Text}">
             </Button>
             
             <Button Classes="Btn-Default"
                     IsEnabled="False"
-                    Content="{x:Static lang:Resources.Btn_Pre_Text}">
+                    Content="{ext:Localize Btn_Pre_Text}">
             </Button>
             
             <Button Classes="Btn-Normal"
-                    Content="{x:Static lang:Resources.Btn_Cancel_Text}">
+                    Content="{ext:Localize Btn_Cancel_Text}">
             </Button>
             
             <Button Classes="Btn-Normal" IsEnabled="False"
-                    Content="{x:Static lang:Resources.Btn_Cancel_Text}">
+                    Content="{ext:Localize Btn_Cancel_Text}">
             </Button>
             
             <Button Classes="Btn-Success"
-                    Content="{x:Static lang:Resources.Btn_Next_Text}">
+                    Content="{ext:Localize Btn_Next_Text}">
             </Button>
             
             <Button Classes="Btn-Success" IsEnabled="False"
-                    Content="{x:Static lang:Resources.Btn_Next_Text}">
+                    Content="{ext:Localize Btn_Next_Text}">
             </Button>
             <TextBlock Classes="Footer-Text" Background="Black" Width="400" Height="40"
-                       Text="{x:Static lang:Resources.FooterTip}">
+                       Text="{ext:Localize FooterTip}">
             </TextBlock>
             <TextBlock Classes="Emp_SubTitle" Text="二级标题"></TextBlock>
         </StackPanel>

@@ -3,7 +3,7 @@
         xmlns:vm="using:EmpTech.Camera.App.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:lang="clr-namespace:EmpTech.Camera.App.Lang"
+        xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions"
         mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
         x:Class="EmpTech.Camera.App.Views.StartView"
         x:DataType="vm:StartViewModel">
@@ -33,9 +33,9 @@
     <Viewbox Stretch="Fill">
         <Grid RowDefinitions="1.5*,*,6*,2*" Width="1280" Height="1024">
             <TextBlock Classes="welcome-text" Grid.Row="1"
-                       Text="{x:Static lang:Resources.WelcomeDetailsTip}">
+                       Text="{ext:Localize WelcomeDetailsTip}">
             </TextBlock>
-            <TextBlock Classes="tip-text" Grid.Row="3" Text="{x:Static lang:Resources.StartingTip}"></TextBlock>
+            <TextBlock Classes="tip-text" Grid.Row="3" Text="{ext:Localize StartingTip}"></TextBlock>
         </Grid>
     </Viewbox>
 </UserControl>

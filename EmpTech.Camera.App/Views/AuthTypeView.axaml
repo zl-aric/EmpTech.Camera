@@ -5,7 +5,7 @@
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
              xmlns:controls="using:EmpTech.Camera.App.Controls"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
-             xmlns:lang="using:EmpTech.Camera.App.Lang"
+             xmlns:ext="using:EmpTech.Camera.App.Extensions"
              xmlns:layout="using:EmpTech.Camera.App.Layout"
              x:Class="EmpTech.Camera.App.Views.AuthTypeView"
              x:DataType="vm:AuthTypeViewModel">
@@ -14,9 +14,9 @@
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:AuthTypeViewModel />
     </Design.DataContext>
-    <layout:PageLayout  Title="{x:Static lang:Resources.AppName}"
-                       SubTitle="{x:Static lang:Resources.Auth_SelectType_SubTitle}"
-                       MainText="{x:Static lang:Resources.Auth_SelectType_MainText}"
+    <layout:PageLayout  Title="{ext:Localize AppName}"
+                       SubTitle="{ext:Localize Auth_SelectType_SubTitle}"
+                       MainText="{ext:Localize Auth_SelectType_MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        CancelCommand="{Binding CancelCommand}"
                        ShowNextStep="False">
@@ -25,13 +25,13 @@
                 <controls:EmpTagButton Width="370" Height="230"
                                        Command="{Binding NextStepCommand}"
                                        CommandParameter="{x:Type vm:AuthByScanIdCardViewModel}"
-                                       Text="{x:Static lang:Resources.Auth_Scan_SubTitle}">
+                                       Text="{ext:Localize Auth_Scan_SubTitle}">
                     <controls:EmpTagButton.Background>
                         <ImageBrush Source="avares://EmpTech.Camera.App/Assets/AuthType_Scan.png"></ImageBrush>
                     </controls:EmpTagButton.Background>
                 </controls:EmpTagButton>
                 <controls:EmpTagButton Width="370" Height="230"
-                                       Text="{x:Static lang:Resources.Auth_Input_SubTitle}"
+                                       Text="{ext:Localize Auth_Input_SubTitle}"
                                        Command="{Binding NextStepCommand}"
                                        CommandParameter="{x:Type vm:AuthByInputIdCardViewModel}">
                     <controls:EmpTagButton.Background>

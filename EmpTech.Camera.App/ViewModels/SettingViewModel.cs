@@ -1,10 +1,11 @@
-﻿using System.Collections.Generic;
+﻿﻿﻿using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
-using EmpTech.Camera.App.Lang;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Services.Localization;
 using OpenTelemetry.Resources;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -22,9 +23,15 @@ public partial class SettingViewModel : ViewModelBase
         InitMenuItems();
     }
 
-    public SettingViewModel(INavigationService navigationService) : base(navigationService)
+    public SettingViewModel(INavigationService navigationService, ILanguageService languageService) : base(navigationService, languageService)
     {
         InitMenuItems();
+    }
+
+    protected override void OnLanguageChanged(object sender, CultureInfo culture)
+    {
+        base.OnLanguageChanged(sender, culture);
+        InitMenuItems(); // 重新初始化菜单项以更新文本
     }
 
     private void InitMenuItems()
@@ -33,109 +40,109 @@ public partial class SettingViewModel : ViewModelBase
         {
             new SettingMenuItem()
             {
-                Title = Resources.Menu_WorkTimeSetting,
+                Title = GetLocalizedString("Menu_WorkTimeSetting"),
                 PageViewModel = new object(),
                 Order = 1
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_BusinessTypeSetting,
+                Title = GetLocalizedString("Menu_BusinessTypeSetting"),
                 PageViewModel = new object(),
                 Order = 2
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_IdentityAuthSetting,
+                Title = GetLocalizedString("Menu_IdentityAuthSetting"),
                 PageViewModel = new object(),
                 Order = 3
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_WorkTimeSetting,
+                Title = GetLocalizedString("Menu_WorkTimeSetting"),
                 PageViewModel = new object(),
                 Order = 1
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_BusinessTypeSetting,
+                Title = GetLocalizedString("Menu_BusinessTypeSetting"),
                 PageViewModel = new object(),
                 Order = 2
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_IdentityAuthSetting,
+                Title = GetLocalizedString("Menu_IdentityAuthSetting"),
                 PageViewModel = new object(),
                 Order = 3
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_WorkTimeSetting,
+                Title = GetLocalizedString("Menu_WorkTimeSetting"),
                 PageViewModel = new object(),
                 Order = 1
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_BusinessTypeSetting,
+                Title = GetLocalizedString("Menu_BusinessTypeSetting"),
                 PageViewModel = new object(),
                 Order = 2
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_IdentityAuthSetting,
+                Title = GetLocalizedString("Menu_IdentityAuthSetting"),
                 PageViewModel = new object(),
                 Order = 3
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_WorkTimeSetting,
+                Title = GetLocalizedString("Menu_WorkTimeSetting"),
                 PageViewModel = new object(),
                 Order = 1
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_BusinessTypeSetting,
+                Title = GetLocalizedString("Menu_BusinessTypeSetting"),
                 PageViewModel = new object(),
                 Order = 2
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_IdentityAuthSetting,
+                Title = GetLocalizedString("Menu_IdentityAuthSetting"),
                 PageViewModel = new object(),
                 Order = 3
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_WorkTimeSetting,
+                Title = GetLocalizedString("Menu_WorkTimeSetting"),
                 PageViewModel = new object(),
                 Order = 1
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_BusinessTypeSetting,
+                Title = GetLocalizedString("Menu_BusinessTypeSetting"),
                 PageViewModel = new object(),
                 Order = 2
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_IdentityAuthSetting,
+                Title = GetLocalizedString("Menu_IdentityAuthSetting"),
                 PageViewModel = new object(),
                 Order = 3
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_WorkTimeSetting,
+                Title = GetLocalizedString("Menu_WorkTimeSetting"),
                 PageViewModel = new object(),
                 Order = 1
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_BusinessTypeSetting,
+                Title = GetLocalizedString("Menu_BusinessTypeSetting"),
                 PageViewModel = new object(),
                 Order = 2
             },
             new SettingMenuItem()
             {
-                Title = Resources.Menu_IdentityAuthSetting,
+                Title = GetLocalizedString("Menu_IdentityAuthSetting"),
                 PageViewModel = new object(),
                 Order = 3
             }

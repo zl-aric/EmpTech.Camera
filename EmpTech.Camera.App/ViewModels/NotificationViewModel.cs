@@ -1,8 +1,9 @@
-﻿using System;
+﻿﻿using System;
+using System.Globalization;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using EmpTech.Camera.App.Lang;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Services.Localization;
 using EmpTech.Camera.Service.WorkFlow;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -14,13 +15,22 @@ public partial class NotificationViewModel : ViewModelBase
         StartCountdown();
     }
 
-    public NotificationViewModel(INavigationService navigationService, FlowData flowData) : base(navigationService,
-        flowData)
+    public NotificationViewModel(INavigationService navigationService, ILanguageService languageService, FlowData flowData) : base(navigationService, languageService, flowData)
     {
         StartCountdown();
     }
 
-    [ObservableProperty] private string buttonReadedContent;
+    [ObservableProperty] private string buttonReadedContent = string.Empty;
+
+    protected override void OnLanguageChanged(object sender, CultureInfo culture)
+    {
+        base.OnLanguageChanged(sender, culture);
+        // 更新按钮文本
+        if (CanNextStep)
+        {
+            ButtonReadedContent = GetLocalizedString("Btn_Readed_Text");
+        }
+    }
 
     private void StartCountdown()
     {
@@ -35,15 +45,17 @@ public partial class NotificationViewModel : ViewModelBase
         timer.Tick += (sender, e) =>
         {
             countdown--;
-            ButtonReadedContent = $"{Resources.Btn_Readed_Text} ({countdown}s)";
+            var readedText = GetLocalizedString("Btn_Readed_Text");
+            ButtonReadedContent = $"{readedText} ({countdown}s)";
 
             if (countdown > 0) return;
             timer.Stop();
-            ButtonReadedContent = Resources.Btn_Readed_Text;
+            ButtonReadedContent = readedText;
             CanNextStep = true;
         };
 
         timer.Start();
-        ButtonReadedContent = $"{Resources.Btn_Readed_Text} ({countdown}s)";
+        var initialText = GetLocalizedString("Btn_Readed_Text");
+        ButtonReadedContent = $"{initialText} ({countdown}s)";
     }
 }
