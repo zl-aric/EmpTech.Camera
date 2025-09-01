@@ -1,11 +1,11 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Controls.Shapes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Services.Localization;
+using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
 using Path = System.IO.Path;

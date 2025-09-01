@@ -3,7 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
-             xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
@@ -12,9 +12,9 @@
     <Design.DataContext>
         <vm:AuthByInputIdCardViewModel />
     </Design.DataContext>
-    <layout:PageLayout Title="{ext:Localize AppName}"
-                       SubTitle="{ext:Localize Auth_Input_SubTitle}"
-                       MainText="{ext:Localize Auth_Input_MainText}"
+    <layout:PageLayout Title="{lang:Localize AppName}"
+                       SubTitle="{lang:Localize Auth_Input_SubTitle}"
+                       MainText="{lang:Localize Auth_Input_MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        NextStepCommand="{Binding NextStepCommand}"
                        NextStepCommandParameter="{x:Type vm:BusinessTypeSelectViewModel}"

@@ -3,7 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
-             xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:enum="clr-namespace:EmpTech.Camera.Service.Enums;assembly=EmpTech.Camera.Service"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
@@ -13,9 +13,9 @@
     <Design.DataContext>
         <vm:BusinessTypeSelectViewModel />
     </Design.DataContext>
-    <layout:PageLayout Title="{ext:Localize AppName}"
-                       SubTitle="{ext:Localize BusinessType_SubTitle}"
-                       MainText="{ext:Localize BusinessType_MainText}"
+    <layout:PageLayout Title="{lang:Localize AppName}"
+                       SubTitle="{lang:Localize BusinessType_SubTitle}"
+                       MainText="{lang:Localize BusinessType_MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        ShowNextStep="False"
                        CancelCommand="{Binding CancelCommand}">
@@ -27,7 +27,7 @@
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.EntryAndExit}"
                     Icon="avares://EmpTech.Camera.App/Assets/passport-icon.png" 
-                    Text="{ext:Localize BusinessType_EntryAndExit}">
+                    Text="{lang:Localize BusinessType_EntryAndExit}">
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
@@ -36,7 +36,7 @@
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.SocialInsuranceCard}"
                     Icon="avares://EmpTech.Camera.App/Assets/sscard-icon.png" 
-                    Text="{ext:Localize BusinessType_SocialInsuranceCard}">
+                    Text="{lang:Localize BusinessType_SocialInsuranceCard}">
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
@@ -45,7 +45,7 @@
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.IdCard}"
                     Icon="avares://EmpTech.Camera.App/Assets/idcard-icon.png" 
-                    Text="{ext:Localize BusinessType_IdCard}">
+                    Text="{lang:Localize BusinessType_IdCard}">
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
@@ -54,7 +54,7 @@
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.DrivingLicence}"
                     Icon="avares://EmpTech.Camera.App/Assets/driving-icon.png" 
-                    Text="{ext:Localize BusinessType_DrivingLicence}">
+                    Text="{lang:Localize BusinessType_DrivingLicence}">
                 </controls:EmpTagButton2>
             </Canvas>
         </layout:PageLayout.MainRightContent>

@@ -1,6 +1,6 @@
 ﻿﻿﻿using Avalonia.Controls;
 using EmpTech.Camera.App.ViewModels;
-using EmpTech.Camera.App.Services.Localization;
+using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Data.Extensions;
 using EmpTech.Camera.Service.Extensions;
 using Microsoft.Extensions.Configuration;

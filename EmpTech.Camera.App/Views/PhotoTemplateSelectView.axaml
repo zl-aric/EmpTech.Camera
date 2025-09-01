@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
@@ -22,14 +22,78 @@
             <Setter Property="Background" Value="#E6F0FF"></Setter>
             <Setter Property="BorderBrush" Value="#E5E5E5"></Setter>
             <Setter Property="BorderThickness" Value="1"></Setter>
+            <Style Selector="^ Image.small-image">
+                <Setter Property="Width" Value="91"></Setter>
+                <Setter Property="Height" Value="126"></Setter>
+            </Style>
+            <Style Selector="^ Image.large-image">
+                <Setter Property="Width" Value="156"></Setter>
+                <Setter Property="Height" Value="192"></Setter>
+            </Style>
+            <Style Selector="^ Border">
+                <Setter Property="Background" Value="#C7DDFF"></Setter>
+            </Style>
+            <Style Selector="^ TextBlock">
+                <Setter Property="Foreground" Value="#181818"></Setter>
+            </Style>
+            
+            <!--  PointerOver State  -->
+            <Style Selector="^:pointerover">
+                <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Foreground" Value="Transparent" />
+                </Style>
+            </Style>
+            
+            <!--  Pressed State  -->
+            <Style Selector="^:pressed">
+                <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Foreground" Value="Transparent" />
+                </Style>
+            </Style>
+            <!--  Selected State  -->
+            <Style Selector="^:selected">
+                <Style Selector="^ Border">
+                    <Setter Property="Background" Value="#0E85FF"></Setter>
+                </Style>
+                <Style Selector="^ TextBlock">
+                    <Setter Property="Foreground" Value="#FFFFFF"></Setter>
+                </Style>
+                
+                <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="BorderBrush" Value="#006EFF"></Setter>
+                    <Setter Property="BorderThickness" Value="1"></Setter>
+                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Foreground" Value="Transparent" />
+                </Style>
+
+                <!--  Selected Unfocused State  -->
+                <Style Selector="^:not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Foreground" Value="Transparent" />
+                </Style>
+
+                <!--  Selected PointerOver State  -->
+                <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Foreground" Value="Transparent" />
+                </Style>
+
+                <!--  Selected Pressed State  -->
+                <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Foreground" Value="Transparent" />
+                </Style>
+            </Style>
         </Style>
     </UserControl.Styles>
     <UserControl.Resources>
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
         <converters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
     </UserControl.Resources>
-    <layout:PageLayout Title="{ext:Localize AppName}"
-                       SubTitle="{ext:Localize PhotoTemplate_SubTitle}"
+    <layout:PageLayout Title="{lang:Localize AppName}"
+                       SubTitle="{lang:Localize PhotoTemplate_SubTitle}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        CancelCommand="{Binding CancelCommand}"
                        NextStepCommand="{Binding NextStepCommand}"
@@ -49,7 +113,103 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Grid>
-                            <TextBlock Text="Template Selection" />
+                            <Grid RowDefinitions="*,Auto"
+                                  IsVisible="{Binding Template, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=SmallTemplate}">
+                                <Grid Grid.Row="0" RowDefinitions="*,*,*,*" ColumnDefinitions="*,*,*">
+                                    <Image Classes="small-image" Grid.Row="0" Grid.Column="0"
+                                           Source="{Binding PhotoPath  , Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="small-image" Grid.Row="0" Grid.Column="1"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="small-image" Grid.Row="0" Grid.Column="2"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="small-image" Grid.Row="1" Grid.Column="0"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="small-image" Grid.Row="1" Grid.Column="1"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="small-image" Grid.Row="1" Grid.Column="2"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="small-image" Grid.Row="2" Grid.Column="0"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="small-image" Grid.Row="2" Grid.Column="1"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="small-image" Grid.Row="2" Grid.Column="2"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="small-image" Grid.Row="3" Grid.Column="0"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="small-image" Grid.Row="3" Grid.Column="1"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="small-image" Grid.Row="3" Grid.Column="2"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Grid.Column="0" Grid.Row="0"
+                                           HorizontalAlignment="Left" VerticalAlignment="Top"
+                                           Width="60" Height="60"
+                                           IsVisible="{Binding $parent[ListBoxItem].IsSelected}"
+                                           Source="avares://EmpTech.Camera.App/Assets/templateselectdtag.png">
+                                    </Image>
+                                </Grid>
+                                <Border Grid.Row="1" CornerRadius="0,0,10,10">
+                                    <TextBlock Text="{lang:Localize PhotoTemplate_TypeA}" TextAlignment="Center" VerticalAlignment="Center"
+                                               HorizontalAlignment="Stretch" FontSize="30" LineHeight="54">
+                                    </TextBlock>
+                                </Border>
+                            </Grid>
+
+                            <Grid RowDefinitions="*,Auto"
+                                  IsVisible="{Binding Template, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=LargeTemplate}">
+                                <Grid Grid.Row="0" RowDefinitions="*,*" ColumnDefinitions="*,*">
+                                    <Image Classes="large-image" Grid.Row="0" Grid.Column="0"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="large-image" Grid.Row="0" Grid.Column="1"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="large-image" Grid.Row="1" Grid.Column="0"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Classes="large-image" Grid.Row="1" Grid.Column="1"
+                                           Source="{Binding  PhotoPath,
+                                                Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                    <Image Grid.Column="0" Grid.Row="0"
+                                           HorizontalAlignment="Left" VerticalAlignment="Top"
+                                           Width="60" Height="60"
+                                           IsVisible="{Binding $parent[ListBoxItem].IsSelected}"
+                                           Source="avares://EmpTech.Camera.App/Assets/templateselectdtag.png">
+                                    </Image>
+
+                                </Grid>
+                                <Border Grid.Row="1" CornerRadius="0,0,10,10">
+                                    <TextBlock Text="{lang:Localize PhotoTemplate_TypeB}" TextAlignment="Center" VerticalAlignment="Center"
+                                               HorizontalAlignment="Stretch" FontSize="30" LineHeight="54">
+                                    </TextBlock>
+                                </Border>
+                            </Grid>
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>

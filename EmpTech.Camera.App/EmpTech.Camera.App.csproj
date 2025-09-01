@@ -17,13 +17,13 @@
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
         <None Remove="Assets\Fonts\SourceHanSans.ttc" />
-        <None Update="Localization\default.json">
+        <None Update="Localization\Lang\zh.json">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Update="Localization\en.json">
+        <None Update="Localization\Lang\en.json">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Update="Localization\zh.json">
+        <None Update="Localization\Lang\default.json">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
     </ItemGroup>

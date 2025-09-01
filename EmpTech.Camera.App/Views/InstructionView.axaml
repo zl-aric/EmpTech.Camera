@@ -3,7 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
-             xmlns:ext="using:EmpTech.Camera.App.Extensions"
+             xmlns:lang="using:EmpTech.Camera.App.Localization"
              xmlns:layout="using:EmpTech.Camera.App.Layout"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
              x:Class="EmpTech.Camera.App.Views.InstructionView"
@@ -37,8 +37,8 @@
             </Style.Animations>
         </Style>
     </UserControl.Styles>
-    <layout:PageLayout Title="{ext:Localize AppName}"
-                       SubTitle="{ext:Localize Instruction_SubTitle}">
+    <layout:PageLayout Title="{lang:Localize AppName}"
+                       SubTitle="{lang:Localize Instruction_SubTitle}">
         <layout:PageLayout.MainContent>
             <Canvas Background="#FFFFFF">
                 <Border CornerRadius="25.44" Background="#EBF3FF"
@@ -47,13 +47,13 @@
                                TextWrapping="WrapWithOverflow"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               Text="{ext:Localize Instruction_Tip1}">
+                               Text="{lang:Localize Instruction_Tip1}">
                     </TextBlock>
                 </Border>
                 <Border CornerRadius="25.44" Background="#EBF3FF"
                         Canvas.Left="508" Canvas.Top="59">
                     <TextBlock
-                        Text="{ext:Localize Instruction_Tip2}"
+                        Text="{lang:Localize Instruction_Tip2}"
                         TextAlignment="Center"
                         TextWrapping="WrapWithOverflow"
                         HorizontalAlignment="Center"
@@ -64,7 +64,7 @@
                         Canvas.Right="137" Canvas.Top="59">
                     <TextBlock
                         TextAlignment="Center"
-                        Text="{ext:Localize Instruction_Tip3}"
+                        Text="{lang:Localize Instruction_Tip3}"
                         TextWrapping="WrapWithOverflow"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
@@ -81,7 +81,7 @@
             <Button HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Command="{Binding CancelCommand}"
-                    Content="{ext:Localize Instruction_Btn_Stop}">
+                    Content="{lang:Localize Instruction_Btn_Stop}">
             </Button>
         </layout:PageLayout.ActionContent>
     </layout:PageLayout>

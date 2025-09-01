@@ -1,7 +1,7 @@
 ﻿﻿using System;
 using Avalonia.Controls;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Services.Localization;
+using EmpTech.Camera.App.Localization;
 
 namespace EmpTech.Camera.App.ViewModels;
 

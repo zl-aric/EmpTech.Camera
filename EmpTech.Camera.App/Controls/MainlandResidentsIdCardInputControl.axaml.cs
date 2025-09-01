@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EmpTech.Camera.App.Services.Localization;
+using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Utils;
 using Microsoft.Extensions.DependencyInjection;
 

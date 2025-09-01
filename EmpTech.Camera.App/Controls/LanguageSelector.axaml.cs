@@ -8,7 +8,7 @@ using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using EmpTech.Camera.App.Models;
-using EmpTech.Camera.App.Services.Localization;
+using EmpTech.Camera.App.Localization;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.Controls;

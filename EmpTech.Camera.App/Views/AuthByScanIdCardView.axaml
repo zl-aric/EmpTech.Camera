@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
@@ -42,9 +42,9 @@
         </Style>
     </UserControl.Styles>
 
-    <layout:PageLayout Title="{ext:Localize AppName}"
-                       SubTitle="{ext:Localize Auth_Scan_SubTitle}"
-                       MainText="{ext:Localize Auth_Scan_MainText}"
+    <layout:PageLayout Title="{lang:Localize AppName}"
+                       SubTitle="{lang:Localize Auth_Scan_SubTitle}"
+                       MainText="{lang:Localize Auth_Scan_MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        NextStepCommand="{Binding NextStepCommand}"
                        NextStepCommandParameter="{x:Type vm:BusinessTypeSelectViewModel}"
@@ -55,7 +55,7 @@
                         Canvas.Right="66" Canvas.Bottom="92">
                     <gif:GifImage Source="avares://EmpTech.Camera.App/Assets/auth.gif" Stretch="Uniform" />
                 </Border>
-                <TextBlock Classes="Scan-IDCard-Action" Text="{ext:Localize Auth_Scan_GifTip}"
+                <TextBlock Classes="Scan-IDCard-Action" Text="{lang:Localize Auth_Scan_GifTip}"
                            Canvas.Left="300" Canvas.Bottom="258">
                 </TextBlock>
             </Canvas>

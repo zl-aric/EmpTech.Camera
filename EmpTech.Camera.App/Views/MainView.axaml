@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
-             xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
@@ -33,19 +33,19 @@
         <Canvas Width="1280" Height="1024">
             <TextBlock Canvas.Left="428" Canvas.Top="330"
                        FontSize="52"
-                       Classes="AppName-Text" Text="{ext:Localize AppName}">
+                       Classes="AppName-Text" Text="{lang:Localize AppName}">
             </TextBlock>
             <controls:TakePhotoButton Height="336" Width="343" ShowText="True"
                                       Canvas.Top="447" Canvas.Left="472"
                                       Command="{Binding StartFlow}"
-                                      Text="{ext:Localize BtnStartTip}">
+                                      Text="{lang:Localize BtnStartTip}">
             </controls:TakePhotoButton>
             <gif:GifImage Canvas.Bottom="250" Canvas.Left="587" Opacity="0.99"
                           Width="230" Height="230"
                           Source="avares://EmpTech.Camera.App/Assets/point.gif" Stretch="Uniform" />
             <TextBlock Canvas.Bottom="12" Canvas.Left="512"
                        Foreground="#666666" FontSize="19"
-                       Text="{ext:Localize FooterTip}">
+                       Text="{lang:Localize FooterTip}">
             </TextBlock>
 
             <controls:LanguageSelector

@@ -1,34 +1,34 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions">
+        xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization">
     <Design.PreviewWith>
         <StackPanel Spacing="6">
             <Button Classes="Btn-Default"
-                    Content="{ext:Localize Btn_Pre_Text}">
+                    Content="{lang:Localize Btn_Pre_Text}">
             </Button>
             
             <Button Classes="Btn-Default"
                     IsEnabled="False"
-                    Content="{ext:Localize Btn_Pre_Text}">
+                    Content="{lang:Localize Btn_Pre_Text}">
             </Button>
             
             <Button Classes="Btn-Normal"
-                    Content="{ext:Localize Btn_Cancel_Text}">
+                    Content="{lang:Localize Btn_Cancel_Text}">
             </Button>
             
             <Button Classes="Btn-Normal" IsEnabled="False"
-                    Content="{ext:Localize Btn_Cancel_Text}">
+                    Content="{lang:Localize Btn_Cancel_Text}">
             </Button>
             
             <Button Classes="Btn-Success"
-                    Content="{ext:Localize Btn_Next_Text}">
+                    Content="{lang:Localize Btn_Next_Text}">
             </Button>
             
             <Button Classes="Btn-Success" IsEnabled="False"
-                    Content="{ext:Localize Btn_Next_Text}">
+                    Content="{lang:Localize Btn_Next_Text}">
             </Button>
             <TextBlock Classes="Footer-Text" Background="Black" Width="400" Height="40"
-                       Text="{ext:Localize FooterTip}">
+                       Text="{lang:Localize FooterTip}">
             </TextBlock>
             <TextBlock Classes="Emp_SubTitle" Text="二级标题"></TextBlock>
         </StackPanel>
@@ -331,7 +331,7 @@
     <Style Selector="TextBlock.Emp_Title">
         <Setter Property="FontSize" Value="42" />
         <Setter Property="Foreground" Value="#FFFFFF" />
-        <Setter Property="FontFamily" Value=""></Setter>
+        <Setter Property="FontFamily" Value="{DynamicResource FontBold}"></Setter>
     </Style>
 
     <Style Selector="TextBlock.Emp_SubTitle">

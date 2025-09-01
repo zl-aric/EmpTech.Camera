@@ -1,11 +1,11 @@
-﻿﻿﻿using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Services.Localization;
+using EmpTech.Camera.App.Localization;
 using OpenTelemetry.Resources;
 
 namespace EmpTech.Camera.App.ViewModels;

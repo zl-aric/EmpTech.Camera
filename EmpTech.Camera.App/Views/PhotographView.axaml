@@ -3,7 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
-             xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
@@ -23,8 +23,8 @@
         </EventTriggerBehavior>
     </Interaction.Behaviors>
 
-    <layout:PageLayout Title="{ext:Localize AppName}"
-                       SubTitle="{ext:Localize Photograph_SubTitle}"
+    <layout:PageLayout Title="{lang:Localize AppName}"
+                       SubTitle="{lang:Localize Photograph_SubTitle}"
                        ShowAction="False">
         <layout:PageLayout.MainContent>
             <Grid>
@@ -49,14 +49,14 @@
                         </TextBlock>
 
                         <Button Classes="Btn-Success"
-                                Content="{ext:Localize Photograph_TakePhoto}" Width="180" Height="60"
+                                Content="{lang:Localize Photograph_TakePhoto}" Width="180" Height="60"
                                 Canvas.Right="140" Canvas.Bottom="85"
                                 Command="{Binding TakePhotoCommand}"
                                 IsVisible="{Binding !CanCancel}">
                         </Button>
 
                         <Button Classes="Btn-Normal"
-                                Content="{ext:Localize Photograph_StopPhoto}" Width="180" Height="60"
+                                Content="{lang:Localize Photograph_StopPhoto}" Width="180" Height="60"
                                 Canvas.Right="140" Canvas.Bottom="85"
                                 Command="{Binding CancelCommand}"
                                 IsVisible="{Binding CanCancel}">
@@ -70,7 +70,7 @@
                         <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" TextAlignment="Center"
                                    FontSize="40"
                                    Foreground="Red"
-                                   Grid.Row="1" Text="{ext:Localize Photograph_PhotoHanding}">
+                                   Grid.Row="1" Text="{lang:Localize Photograph_PhotoHanding}">
                         </TextBlock>
                     </Grid>
                 </Border>

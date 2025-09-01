@@ -3,7 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
-             xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
@@ -41,9 +41,9 @@
             <Setter Property="Source" Value="avares://EmpTech.Camera.App/Assets/list-icon.png"></Setter>
         </Style>
     </UserControl.Styles>
-    <layout:PageLayout Title="{ext:Localize AppName}"
-                       SubTitle="{ext:Localize Notification_SubTitle}"
-                       MainText="{ext:Localize Notification_MainText}"
+    <layout:PageLayout Title="{lang:Localize AppName}"
+                       SubTitle="{lang:Localize Notification_SubTitle}"
+                       MainText="{lang:Localize Notification_MainText}"
                        MainTextFontSize="22">
         <layout:PageLayout.MainRightContent>
                 <Border Classes="Border">
@@ -53,23 +53,23 @@
                                 <StackPanel Classes="VerticalStackPanel" Orientation="Vertical">
                                     <StackPanel Orientation="Horizontal" Classes="HorizontalStackPanel">
                                         <Image></Image>
-                                        <TextBlock Text="{ext:Localize Notification_Text1}" />
+                                        <TextBlock Text="{lang:Localize Notification_Text1}" />
                                     </StackPanel>
                                     <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal" VerticalAlignment="Top">
                                         <Image></Image>
-                                        <TextBlock Text="{ext:Localize Notification_Text2}" />
+                                        <TextBlock Text="{lang:Localize Notification_Text2}" />
                                     </StackPanel>
                                     <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal">
                                         <Image></Image>
-                                        <TextBlock Text="{ext:Localize Notification_Text3}" />
+                                        <TextBlock Text="{lang:Localize Notification_Text3}" />
                                     </StackPanel>
                                     <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal">
                                         <Image></Image>
-                                        <TextBlock Text="{ext:Localize Notification_Text4}" />
+                                        <TextBlock Text="{lang:Localize Notification_Text4}" />
                                     </StackPanel>
                                     <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal">
                                         <Image></Image>
-                                        <TextBlock Text="{ext:Localize Notification_Text5}" />
+                                        <TextBlock Text="{lang:Localize Notification_Text5}" />
                                     </StackPanel>
                                 </StackPanel>
                             </ItemsControl.Items>
@@ -81,7 +81,7 @@
             <!-- 覆盖按钮 -->
             <Canvas>
                 <Button Classes="Btn-Normal"
-                        Content="{ext:Localize Btn_Cancel_Text}" 
+                        Content="{lang:Localize Btn_Cancel_Text}" 
                         Canvas.Right="463"
                         Canvas.Bottom="20"
                         Command="{Binding CancelCommand}"></Button>

@@ -1,7 +1,7 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:EmpTech.Camera.App.Layout"
-        xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions">
+        xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization">
     <Design.PreviewWith>
         <controls:PageLayout Width="1280" Height="1024" ShowNextStep="False">
         </controls:PageLayout>
@@ -124,7 +124,7 @@
             <Template>
                 <Canvas>
                     <Button Classes="Btn-Default"
-                            Content="{ext:Localize Btn_Pre_Text}"
+                            Content="{lang:Localize Btn_Pre_Text}"
                             Canvas.Left="20"
                             Canvas.Bottom="20"
                             Command="{Binding PreStepCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
@@ -132,7 +132,7 @@
                             IsVisible="{Binding ShowPreStep, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                     </Button>
                     <Button Classes="Btn-Normal"
-                            Content="{ext:Localize Btn_Cancel_Text}"
+                            Content="{lang:Localize Btn_Cancel_Text}"
                             Canvas.Left="220"
                             Canvas.Bottom="20"
                             Command="{Binding CancelCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
@@ -140,7 +140,7 @@
                             IsVisible="{Binding ShowCancel, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                     </Button>
                     <Button Classes="Btn-Success"
-                            Content="{ext:Localize Btn_Next_Text}"
+                            Content="{lang:Localize Btn_Next_Text}"
                             Canvas.Right="20"
                             Canvas.Bottom="20"
                             Command="{Binding NextStepCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"

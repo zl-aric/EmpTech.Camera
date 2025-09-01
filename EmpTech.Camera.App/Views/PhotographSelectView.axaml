@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:ext="clr-namespace:EmpTech.Camera.App.Extensions"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
@@ -16,16 +16,74 @@
     <UserControl.Resources>
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
     </UserControl.Resources>
-    <layout:PageLayout Title="{ext:Localize AppName}"
-                       SubTitle="{ext:Localize PhotographSelect_SubTitle}"
-                       MainText="{ext:Localize PhotographSelect_MainText}"
+    <layout:PageLayout Title="{lang:Localize AppName}"
+                       SubTitle="{lang:Localize PhotographSelect_SubTitle}"
+                       MainText="{lang:Localize PhotographSelect_MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        CancelCommand="{Binding CancelCommand}">
         <layout:PageLayout.MainRightContent>
+            <!-- 图片选择器 -->
             <ListBox Background="#FFFFFF"
                      ItemsSource="{Binding Photos}"
                      SelectedItem="{Binding SelectedPhoto}"
                      SelectionMode="Single">
+                
+                <ListBox.Styles>
+                    <!-- 自定义样式 -->
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="0"></Setter>
+                        <Setter Property="Margin" Value="0"></Setter>
+                        <Setter Property="CornerRadius" Value="10"></Setter>
+                        <Setter Property="Background" Value="#E6F0FF"></Setter>
+                        <Setter Property="BorderBrush" Value="#E5E5E5"></Setter>
+                        <Setter Property="BorderThickness" Value="1"></Setter>
+                        <Style Selector="^ /template/ Border#border">
+                            <Setter Property="BorderBrush" Value="#E5E5E5"></Setter>
+                        </Style>
+                    </Style>
+
+                    <!-- 源码中的样式 -->
+                    <!--  PointerOver State  -->
+                    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="#E6F0FF" />
+                        <Setter Property="Foreground" Value="Transparent" />
+                    </Style>
+
+                    <!--  Pressed State  -->
+                    <Style Selector="ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="#E6F0FF" />
+                        <Setter Property="Foreground" Value="Transparent" />
+                    </Style>
+
+                    <!--  Selected State  -->
+                    <Style Selector="ListBoxItem:selected">
+                        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="BorderBrush" Value="#006EFF"></Setter>
+                            <Setter Property="BorderThickness" Value="1"></Setter>
+                            <Setter Property="Background" Value="#E6F0FF" />
+                            <Setter Property="Foreground" Value="Transparent" />
+                        </Style>
+
+                        <!--  Selected Unfocused State  -->
+                        <Style Selector="^:not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#E6F0FF" />
+                            <Setter Property="Foreground" Value="Transparent" />
+                        </Style>
+
+                        <!--  Selected PointerOver State  -->
+                        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#E6F0FF" />
+                            <Setter Property="Foreground" Value="Transparent" />
+                        </Style>
+
+                        <!--  Selected Pressed State  -->
+                        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                            <Setter Property="Background" Value="#E6F0FF" />
+                            <Setter Property="Foreground" Value="Transparent" />
+                        </Style>
+                    </Style>
+                </ListBox.Styles>
+
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel Orientation="Horizontal" ItemSpacing="50"
@@ -43,6 +101,12 @@
                                            Width="270"
                                            Height="360"
                                            Stretch="Fill" />
+                                    <Image Grid.Row="0"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top"
+                                           Width="110" Height="110"
+                                           IsVisible="{Binding $parent[ListBoxItem].IsSelected}"
+                                           Source="avares://EmpTech.Camera.App/Assets/SelectedTag.png">
+                                    </Image>
                                 </Grid>
                             </Border>
                             <TextBlock Grid.Row="1" Width="270"
@@ -62,20 +126,20 @@
         <layout:PageLayout.ActionContent>
             <Canvas>
                 <Button Classes="Btn-Danger"
-                        Content="{ext:Localize PhotographSelect_Btn_ReTake}"
+                        Content="{lang:Localize PhotographSelect_Btn_ReTake}"
                         Canvas.Left="20"
                         Canvas.Bottom="20"
                         Command="{Binding PrevStepCommand}"
                         CommandParameter="{x:Type vm:PhotographViewModel}">
                 </Button>
                 <Button Classes="Btn-Normal"
-                        Content="{ext:Localize Btn_Cancel_Text}"
+                        Content="{lang:Localize Btn_Cancel_Text}"
                         Canvas.Left="220"
                         Canvas.Bottom="20"
                         Command="{Binding CancelCommand}">
                 </Button>
                 <Button Classes="Btn-Success"
-                        Content="{ext:Localize Btn_Next_Text}"
+                        Content="{lang:Localize Btn_Next_Text}"
                         Canvas.Right="20"
                         Canvas.Bottom="20"
                         Command="{Binding NextStepCommand}"

@@ -1,5 +1,5 @@
-﻿﻿using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Services.Localization;
+﻿using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.WorkFlow;
 
 namespace EmpTech.Camera.App.ViewModels;

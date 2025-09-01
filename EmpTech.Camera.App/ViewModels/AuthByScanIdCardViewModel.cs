@@ -7,7 +7,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Services.Localization;
+using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Trace;
 using EmpTech.Camera.Service.IDCard;
 using EmpTech.Camera.Service.WorkFlow;

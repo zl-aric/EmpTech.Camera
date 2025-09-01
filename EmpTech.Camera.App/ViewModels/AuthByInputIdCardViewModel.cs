@@ -1,7 +1,7 @@
 ﻿﻿using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Services.Localization;
+using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 
