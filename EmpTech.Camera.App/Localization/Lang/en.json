@@ -5,56 +5,102 @@
   "WelcomeDetailsTip": "Welcome To Intelligent Self-Service Camera System",
   "BtnStartTip": "Take Photo",
   "FooterTip": "Shenzhen EMP Technology Co., Ltd.",
-  "Auth_Scan_SubTitle": "Scan the IDCard",
-  "Auth_Scan_MainText": "Please place your second-generation resident ID card as shown in the picture at the ID card reading area.",
-  "Auth_Scan_GifTip": "Please place your IDCard here",
-  "Auth_SelectType_SubTitle": "Select ID card recognition method",
-  "Auth_SelectType_MainText": "Please select the appropriate ID card recognition method on the right as needed.",
-  "Auth_Input_SubTitle": "Enter your ID number",
-  "Auth_Input_MainText": "Please manually enter your ID number on the right side",
-  "Auth_IdCard_Error": "Incorrect ID number",
-  "Btn_Pre_Text": "Back",
-  "Btn_Next_Text": "Next",
-  "Btn_Cancel_Text": "Cancel",
-  "Btn_Readed_Text": "I have read and understood the instructions",
-  "Btn_BackHome_Text": "Back Home",
-  "BusinessType_SubTitle": "Select the photo type",
-  "BusinessType_MainText": "Please select your type of photo taking from the options on the right as needed",
-  "BusinessType_EntryAndExit": "Entry&Exit",
-  "BusinessType_IdCard": "Id Card",
-  "BusinessType_SocialInsuranceCard": "Social Insurance Card",
-  "BusinessType_DrivingLicence": "Driving Licence",
-  "Notification_SubTitle": "Photography Instructions",
-  "Notification_MainText": "Please carefully read the photography instructions on the right. If you do not agree, please click the \"Cancel\" button to exit. If you agree, please click the \"I have read and understood the instructions\" button",
-  "Notification_Text1": "Before taking photos, please remove your glasses and do not wear any jewelry, earrings or necklaces.",
-  "Notification_Text2": "You are not allowed to wear white clothes. You should wear dark-colored clothes, preferably black, dark blue, or dark brown for the photos.",
-  "Notification_Text3": "To style a regular hairstyle, not an exaggerated one. If the hair is too long and protrudes too much above the top of the head, the equipment won't be able to take a photo.",
-  "Notification_Text4": "The photo-taking requirements are: the eyebrows, ears and the entire face must be exposed. Do not dye your hair in bright colors and do not wear heavy makeup.",
-  "Notification_Text5": "When taking a photo, stand in the right position, sit upright, look directly into the camera with your glasses, have a natural expression, and keep smiling.",
-  "Menu_WorkTimeSetting": "Working hours",
-  "Menu_BusinessTypeSetting": "Business type",
-  "Menu_IdentityAuthSetting": "Identity auth",
-  "Photograph_Tip": "Photo requirements: Clear portrait, rich in layers, natural expression, no obvious distortion.",
-  "Photograph_SubTitle": "The camera automatically adjusts its height",
-  "Photograph_TakePhoto": "Take Photo",
-  "Photograph_StopPhoto": "Stop Photo",
-  "Photograph_PhotoHanding": "The photo is being processed. Please wait a moment...",
-  "PhotographSelect_SubTitle": "Select a photo",
-  "PhotographSelect_MainText": "Please select a satisfactory photo from the options on the right. If neither of the two photos is to your liking, you can choose to take a new one.",
-  "PhotographSelect_Btn_ReTake": "Rephotograph",
-  "IdentitySelect_SubTitle": "Select Handler Type",
-  "IdentitySelect_MainText": "Please select your identity",
-  "IdentityType_MainlandResidents": "Mainland Residents",
-  "IdentityType_OtherResidents": "Other Residents",
-  "IdentityType_Foreigner": "Foreigner",
-  "Finished_SubTitle": "Photo Finished",
-  "Finished_MainText": "The photo-taking is complete. Please take the receipt and go to the front desk to handle your business.",
-  "Instruction_SubTitle": "Please carefully read the illustration and take a photo after maintaining the correct posture.",
-  "Instruction_Tip1": "Sit upright",
-  "Instruction_Tip2": "Horizontal on both shoulders",
-  "Instruction_Tip3": "Level-viewing camera",
-  "Instruction_Btn_Stop": "Stop Photo",
-  "PhotoTemplate_SubTitle": "Please select the photo size",
-  "PhotoTemplate_TypeA": "1-inch photo",
-  "PhotoTemplate_TypeB": "2-inch photo"
+ 
+  
+  "AuthScan": {
+    "SubTitle": "Scan the IDCard",
+    "MainText": "Please place your second-generation resident ID card as shown in the picture at the ID card reading area.",
+    "GifTip": "Please place your IDCard here"
+  },
+  
+  "AuthSelectType": {
+    "SubTitle": "Select ID card recognition method",
+    "MainText": "Please select the appropriate ID card recognition method on the right as needed."
+  },
+  
+  "AuthInput": {
+    "SubTitle": "Enter your ID number",
+    "MainText": "Please manually enter your ID number on the right side",
+    "IdCardNo": "IdCard No"
+  },
+  
+  "AuthError": {
+    "IdCard": "Incorrect ID number"
+  },
+  
+  "Button": {
+    "Pre": "Back",
+    "Next": "Next",
+    "Cancel": "Cancel",
+    "Read": "I have read and understood the instructions",
+    "BackHomeText": "Back Home",
+    "ReTake": "Retake",
+    "StopTake": "Stop Photo",
+    "TakePhoto": "Take Photo"
+  },
+  
+  "BusinessType": {
+    "SubTitle": "Select the photo type",
+    "MainText": "Please select your type of photo taking from the options on the right as needed",
+    "EntryAndExit": "Entry&Exit",
+    "IdCard": "Id Card",
+    "SocialInsuranceCard": "Social Insurance Card",
+    "DrivingLicence": "Driving Licence"
+  },
+  
+  "Notification": {
+    "SubTitle": "Photography Instructions",
+    "MainText": "Please carefully read the photography instructions on the right. If you do not agree, please click the \"Cancel\" button to exit. If you agree, please click the \"I have read and understood the instructions\" button",
+    "Text1": "Before taking photos, please remove your glasses and do not wear any jewelry, earrings or necklaces.",
+    "Text2": "You are not allowed to wear white clothes. You should wear dark-colored clothes, preferably black, dark blue, or dark brown for the photos.",
+    "Text3": "To style a regular hairstyle, not an exaggerated one. If the hair is too long and protrudes too much above the top of the head, the equipment won't be able to take a photo.",
+    "Text4": "The photo-taking requirements are: the eyebrows, ears and the entire face must be exposed. Do not dye your hair in bright colors and do not wear heavy makeup.",
+    "Text5": "When taking a photo, stand in the right position, sit upright, look directly into the camera with your glasses, have a natural expression, and keep smiling."
+  },
+  
+  "Menu": {
+    "WorkTimeSetting": "Working hours",
+    "BusinessTypeSetting": "Business type",
+    "IdentityAuthSetting": "Identity auth"
+  },
+  
+  "Photograph": {
+    "Tip": "Photo requirements: Clear portrait, rich in layers, natural expression, no obvious distortion.",
+    "SubTitle": "The camera automatically adjusts its height",
+    "PhotoHanding": "The photo is being processed. Please wait a moment..."
+  },
+  
+  "PhotographSelect": {
+    "SubTitle": "Select a photo",
+    "MainText": "Please select a satisfactory photo from the options on the right. If neither of the two photos is to your liking, you can choose to take a new one."
+  },
+  
+  "IdentitySelect": {
+    "SubTitle": "Select Handler Type",
+    "MainText": "Please select your identity"
+  },
+  
+  "IdentityType": {
+    "MainlandResidents": "Mainland Residents",
+    "OtherResidents": "Other Residents",
+    "Foreigner": "Foreigner"
+  },
+  
+  "Finished": {
+    "SubTitle": "Photo Finished",
+    "MainText": "The photo-taking is complete. Please take the receipt and go to the front desk to handle your business."
+  },
+  
+  "Instruction": {
+    "SubTitle": "Please carefully read the illustration and take a photo after maintaining the correct posture.",
+    "Tip1": "Sit upright",
+    "Tip2": "Horizontal on both shoulders",
+    "Tip3": "Level-viewing camera"
+  },
+  
+  "PhotoTemplate": {
+    "SubTitle": "Please select the photo size",
+    "TypeA": "1-inch photo",
+    "TypeB": "2-inch photo"
+  }
 }

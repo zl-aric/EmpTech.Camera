@@ -76,6 +76,28 @@ public class LanguageService : ILanguageService
         return key;
     }
     
+    private bool TryGetStringFromFile(string fileName, string key, out string value)
+    {
+        value = null;
+        
+        try
+        {
+            var languageData = GetOrLoadLanguageData(fileName);
+            
+            if (languageData != null && languageData.TryGetValue(key, out var result))
+            {
+                value = result;
+                return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error reading language file: {fileName}");
+        }
+        
+        return false;
+    }
+    
     public string GetString(string key, params object[] args)
     {
         var format = GetString(key);
@@ -85,7 +107,7 @@ public class LanguageService : ILanguageService
         }
         catch (FormatException ex)
         {
-            _logger.LogError(ex, $"Format error for key {key} with args: {string.Join(", ", args)}");
+            _logger.LogError(ex, $"Format error for key {key}");
             return format;
         }
     }
@@ -221,26 +243,6 @@ public class LanguageService : ILanguageService
         return candidates.Distinct().ToList();
     }
     
-    private bool TryGetStringFromFile(string fileName, string key, out string value)
-    {
-        value = null;
-        
-        try
-        {
-            var filePath = Path.Combine(_localizationPath, fileName);
-            if (!File.Exists(filePath))
-                return false;
-                
-            var languageData = GetOrLoadLanguageData(fileName);
-            return languageData?.TryGetValue(key, out value) == true && !string.IsNullOrEmpty(value);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, $"Error reading language file: {fileName}");
-            return false;
-        }
-    }
-    
     private Dictionary<string, string> GetOrLoadLanguageData(string fileName)
     {
         if (!_cacheEnabled)
@@ -260,15 +262,40 @@ public class LanguageService : ILanguageService
                 return new Dictionary<string, string>();
                 
             var content = File.ReadAllText(filePath);
-            var data = JsonConvert.DeserializeObject<Dictionary<string, string>>(content);
+            var nestedData = JsonConvert.DeserializeObject<Dictionary<string, object>>(content);
             
-            _logger.LogDebug($"Loaded language file: {fileName} with {data?.Count ?? 0} entries");
-            return data ?? new Dictionary<string, string>();
+            var flatData = new Dictionary<string, string>();
+            FlattenJsonObject(nestedData, flatData);
+            
+            _logger.LogDebug($"Loaded language file: {fileName} with {flatData.Count} entries");
+            return flatData;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, $"Failed to load language file: {fileName}");
             return new Dictionary<string, string>();
+        }
+    }
+    
+    private void FlattenJsonObject(Dictionary<string, object> source, Dictionary<string, string> target, string prefix = "")
+    {
+        foreach (var kvp in source)
+        {
+            var currentKey = string.IsNullOrEmpty(prefix) ? kvp.Key : $"{prefix}.{kvp.Key}";
+            
+            if (kvp.Value is Newtonsoft.Json.Linq.JObject jObject)
+            {
+                var nestedDict = jObject.ToObject<Dictionary<string, object>>();
+                FlattenJsonObject(nestedDict, target, currentKey);
+            }
+            else if (kvp.Value is Dictionary<string, object> nestedDict)
+            {
+                FlattenJsonObject(nestedDict, target, currentKey);
+            }
+            else
+            {
+                target[currentKey] = kvp.Value?.ToString() ?? string.Empty;
+            }
         }
     }
     

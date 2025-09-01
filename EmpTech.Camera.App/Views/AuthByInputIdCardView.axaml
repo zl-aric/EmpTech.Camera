@@ -13,8 +13,8 @@
         <vm:AuthByInputIdCardViewModel />
     </Design.DataContext>
     <layout:PageLayout Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize Auth_Input_SubTitle}"
-                       MainText="{lang:Localize Auth_Input_MainText}"
+                       SubTitle="{lang:Localize AuthInput.SubTitle}"
+                       MainText="{lang:Localize AuthInput.MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        NextStepCommand="{Binding NextStepCommand}"
                        NextStepCommandParameter="{x:Type vm:BusinessTypeSelectViewModel}"

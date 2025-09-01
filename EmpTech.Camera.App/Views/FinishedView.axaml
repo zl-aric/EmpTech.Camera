@@ -27,8 +27,8 @@
         </Style>
     </UserControl.Styles>
     <layout:PageLayout Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize Finished_SubTitle}"
-                       MainText="{lang:Localize Finished_MainText}"
+                       SubTitle="{lang:Localize Finished.SubTitle}"
+                       MainText="{lang:Localize Finished.MainText}"
                        ShowCancel="False" ShowPreStep="False">
         <layout:PageLayout.MainRightContent>
             <Canvas>
@@ -40,7 +40,7 @@
             <Canvas>
                 <Button Canvas.Right="20" Canvas.Bottom="20" 
                         Command="{Binding CancelCommand}"
-                        Content="{lang:Localize Btn_BackHome_Text}"></Button>
+                        Content="{lang:Localize Button.BackHome}"></Button>
             </Canvas>
         </layout:PageLayout.ActionContent>
     </layout:PageLayout>

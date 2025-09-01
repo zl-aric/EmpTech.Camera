@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿using System;
 using System.Globalization;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -28,7 +28,7 @@ public partial class NotificationViewModel : ViewModelBase
         // 更新按钮文本
         if (CanNextStep)
         {
-            ButtonReadedContent = GetLocalizedString("Btn_Readed_Text");
+            ButtonReadedContent = GetLocalizedString("Button.Read");
         }
     }
 
@@ -45,7 +45,7 @@ public partial class NotificationViewModel : ViewModelBase
         timer.Tick += (sender, e) =>
         {
             countdown--;
-            var readedText = GetLocalizedString("Btn_Readed_Text");
+            var readedText = GetLocalizedString("Button.Read");
             ButtonReadedContent = $"{readedText} ({countdown}s)";
 
             if (countdown > 0) return;
@@ -55,7 +55,7 @@ public partial class NotificationViewModel : ViewModelBase
         };
 
         timer.Start();
-        var initialText = GetLocalizedString("Btn_Readed_Text");
+        var initialText = GetLocalizedString("Button.Read");
         ButtonReadedContent = $"{initialText} ({countdown}s)";
     }
 }

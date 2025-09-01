@@ -17,8 +17,8 @@
         <vm:IdentitySelectViewModel />
     </Design.DataContext>
     <layout:PageLayout Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize IdentitySelect_SubTitle}"
-                       MainText="{lang:Localize IdentitySelect_MainText}"
+                       SubTitle="{lang:Localize IdentitySelect.SubTitle}"
+                       MainText="{lang:Localize IdentitySelect.MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        ShowNextStep="False"
                        CancelCommand="{Binding CancelCommand}">
@@ -27,7 +27,7 @@
                 <controls:EmpTagButton2 Width="345" Height="215"
                                         Command="{Binding ChangedIdentityCommand}"
                                         CommandParameter="{x:Static enum:IdentityType.MainlandResidents}"
-                                        Text="{lang:Localize IdentityType_MainlandResidents}"
+                                        Text="{lang:Localize IdentityType.MainlandResidents}"
                                         Canvas.Top="122" Canvas.Right="332">
                     <controls:EmpTagButton2.Background>
                         <ImageBrush Stretch="Fill"
@@ -39,7 +39,7 @@
                 <controls:EmpTagButton2 Width="345" Height="215"
                                         Command="{Binding ChangedIdentityCommand}"
                                         CommandParameter="{x:Static enum:IdentityType.Foreigner}"
-                                        Text="{lang:Localize IdentityType_Foreigner}"
+                                        Text="{lang:Localize IdentityType.Foreigner}"
                                         Canvas.Top="354" Canvas.Right="332">
                     <controls:EmpTagButton2.Background>
                         <ImageBrush Stretch="Fill"
@@ -51,7 +51,7 @@
                 <controls:EmpTagButton2 Width="260" Height="447"
                                         Command="{Binding ChangedIdentityCommand}"
                                         CommandParameter="{x:Static enum:IdentityType.OtherResidents}"
-                                        Text="{lang:Localize IdentityType_OtherResidents}"
+                                        Text="{lang:Localize IdentityType.OtherResidents}"
                                         Canvas.Top="122" Canvas.Right="56">
                     <controls:EmpTagButton2.Background>
                         <ImageBrush Stretch="Fill"

@@ -43,8 +43,8 @@
     </UserControl.Styles>
 
     <layout:PageLayout Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize Auth_Scan_SubTitle}"
-                       MainText="{lang:Localize Auth_Scan_MainText}"
+                       SubTitle="{lang:Localize AuthScan.SubTitle}"
+                       MainText="{lang:Localize AuthScan.MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        NextStepCommand="{Binding NextStepCommand}"
                        NextStepCommandParameter="{x:Type vm:BusinessTypeSelectViewModel}"
@@ -55,7 +55,7 @@
                         Canvas.Right="66" Canvas.Bottom="92">
                     <gif:GifImage Source="avares://EmpTech.Camera.App/Assets/auth.gif" Stretch="Uniform" />
                 </Border>
-                <TextBlock Classes="Scan-IDCard-Action" Text="{lang:Localize Auth_Scan_GifTip}"
+                <TextBlock Classes="Scan-IDCard-Action" Text="{lang:Localize AuthScan.GifTip}"
                            Canvas.Left="300" Canvas.Bottom="258">
                 </TextBlock>
             </Canvas>

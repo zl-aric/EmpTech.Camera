@@ -5,56 +5,102 @@
   "WelcomeDetailsTip": "欢迎使用智能自助拍照系统",
   "BtnStartTip": "点击拍照",
   "FooterTip": "深圳市雄帝科技股份有限公司",
-  "Auth_Scan_SubTitle": "刷身份证",
-  "Auth_Scan_MainText": "请根据图示，将您的居民二代身份证放置在身份证读取处",
-  "Auth_Scan_GifTip": "请在此处刷身份证",
-  "Auth_SelectType_SubTitle": "选择身份证识别方式",
-  "Auth_SelectType_MainText": "请根据需要，在右侧选择合适的身份证识别方式",
-  "Auth_Input_SubTitle": "输入身份证号",
-  "Auth_Input_MainText": "请在右侧手动输入您的身份证号码",
-  "Auth_IdCard_Error": "身份证号码错误，请重新填写",
-  "Btn_Pre_Text": "上一步",
-  "Btn_Next_Text": "下一步",
-  "Btn_Cancel_Text": "取消",
-  "Btn_Readed_Text": "我已阅读并理解须知",
-  "Btn_BackHome_Text": "返回首页",
-  "BusinessType_SubTitle": "选择拍照类型",
-  "BusinessType_MainText": "请根据需要，在右侧选择您的拍照类型",
-  "BusinessType_EntryAndExit": "出入境",
-  "BusinessType_IdCard": "身份证",
-  "BusinessType_SocialInsuranceCard": "社保卡",
-  "BusinessType_DrivingLicence": "驾驶证",
-  "Notification_SubTitle": "拍照须知",
-  "Notification_MainText": "请您仔细阅读右侧的照相须知，不同意请点击\"取消\"按钮退出，同意请点击\"我已阅读并理解须知\"按钮",
-  "Notification_Text1": "拍照前请摘下眼镜，不得佩戴首饰、耳环、项链等。",
-  "Notification_Text2": "不可以着装白色衣服，要着深色衣服，最好黑色、深蓝色、深棕色等拍照。",
-  "Notification_Text3": "要梳普通的发型，不要梳爆炸式发型，如果头发高出头顶太多，设备无法拍照。",
-  "Notification_Text4": "拍照要求眉毛和耳朵面部全部露出，不要染颜色鲜艳的头发，不要化浓妆。",
-  "Notification_Text5": "拍照时，摆正位置，端正坐好，眼镜直视摄像头，神情自然，保持微笑。",
-  "Menu_WorkTimeSetting": "工作时间段",
-  "Menu_BusinessTypeSetting": "业务类型",
-  "Menu_IdentityAuthSetting": "身份认证",
-  "Photograph_Tip": "照片要求：人像清晰，层次丰富，神态自然，无明显畸变",
-  "Photograph_SubTitle": "智能调节中",
-  "Photograph_TakePhoto": "辅助拍照",
-  "Photograph_StopPhoto": "停止拍照",
-  "Photograph_PhotoHanding": "照片正在处理中,请稍后...",
-  "PhotographSelect_SubTitle": "选择照片",
-  "PhotographSelect_MainText": "请在右侧选择一张满意的照片，若两张照片均不满意，您可以选择重拍",
-  "PhotographSelect_Btn_ReTake": "重拍",
-  "IdentitySelect_SubTitle": "选择办理人类型",
-  "IdentitySelect_MainText": "请根据实际情况选择办理人类型",
-  "IdentityType_MainlandResidents": "内地居民",
-  "IdentityType_OtherResidents": "港澳台居民或华侨",
-  "IdentityType_Foreigner": "外国人",
-  "Finished_SubTitle": "拍照完成",
-  "Finished_MainText": "拍照完成，请取走回执，到前台办理业务",
-  "Instruction_SubTitle": "请认真阅读图示，端正姿势后拍照",
-  "Instruction_Tip1": "坐姿端正",
-  "Instruction_Tip2": "双肩自然水平",
-  "Instruction_Tip3": "平视摄像头",
-  "Instruction_Btn_Stop": "中止拍照",
-  "PhotoTemplate_SubTitle": "请选择照片尺寸",
-  "PhotoTemplate_TypeA": "一寸照片",
-  "PhotoTemplate_TypeB": "两寸照片"
+
+  
+  "AuthScan": {
+    "SubTitle": "刷身份证",
+    "MainText": "请根据图示，将您的居民二代身份证放置在身份证读取处",
+    "GifTip": "请在此处刷身份证"
+  },
+  
+  "AuthSelectType": {
+    "SubTitle": "选择身份证识别方式",
+    "MainText": "请根据需要，在右侧选择合适的身份证识别方式"
+  },
+  
+  "AuthInput": {
+    "SubTitle": "输入身份证号",
+    "MainText": "请在右侧手动输入您的身份证号码",
+    "IdCardNo": "身份证号"
+  },
+  
+  "AuthError": {
+    "IdCard": "身份证号码错误，请重新填写"
+  },
+  
+  "Button": {
+    "Pre": "上一步",
+    "Next": "下一步",
+    "Cancel": "取消",
+    "Read": "我已阅读并理解须知",
+    "BackHome": "返回首页",
+    "ReTake": "重拍",
+    "StopTake": "中止拍照",
+    "TakePhoto": "辅助拍照"
+  },
+  
+  "BusinessType": {
+    "SubTitle": "选择拍照类型",
+    "MainText": "请根据需要，在右侧选择您的拍照类型",
+    "EntryAndExit": "出入境",
+    "IdCard": "身份证",
+    "SocialInsuranceCard": "社保卡",
+    "DrivingLicence": "驾驶证"
+  },
+  
+  "Notification": {
+    "SubTitle": "拍照须知",
+    "MainText": "请您仔细阅读右侧的照相须知，不同意请点击\"取消\"按钮退出，同意请点击\"我已阅读并理解须知\"按钮",
+    "Text1": "拍照前请摘下眼镜，不得佩戴首饰、耳环、项链等。",
+    "Text2": "不可以着装白色衣服，要着深色衣服，最好黑色、深蓝色、深棕色等拍照。",
+    "Text3": "要梳普通的发型，不要梳爆炸式发型，如果头发高出头顶太多，设备无法拍照。",
+    "Text4": "拍照要求眉毛和耳朵面部全部露出，不要染颜色鲜艳的头发，不要化浓妆。",
+    "Text5": "拍照时，摆正位置，端正坐好，眼镜直视摄像头，神情自然，保持微笑。"
+  },
+  
+  "Menu": {
+    "WorkTimeSetting": "工作时间段",
+    "BusinessTypeSetting": "业务类型",
+    "IdentityAuthSetting": "身份认证"
+  },
+  
+  "Photograph": {
+    "Tip": "照片要求：人像清晰，层次丰富，神态自然，无明显畸变",
+    "SubTitle": "智能调节中",
+    "PhotoHanding": "照片正在处理中,请稍后..."
+  },
+  
+  "PhotographSelect": {
+    "SubTitle": "选择照片",
+    "MainText": "请在右侧选择一张满意的照片，若两张照片均不满意，您可以选择重拍"
+  },
+  
+  "IdentitySelect": {
+    "SubTitle": "选择办理人类型",
+    "MainText": "请根据实际情况选择办理人类型"
+  },
+  
+  "IdentityType": {
+    "MainlandResidents": "内地居民",
+    "OtherResidents": "港澳台居民或华侨",
+    "Foreigner": "外国人"
+  },
+  
+  "Finished": {
+    "SubTitle": "拍照完成",
+    "MainText": "拍照完成，请取走回执，到前台办理业务"
+  },
+  
+  "Instruction": {
+    "SubTitle": "请认真阅读图示，端正姿势后拍照",
+    "Tip1": "坐姿端正",
+    "Tip2": "双肩自然水平",
+    "Tip3": "平视摄像头"
+  },
+  
+  "PhotoTemplate": {
+    "SubTitle": "请选择照片尺寸",
+    "TypeA": "一寸照片",
+    "TypeB": "两寸照片"
+  }
 }

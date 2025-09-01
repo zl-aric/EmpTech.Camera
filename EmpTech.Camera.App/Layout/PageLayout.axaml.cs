@@ -56,10 +56,7 @@ public class PageLayout : TemplatedControl
 
     public static readonly StyledProperty<IImage?> LogoProperty =
         AvaloniaProperty.Register<PageLayout, IImage?>(nameof(SubTitle));
-
-    public static readonly StyledProperty<string> FooterTextProperty =
-        AvaloniaProperty.Register<PageLayout, string>(nameof(FooterText), "深圳市雄帝科技股份有限公司");
-
+    
     public static readonly StyledProperty<ICommand> PreStepCommandProperty =
         AvaloniaProperty.Register<PageLayout, ICommand>(nameof(PreStepCommand));
 
@@ -172,13 +169,7 @@ public class PageLayout : TemplatedControl
         get => GetValue(NextStepCommandProperty);
         set => SetValue(NextStepCommandProperty, value);
     }
-
-    public string FooterText
-    {
-        get => GetValue(FooterTextProperty);
-        set => SetValue(FooterTextProperty, value);
-    }
-
+    
     public IImage? Logo
     {
         get => GetValue(LogoProperty);

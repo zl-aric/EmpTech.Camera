@@ -1,4 +1,4 @@
-﻿﻿﻿﻿using System;
+﻿﻿﻿﻿﻿﻿﻿﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -60,13 +60,13 @@ public partial class PhotographViewModel : ViewModelBase
     protected override void OnLanguageChanged(object sender, CultureInfo culture)
     {
         base.OnLanguageChanged(sender, culture);
-        TipText = GetLocalizedString("Photograph_Tip");
+        TipText = GetLocalizedString("Photograph.Tip");
     }
 
     public override void OnActivated()
     {
         base.OnActivated();
-        TipText = GetLocalizedString("Photograph_Tip");
+        TipText = GetLocalizedString("Photograph.Tip");
     }
 
     [RelayCommand]

@@ -1,4 +1,4 @@
-﻿﻿﻿using System;
+﻿﻿﻿﻿﻿﻿﻿using System;
 using System.Buffers;
 using System.ComponentModel;
 using Avalonia;
@@ -80,7 +80,7 @@ public partial class MainlandResidentsIdCardInputControl : UserControl, IDisposa
             IsIdCardValid = valid;
             if (!valid)
                 IdCardNoShowText = IdCardNo;
-            ErrorText = !valid ? (_languageService?.GetString("Auth_IdCard_Error") ?? "Auth_IdCard_Error") : string.Empty;
+            ErrorText = !valid ? (_languageService?.GetString("AuthError.IdCard") ?? "AuthError.IdCard") : string.Empty;
         }
         else
         {

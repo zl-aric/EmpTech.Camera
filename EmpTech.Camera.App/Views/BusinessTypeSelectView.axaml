@@ -14,8 +14,8 @@
         <vm:BusinessTypeSelectViewModel />
     </Design.DataContext>
     <layout:PageLayout Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize BusinessType_SubTitle}"
-                       MainText="{lang:Localize BusinessType_MainText}"
+                       SubTitle="{lang:Localize BusinessType.SubTitle}"
+                       MainText="{lang:Localize BusinessType.MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        ShowNextStep="False"
                        CancelCommand="{Binding CancelCommand}">
@@ -27,7 +27,7 @@
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.EntryAndExit}"
                     Icon="avares://EmpTech.Camera.App/Assets/passport-icon.png" 
-                    Text="{lang:Localize BusinessType_EntryAndExit}">
+                    Text="{lang:Localize BusinessType.EntryAndExit}">
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
@@ -36,7 +36,7 @@
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.SocialInsuranceCard}"
                     Icon="avares://EmpTech.Camera.App/Assets/sscard-icon.png" 
-                    Text="{lang:Localize BusinessType_SocialInsuranceCard}">
+                    Text="{lang:Localize BusinessType.SocialInsuranceCard}">
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
@@ -45,7 +45,7 @@
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.IdCard}"
                     Icon="avares://EmpTech.Camera.App/Assets/idcard-icon.png" 
-                    Text="{lang:Localize BusinessType_IdCard}">
+                    Text="{lang:Localize BusinessType.IdCard}">
                 </controls:EmpTagButton2>
                 
                 <controls:EmpTagButton2
@@ -54,7 +54,7 @@
                     Command="{Binding GoToNotificationCommand}"
                     CommandParameter="{x:Static enum:BusinessType.DrivingLicence}"
                     Icon="avares://EmpTech.Camera.App/Assets/driving-icon.png" 
-                    Text="{lang:Localize BusinessType_DrivingLicence}">
+                    Text="{lang:Localize BusinessType.DrivingLicence}">
                 </controls:EmpTagButton2>
             </Canvas>
         </layout:PageLayout.MainRightContent>

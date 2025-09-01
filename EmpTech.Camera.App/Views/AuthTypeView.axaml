@@ -15,8 +15,8 @@
         <vm:AuthTypeViewModel />
     </Design.DataContext>
     <layout:PageLayout  Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize Auth_SelectType_SubTitle}"
-                       MainText="{lang:Localize Auth_SelectType_MainText}"
+                       SubTitle="{lang:Localize AuthSelectType.SubTitle}"
+                       MainText="{lang:Localize AuthSelectType.MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        CancelCommand="{Binding CancelCommand}"
                        ShowNextStep="False">
@@ -25,13 +25,13 @@
                 <controls:EmpTagButton Width="370" Height="230"
                                        Command="{Binding NextStepCommand}"
                                        CommandParameter="{x:Type vm:AuthByScanIdCardViewModel}"
-                                       Text="{lang:Localize Auth_Scan_SubTitle}">
+                                       Text="{lang:Localize AuthScan.SubTitle}">
                     <controls:EmpTagButton.Background>
                         <ImageBrush Source="avares://EmpTech.Camera.App/Assets/AuthType_Scan.png"></ImageBrush>
                     </controls:EmpTagButton.Background>
                 </controls:EmpTagButton>
                 <controls:EmpTagButton Width="370" Height="230"
-                                       Text="{lang:Localize Auth_Input_SubTitle}"
+                                       Text="{lang:Localize AuthInput.SubTitle}"
                                        Command="{Binding NextStepCommand}"
                                        CommandParameter="{x:Type vm:AuthByInputIdCardViewModel}">
                     <controls:EmpTagButton.Background>
