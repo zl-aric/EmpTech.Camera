@@ -9,8 +9,8 @@
         <local:ViewLocator />
     </Application.DataTemplates>
     <Application.Resources>
-        <FontFamily x:Key="FontBold">avares://EmpTech.Camera.App/Assets/Fonts/SourceHanSansSC-Bold.ttc</FontFamily>
-        <FontFamily x:Key="FontRegular">avares://EmpTech.Camera.App/Assets/Fonts/SourceHanSansSC-Regular.ttc</FontFamily>
+        <FontFamily x:Key="FontBold">avares://EmpTech.Camera.App/Assets/Fonts/SourceHanSansSC-Bold.otf#Source Han Sans SC Bold</FontFamily>
+        <FontFamily x:Key="FontRegular">avares://EmpTech.Camera.App/Assets/Fonts/SourceHanSansSC-Regular.otf#Source Han Sans SC</FontFamily>
     </Application.Resources>
     <Application.Styles>
         <FluentTheme />
