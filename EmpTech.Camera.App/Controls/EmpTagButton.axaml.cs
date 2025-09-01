@@ -10,7 +10,7 @@ namespace EmpTech.Camera.App.Controls;
 public class EmpTagButton : TemplatedControl
 {
     public static readonly StyledProperty<string> TextProperty =
-        AvaloniaProperty.Register<TakePhotoButton, string>(nameof(Text), "Button");
+        AvaloniaProperty.Register<TakePhotoButton, string>(nameof(Text), "刷身份证");
 
     public static readonly StyledProperty<ICommand?> CommandProperty =
         AvaloniaProperty.Register<TakePhotoButton, ICommand?>(nameof(Command));

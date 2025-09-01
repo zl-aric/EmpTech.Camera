@@ -36,8 +36,8 @@
                                     <Grid ColumnDefinitions="4*,6*">
                                         <!-- 左侧固定文本 -->
                                         <Canvas Grid.Column="0">
-                                            <Grid Canvas.Left="138" Canvas.Top="40"
-                                                  Width="360" Height="200">
+                                            <Grid Canvas.Left="136" Canvas.Top="40"
+                                                  Width="352" Height="200">
                                                 <TextBlock Text="{TemplateBinding MainText}"
                                                            FontSize="{TemplateBinding MainTextFontSize}"
                                                            TextWrapping="Wrap"

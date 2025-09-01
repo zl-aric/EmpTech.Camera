@@ -17,9 +17,7 @@
                     <TextBlock Text="{TemplateBinding Text}"
                                TextAlignment="Center"
                                Foreground="{TemplateBinding Foreground}"
-                               FontWeight="{TemplateBinding FontWeight}"
                                FontSize="{TemplateBinding FontSize}"
-                               FontFamily="{TemplateBinding FontFamily}"
                                VerticalAlignment="Bottom"
                                HorizontalAlignment="Stretch"
                                Margin="0,0,0,20"
@@ -35,7 +33,6 @@
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="FontSize" Value="32"></Setter>
-        <Setter Property="FontWeight" Value="500"></Setter>
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
     </Style>
