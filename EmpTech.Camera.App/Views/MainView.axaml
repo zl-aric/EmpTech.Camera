@@ -31,6 +31,8 @@
     </UserControl.Background>
     <Viewbox Stretch="Fill">
         <Canvas Width="1280" Height="1024">
+            <Button Width="200" Height="200" Opacity="0" Command="{Binding GoSettingCommand}"></Button>
+            
             <TextBlock Canvas.Left="428" Canvas.Top="330"
                        FontSize="52"
                        Classes="AppName-Text" Text="{lang:Localize AppName}">

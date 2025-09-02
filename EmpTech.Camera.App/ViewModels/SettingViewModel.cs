@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿using System.Collections.Generic;
+﻿﻿using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
@@ -58,93 +58,9 @@ public partial class SettingViewModel : ViewModelBase
             },
             new SettingMenuItem()
             {
-                Title = GetLocalizedString("Menu.WorkTimeSetting"),
-                PageViewModel = new object(),
-                Order = 1
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.BusinessTypeSetting"),
-                PageViewModel = new object(),
-                Order = 2
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.IdentityAuthSetting"),
-                PageViewModel = new object(),
-                Order = 3
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.WorkTimeSetting"),
-                PageViewModel = new object(),
-                Order = 1
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.BusinessTypeSetting"),
-                PageViewModel = new object(),
-                Order = 2
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.IdentityAuthSetting"),
-                PageViewModel = new object(),
-                Order = 3
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.WorkTimeSetting"),
-                PageViewModel = new object(),
-                Order = 1
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.BusinessTypeSetting"),
-                PageViewModel = new object(),
-                Order = 2
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.IdentityAuthSetting"),
-                PageViewModel = new object(),
-                Order = 3
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.WorkTimeSetting"),
-                PageViewModel = new object(),
-                Order = 1
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.BusinessTypeSetting"),
-                PageViewModel = new object(),
-                Order = 2
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.IdentityAuthSetting"),
-                PageViewModel = new object(),
-                Order = 3
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.WorkTimeSetting"),
-                PageViewModel = new object(),
-                Order = 1
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.BusinessTypeSetting"),
-                PageViewModel = new object(),
-                Order = 2
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.IdentityAuthSetting"),
-                PageViewModel = new object(),
-                Order = 3
+                Title = "本地化文本编辑",
+                PageViewModel = new LocalizationEditorViewModel(NavigationService!, LanguageService!),
+                Order = 4
             }
         };
 
