@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿using EmpTech.Camera.Utils;
+﻿using EmpTech.Camera.Utils;
 using Newtonsoft.Json;
 
 namespace EmpTech.Camera.Service.DISWrapper;
