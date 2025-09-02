@@ -1,6 +1,6 @@
-﻿namespace EmpTech.Camera.Service.Passport;
+﻿namespace EmpTech.Camera.Service.OCR;
 
-public static class PassportConstants
+public static class OCRConstants
 {
     // 命令常量
     public const string OpenCmd = "Open";

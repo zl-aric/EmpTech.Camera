@@ -1,8 +1,8 @@
 ﻿using Newtonsoft.Json.Linq;
 
-namespace EmpTech.Camera.Service.Passport;
+namespace EmpTech.Camera.Service.OCR;
 
-public interface IPassportReader
+public interface IOCRReader
 {
     Task<bool> OpenAsync(int? timeout = null);
 
