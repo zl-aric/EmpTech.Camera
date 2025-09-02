@@ -1,11 +1,5 @@
-﻿﻿﻿﻿using EmpTech.Camera.Utils;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EmpTech.Camera.Service.DISWrapper
 {

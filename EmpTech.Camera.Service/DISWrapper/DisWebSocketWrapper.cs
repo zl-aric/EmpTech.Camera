@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿using EmpTech.Camera.Service.Lifetime;
+﻿using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.Configuration;
@@ -6,7 +6,6 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System.Collections.Concurrent;
 using System.Net.WebSockets;
-using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace EmpTech.Camera.Service.DISWrapper;

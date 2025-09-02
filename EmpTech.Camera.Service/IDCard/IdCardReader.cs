@@ -1,4 +1,4 @@
-﻿﻿using EmpTech.Camera.Service.DISWrapper;
+﻿using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;

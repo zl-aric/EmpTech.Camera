@@ -1,4 +1,4 @@
-﻿﻿﻿using EmpTech.Camera.Service.DISWrapper;
+﻿using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
@@ -53,6 +53,12 @@ public class PhotoCaptureService(
                 Seq = BuildSeq(cmd),
                 Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
             };
+            
+            if (cmd == PhotoCaptureConstants.StopCmd)
+            {
+                requestModel.Async = DisWebSocketConstants.AsyncMode;
+            }
+            
             await disWebSocketWrapper.SendMessageAsync(requestModel);
             var responseModel = await disWebSocketWrapper.GetNextMessageAsync(requestModel.Seq);
             
