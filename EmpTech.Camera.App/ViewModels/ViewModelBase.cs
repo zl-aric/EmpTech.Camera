@@ -1,4 +1,4 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -60,7 +60,7 @@ public partial class ViewModelBase : ObservableObject
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
     private bool canCancel = true;
-
+    
     protected string GetLocalizedString(string key)
     {
         return LanguageService?.GetString(key) ?? key;
@@ -76,11 +76,6 @@ public partial class ViewModelBase : ObservableObject
         // 子类可重写此方法来处理特定属性的语言变更
     }
 
-    public virtual void OnActivated()
-    {
-        // 子类可重写此方法来处理视图激活时的逻辑
-    }
-
     [RelayCommand(CanExecute = nameof(CanPrevStep))]
     public void PrevStep()
     {
@@ -88,7 +83,7 @@ public partial class ViewModelBase : ObservableObject
         NavigationService?.GoBack();
         OnAfterPrevStep();
     }
-
+    
     protected virtual void OnBeforePrevStep()
     {
     }

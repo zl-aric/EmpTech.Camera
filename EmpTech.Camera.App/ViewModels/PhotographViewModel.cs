@@ -62,13 +62,7 @@ public partial class PhotographViewModel : ViewModelBase
         base.OnLanguageChanged(sender, culture);
         TipText = GetLocalizedString("Photograph.Tip");
     }
-
-    public override void OnActivated()
-    {
-        base.OnActivated();
-        TipText = GetLocalizedString("Photograph.Tip");
-    }
-
+    
     [RelayCommand]
     public async Task StartCapture()
     {
