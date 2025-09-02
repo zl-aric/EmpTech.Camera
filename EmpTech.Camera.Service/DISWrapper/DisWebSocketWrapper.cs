@@ -7,6 +7,7 @@ using Newtonsoft.Json;
 using System.Collections.Concurrent;
 using System.Net.WebSockets;
 using System.Text;
+using Newtonsoft.Json.Linq;
 
 namespace EmpTech.Camera.Service.DISWrapper;
 
@@ -27,8 +28,11 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-        _url = _configuration[DisWebSocketConstants.ConnectionUrlConfigKey] ?? DisWebSocketConstants.DefaultConnectionUrl;
+        _url = _configuration[DisWebSocketConstants.ConnectionUrlConfigKey] ??
+               DisWebSocketConstants.DefaultConnectionUrl;
     }
+
+    #region 基础请求封装
 
     /// <summary>
     /// 获取超时时间（带安全边距）
@@ -53,6 +57,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             {
                 queue?.Dispose();
             }
+
             _outTimestamps.TryRemove(seq, out _);
         }
         catch (Exception ex)
@@ -269,10 +274,10 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     public async Task SendMessageAsync<T>(DisRequestModel<T> requestModel)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        
+
         if (requestModel == null)
             throw new ArgumentNullException(nameof(requestModel));
-        
+
         // 验证请求模型
         requestModel.Validate();
 
@@ -337,6 +342,208 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         }
     }
 
+    #endregion
+
+    #region 便捷请求封装
+
+    private bool IngorCancel(string deviceName, string cmd)
+    {
+        this._logger.LogWarning("{DeviceName} {Command} operation cancelled,ignore", deviceName, cmd);
+        return true;
+    }
+
+    /// <summary>
+    /// 1问1答 场景,无额外参数
+    /// </summary>
+    /// <param name="deviceName">设备名称</param>
+    /// <param name="cmd">命令</param>
+    /// <param name="timeout">超时时间,毫秒</param>
+    /// <param name="isAsync">是否异步</param>
+    /// <returns></returns>
+    public async Task<DisResponseModel> RequestWithOutParamAsync(string deviceName, string cmd,
+        int? timeout = null,
+        bool isAsync = false)
+    {
+        try
+        {
+            var seq = $"{deviceName}_{cmd}_{DateTime.Now.Ticks}";
+            DisRequestModel requestModel = new()
+            {
+                Cmd = cmd,
+                Seq = seq,
+                Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
+            };
+
+            if (isAsync)
+            {
+                requestModel.Async = DisWebSocketConstants.AsyncMode;
+            }
+
+            await this.SendMessageAsync(requestModel);
+            var responseModel = await this.GetNextMessageAsync(requestModel.Seq);
+            if (responseModel == null)
+                throw new EmpTechException("The content does not meet the requirements",
+                    ErrorCodeUnity.DisWebSocketResponseFormatError);
+
+            _ = responseModel.Code switch
+            {
+                DisResponseCode.Success => true,
+                DisResponseCode.Cancelled => IngorCancel(deviceName, cmd),
+                _ => throw new EmpTechException($"dis error: {responseModel.Message}",
+                    responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError)
+            };
+
+            return responseModel;
+        }
+        catch (DisWebSocketTimeOutException)
+        {
+            this._logger.LogError("{DeviceName} {Command} operation timed out", deviceName, cmd);
+            throw;
+        }
+        catch (EmpTechException)
+        {
+            this._logger.LogError("{DeviceName} {Command} operation exception", deviceName, cmd);
+            throw;
+        }
+        catch (Exception ex)
+        {
+            this._logger.LogError(ex, "{DeviceName} {Command} operation exception", deviceName, cmd);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// 1问1答场景,有额外参数
+    /// </summary>
+    /// <param name="deviceName">设备名称</param>
+    /// <param name="cmd">命令</param>
+    /// <param name="param">额外参数</param>
+    /// <param name="timeout">超时时间,毫秒</param>
+    /// <param name="isAsync">是否异步</param>
+    /// <returns></returns>
+    public async Task<DisResponseModel> RequestWithParamAsync<T>(string deviceName, string cmd,
+        T param = default(T),
+        int? timeout = null,
+        bool isAsync = false)
+    {
+        try
+        {
+            var seq = $"{deviceName}_{cmd}_{DateTime.Now.Ticks}";
+            DisRequestModel<T> requestModel = new()
+            {
+                Cmd = cmd,
+                Seq = seq,
+                Param = param,
+                Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
+            };
+
+            if (isAsync)
+            {
+                requestModel.Async = DisWebSocketConstants.AsyncMode;
+            }
+
+            await this.SendMessageAsync(requestModel);
+            var responseModel = await this.GetNextMessageAsync(requestModel.Seq);
+            if (responseModel == null)
+                throw new EmpTechException("The content does not meet the requirements",
+                    ErrorCodeUnity.DisWebSocketResponseFormatError);
+
+            _ = responseModel.Code switch
+            {
+                DisResponseCode.Success => true,
+                DisResponseCode.Cancelled => IngorCancel(deviceName, cmd),
+                _ => throw new EmpTechException($"dis error: {responseModel.Message}",
+                    responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError)
+            };
+
+            return responseModel;
+        }
+        catch (DisWebSocketTimeOutException)
+        {
+            this._logger.LogError("{DeviceName} {Command} operation timed out", deviceName, cmd);
+            throw;
+        }
+        catch (EmpTechException)
+        {
+            this._logger.LogError("{DeviceName} {Command} operation exception", deviceName, cmd);
+            throw;
+        }
+        catch (Exception ex)
+        {
+            this._logger.LogError(ex, "{DeviceName} {Command} operation exception", deviceName, cmd);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// 1问多答场景
+    /// </summary>
+    /// <param name="deviceName">设备名称</param>
+    /// <param name="cmd">命令</param>
+    /// <param name="timeout">超时时间,毫秒</param>
+    /// <param name="isAsync">是否异步</param>
+    /// <returns></returns>
+    public async IAsyncEnumerable<DisResponseModel> StreamWithOutParamAsync(string deviceName, string cmd,
+        int? timeout = null,
+        bool isAsync = false)
+    {
+        var seq = $"{deviceName}_{cmd}_{DateTime.Now.Ticks}";
+        DisRequestModel requestModel = new()
+        {
+            Cmd = cmd,
+            Seq = seq,
+            Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
+        };
+
+        if (isAsync)
+        {
+            requestModel.Async = DisWebSocketConstants.AsyncMode;
+        }
+
+        await this.SendMessageAsync(requestModel);
+        await foreach (var subResponse in this.GetMessagesAsync(requestModel.Seq))
+        {
+            yield return subResponse;
+        }
+    }
+
+    /// <summary>
+    /// 1问多答场景，额外参数
+    /// </summary>
+    /// <param name="deviceName">设备名称</param>
+    /// <param name="cmd">命令</param>
+    /// <param name="param">额外参数</param>
+    /// <param name="timeout">超时时间,毫秒</param>
+    /// <param name="isAsync">是否异步</param>
+    /// <returns></returns>
+    public async IAsyncEnumerable<DisResponseModel> StreamWithParamAsync<T>(string deviceName, string cmd,
+        T param = default(T),
+        int? timeout = null,
+        bool isAsync = false)
+    {
+        var seq = $"{deviceName}_{cmd}_{DateTime.Now.Ticks}";
+        DisRequestModel<T> requestModel = new()
+        {
+            Cmd = cmd,
+            Seq = seq,
+            Param = param,
+            Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
+        };
+
+        if (isAsync)
+        {
+            requestModel.Async = DisWebSocketConstants.AsyncMode;
+        }
+
+        await this.SendMessageAsync(requestModel);
+        await foreach (var subResponse in this.GetMessagesAsync(requestModel.Seq))
+        {
+            yield return subResponse;
+        }
+    }
+
+    #endregion
+
     /// <summary>
     /// 释放资源
     /// </summary>
@@ -345,7 +552,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         if (_disposed) return;
 
         _disposed = true;
-        
+
         // 取消所有操作
         _cts.Cancel();
 
@@ -354,6 +561,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         {
             queue?.Dispose();
         }
+
         _receivedMessages.Clear();
         _outTimestamps.Clear();
 

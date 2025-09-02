@@ -4,25 +4,32 @@ using Newtonsoft.Json.Linq;
 
 namespace EmpTech.Camera.Service.Passport;
 
-public class PassportReader(ILogger<PassportReader> logger, DisWebSocketWrapper disWebSocketWrapper) : IPassportReader
+public class PassportReader(
+    ILogger<PassportReader> logger,
+    DisWebSocketWrapper disWebSocketWrapper)
+    : IPassportReader
 {
-    private string BuildSeq(string cmd)
+    public async Task<bool> OpenAsync(int? timeout = null)
     {
-        return $"{PassportConstants.DeviceName}_{cmd}_{DateTime.Now.Ticks}";
-    }
-    
-    public Task<bool> OpenAsync(int? timeout = null)
-    {
-        throw new NotImplementedException();
+        var responseModel = await disWebSocketWrapper.RequestWithOutParamAsync(PassportConstants.DeviceName,
+            PassportConstants.OpenCmd, timeout);
+
+        return responseModel.IsSuccess;
     }
 
-    public Task<JObject> ReadAsync(int? timeout = null)
+    public async Task<JObject> ReadAsync(int? timeout = null)
     {
-        throw new NotImplementedException();
+        var responseModel = await disWebSocketWrapper.RequestWithOutParamAsync(PassportConstants.DeviceName,
+            PassportConstants.ReadCmd, timeout);
+
+        return responseModel.Data;
     }
 
-    public Task<bool> StopAsync(int? timeout = null)
+    public async Task<bool> StopAsync(int? timeout = null)
     {
-        throw new NotImplementedException();
+        var responseModel = await disWebSocketWrapper.RequestWithOutParamAsync(PassportConstants.DeviceName,
+            PassportConstants.StopCmd, timeout);
+
+        return responseModel.IsSuccess;
     }
 }
