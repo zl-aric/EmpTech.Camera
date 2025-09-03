@@ -358,10 +358,14 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     /// <param name="deviceName">设备名称</param>
     /// <param name="cmd">命令</param>
     /// <param name="timeout">超时时间,毫秒</param>
+    /// <param name="posidx">工位</param>
     /// <param name="isAsync">是否异步</param>
     /// <returns></returns>
-    public async Task<DisResponseModel> RequestWithOutParamAsync(string deviceName, string cmd,
+    public async Task<DisResponseModel> RequestWithOutParamAsync(
+        string deviceName,
+        string cmd,
         int? timeout = null,
+        string posidx = "00",
         bool isAsync = false)
     {
         try
@@ -371,6 +375,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             {
                 Cmd = cmd,
                 Seq = seq,
+                Posidx = posidx,
                 Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
             };
 
@@ -417,13 +422,17 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     /// </summary>
     /// <param name="deviceName">设备名称</param>
     /// <param name="cmd">命令</param>
+    /// <param name="posidx">工位</param>
     /// <param name="param">额外参数</param>
     /// <param name="timeout">超时时间,毫秒</param>
     /// <param name="isAsync">是否异步</param>
     /// <returns></returns>
-    public async Task<DisResponseModel> RequestWithParamAsync<T>(string deviceName, string cmd,
+    public async Task<DisResponseModel> RequestWithParamAsync<T>(
+        string deviceName, 
+        string cmd,
         T param = default(T),
         int? timeout = null,
+        string posidx = "00",
         bool isAsync = false)
     {
         try
@@ -434,6 +443,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 Cmd = cmd,
                 Seq = seq,
                 Param = param,
+                Posidx = posidx,
                 Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
             };
 
@@ -481,10 +491,14 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     /// <param name="deviceName">设备名称</param>
     /// <param name="cmd">命令</param>
     /// <param name="timeout">超时时间,毫秒</param>
+    /// <param name="posidx">工位</param>
     /// <param name="isAsync">是否异步</param>
     /// <returns></returns>
-    public async IAsyncEnumerable<DisResponseModel> StreamWithOutParamAsync(string deviceName, string cmd,
+    public async IAsyncEnumerable<DisResponseModel> StreamWithOutParamAsync(
+        string deviceName, 
+        string cmd,
         int? timeout = null,
+        string posidx = "00",
         bool isAsync = false)
     {
         var seq = $"{deviceName}_{cmd}_{DateTime.Now.Ticks}";
@@ -492,6 +506,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         {
             Cmd = cmd,
             Seq = seq,
+            Posidx = posidx,
             Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
         };
 
@@ -514,11 +529,15 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     /// <param name="cmd">命令</param>
     /// <param name="param">额外参数</param>
     /// <param name="timeout">超时时间,毫秒</param>
+    /// <param name="posidx"></param>
     /// <param name="isAsync">是否异步</param>
     /// <returns></returns>
-    public async IAsyncEnumerable<DisResponseModel> StreamWithParamAsync<T>(string deviceName, string cmd,
+    public async IAsyncEnumerable<DisResponseModel> StreamWithParamAsync<T>(
+        string deviceName, 
+        string cmd,
         T param = default(T),
         int? timeout = null,
+        string posidx = "00",
         bool isAsync = false)
     {
         var seq = $"{deviceName}_{cmd}_{DateTime.Now.Ticks}";
@@ -526,6 +545,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         {
             Cmd = cmd,
             Seq = seq,
+            Posidx = posidx,
             Param = param,
             Timeout = timeout?.ToString() ?? EmpTechUnity.DisWebSocketOutTime.ToString()
         };

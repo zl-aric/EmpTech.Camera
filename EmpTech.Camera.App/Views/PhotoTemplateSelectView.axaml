@@ -96,8 +96,7 @@
                        SubTitle="{lang:Localize PhotoTemplate.SubTitle}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        CancelCommand="{Binding CancelCommand}"
-                       NextStepCommand="{Binding NextStepCommand}"
-                       NextStepCommandParameter="{x:Type vm:FinishedViewModel}">
+                       NextStepCommand="{Binding GoNextStepCommand}">
         <layout:PageLayout.MainContent>
             <ListBox Background="#FFFFFF"
                      ItemsSource="{Binding Templates}"

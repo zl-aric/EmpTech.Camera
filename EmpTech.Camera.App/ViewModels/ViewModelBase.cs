@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Navigation;
@@ -22,30 +23,30 @@ public partial class ViewModelBase : ObservableObject
     {
         NavigationService = navigationService;
     }
-    
+
     protected ViewModelBase(INavigationService navigationService, ILanguageService languageService)
     {
         NavigationService = navigationService;
         LanguageService = languageService;
-        
+
         if (LanguageService != null)
         {
             LanguageService.LanguageChanged += OnLanguageChanged;
         }
     }
-    
+
     protected ViewModelBase(INavigationService navigationService, FlowData flowData)
     {
         NavigationService = navigationService;
         FlowData = flowData;
     }
-    
+
     protected ViewModelBase(INavigationService navigationService, ILanguageService languageService, FlowData flowData)
     {
         NavigationService = navigationService;
         LanguageService = languageService;
         FlowData = flowData;
-        
+
         if (LanguageService != null)
         {
             LanguageService.LanguageChanged += OnLanguageChanged;
@@ -60,7 +61,7 @@ public partial class ViewModelBase : ObservableObject
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
     private bool canCancel = true;
-    
+
     protected string GetLocalizedString(string key)
     {
         return LanguageService?.GetString(key) ?? key;
@@ -83,7 +84,7 @@ public partial class ViewModelBase : ObservableObject
         NavigationService?.GoBack();
         OnAfterPrevStep();
     }
-    
+
     protected virtual void OnBeforePrevStep()
     {
     }

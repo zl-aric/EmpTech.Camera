@@ -4,9 +4,9 @@ namespace EmpTech.Camera.Service.OCR;
 
 public class OCRMockReader : IOCRReader
 {
-    public Task<bool> OpenAsync(int? timeout = null)
+    public async Task<bool> OpenAsync(int? timeout = null)
     {
-        return Task.FromResult(true);
+        return await Task.FromResult(true);
     }
 
     public Task<JObject> ReadAsync(int? timeout = null)
@@ -14,8 +14,8 @@ public class OCRMockReader : IOCRReader
         throw new NotImplementedException();
     }
 
-    public Task<bool> StopAsync(int? timeout = null)
+    public async Task<bool> StopAsync(int? timeout = null)
     {
-        return Task.FromResult(true);
+        return await Task.FromResult(true);
     }
 }

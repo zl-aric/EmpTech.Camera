@@ -5,7 +5,7 @@ namespace EmpTech.Camera.Service.OCR;
 
 public static class OCRExtension
 {
-    public static void AddIdCardReader(this IServiceCollection services)
+    public static void AddOCRReader(this IServiceCollection services)
     {
         var configuration = services.BuildServiceProvider().GetRequiredService<IConfiguration>();
         var providerType = configuration["OCRReaderProvider"];

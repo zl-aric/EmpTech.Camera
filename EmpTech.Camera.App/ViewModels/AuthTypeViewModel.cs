@@ -1,5 +1,6 @@
 ﻿﻿using System;
-using EmpTech.Camera.App.Navigation;
+ using System.Threading.Tasks;
+ using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
