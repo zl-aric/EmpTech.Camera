@@ -26,6 +26,12 @@
         <None Update="Localization\Lang\default.json">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
+        <None Update="bass.dll">
+          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\请您仔细阅读照相须知.wav">
+          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
     </ItemGroup>
 
     <ItemGroup>
@@ -52,6 +58,7 @@
         <PackageReference Include="Avalonia.Xaml.Interactions" Version="11.3.0.6" />
         <PackageReference Include="Avalonia.Xaml.Interactivity" Version="11.3.0.6" />
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+        <PackageReference Include="ManagedBass" Version="4.0.1" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.8">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -101,5 +108,9 @@
 
     <ItemGroup>
       <None Remove="Shaders\grayscale.ps" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Audio\en\" />
     </ItemGroup>
 </Project>
