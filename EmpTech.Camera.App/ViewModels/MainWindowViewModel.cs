@@ -9,7 +9,7 @@ public class MainWindowViewModel : ViewModelBase
 {
     public INavigationService NavigationService { get; }
     
-    public MainWindowViewModel(INavigationService navigationService, ILanguageService languageService) : base(navigationService, languageService)
+    public MainWindowViewModel(INavigationService navigationService, ILocalizationService localizationService) : base(navigationService, localizationService)
     {
         NavigationService = navigationService;
         NavigationService.NavigateTo<MainViewModel>();

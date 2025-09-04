@@ -1,4 +1,4 @@
-﻿﻿﻿using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using EmpTech.Camera.App.ViewModels;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Data.Extensions;
@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using System;
 using System.IO;
+using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 
 namespace EmpTech.Camera.App.Extensions
@@ -55,7 +56,9 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddSingleton<INavigationService, NavigationService>();
             
             //添加多语言服务
-            collection.AddSingleton<ILanguageService, LanguageService>();
+            collection.AddLocalization();
+            //添加语音播报服务
+            collection.AddAudio();
             
             // 注册数据层服务
             collection.AddDatabaseModule();

@@ -15,14 +15,14 @@ namespace EmpTech.Camera.App.Controls;
 
 public partial class LanguageSelector : UserControl
 {
-    private readonly ILanguageService? _languageService;
+    private readonly ILocalizationService? _languageService;
     
     public LanguageSelector()
     {
         InitializeComponent();
         
         // 获取语言服务
-        _languageService = App.Services?.GetService<ILanguageService>();
+        _languageService = App.Services?.GetService<ILocalizationService>();
         
         if (_languageService != null)
         {

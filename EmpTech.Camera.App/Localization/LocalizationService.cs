@@ -7,14 +7,15 @@ using System.Linq;
 using System.Threading;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 
 namespace EmpTech.Camera.App.Localization;
 
-public class LanguageService : ILanguageService
+public class LocalizationService : ILocalizationService
 {
-    private readonly ILogger<LanguageService> _logger;
-    private readonly IConfiguration _configuration;
+    private readonly ILogger<LocalizationService> _logger;
+    private readonly IOptionsMonitor<LocalizationSetting> _setting;
     private readonly string _localizationPath;
     private readonly ConcurrentDictionary<string, Dictionary<string, string>> _languageCache;
     private readonly object _cacheLock = new();
@@ -36,16 +37,16 @@ public class LanguageService : ILanguageService
 
     public event EventHandler<CultureInfo> LanguageChanged;
 
-    public LanguageService(ILogger<LanguageService> logger, IConfiguration configuration)
+    public LocalizationService(ILogger<LocalizationService> logger, IOptionsMonitor<LocalizationSetting> setting)
     {
         _logger = logger;
-        _configuration = configuration;
+        _setting = setting;
         _localizationPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Localization/Lang");
         _languageCache = new ConcurrentDictionary<string, Dictionary<string, string>>();
 
         // 读取配置
-        _fallbackToDefault = _configuration.GetValue<bool>("Localization:FallbackToDefault", true);
-        _cacheEnabled = _configuration.GetValue<bool>("Localization:CacheEnabled", true);
+        _fallbackToDefault = _setting.CurrentValue.FallbackToDefault;
+        _cacheEnabled = _setting.CurrentValue.CacheEnabled;
 
         var defaultCulture = GetDefaultCulture();
         _currentCulture = defaultCulture;
@@ -265,7 +266,7 @@ public class LanguageService : ILanguageService
 
         // 3. 回退到配置中的默认语言
         if (!_fallbackToDefault) return candidates.Distinct().ToList();
-        var defaultCultureName = _configuration.GetValue<string>("Localization:DefaultCulture") ?? "zh";
+        var defaultCultureName = _setting.CurrentValue.DefaultCulture;
         var defaultFileName = $"{defaultCultureName.ToLowerInvariant()}.json";
 
         // 只有当当前语言不是默认语言时才添加回退
@@ -371,7 +372,7 @@ public class LanguageService : ILanguageService
 
     private CultureInfo GetDefaultCulture()
     {
-        var defaultCultureName = _configuration.GetValue<string>("Localization:DefaultCulture") ?? "zh";
+        var defaultCultureName = _setting.CurrentValue.DefaultCulture;
 
         try
         {
@@ -386,8 +387,7 @@ public class LanguageService : ILanguageService
 
     private IEnumerable<CultureInfo> GetSupportedCultures()
     {
-        var supportedCultures = _configuration.GetSection("Localization:SupportedCultures")
-            .Get<string[]>() ?? ["zh", "en"];
+        var supportedCultures =_setting.CurrentValue.SupportedCultures ?? ["zh", "en"];
 
         var cultures = new List<CultureInfo>();
         foreach (var cultureName in supportedCultures)

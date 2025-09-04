@@ -21,7 +21,7 @@
         <vm:LocalizationEditorViewModel />
     </Design.DataContext>
 
-    <layout:PageLayout Title="{lang:Localize AppName}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        SubTitle="本地化文本编辑器"
                        ShowNextStep="False"
                        PreStepCommand="{Binding PrevStepCommand}"

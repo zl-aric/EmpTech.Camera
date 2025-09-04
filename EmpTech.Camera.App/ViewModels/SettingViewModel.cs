@@ -23,14 +23,16 @@ public partial class SettingViewModel : ViewModelBase
         InitMenuItems();
     }
 
-    public SettingViewModel(INavigationService navigationService, ILanguageService languageService) : base(navigationService, languageService)
+    public SettingViewModel(INavigationService navigationService, 
+        ILocalizationService localizationService) 
+        : base(navigationService, localizationService)
     {
         InitMenuItems();
     }
 
-    protected override void OnLanguageChanged(object sender, CultureInfo culture)
+    protected override void OnLocalizationChanged(object sender, CultureInfo culture)
     {
-        base.OnLanguageChanged(sender, culture);
+        base.OnLocalizationChanged(sender, culture);
         InitMenuItems(); // 重新初始化菜单项以更新文本
     }
 
@@ -59,7 +61,7 @@ public partial class SettingViewModel : ViewModelBase
             new SettingMenuItem()
             {
                 Title = "本地化文本编辑",
-                PageViewModel = new LocalizationEditorViewModel(NavigationService!, LanguageService!),
+                PageViewModel = new LocalizationEditorViewModel(NavigationService!, LocalizationService!),
                 Order = 4
             }
         };

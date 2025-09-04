@@ -37,8 +37,8 @@
             </Style.Animations>
         </Style>
     </UserControl.Styles>
-    <layout:PageLayout Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize Instruction.SubTitle}">
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       SubTitle="{lang:LocalizationMarkUp Instruction.SubTitle}">
         <layout:PageLayout.MainContent>
             <Canvas Background="#FFFFFF">
                 <Border CornerRadius="25.44" Background="#EBF3FF"
@@ -47,13 +47,13 @@
                                TextWrapping="WrapWithOverflow"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               Text="{lang:Localize Instruction.Tip1}">
+                               Text="{lang:LocalizationMarkUp Instruction.Tip1}">
                     </TextBlock>
                 </Border>
                 <Border CornerRadius="25.44" Background="#EBF3FF"
                         Canvas.Left="508" Canvas.Top="59">
                     <TextBlock
-                        Text="{lang:Localize Instruction.Tip2}"
+                        Text="{lang:LocalizationMarkUp Instruction.Tip2}"
                         TextAlignment="Center"
                         TextWrapping="WrapWithOverflow"
                         HorizontalAlignment="Center"
@@ -64,7 +64,7 @@
                         Canvas.Right="137" Canvas.Top="59">
                     <TextBlock
                         TextAlignment="Center"
-                        Text="{lang:Localize Instruction.Tip3}"
+                        Text="{lang:LocalizationMarkUp Instruction.Tip3}"
                         TextWrapping="WrapWithOverflow"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
@@ -81,7 +81,7 @@
             <Button HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Command="{Binding CancelCommand}"
-                    Content="{lang:Localize Button.StopTake}">
+                    Content="{lang:LocalizationMarkUp Button.StopTake}">
             </Button>
         </layout:PageLayout.ActionContent>
     </layout:PageLayout>

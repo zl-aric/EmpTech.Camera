@@ -18,13 +18,13 @@ public partial class MainlandResidentsIdCardInputControl : UserControl, IDisposa
     private readonly char[] _buffer = ArrayPool<char>.Shared.Rent(MaxLength);
     private int _position;
     private bool _disposed;
-    private readonly ILanguageService? _languageService;
+    private readonly ILocalizationService? _languageService;
 
     public MainlandResidentsIdCardInputControl()
     {
         InitializeComponent();
         Array.Clear(_buffer, 0, MaxLength);
-        _languageService = App.Services?.GetService<ILanguageService>();
+        _languageService = App.Services?.GetService<ILocalizationService>();
     }
 
     // 添加依赖属性代替普通属性

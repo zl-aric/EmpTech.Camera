@@ -35,19 +35,19 @@
             
             <TextBlock Canvas.Left="428" Canvas.Top="330"
                        FontSize="52"
-                       Classes="AppName-Text" Text="{lang:Localize AppName}">
+                       Classes="AppName-Text" Text="{lang:LocalizationMarkUp AppName}">
             </TextBlock>
             <controls:TakePhotoButton Height="336" Width="343" ShowText="True"
                                       Canvas.Top="447" Canvas.Left="472"
                                       Command="{Binding StartFlow}"
-                                      Text="{lang:Localize BtnStartTip}">
+                                      Text="{lang:LocalizationMarkUp BtnStartTip}">
             </controls:TakePhotoButton>
             <gif:GifImage Canvas.Bottom="250" Canvas.Left="587" Opacity="0.99"
                           Width="230" Height="230"
                           Source="avares://EmpTech.Camera.App/Assets/point.gif" Stretch="Uniform" />
             <TextBlock Canvas.Bottom="12" Canvas.Left="512"
                        Foreground="#666666" FontSize="19"
-                       Text="{lang:Localize FooterTip}">
+                       Text="{lang:LocalizationMarkUp FooterTip}">
             </TextBlock>
 
             <controls:LanguageSelector

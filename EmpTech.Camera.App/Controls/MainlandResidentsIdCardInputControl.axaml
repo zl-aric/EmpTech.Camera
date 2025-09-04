@@ -90,7 +90,7 @@
                 Margin="0,5,0,30"
                 BorderBrush="{Binding #Root.IsIdCardValid, Converter={StaticResource BoolToBorderBrushConverter}}">
             <Grid ColumnDefinitions="163*,417*">
-                <TextBlock Grid.Column="0" Text="{lang:Localize AuthInput.IdCardNo}"
+                <TextBlock Grid.Column="0" Text="{lang:LocalizationMarkUp AuthInput.IdCardNo}"
                            LineHeight="80" FontSize="30"
                            TextAlignment="Center"
                            Foreground="#FFFFFF"

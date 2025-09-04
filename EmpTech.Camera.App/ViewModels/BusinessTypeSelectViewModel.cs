@@ -1,4 +1,5 @@
-﻿﻿using CommunityToolkit.Mvvm.Input;
+﻿using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.Enums;
@@ -12,8 +13,11 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     {
     }
 
-    public BusinessTypeSelectViewModel(INavigationService navigationService, ILanguageService languageService, FlowData flowData) : base(
-        navigationService, languageService, flowData)
+    public BusinessTypeSelectViewModel(INavigationService navigationService,
+        ILocalizationService localizationService,
+        IAudioService audioService,
+        FlowData flowData) : 
+        base(navigationService, localizationService, audioService, flowData)
     {
     }
 

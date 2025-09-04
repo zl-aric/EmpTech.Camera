@@ -92,8 +92,8 @@
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
         <converters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
     </UserControl.Resources>
-    <layout:PageLayout Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize PhotoTemplate.SubTitle}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       SubTitle="{lang:LocalizationMarkUp PhotoTemplate.SubTitle}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        CancelCommand="{Binding CancelCommand}"
                        NextStepCommand="{Binding GoNextStepCommand}">
@@ -170,7 +170,7 @@
                                     </Image>
                                 </Grid>
                                 <Border Grid.Row="1" CornerRadius="0,0,10,10">
-                                    <TextBlock Text="{lang:Localize PhotoTemplate.TypeA}" TextAlignment="Center" VerticalAlignment="Center"
+                                    <TextBlock Text="{lang:LocalizationMarkUp PhotoTemplate.TypeA}" TextAlignment="Center" VerticalAlignment="Center"
                                                HorizontalAlignment="Stretch" FontSize="30" LineHeight="54">
                                     </TextBlock>
                                 </Border>
@@ -204,7 +204,7 @@
 
                                 </Grid>
                                 <Border Grid.Row="1" CornerRadius="0,0,10,10">
-                                    <TextBlock Text="{lang:Localize PhotoTemplate.TypeB}" TextAlignment="Center" VerticalAlignment="Center"
+                                    <TextBlock Text="{lang:LocalizationMarkUp PhotoTemplate.TypeB}" TextAlignment="Center" VerticalAlignment="Center"
                                                HorizontalAlignment="Stretch" FontSize="30" LineHeight="54">
                                     </TextBlock>
                                 </Border>

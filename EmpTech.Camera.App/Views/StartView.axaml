@@ -33,9 +33,9 @@
     <Viewbox Stretch="Fill">
         <Grid RowDefinitions="1.5*,*,6*,2*" Width="1280" Height="1024">
             <TextBlock Classes="welcome-text" Grid.Row="1"
-                       Text="{lang:Localize WelcomeDetailsTip}">
+                       Text="{lang:LocalizationMarkUp WelcomeDetailsTip}">
             </TextBlock>
-            <TextBlock Classes="tip-text" Grid.Row="3" Text="{lang:Localize StartingTip}"></TextBlock>
+            <TextBlock Classes="tip-text" Grid.Row="3" Text="{lang:LocalizationMarkUp StartingTip}"></TextBlock>
         </Grid>
     </Viewbox>
 </UserControl>

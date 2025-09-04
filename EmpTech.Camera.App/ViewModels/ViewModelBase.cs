@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.WorkFlow;
@@ -11,8 +12,10 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class ViewModelBase : ObservableObject
 {
+    protected IAudioService? AudioService { get; private set; }
+
     protected INavigationService? NavigationService { get; private set; }
-    protected ILanguageService? LanguageService { get; private set; }
+    protected ILocalizationService? LocalizationService { get; private set; }
     protected FlowData? FlowData { get; private set; }
 
     protected ViewModelBase()
@@ -24,14 +27,17 @@ public partial class ViewModelBase : ObservableObject
         NavigationService = navigationService;
     }
 
-    protected ViewModelBase(INavigationService navigationService, ILanguageService languageService)
+    protected ViewModelBase(INavigationService navigationService,
+        ILocalizationService localizationService,
+        IAudioService audioService)
     {
         NavigationService = navigationService;
-        LanguageService = languageService;
+        LocalizationService = localizationService;
+        AudioService = audioService;
 
-        if (LanguageService != null)
+        if (LocalizationService != null)
         {
-            LanguageService.LanguageChanged += OnLanguageChanged;
+            LocalizationService.LanguageChanged += OnLocalizationChanged;
         }
     }
 
@@ -41,15 +47,30 @@ public partial class ViewModelBase : ObservableObject
         FlowData = flowData;
     }
 
-    protected ViewModelBase(INavigationService navigationService, ILanguageService languageService, FlowData flowData)
+    protected ViewModelBase(INavigationService navigationService, ILocalizationService localizationService)
     {
         NavigationService = navigationService;
-        LanguageService = languageService;
+        LocalizationService = localizationService;
+
+        if (LocalizationService != null)
+        {
+            LocalizationService.LanguageChanged += OnLocalizationChanged;
+        }
+    }
+
+    protected ViewModelBase(INavigationService navigationService,
+        ILocalizationService localizationService,
+        IAudioService audioService,
+        FlowData flowData)
+    {
+        NavigationService = navigationService;
+        LocalizationService = localizationService;
+        AudioService = audioService;
         FlowData = flowData;
 
-        if (LanguageService != null)
+        if (LocalizationService != null)
         {
-            LanguageService.LanguageChanged += OnLanguageChanged;
+            LocalizationService.LanguageChanged += OnLocalizationChanged;
         }
     }
 
@@ -64,15 +85,15 @@ public partial class ViewModelBase : ObservableObject
 
     protected string GetLocalizedString(string key)
     {
-        return LanguageService?.GetString(key) ?? key;
+        return LocalizationService?.GetString(key) ?? key;
     }
 
     protected string GetLocalizedString(string key, params object[] args)
     {
-        return LanguageService?.GetString(key, args) ?? key;
+        return LocalizationService?.GetString(key, args) ?? key;
     }
 
-    protected virtual void OnLanguageChanged(object sender, CultureInfo culture)
+    protected virtual void OnLocalizationChanged(object sender, CultureInfo culture)
     {
         // 子类可重写此方法来处理特定属性的语言变更
     }
@@ -128,9 +149,9 @@ public partial class ViewModelBase : ObservableObject
 
     protected virtual void Dispose(bool disposing)
     {
-        if (disposing && LanguageService != null)
+        if (disposing && LocalizationService != null)
         {
-            LanguageService.LanguageChanged -= OnLanguageChanged;
+            LocalizationService.LanguageChanged -= OnLocalizationChanged;
         }
     }
 }

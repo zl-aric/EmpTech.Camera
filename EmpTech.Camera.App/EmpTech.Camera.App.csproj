@@ -32,6 +32,9 @@
         <None Update="Audio\zh\请您仔细阅读照相须知.wav">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
+        <None Update="Audio\zh\请选择办理人类型.wav">
+          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
     </ItemGroup>
 
     <ItemGroup>

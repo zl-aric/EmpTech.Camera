@@ -1,6 +1,7 @@
-﻿﻿using System;
- using System.Threading.Tasks;
- using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.WorkFlow;
@@ -32,9 +33,12 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         CanNextStep = false;
     }
 
-    public AuthByInputIdCardViewModel(INavigationService navigationService, ILanguageService languageService, FlowData flowData,
+    public AuthByInputIdCardViewModel(INavigationService navigationService,
+        ILocalizationService localizationService,
+        IAudioService audioService,
+        FlowData flowData,
         ILogger<AuthByInputIdCardViewModel> logger)
-        : base(navigationService, languageService, flowData)
+        : base(navigationService, localizationService, audioService, flowData)
     {
         _logger = logger;
         CanNextStep = false;

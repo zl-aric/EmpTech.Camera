@@ -1,5 +1,6 @@
-﻿﻿using System;
+﻿using System;
 using Avalonia.Threading;
+using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.WorkFlow;
@@ -13,8 +14,11 @@ public partial class InstructionViewModel : ViewModelBase
         StartCountdown();
     }
 
-    public InstructionViewModel(INavigationService navigationService, ILanguageService languageService, FlowData flowData) : base(navigationService,
-        languageService, flowData)
+    public InstructionViewModel(INavigationService navigationService,
+        ILocalizationService localizationService,
+        IAudioService audioService,
+        FlowData flowData)
+        : base(navigationService, localizationService, audioService, flowData)
     {
         StartCountdown();
     }

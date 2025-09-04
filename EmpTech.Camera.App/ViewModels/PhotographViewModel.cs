@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.PhotoCapture;
@@ -31,8 +32,13 @@ public partial class PhotographViewModel : ViewModelBase
         this.IsHanding = false;
     }
 
-    public PhotographViewModel(IPhotoCaptureService photoCaptureService, INavigationService navigationService,
-        ILanguageService languageService, FlowData flowData, ILogger<PhotographViewModel> logger) : base(navigationService, languageService, flowData)
+    public PhotographViewModel(IPhotoCaptureService photoCaptureService,
+        INavigationService navigationService,
+        ILocalizationService localizationService,
+        IAudioService audioService,
+        FlowData flowData,
+        ILogger<PhotographViewModel> logger)
+        : base(navigationService, localizationService, audioService, flowData)
     {
         this._photoCaptureService = photoCaptureService;
         this._logger = logger;
@@ -57,12 +63,12 @@ public partial class PhotographViewModel : ViewModelBase
     /// </summary>
     [ObservableProperty] private bool isHanding = false;
 
-    protected override void OnLanguageChanged(object sender, CultureInfo culture)
+    protected override void OnLocalizationChanged(object sender, CultureInfo culture)
     {
-        base.OnLanguageChanged(sender, culture);
+        base.OnLocalizationChanged(sender, culture);
         TipText = GetLocalizedString("Photograph.Tip");
     }
-    
+
     [RelayCommand]
     public async Task StartCapture()
     {
@@ -135,6 +141,7 @@ public partial class PhotographViewModel : ViewModelBase
                                 FlowData.Photos.Add(photoItem);
                             }
                         }
+
                         this.NavigationService!.NavigateTo<PhotographSelectViewModel>();
                     }
                     else

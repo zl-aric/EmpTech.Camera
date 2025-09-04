@@ -16,9 +16,9 @@
     <UserControl.Resources>
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
     </UserControl.Resources>
-    <layout:PageLayout Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize PhotographSelect.SubTitle}"
-                       MainText="{lang:Localize PhotographSelect.MainText}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       SubTitle="{lang:LocalizationMarkUp PhotographSelect.SubTitle}"
+                       MainText="{lang:LocalizationMarkUp PhotographSelect.MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        CancelCommand="{Binding CancelCommand}">
         <layout:PageLayout.MainRightContent>
@@ -126,20 +126,20 @@
         <layout:PageLayout.ActionContent>
             <Canvas>
                 <Button Classes="Btn-Danger"
-                        Content="{lang:Localize Button.ReTake}"
+                        Content="{lang:LocalizationMarkUp Button.ReTake}"
                         Canvas.Left="20"
                         Canvas.Bottom="20"
                         Command="{Binding PrevStepCommand}"
                         CommandParameter="{x:Type vm:PhotographViewModel}">
                 </Button>
                 <Button Classes="Btn-Normal"
-                        Content="{lang:Localize Button.Cancel}"
+                        Content="{lang:LocalizationMarkUp Button.Cancel}"
                         Canvas.Left="220"
                         Canvas.Bottom="20"
                         Command="{Binding CancelCommand}">
                 </Button>
                 <Button Classes="Btn-Success"
-                        Content="{lang:Localize Button.Next}"
+                        Content="{lang:LocalizationMarkUp Button.Next}"
                         Canvas.Right="20"
                         Canvas.Bottom="20"
                         Command="{Binding NextStepCommand}"

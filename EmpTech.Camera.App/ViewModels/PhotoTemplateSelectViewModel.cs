@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Avalonia.Controls.Shapes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
@@ -36,10 +37,11 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
     }
 
     public PhotoTemplateSelectViewModel(INavigationService navigationService,
-        ILanguageService languageService,
+        ILocalizationService localizationService,
         IPhotoPrinter printer,
-        FlowData flowData) :
-        base(navigationService, languageService, flowData)
+        IAudioService audioService,
+        FlowData flowData)
+        : base(navigationService, localizationService, audioService, flowData)
     {
         this._printer = printer;
 
@@ -64,6 +66,4 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
         await this._printer?.PrintAsync(this.SelectedTemplate!.PhotoPath, this.SelectedTemplate!.Template)!;
         this.NavigationService?.NavigateTo<FinishedViewModel>();
     }
-
-   
 }

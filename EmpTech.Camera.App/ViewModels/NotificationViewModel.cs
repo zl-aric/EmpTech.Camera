@@ -1,7 +1,8 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿using System;
+﻿using System;
 using System.Globalization;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.WorkFlow;
@@ -15,16 +16,20 @@ public partial class NotificationViewModel : ViewModelBase
         StartCountdown();
     }
 
-    public NotificationViewModel(INavigationService navigationService, ILanguageService languageService, FlowData flowData) : base(navigationService, languageService, flowData)
+    public NotificationViewModel(INavigationService navigationService,
+        ILocalizationService localizationService,
+        IAudioService audioService,
+        FlowData flowData)
+        : base(navigationService, localizationService, audioService, flowData)
     {
         StartCountdown();
     }
 
     [ObservableProperty] private string buttonReadedContent = string.Empty;
 
-    protected override void OnLanguageChanged(object sender, CultureInfo culture)
+    protected override void OnLocalizationChanged(object sender, CultureInfo culture)
     {
-        base.OnLanguageChanged(sender, culture);
+        base.OnLocalizationChanged(sender, culture);
         // 更新按钮文本
         if (CanNextStep)
         {

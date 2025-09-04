@@ -1,8 +1,9 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.WorkFlow;
@@ -37,7 +38,11 @@ public partial class PhotographSelectViewModel : ViewModelBase
     }
 
     public PhotographSelectViewModel(INavigationService navigationService,
-        ILanguageService languageService, FlowData flowData, ILogger<PhotographSelectViewModel> logger) : base(navigationService, languageService, flowData)
+        ILocalizationService localizationService,
+        IAudioService audioService,
+        FlowData flowData,
+        ILogger<PhotographSelectViewModel> logger)
+        : base(navigationService, localizationService, audioService, flowData)
     {
         this.CanNextStep = false;
         this.Photos.Clear();

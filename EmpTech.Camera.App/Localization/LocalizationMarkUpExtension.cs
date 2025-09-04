@@ -7,15 +7,15 @@ using EmpTech.Camera.App.Localization;
 
 namespace EmpTech.Camera.App.Localization;
 
-public class LocalizeExtension : MarkupExtension
+public class LocalizationMarkUpExtension : MarkupExtension
 {
     public string Key { get; set; }
 
-    public LocalizeExtension()
+    public LocalizationMarkUpExtension()
     {
     }
 
-    public LocalizeExtension(string key)
+    public LocalizationMarkUpExtension(string key)
     {
         Key = key;
     }
@@ -28,7 +28,7 @@ public class LocalizeExtension : MarkupExtension
         try
         {
             // 获取语言服务
-            var languageService = App.Services?.GetService(typeof(ILanguageService)) as ILanguageService;
+            var languageService = App.Services?.GetService(typeof(ILocalizationService)) as ILocalizationService;
             if (languageService == null)
                 return Key;
 
@@ -52,23 +52,23 @@ public class LocalizeExtension : MarkupExtension
 
 internal class LocalizationSource : INotifyPropertyChanged
 {
-    private readonly ILanguageService _languageService;
+    private readonly ILocalizationService _localizationService;
     private readonly string _key;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public LocalizationSource(ILanguageService languageService, string key)
+    public LocalizationSource(ILocalizationService localizationService, string key)
     {
-        _languageService = languageService;
+        _localizationService = localizationService;
         _key = key;
         
         // 订阅语言变更事件
-        _languageService.LanguageChanged += OnLanguageChanged;
+        _localizationService.LanguageChanged += OnLocalizationChanged;
     }
 
-    public string Value => _languageService.GetString(_key);
+    public string Value => _localizationService.GetString(_key);
 
-    private void OnLanguageChanged(object sender, CultureInfo e)
+    private void OnLocalizationChanged(object sender, CultureInfo e)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
     }

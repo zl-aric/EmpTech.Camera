@@ -23,8 +23,8 @@
         </EventTriggerBehavior>
     </Interaction.Behaviors>
 
-    <layout:PageLayout Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize Photograph.SubTitle}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       SubTitle="{lang:LocalizationMarkUp Photograph.SubTitle}"
                        ShowAction="False">
         <layout:PageLayout.MainContent>
             <Grid>
@@ -49,14 +49,14 @@
                         </TextBlock>
 
                         <Button Classes="Btn-Success"
-                                Content="{lang:Localize Button.TakePhoto}" Width="180" Height="60"
+                                Content="{lang:LocalizationMarkUp Button.TakePhoto}" Width="180" Height="60"
                                 Canvas.Right="140" Canvas.Bottom="85"
                                 Command="{Binding TakePhotoCommand}"
                                 IsVisible="{Binding !CanCancel}">
                         </Button>
 
                         <Button Classes="Btn-Normal"
-                                Content="{lang:Localize Button.StopTake}" Width="180" Height="60"
+                                Content="{lang:LocalizationMarkUp Button.StopTake}" Width="180" Height="60"
                                 Canvas.Right="140" Canvas.Bottom="85"
                                 Command="{Binding CancelCommand}"
                                 IsVisible="{Binding CanCancel}">
@@ -70,7 +70,7 @@
                         <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" TextAlignment="Center"
                                    FontSize="40"
                                    Foreground="Red"
-                                   Grid.Row="1" Text="{lang:Localize Photograph.PhotoHanding}">
+                                   Grid.Row="1" Text="{lang:LocalizationMarkUp Photograph.PhotoHanding}">
                         </TextBlock>
                     </Grid>
                 </Border>

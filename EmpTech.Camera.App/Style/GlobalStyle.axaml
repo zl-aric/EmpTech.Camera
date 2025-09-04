@@ -4,31 +4,31 @@
     <Design.PreviewWith>
         <StackPanel Spacing="6">
             <Button Classes="Btn-Default"
-                    Content="{lang:Localize Btn_Pre_Text}">
+                    Content="{lang:LocalizationMarkUp Btn_Pre_Text}">
             </Button>
             
             <Button Classes="Btn-Default"
                     IsEnabled="False"
-                    Content="{lang:Localize Btn_Pre_Text}">
+                    Content="{lang:LocalizationMarkUp Btn_Pre_Text}">
             </Button>
             
             <Button Classes="Btn-Normal"
-                    Content="{lang:Localize Btn_Cancel_Text}">
+                    Content="{lang:LocalizationMarkUp Btn_Cancel_Text}">
             </Button>
             
             <Button Classes="Btn-Normal" IsEnabled="False"
-                    Content="{lang:Localize Btn_Cancel_Text}">
+                    Content="{lang:LocalizationMarkUp Btn_Cancel_Text}">
             </Button>
             
             <Button Classes="Btn-Success"
-                    Content="{lang:Localize Btn_Next_Text}">
+                    Content="{lang:LocalizationMarkUp Btn_Next_Text}">
             </Button>
             
             <Button Classes="Btn-Success" IsEnabled="False"
-                    Content="{lang:Localize Btn_Next_Text}">
+                    Content="{lang:LocalizationMarkUp Btn_Next_Text}">
             </Button>
             <TextBlock Classes="Footer-Text" Background="Black" Width="400" Height="40"
-                       Text="{lang:Localize FooterTip}">
+                       Text="{lang:LocalizationMarkUp FooterTip}">
             </TextBlock>
             <TextBlock Classes="Emp_SubTitle" Text="二级标题"></TextBlock>
         </StackPanel>

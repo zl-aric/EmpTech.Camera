@@ -1,6 +1,7 @@
-﻿﻿using System;
- using System.Threading.Tasks;
- using EmpTech.Camera.App.Navigation;
+﻿using System;
+using System.Threading.Tasks;
+using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
@@ -13,8 +14,11 @@ public partial class AuthTypeViewModel : ViewModelBase
     {
     }
 
-    public AuthTypeViewModel(INavigationService navigationService, ILanguageService languageService, FlowData flowData) : base(navigationService,
-        languageService, flowData)
+    public AuthTypeViewModel(INavigationService navigationService,
+        ILocalizationService localizationService,
+        IAudioService audioService,
+        FlowData flowData) :
+        base(navigationService, localizationService, audioService, flowData)
     {
     }
 

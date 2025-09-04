@@ -14,9 +14,9 @@
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:AuthTypeViewModel />
     </Design.DataContext>
-    <layout:PageLayout  Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize AuthSelectType.SubTitle}"
-                       MainText="{lang:Localize AuthSelectType.MainText}"
+    <layout:PageLayout  Title="{lang:LocalizationMarkUp AppName}"
+                       SubTitle="{lang:LocalizationMarkUp AuthSelectType.SubTitle}"
+                       MainText="{lang:LocalizationMarkUp AuthSelectType.MainText}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        CancelCommand="{Binding CancelCommand}"
                        ShowNextStep="False">
@@ -25,13 +25,13 @@
                 <controls:EmpTagButton Width="370" Height="230"
                                        Command="{Binding NextStepCommand}"
                                        CommandParameter="{x:Type vm:AuthByScanIdCardViewModel}"
-                                       Text="{lang:Localize AuthScan.SubTitle}">
+                                       Text="{lang:LocalizationMarkUp AuthScan.SubTitle}">
                     <controls:EmpTagButton.Background>
                         <ImageBrush Source="avares://EmpTech.Camera.App/Assets/AuthType_Scan.png"></ImageBrush>
                     </controls:EmpTagButton.Background>
                 </controls:EmpTagButton>
                 <controls:EmpTagButton Width="370" Height="230"
-                                       Text="{lang:Localize AuthInput.SubTitle}"
+                                       Text="{lang:LocalizationMarkUp AuthInput.SubTitle}"
                                        Command="{Binding NextStepCommand}"
                                        CommandParameter="{x:Type vm:AuthByInputIdCardViewModel}">
                     <controls:EmpTagButton.Background>

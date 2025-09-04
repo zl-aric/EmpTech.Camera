@@ -124,7 +124,7 @@
             <Template>
                 <Canvas>
                     <Button Classes="Btn-Default"
-                            Content="{lang:Localize Button.Pre}"
+                            Content="{lang:LocalizationMarkUp Button.Pre}"
                             Canvas.Left="20"
                             Canvas.Bottom="20"
                             Command="{Binding PreStepCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
@@ -132,7 +132,7 @@
                             IsVisible="{Binding ShowPreStep, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                     </Button>
                     <Button Classes="Btn-Normal"
-                            Content="{lang:Localize Button.Cancel}"
+                            Content="{lang:LocalizationMarkUp Button.Cancel}"
                             Canvas.Left="220"
                             Canvas.Bottom="20"
                             Command="{Binding CancelCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
@@ -140,7 +140,7 @@
                             IsVisible="{Binding ShowCancel, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                     </Button>
                     <Button Classes="Btn-Success"
-                            Content="{lang:Localize Button.Next}"
+                            Content="{lang:LocalizationMarkUp Button.Next}"
                             Canvas.Right="20"
                             Canvas.Bottom="20"
                             Command="{Binding NextStepCommand, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
@@ -155,7 +155,7 @@
         <Setter Property="FooterContent">
             <Template>
                 <TextBlock Classes="Footer-Text"
-                           Text="{lang:Localize FooterTip}">
+                           Text="{lang:LocalizationMarkUp FooterTip}">
                 </TextBlock>
             </Template>
         </Setter>

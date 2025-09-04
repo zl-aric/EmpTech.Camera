@@ -25,9 +25,9 @@
             <Setter Property="BorderBrush" Value="#40BD47"></Setter>
         </Style>
     </UserControl.Styles>
-    <layout:PageLayout Title="{lang:Localize AppName}"
-                       SubTitle="{lang:Localize Finished.SubTitle}"
-                       MainText="{lang:Localize Finished.MainText}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       SubTitle="{lang:LocalizationMarkUp Finished.SubTitle}"
+                       MainText="{lang:LocalizationMarkUp Finished.MainText}"
                        ShowCancel="False" ShowPreStep="False">
         <layout:PageLayout.MainRightContent>
             <Canvas>
@@ -39,7 +39,7 @@
             <Canvas>
                 <Button Canvas.Right="20" Canvas.Bottom="20" 
                         Command="{Binding CancelCommand}"
-                        Content="{lang:Localize Button.BackHome}"></Button>
+                        Content="{lang:LocalizationMarkUp Button.BackHome}"></Button>
             </Canvas>
         </layout:PageLayout.ActionContent>
     </layout:PageLayout>

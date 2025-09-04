@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Trace;
@@ -25,8 +26,13 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         this.CanNextStep = false;
     }
 
-    public AuthByScanIdCardViewModel(IIdCardReader idCardReader, INavigationService navigationService,
-        ILanguageService languageService, FlowData flowData, ILogger<AuthByScanIdCardViewModel> logger) : base(navigationService, languageService, flowData)
+    public AuthByScanIdCardViewModel(IIdCardReader idCardReader,
+        INavigationService navigationService,
+        ILocalizationService localizationService,
+        IAudioService audioService,
+        FlowData flowData,
+        ILogger<AuthByScanIdCardViewModel> logger)
+        : base(navigationService, localizationService, audioService, flowData)
     {
         this._idCardReader = idCardReader;
         this._logger = logger;
