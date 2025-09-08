@@ -102,5 +102,17 @@
     "SubTitle": "Please select the photo size",
     "TypeA": "1-inch photo",
     "TypeB": "2-inch photo"
+  },
+  
+  "Error": {
+    "UnknownError": "Unknown error",
+    "NoSolution": "Please contact technical support",
+    "E9999": "WebSocket response timeout",
+    "E9998": "WebSocket response format error"
+  },
+  
+  "Solution": {
+    "E9999": "Please check the network connection or contact the administrator",
+    "E9998": "The system cannot parse the server response, please contact the administrator"
   }
 }

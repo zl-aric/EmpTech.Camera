@@ -1,4 +1,4 @@
-﻿using Avalonia.Controls;
+﻿﻿﻿using Avalonia.Controls;
 using EmpTech.Camera.App.ViewModels;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Data.Extensions;
@@ -9,6 +9,7 @@ using Serilog;
 using System;
 using System.IO;
 using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.GlobalException;
 using EmpTech.Camera.App.Navigation;
 
 namespace EmpTech.Camera.App.Extensions
@@ -59,6 +60,10 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddLocalization();
             //添加语音播报服务
             collection.AddAudio();
+            
+            // 添加异常处理服务
+            collection.AddSingleton<IEnhancedExceptionHandlingService, EnhancedExceptionHandlingService>();
+            collection.AddSingleton<IExceptionInfoService, ExceptionInfoService>();
             
             // 注册数据层服务
             collection.AddDatabaseModule();

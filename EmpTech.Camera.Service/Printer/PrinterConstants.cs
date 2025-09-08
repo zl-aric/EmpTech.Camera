@@ -7,4 +7,5 @@ public class PrinterConstants
     public const string LayoutPrintCmd = "Layout";
     public const string StopCmd = "Stop";
     public const string DeviceName = "DEV_SlipPrinter";
+    public const string EntrySlipDeviceName = "DEV_SlipPrinter";
 }

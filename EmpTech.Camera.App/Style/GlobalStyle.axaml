@@ -36,10 +36,10 @@
 
     <!-- 全局按钮样式 -->
     <Style Selector="Button">
-        <Setter Property="Height" Value="60"></Setter>
+        <Setter Property="Height" Value="80"></Setter>
         <Setter Property="Width" Value="180"></Setter>
-        <Setter Property="CornerRadius" Value="6"></Setter>
-        <Setter Property="FontSize" Value="30"></Setter>
+        <Setter Property="CornerRadius" Value="10"></Setter>
+        <Setter Property="FontSize" Value="32"></Setter>
         <Setter Property="FontWeight" Value="400"></Setter>
         <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
         <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
@@ -233,42 +233,42 @@
     <!-- 全局取消按钮样式 -->
     <Style Selector="Button.Btn-Normal">
         <!-- 常态样式 -->
-        <Setter Property="Foreground" Value="#666666" />
-        <Setter Property="Background" Value="#F3F8FF" />
-        <Setter Property="BorderBrush" Value="#ADADAD" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="Background" Value="#1F6BE0" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
 
         <!-- pointerover样式 -->
         <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#D1D9E5" />
-            <Setter Property="BorderBrush" Value="#BBC2CD" />
-            <Setter Property="Foreground" Value="#666666" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Background" Value="#1F6BE0" />
+            <Setter Property="BorderBrush" Value="#FFFFFF" />
         </Style>
 
         <!-- pressed样式 -->
         <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#D1D9E5" />
-            <Setter Property="BorderBrush" Value="#BBC2CD" />
-            <Setter Property="Foreground" Value="#666666" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Background" Value="#1F6BE0" />
+            <Setter Property="BorderBrush" Value="#FFFFFF" />
         </Style>
 
         <!-- accent样式 -->
         <Style Selector="^.accent">
             <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="#D1D9E5" />
-                <Setter Property="BorderBrush" Value="#BBC2CD" />
-                <Setter Property="Foreground" Value="#666666" />
+                <Setter Property="Foreground" Value="#FFFFFF" />
+                <Setter Property="Background" Value="#1F6BE0" />
+                <Setter Property="BorderBrush" Value="#FFFFFF" />
             </Style>
 
             <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="#D1D9E5" />
-                <Setter Property="BorderBrush" Value="#BBC2CD" />
-                <Setter Property="Foreground" Value="#666666" />
+                <Setter Property="Foreground" Value="#FFFFFF" />
+                <Setter Property="Background" Value="#1F6BE0" />
+                <Setter Property="BorderBrush" Value="#FFFFFF" />
             </Style>
 
             <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="#D1D9E5" />
-                <Setter Property="BorderBrush" Value="#BBC2CD" />
-                <Setter Property="Foreground" Value="#666666" />
+                <Setter Property="Foreground" Value="#FFFFFF" />
+                <Setter Property="Background" Value="#1F6BE0" />
+                <Setter Property="BorderBrush" Value="#FFFFFF" />
             </Style>
         </Style>
     </Style>
@@ -329,7 +329,7 @@
     </Style>
 
     <Style Selector="TextBlock.Emp_Title">
-        <Setter Property="FontSize" Value="42" />
+        <Setter Property="FontSize" Value="50" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="FontFamily" Value="{DynamicResource FontBold}"></Setter>
     </Style>
