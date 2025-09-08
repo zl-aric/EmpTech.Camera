@@ -7,56 +7,173 @@
              xmlns:enum="clr-namespace:EmpTech.Camera.Service.Enums;assembly=EmpTech.Camera.Service"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
              x:Class="EmpTech.Camera.App.Views.BusinessTypeSelectView"
              x:DataType="vm:BusinessTypeSelectViewModel">
     <Design.DataContext>
         <vm:BusinessTypeSelectViewModel />
     </Design.DataContext>
-    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                       SubTitle="{lang:LocalizationMarkUp BusinessType.SubTitle}"
-                       MainText="{lang:LocalizationMarkUp BusinessType.MainText}"
-                       PreStepCommand="{Binding PrevStepCommand}"
-                       ShowNextStep="False"
-                       CancelCommand="{Binding CancelCommand}">
-        <layout:PageLayout.MainRightContent>
-            <Canvas>
-                <controls:EmpTagButton2
-                    Width="242" Height="285"
-                    Canvas.Top="72" Canvas.Right="377"
+    <UserControl.Styles>
+        <Style Selector="controls|BusinessTypeSelectButton">
+            <Setter Property="Width" Value="340"></Setter>
+            <Setter Property="Height" Value="440"></Setter>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="FontSize" Value="34"></Setter>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                        <GradientStop Color="#FFA428" Offset="0.0" />
+                        <GradientStop Color="#FF852B" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+
+            <!-- pointerover样式 -->
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                            <GradientStop Color="#FFA428" Offset="0.0" />
+                            <GradientStop Color="#FF852B" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Foreground" Value="#FFFFFF" />
+            </Style>
+
+            <!-- pressed样式 -->
+            <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                            <GradientStop Color="#FFA428" Offset="0.0" />
+                            <GradientStop Color="#FF852B" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Foreground" Value="#FFFFFF" />
+            </Style>
+
+            <!-- accent样式 -->
+            <Style Selector="^.accent">
+                <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                                <GradientStop Color="#FFA428" Offset="0.0" />
+                                <GradientStop Color="#FF852B" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                </Style>
+
+                <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                                <GradientStop Color="#FFA428" Offset="0.0" />
+                                <GradientStop Color="#FF852B" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                </Style>
+
+                <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                                <GradientStop Color="#FFA428" Offset="0.0" />
+                                <GradientStop Color="#FF852B" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                </Style>
+            </Style>
+
+        </Style>
+
+
+    </UserControl.Styles>
+    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+                          SubHeaderText="{lang:LocalizationMarkUp BusinessType.SubTitle}"
+                          ShowSubHeaderTip="False">
+        <layout:NewPageLayout.SubBodyContent>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="60">
+                <controls:BusinessTypeSelectButton
+                    Text="{lang:LocalizationMarkUp BusinessType.EntryAndExit}"
+                    Description="{lang:LocalizationMarkUp BusinessType.EntryAndExitDescription}"
                     Command="{Binding GoToNotificationCommand}"
-                    CommandParameter="{x:Static enum:BusinessType.EntryAndExit}"
-                    Icon="avares://EmpTech.Camera.App/Assets/passport-icon.png" 
-                    Text="{lang:LocalizationMarkUp BusinessType.EntryAndExit}">
-                </controls:EmpTagButton2>
-                
-                <controls:EmpTagButton2
-                    Width="242" Height="224"
-                    Canvas.Bottom="70" Canvas.Right="377"
+                    CommandParameter="{x:Static enum:BusinessType.EntryAndExit}">
+                    <controls:BusinessTypeSelectButton.Background>
+                        <ImageBrush Stretch="UniformToFill"
+                                    Source="avares://EmpTech.Camera.App/Assets/businesstype-entryandout-bk.png">
+                        </ImageBrush>
+                    </controls:BusinessTypeSelectButton.Background>
+                </controls:BusinessTypeSelectButton>
+                <controls:BusinessTypeSelectButton
+                    Text="{lang:LocalizationMarkUp BusinessType.IdCard}"
+                    Description="{lang:LocalizationMarkUp BusinessType.IdCardDescription}"
                     Command="{Binding GoToNotificationCommand}"
-                    CommandParameter="{x:Static enum:BusinessType.SocialInsuranceCard}"
-                    Icon="avares://EmpTech.Camera.App/Assets/sscard-icon.png" 
-                    Text="{lang:LocalizationMarkUp BusinessType.SocialInsuranceCard}">
-                </controls:EmpTagButton2>
-                
-                <controls:EmpTagButton2
-                    Width="242" Height="224"
-                    Canvas.Top="72" Canvas.Right="114"
+                    CommandParameter="{x:Static enum:BusinessType.IdCard}">
+                    <controls:BusinessTypeSelectButton.Background>
+                        <ImageBrush Stretch="UniformToFill"
+                                    Source="avares://EmpTech.Camera.App/Assets/businesstype-idcard-bk.png">
+                        </ImageBrush>
+                    </controls:BusinessTypeSelectButton.Background>
+                </controls:BusinessTypeSelectButton>
+                <controls:BusinessTypeSelectButton
+                    Text="{lang:LocalizationMarkUp BusinessType.DrivingLicence}"
+                    Description="{lang:LocalizationMarkUp BusinessType.DrivingLicenceDescription}"
                     Command="{Binding GoToNotificationCommand}"
-                    CommandParameter="{x:Static enum:BusinessType.IdCard}"
-                    Icon="avares://EmpTech.Camera.App/Assets/idcard-icon.png" 
-                    Text="{lang:LocalizationMarkUp BusinessType.IdCard}">
-                </controls:EmpTagButton2>
-                
-                <controls:EmpTagButton2
-                    Width="242" Height="285"
-                    Canvas.Bottom="70" Canvas.Right="114"
-                    Command="{Binding GoToNotificationCommand}"
-                    CommandParameter="{x:Static enum:BusinessType.DrivingLicence}"
-                    Icon="avares://EmpTech.Camera.App/Assets/driving-icon.png" 
-                    Text="{lang:LocalizationMarkUp BusinessType.DrivingLicence}">
-                </controls:EmpTagButton2>
-            </Canvas>
-        </layout:PageLayout.MainRightContent>
-    </layout:PageLayout>
+                    CommandParameter="{x:Static enum:BusinessType.DrivingLicence}">
+                    <controls:BusinessTypeSelectButton.Background>
+                        <ImageBrush Stretch="UniformToFill"
+                                    Source="avares://EmpTech.Camera.App/Assets/businesstype-driver-bk.png">
+                        </ImageBrush>
+                    </controls:BusinessTypeSelectButton.Background>
+                </controls:BusinessTypeSelectButton>
+            </StackPanel>
+        </layout:NewPageLayout.SubBodyContent>
+        <layout:NewPageLayout.BodyActionContent>
+            <DockPanel Background="#FFF4C4" Height="110"
+                       LastChildFill="False">
+                <Button DockPanel.Dock="Right"
+                        Foreground="#FFFFFF"
+                        MaxWidth="350"
+                        MinWidth="253"
+                        HorizontalAlignment="Right"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="20">
+                        <TextBlock Classes="Btn-Default"
+                                   FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c3;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Classes="Btn-Default"
+                                   Text="{lang:LocalizationMarkUp BusinessType.ChangeLangButtonText}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29"
+                              Source="avares://EmpTech.Camera.App/Assets/arrows.gif" Stretch="Uniform" />
+                <TextBlock DockPanel.Dock="Right"
+                           TextAlignment="Right"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"
+                           Foreground="#E58A22"
+                           FontSize="34"
+                           Padding="0,0,20,0"
+                           Text="{lang:LocalizationMarkUp BusinessType.ChangeLangTip}">
+
+                </TextBlock>
+            </DockPanel>
+        </layout:NewPageLayout.BodyActionContent>
+    </layout:NewPageLayout>
 </UserControl>

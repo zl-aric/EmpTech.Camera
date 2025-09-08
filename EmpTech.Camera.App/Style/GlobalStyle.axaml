@@ -6,24 +6,24 @@
             <Button Classes="Btn-Default"
                     Content="{lang:LocalizationMarkUp Btn_Pre_Text}">
             </Button>
-            
+
             <Button Classes="Btn-Default"
                     IsEnabled="False"
                     Content="{lang:LocalizationMarkUp Btn_Pre_Text}">
             </Button>
-            
+
             <Button Classes="Btn-Normal"
                     Content="{lang:LocalizationMarkUp Btn_Cancel_Text}">
             </Button>
-            
+
             <Button Classes="Btn-Normal" IsEnabled="False"
                     Content="{lang:LocalizationMarkUp Btn_Cancel_Text}">
             </Button>
-            
+
             <Button Classes="Btn-Success"
                     Content="{lang:LocalizationMarkUp Btn_Next_Text}">
             </Button>
-            
+
             <Button Classes="Btn-Success" IsEnabled="False"
                     Content="{lang:LocalizationMarkUp Btn_Next_Text}">
             </Button>
@@ -37,7 +37,8 @@
     <!-- 全局按钮样式 -->
     <Style Selector="Button">
         <Setter Property="Height" Value="80"></Setter>
-        <Setter Property="Width" Value="180"></Setter>
+        <Setter Property="MinWidth" Value="200"></Setter>
+        <Setter Property="MaxWidth" Value="400"></Setter>
         <Setter Property="CornerRadius" Value="10"></Setter>
         <Setter Property="FontSize" Value="32"></Setter>
         <Setter Property="FontWeight" Value="400"></Setter>
@@ -315,11 +316,11 @@
             </Style>
         </Style>
     </Style>
-    
+
     <Style Selector="TextBlock">
         <Setter Property="FontFamily" Value="{DynamicResource FontRegular}"></Setter>
     </Style>
-    
+
     <Style Selector="TextBlock.Footer-Text">
         <Setter Property="HorizontalAlignment" Value="Center"></Setter>
         <Setter Property="VerticalAlignment" Value="Center"></Setter>

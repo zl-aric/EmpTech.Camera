@@ -15,10 +15,12 @@
     <Application.Styles>
         <FluentTheme />
         <StyleInclude Source="Controls/TakePhotoButton.axaml"></StyleInclude>
+        <StyleInclude Source="Controls/BusinessTypeSelectButton.axaml"></StyleInclude>
         <StyleInclude Source="Controls/EmpTagButton.axaml"></StyleInclude>
         <StyleInclude Source="Controls/EmpTagButton2.axaml"></StyleInclude>
         <StyleInclude Source="avares://EmpTech.Camera.App/Style/GlobalStyle.axaml" />
         <StyleInclude Source="avares://EmpTech.Camera.App/Layout/PageLayout.axaml" />
+        <StyleInclude Source="avares://EmpTech.Camera.App/Layout/NewPageLayout.axaml" />
         <StyleInclude Source="avares://EmpTech.Camera.App/Converters/Converters.axaml" />
     </Application.Styles>
 </Application>

@@ -1,0 +1,48 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:EmpTech.Camera.App.Controls">
+    <Design.PreviewWith>
+        <controls:BusinessTypeSelectButton Width="340" Height="440" />
+    </Design.PreviewWith>
+
+    <Style Selector="controls|BusinessTypeSelectButton">
+        <!-- Set Defaults -->
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Background="{TemplateBinding Background}">
+                    <DockPanel LastChildFill="False"
+                               HorizontalAlignment="Stretch">
+                        <TextBlock DockPanel.Dock="Top"
+                                   FontSize="40"
+                                   LineHeight="60"
+                                   Margin="10,40,10,0"
+                                   TextAlignment="Center"
+                                   Foreground="#FFFFFF"
+                                   Text="{TemplateBinding Text}"
+                                   HorizontalAlignment="Center">
+                        </TextBlock>
+                        <TextBlock DockPanel.Dock="Top"
+                                   Text="{TemplateBinding Description}"
+                                   LineHeight="42"
+                                   Height="170"
+                                   FontSize="28"
+                                   Margin="20,0,20,0"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Foreground="#B1D0FF">
+                        </TextBlock>
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Setter Property="Background">
+            <Setter.Value>
+                <ImageBrush Stretch="UniformToFill" Source="avares://EmpTech.Camera.App/Assets/businesstype-entryandout-bk.png"></ImageBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</Styles>

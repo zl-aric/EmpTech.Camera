@@ -40,12 +40,15 @@
   },
   
   "BusinessType": {
-    "SubTitle": "选择拍照类型",
-    "MainText": "请根据需要，在右侧选择您的拍照类型",
+    "SubTitle": "请选择您需要办理的业务",
     "EntryAndExit": "出入境",
+    "EntryAndExitDescription": "签证，港澳\\台通行证， 回乡证、台胞证",
     "IdCard": "身份证",
-    "SocialInsuranceCard": "社保卡",
-    "DrivingLicence": "驾驶证"
+    "IdCardDescription": "大陆居民二代身份证",
+    "DrivingLicence": "驾驶证",
+    "DrivingLicenceDescription": "机动车驾驶证",
+    "ChangeLangTip": "To change the language, please click the button",
+    "ChangeLangButtonText": "Language"
   },
   
   "Notification": {
