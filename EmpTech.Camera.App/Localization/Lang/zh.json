@@ -8,9 +8,11 @@
 
   
   "AuthScan": {
-    "SubTitle": "刷身份证",
-    "MainText": "请根据图示，将您的居民二代身份证放置在身份证读取处",
-    "GifTip": "请在此处刷身份证"
+    "SubTitle": "中国大陆身份人员请扫描身份证",
+    "InputIdCardTip": "未带身份证，请点击",
+    "InputIdCardButtonText": "输入身份证号",
+    "ChangeAuthButtonText": "其他认证方式",
+    "ChangeAuthButtonTip": "外国人、华侨、港澳台居民认证入口"
   },
   
   "AuthSelectType": {
@@ -29,7 +31,7 @@
   },
   
   "Button": {
-    "Pre": "上一步",
+    "Pre": "返回",
     "Next": "下一步",
     "Cancel": "取消",
     "Read": "我已阅读并理解须知",

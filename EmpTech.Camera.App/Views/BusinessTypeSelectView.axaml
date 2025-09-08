@@ -145,6 +145,7 @@
             <DockPanel Background="#FFF4C4" Height="110"
                        LastChildFill="False">
                 <Button DockPanel.Dock="Right"
+                        Classes="Btn-Danger"
                         Foreground="#FFFFFF"
                         MaxWidth="350"
                         MinWidth="253"

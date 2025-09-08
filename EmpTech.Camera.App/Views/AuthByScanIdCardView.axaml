@@ -10,8 +10,6 @@
              x:Class="EmpTech.Camera.App.Views.AuthByScanIdCardView"
              x:DataType="vm:AuthByScanIdCardViewModel">
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:AuthByScanIdCardViewModel />
     </Design.DataContext>
     <Interaction.Behaviors>
@@ -42,23 +40,69 @@
         </Style>
     </UserControl.Styles>
 
-    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                       SubTitle="{lang:LocalizationMarkUp AuthScan.SubTitle}"
-                       MainText="{lang:LocalizationMarkUp AuthScan.MainText}"
-                       PreStepCommand="{Binding PrevStepCommand}"
-                       NextStepCommand="{Binding NextStepCommand}"
-                       NextStepCommandParameter="{x:Type vm:BusinessTypeSelectViewModel}"
-                       CancelCommand="{Binding CancelCommand}">
-        <layout:PageLayout.MainRightContent>
-            <Canvas>
-                <Border BorderThickness="1" CornerRadius="10" BorderBrush="#0260FA" Width="600" Height="500"
-                        Canvas.Right="66" Canvas.Bottom="92">
-                    <gif:GifImage Source="avares://EmpTech.Camera.App/Assets/auth.gif" Stretch="Uniform" />
-                </Border>
-                <TextBlock Classes="Scan-IDCard-Action" Text="{lang:LocalizationMarkUp AuthScan.GifTip}"
-                           Canvas.Left="300" Canvas.Bottom="258">
+    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+                          SubHeaderText="{lang:LocalizationMarkUp AuthScan.SubTitle}"
+                          ShowSubHeaderPrefixText="False"
+                          ShowSubHeaderTip="False">
+        <layout:NewPageLayout.SubBodyContent>
+            <StackPanel Orientation="Vertical" Spacing="30">
+                <StackPanel Orientation="Horizontal" Spacing="15" Margin="0,14,0,0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="{lang:LocalizationMarkUp AuthScan.InputIdCardTip}"
+                               Foreground="#0068FE" FontSize="34" LineHeight="60"></TextBlock>
+                    <Button Content="{lang:LocalizationMarkUp AuthScan.InputIdCardButtonText}" Classes="Btn-Default" Height="60"
+                            FontSize="30">
+                    </Button>
+                </StackPanel>
+                <gif:GifImage
+                    Source="avares://EmpTech.Camera.App/Assets/auth.gif"
+                    Width="636"
+                    Height="530"
+                    Stretch="Uniform" />
+            </StackPanel>
+        </layout:NewPageLayout.SubBodyContent>
+        <layout:NewPageLayout.BodyActionContent>
+            <DockPanel Height="110"
+                       LastChildFill="False">
+                <Button DockPanel.Dock="Left" 
+                        Classes="Btn-Normal"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="Btn-Default"
+                                   FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c1;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Classes="Btn-Default" Text="{lang:LocalizationMarkUp Button.Pre}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                
+                <Button Classes="Btn-Danger"
+                        DockPanel.Dock="Right"
+                        Foreground="#FFFFFF"
+                        MaxWidth="350"
+                        MinWidth="253"
+                        HorizontalAlignment="Right"
+                        Margin="10,0,20,0"
+                        Content="{lang:LocalizationMarkUp AuthScan.ChangeAuthButtonText}">
+                </Button>
+                <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29"
+                              Source="avares://EmpTech.Camera.App/Assets/arrows.gif" Stretch="Uniform" />
+                <TextBlock DockPanel.Dock="Right"
+                           TextAlignment="Right"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"
+                           Foreground="#E58A22"
+                           FontSize="34"
+                           Padding="0,0,20,0"
+                           Text="{lang:LocalizationMarkUp AuthScan.ChangeAuthButtonTip}">
+
                 </TextBlock>
-            </Canvas>
-        </layout:PageLayout.MainRightContent>
-    </layout:PageLayout>
+            </DockPanel>
+        </layout:NewPageLayout.BodyActionContent>
+    </layout:NewPageLayout>
 </UserControl>

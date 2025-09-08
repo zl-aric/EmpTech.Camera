@@ -2,7 +2,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
         xmlns:controls="using:EmpTech.Camera.App.Layout"
-        xmlns:custom="using:EmpTech.Camera.App.Controls"
         xmlns:localization="clr-namespace:EmpTech.Camera.App.Localization">
     <Design.PreviewWith>
         <controls:NewPageLayout Width="1280" Height="1024" ShowSubHeaderTip="True" ShowSubHeaderPrefixText="True" />
@@ -73,15 +72,15 @@
                                Text="{Binding Title, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
                                LineHeight="120"
                                DockPanel.Dock="Left" />
-                    <Button DockPanel.Dock="Right"
-                            Margin="0,0,30,0"
-                            Classes="Btn-Normal"
-                            Height="70"
-                            FontSize="32"
-                            Command="{Binding CancelCommand,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
-                            CommandParameter="{Binding CancelCommandParameter,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
-                            Content="{Binding CancelText,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
-                            IsVisible="{Binding ShowCancel,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
+                    <Button  Classes="Btn-Normal"
+                             DockPanel.Dock="Right"
+                             Margin="0,0,30,0"
+                             Height="70"
+                             FontSize="32"
+                             Command="{Binding CancelCommand,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
+                             CommandParameter="{Binding CancelCommandParameter,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
+                             Content="{Binding CancelText,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
+                             IsVisible="{Binding ShowCancel,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
                     </Button>
                 </DockPanel>
             </Template>
@@ -150,35 +149,35 @@
         <Setter Property="BodyActionContent">
             <Template>
                 <DockPanel LastChildFill="False" Margin="20">
-                    <Button DockPanel.Dock="Left"
+                    <Button Classes="Btn-Default" 
+                            DockPanel.Dock="Left"
                             Command="{Binding PreStepCommand, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
                             CommandParameter="{Binding PreStepCommandParameter, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
                             IsVisible="{Binding ShowPreStep, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Classes="Btn-Default"
-                                       FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                            <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
                                        Text="&#xe7c1;"
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                             <!-- 文本 -->
-                            <TextBlock Classes="Btn-Default" Text="{localization:LocalizationMarkUp Button.Pre}"
+                            <TextBlock Text="{localization:LocalizationMarkUp Button.Pre}"
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    <Button DockPanel.Dock="Right"
+                    <Button Classes="Btn-Success" 
+                            DockPanel.Dock="Right"
                             Command="{Binding NextStepCommand, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
                             CommandParameter="{Binding NextStepCommandParameter, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
                             IsVisible="{Binding ShowNextStep, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <!-- 图标 -->
-                            <TextBlock Classes="Btn-Default"
-                                       FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                            <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
                                        Text="&#xe7c2;"
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                             <!-- 文本 -->
-                            <TextBlock Classes="Btn-Default" Text="{localization:LocalizationMarkUp Button.Next}"
+                            <TextBlock Text="{localization:LocalizationMarkUp Button.Next}"
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                         </StackPanel>
@@ -202,6 +201,6 @@
         </Setter>
 
         <Setter Property="Logo" Value="avares://EmpTech.Camera.App/Assets/logo.png" />
-
+        <Setter Property="Title" Value="{localization:LocalizationMarkUp AppName}"></Setter>
     </Style>
 </Styles>
