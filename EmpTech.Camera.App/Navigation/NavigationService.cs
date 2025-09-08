@@ -24,11 +24,10 @@ public partial class NavigationService : ObservableObject, INavigationService
     }
 
     // 启动新流程
-    public void StartNewFlow<T>() where T : ViewModelBase
+    public void StartNewFlow()
     {
         _currentFlowScope?.Dispose(); // 清空上一次流程
         _currentFlowScope = _rootProvider.CreateScope();
-        NavigateTo<T>();
     }
     
     public void NavigateTo(Type viewModelType)

@@ -12,6 +12,6 @@ public class MainWindowViewModel : ViewModelBase
     public MainWindowViewModel(INavigationService navigationService, ILocalizationService localizationService) : base(navigationService, localizationService)
     {
         NavigationService = navigationService;
-        NavigationService.NavigateTo<MainViewModel>();
+        NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
     }
 }

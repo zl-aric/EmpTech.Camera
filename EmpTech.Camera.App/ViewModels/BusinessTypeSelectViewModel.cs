@@ -19,13 +19,14 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         FlowData flowData) : 
         base(navigationService, localizationService, audioService, flowData)
     {
+        navigationService.StartNewFlow();
     }
 
     [RelayCommand]
-    private void GoToNotification(BusinessType type)
+    private void SelectBusinessType(BusinessType type)
     {
         this.FlowData!.BusinessType = type;
         CanNextStep = true;
-        this.NavigationService!.NavigateTo(typeof(NotificationViewModel));
+        this.NavigationService!.NavigateTo(typeof(AuthByScanIdCardViewModel));
     }
 }

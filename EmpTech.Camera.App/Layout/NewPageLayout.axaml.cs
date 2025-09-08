@@ -134,6 +134,24 @@ public class NewPageLayout : TemplatedControl
         set => SetValue(SubHeaderContentProperty, value);
     }
     
+    public static readonly StyledProperty<string> SubHeaderPrefixTextProperty =
+        AvaloniaProperty.Register<NewPageLayout, string>(nameof(SubHeaderPrefixText),"张*阳");
+
+    public string SubHeaderPrefixText
+    {
+        get => GetValue(SubHeaderPrefixTextProperty);
+        set => SetValue(SubHeaderPrefixTextProperty, value);
+    }
+    
+    public static readonly StyledProperty<bool> ShowSubHeaderPrefixTextProperty =
+        AvaloniaProperty.Register<NewPageLayout, bool>(nameof(ShowSubHeaderPrefixText), true);
+    
+    public bool ShowSubHeaderPrefixText
+    {
+        get => GetValue(ShowSubHeaderPrefixTextProperty);
+        set => SetValue(ShowSubHeaderPrefixTextProperty, value);
+    }
+    
     public static readonly StyledProperty<string> SubHeaderTextProperty =
         AvaloniaProperty.Register<NewPageLayout, string>(nameof(SubHeaderText),"请仔细阅读以下照相须知");
 

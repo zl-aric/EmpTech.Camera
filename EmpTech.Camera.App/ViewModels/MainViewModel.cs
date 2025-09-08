@@ -52,7 +52,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     public void StartFlow()
     {
-        this.NavigationService!.StartNewFlow<IdentitySelectViewModel>();
+        this.NavigationService!.StartNewFlow();
     }
 
     [RelayCommand]

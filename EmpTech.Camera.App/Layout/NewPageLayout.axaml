@@ -5,60 +5,61 @@
         xmlns:custom="using:EmpTech.Camera.App.Controls"
         xmlns:localization="clr-namespace:EmpTech.Camera.App.Localization">
     <Design.PreviewWith>
-        <controls:NewPageLayout Width="1280" Height="1024" />
+        <controls:NewPageLayout Width="1280" Height="1024" ShowSubHeaderTip="True" ShowSubHeaderPrefixText="True" />
     </Design.PreviewWith>
 
     <Style Selector="controls|NewPageLayout">
         <Setter Property="Template">
             <ControlTemplate>
-                <Viewbox>
-                    <Grid Width="1280" Height="1024" RowDefinitions="Auto,*,Auto"
-                          Background="{TemplateBinding Background}">
-                        <!-- Header -->
-                        <ContentPresenter Name="PART_Header"
-                                          Content="{TemplateBinding HeaderContent}"
-                                          Height="120"
-                                          IsVisible="{TemplateBinding ShowHeader}"
-                                          Grid.Row="0" />
+                <Border Background="{TemplateBinding Background}">
+                    <Viewbox Stretch="Fill">
+                        <Grid Width="1280" Height="1024" RowDefinitions="Auto,*,Auto">
+                            <!-- Header -->
+                            <ContentPresenter Name="PART_Header"
+                                              Content="{TemplateBinding HeaderContent}"
+                                              Height="120"
+                                              IsVisible="{TemplateBinding ShowHeader}"
+                                              Grid.Row="0" />
 
-                        <Grid Grid.Row="1">
-                            <!-- 自定义 MainContent 覆盖 -->
-                            <ContentPresenter Name="PART_Body"
-                                              IsVisible="{Binding BodyContent, 
+                            <Grid Grid.Row="1">
+                                <!-- 自定义 MainContent 覆盖 -->
+                                <ContentPresenter Name="PART_Body"
+                                                  IsVisible="{Binding BodyContent, 
                                               RelativeSource={RelativeSource TemplatedParent}, 
                                               Converter={x:Static ObjectConverters.IsNotNull}}"
-                                              Content="{TemplateBinding BodyContent}" />
+                                                  Content="{TemplateBinding BodyContent}" />
 
-                            <!-- 默认内容 -->
-                            <Grid Name="PART_BodyFallBack"
-                                  RowDefinitions="Auto,*,Auto">
+                                <!-- 默认内容 -->
+                                <Grid Name="PART_BodyFallBack"
+                                      RowDefinitions="Auto,*,Auto">
 
-                                <!-- PART_Body_Header -->
-                                <ContentPresenter Name="PART_Body_Header"
-                                                  Content="{TemplateBinding SubHeaderContent}"
-                                                  Grid.Row="0" />
+                                    <!-- PART_Body_Header -->
+                                    <ContentPresenter Name="PART_Body_Header"
+                                                      Content="{TemplateBinding SubHeaderContent}"
+                                                      Grid.Row="0" />
 
-                                <!-- PART_Body_Content -->
-                                <ContentPresenter Name="PART_Body_Content"
-                                                  Content="{TemplateBinding SubBodyContent}"
-                                                  Grid.Row="1" />
+                                    <!-- PART_Body_Content -->
+                                    <ContentPresenter Name="PART_Body_Content"
+                                                      Content="{TemplateBinding SubBodyContent}"
+                                                      Grid.Row="1" />
 
-                                <!-- PART_Body_Footer -->
-                                <ContentPresenter Name="PART_Body_Action"
-                                                  Content="{TemplateBinding BodyActionContent}"
-                                                  IsVisible="{TemplateBinding ShowBodyAction}"
-                                                  Grid.Row="2" />
+                                    <!-- PART_Body_Footer -->
+                                    <ContentPresenter Name="PART_Body_Action"
+                                                      Content="{TemplateBinding BodyActionContent}"
+                                                      IsVisible="{TemplateBinding ShowBodyAction}"
+                                                      Grid.Row="2" />
+                                </Grid>
                             </Grid>
-                        </Grid>
 
-                        <!-- Footer部分 -->
-                        <ContentPresenter Name="PART_Footer"
-                                          Content="{TemplateBinding FooterContent}"
-                                          Height="40"
-                                          IsVisible="{TemplateBinding ShowFooter}"
-                                          Grid.Row="2" />
-                    </Grid>
-                </Viewbox>
+                            <!-- Footer部分 -->
+                            <ContentPresenter Name="PART_Footer"
+                                              Content="{TemplateBinding FooterContent}"
+                                              Height="40"
+                                              IsVisible="{TemplateBinding ShowFooter}"
+                                              Grid.Row="2" />
+                        </Grid>
+                    </Viewbox>
+                </Border>
             </ControlTemplate>
         </Setter>
         <!-- Set HeaderContent -->
@@ -90,9 +91,9 @@
         <Setter Property="SubHeaderContent">
             <Template>
                 <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
-                    <Border Grid.Row="0" 
-                            Grid.Column="0" 
-                            Grid.ColumnSpan="2" 
+                    <Border Grid.Row="0"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="2"
                             CornerRadius="0,0,14,14"
                             Padding="0,0,10,0"
                             IsVisible="{Binding ShowSubHeaderTip, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
@@ -113,24 +114,29 @@
                     </Border>
 
                     <StackPanel Grid.Row="1"
-                                Grid.Column="0" 
+                                Grid.Column="0"
                                 Grid.ColumnSpan="2"
                                 Spacing="10"
                                 HorizontalAlignment="Center"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
-                        <TextBlock FontSize="44" LineHeight="66" Text="章*" TextAlignment="Center"></TextBlock>
+                        <TextBlock FontSize="44" LineHeight="66"
+                                   Text="{Binding SubHeaderPrefixText, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
+                                   IsVisible="{Binding ShowSubHeaderPrefixText, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
+                                   Foreground="#0068FE"
+                                   TextAlignment="Center">
+                        </TextBlock>
                         <TextBlock FontSize="44" LineHeight="66" TextAlignment="Center"
                                    Text="{Binding SubHeaderText, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
                         </TextBlock>
                     </StackPanel>
-                    
+
                     <Border Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Margin="0,0,30,0"
                             IsVisible="{Binding ShowCountdown, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
                         <Grid>
-                            <gif:GifImage  Width="100" Height="100"
+                            <gif:GifImage Width="100" Height="100"
                                           Source="avares://EmpTech.Camera.App/Assets/loading.gif" Stretch="Uniform" />
-                            <TextBlock  Classes="Emp_Countdown"
+                            <TextBlock Classes="Emp_Countdown"
                                        Text="{Binding Countdown, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
                             </TextBlock>
                         </Grid>
@@ -139,24 +145,7 @@
             </Template>
 
         </Setter>
-        
-        <!-- Set SubBodyContent -->
-        <Setter Property="SubBodyContent">
-            <Template>
-                <StackPanel Orientation="Horizontal">
-                    <custom:BusinessTypeSelectButton
-                        Width="340" Height="440">
-                    </custom:BusinessTypeSelectButton>
-                    <custom:BusinessTypeSelectButton
-                        Width="340" Height="440">
-                    </custom:BusinessTypeSelectButton>
-                    <custom:BusinessTypeSelectButton
-                        Width="340" Height="440">
-                    </custom:BusinessTypeSelectButton>
-                </StackPanel>
-            </Template>
-        </Setter>
-        
+
         <!-- Set BodyActionContent -->
         <Setter Property="BodyActionContent">
             <Template>
@@ -166,38 +155,38 @@
                             CommandParameter="{Binding PreStepCommandParameter, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
                             IsVisible="{Binding ShowPreStep, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock  Classes="Btn-Default"
-                                        FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
-                                        Text="&#xe7c1;"
-                                        VerticalAlignment="Center"
-                                        HorizontalAlignment="Center"/>
-                            <!-- 文本 -->
-                            <TextBlock Classes="Btn-Default" Text="{localization:LocalizationMarkUp Button.Pre}" 
+                            <TextBlock Classes="Btn-Default"
+                                       FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                       Text="&#xe7c1;"
                                        VerticalAlignment="Center"
-                                       HorizontalAlignment="Center"/>
+                                       HorizontalAlignment="Center" />
+                            <!-- 文本 -->
+                            <TextBlock Classes="Btn-Default" Text="{localization:LocalizationMarkUp Button.Pre}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button DockPanel.Dock="Right"
                             Command="{Binding NextStepCommand, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
                             CommandParameter="{Binding NextStepCommandParameter, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
                             IsVisible="{Binding ShowNextStep, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
-                        <StackPanel Orientation="Horizontal" Spacing="6" >
+                        <StackPanel Orientation="Horizontal" Spacing="6">
                             <!-- 图标 -->
-                            <TextBlock  Classes="Btn-Default"
-                                        FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
-                                        Text="&#xe7c2;"
-                                        VerticalAlignment="Center"
-                                        HorizontalAlignment="Center"/>
-                            <!-- 文本 -->
-                            <TextBlock Classes="Btn-Default" Text="{localization:LocalizationMarkUp Button.Next}" 
+                            <TextBlock Classes="Btn-Default"
+                                       FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                       Text="&#xe7c2;"
                                        VerticalAlignment="Center"
-                                       HorizontalAlignment="Center"/>
+                                       HorizontalAlignment="Center" />
+                            <!-- 文本 -->
+                            <TextBlock Classes="Btn-Default" Text="{localization:LocalizationMarkUp Button.Next}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </DockPanel>
             </Template>
         </Setter>
-        
+
         <!-- FooterContent内容 -->
         <Setter Property="FooterContent">
             <Template>

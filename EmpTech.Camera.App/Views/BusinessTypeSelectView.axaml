@@ -101,13 +101,15 @@
     </UserControl.Styles>
     <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
                           SubHeaderText="{lang:LocalizationMarkUp BusinessType.SubTitle}"
-                          ShowSubHeaderTip="False">
+                          ShowSubHeaderPrefixText="False"
+                          ShowSubHeaderTip="False"
+                          ShowCancel="False">
         <layout:NewPageLayout.SubBodyContent>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="60">
                 <controls:BusinessTypeSelectButton
                     Text="{lang:LocalizationMarkUp BusinessType.EntryAndExit}"
                     Description="{lang:LocalizationMarkUp BusinessType.EntryAndExitDescription}"
-                    Command="{Binding GoToNotificationCommand}"
+                    Command="{Binding SelectBusinessTypeCommand}"
                     CommandParameter="{x:Static enum:BusinessType.EntryAndExit}">
                     <controls:BusinessTypeSelectButton.Background>
                         <ImageBrush Stretch="UniformToFill"
@@ -118,7 +120,7 @@
                 <controls:BusinessTypeSelectButton
                     Text="{lang:LocalizationMarkUp BusinessType.IdCard}"
                     Description="{lang:LocalizationMarkUp BusinessType.IdCardDescription}"
-                    Command="{Binding GoToNotificationCommand}"
+                    Command="{Binding SelectBusinessTypeCommand}"
                     CommandParameter="{x:Static enum:BusinessType.IdCard}">
                     <controls:BusinessTypeSelectButton.Background>
                         <ImageBrush Stretch="UniformToFill"
@@ -129,7 +131,7 @@
                 <controls:BusinessTypeSelectButton
                     Text="{lang:LocalizationMarkUp BusinessType.DrivingLicence}"
                     Description="{lang:LocalizationMarkUp BusinessType.DrivingLicenceDescription}"
-                    Command="{Binding GoToNotificationCommand}"
+                    Command="{Binding SelectBusinessTypeCommand}"
                     CommandParameter="{x:Static enum:BusinessType.DrivingLicence}">
                     <controls:BusinessTypeSelectButton.Background>
                         <ImageBrush Stretch="UniformToFill"
