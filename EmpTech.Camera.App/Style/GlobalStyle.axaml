@@ -61,7 +61,7 @@
         </Style>
     </Style>
 
-    <!-- 全局按钮 下一步样式 -->
+    <!-- 绿色渐变按钮样式 -->
     <Style Selector="Button.Btn-Success">
         <!-- 常态样式 -->
         <Setter Property="Foreground" Value="#FFFFFF"></Setter>
@@ -146,8 +146,8 @@
         </Style>
     </Style>
 
-    <!-- 全局上一步按钮样式 -->
-    <Style Selector="Button.Btn-Default">
+    <!-- 蓝色渐变按钮样式 -->
+    <Style Selector="Button.Btn-Primary">
         <!-- 常态样式 -->
         <Setter Property="Foreground" Value="#FFFFFF"></Setter>
         <Setter Property="Background">
@@ -231,7 +231,7 @@
         </Style>
     </Style>
 
-    <!-- 全局取消按钮样式 -->
+    <!-- 蓝色按钮样式 -->
     <Style Selector="Button.Btn-Normal">
         <!-- 常态样式 -->
         <Setter Property="Foreground" Value="#FFFFFF" />
@@ -274,7 +274,7 @@
         </Style>
     </Style>
 
-    <!-- 全局取消按钮样式 -->
+    <!-- 橙色渐变按钮样式 -->
     <Style Selector="Button.Btn-Danger">
         <!-- 常态样式 -->
         <Setter Property="Foreground" Value="#FFFFFF" />
@@ -317,6 +317,49 @@
         </Style>
     </Style>
 
+     <!-- 默认按钮样式 -->
+    <Style Selector="Button.Btn-Default">
+        <!-- 常态样式 -->
+        <Setter Property="Foreground" Value="#777777"></Setter>
+        <Setter Property="Background" Value="#FFFFFF"></Setter>
+        <Setter Property="BorderBrush" Value="#AEAEAE"></Setter>
+
+        <!-- pointerover样式 -->
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="#777777"></Setter>
+            <Setter Property="Background" Value="#FFFFFF"></Setter>
+            <Setter Property="BorderBrush" Value="#AEAEAE"></Setter>
+        </Style>
+
+        <!-- pressed样式 -->
+        <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="#777777"></Setter>
+            <Setter Property="Background" Value="#FFFFFF"></Setter>
+            <Setter Property="BorderBrush" Value="#AEAEAE"></Setter>
+        </Style>
+
+        <!-- accent样式 -->
+        <Style Selector="^.accent">
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="#777777"></Setter>
+                <Setter Property="Background" Value="#FFFFFF"></Setter>
+                <Setter Property="BorderBrush" Value="#AEAEAE"></Setter>
+            </Style>
+
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="#777777"></Setter>
+                <Setter Property="Background" Value="#FFFFFF"></Setter>
+                <Setter Property="BorderBrush" Value="#AEAEAE"></Setter>
+            </Style>
+
+            <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="#777777"></Setter>
+                <Setter Property="Background" Value="#FFFFFF"></Setter>
+                <Setter Property="BorderBrush" Value="#AEAEAE"></Setter>
+            </Style>
+        </Style>
+    </Style>
+    
     <Style Selector="TextBlock">
         <Setter Property="FontFamily" Value="{DynamicResource FontRegular}"></Setter>
     </Style>

@@ -42,6 +42,7 @@
 
     <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
                           SubHeaderText="{lang:LocalizationMarkUp AuthScan.SubTitle}"
+                          CancelCommand="{Binding CancelCommand}"
                           ShowSubHeaderPrefixText="False"
                           ShowSubHeaderTip="False">
         <layout:NewPageLayout.SubBodyContent>
@@ -51,7 +52,11 @@
                             VerticalAlignment="Center">
                     <TextBlock Text="{lang:LocalizationMarkUp AuthScan.InputIdCardTip}"
                                Foreground="#0068FE" FontSize="34" LineHeight="60"></TextBlock>
-                    <Button Content="{lang:LocalizationMarkUp AuthScan.InputIdCardButtonText}" Classes="Btn-Default" Height="60"
+                    <Button Content="{lang:LocalizationMarkUp AuthScan.InputIdCardButtonText}" 
+                            Command="{Binding NextStepCommand}"
+                            CommandParameter="{x:Type vm:AuthByInputIdCardViewModel}"
+                            Classes="Btn-Primary" 
+                            Height="60"
                             FontSize="30">
                     </Button>
                 </StackPanel>
@@ -66,16 +71,16 @@
             <DockPanel Height="110"
                        LastChildFill="False">
                 <Button DockPanel.Dock="Left" 
-                        Classes="Btn-Normal"
+                        Classes="Btn-Default"
+                        Command="{Binding PrevStepCommand}"
                         Margin="10,0,20,0">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Classes="Btn-Default"
-                                   FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
                                    Text="&#xe7c1;"
                                    VerticalAlignment="Center"
                                    HorizontalAlignment="Center" />
                         <!-- 文本 -->
-                        <TextBlock Classes="Btn-Default" Text="{lang:LocalizationMarkUp Button.Pre}"
+                        <TextBlock Text="{lang:LocalizationMarkUp Button.Pre}"
                                    VerticalAlignment="Center"
                                    HorizontalAlignment="Center" />
                     </StackPanel>

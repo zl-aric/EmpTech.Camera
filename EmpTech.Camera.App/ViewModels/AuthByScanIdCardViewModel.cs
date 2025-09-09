@@ -23,7 +23,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
 
     public AuthByScanIdCardViewModel()
     {
-        this.CanNextStep = false;
+        this.CanNextStep = true;
     }
 
     public AuthByScanIdCardViewModel(IIdCardReader idCardReader,
@@ -36,7 +36,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     {
         this._idCardReader = idCardReader;
         this._logger = logger;
-        this.CanNextStep = false;
+        this.CanNextStep = true;
     }
 
     [RelayCommand]
@@ -46,8 +46,11 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         {
             _ = await this._idCardReader.OpenAsync();
             var idCardInfo = await this._idCardReader.ReadAsync();
-            this.FlowData!.IdCardNo = idCardInfo["zjhm"].ToString();
-            CanNextStep = true;
+            if (idCardInfo != null)
+            {
+                this.FlowData!.IdCardNo = idCardInfo["zjhm"].ToString();
+                CanNextStep = true;
+            }
         }
     }
 

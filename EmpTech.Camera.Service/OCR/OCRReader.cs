@@ -11,7 +11,7 @@ public class OCRReader(
 {
     public async Task<bool> OpenAsync(int? timeout = null)
     {
-        var responseModel = await disWebSocketWrapper.RequestWithOutParamAsync(OCRConstants.DeviceName,
+        var responseModel = await disWebSocketWrapper.RequestAsync(OCRConstants.DeviceName,
             OCRConstants.OpenCmd, timeout);
 
         return responseModel.IsSuccess;
@@ -19,7 +19,7 @@ public class OCRReader(
 
     public async Task<JObject> ReadAsync(int? timeout = null)
     {
-        var responseModel = await disWebSocketWrapper.RequestWithOutParamAsync(OCRConstants.DeviceName,
+        var responseModel = await disWebSocketWrapper.RequestAsync(OCRConstants.DeviceName,
             OCRConstants.ReadCmd, timeout);
 
         return responseModel.Data;
@@ -27,7 +27,7 @@ public class OCRReader(
 
     public async Task<bool> StopAsync(int? timeout = null)
     {
-        var responseModel = await disWebSocketWrapper.RequestWithOutParamAsync(OCRConstants.DeviceName,
+        var responseModel = await disWebSocketWrapper.RequestAsync(OCRConstants.DeviceName,
             OCRConstants.StopCmd, timeout);
 
         return responseModel.IsSuccess;

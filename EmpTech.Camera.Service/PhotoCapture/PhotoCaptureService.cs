@@ -12,7 +12,7 @@ public class PhotoCaptureService(
 {
     public async Task<bool> InitAsync(int? timeout = null)
     {
-        var responseModel = await disWebSocketWrapper.RequestWithOutParamAsync(PhotoCaptureConstants.DeviceName,
+        var responseModel = await disWebSocketWrapper.RequestAsync(PhotoCaptureConstants.DeviceName,
             PhotoCaptureConstants.InitCmd, timeout);
 
         return responseModel.IsSuccess;
@@ -20,7 +20,7 @@ public class PhotoCaptureService(
 
     public async Task<string> OpenAsync(int? timeout = null)
     {
-        var responseModel = await disWebSocketWrapper.RequestWithOutParamAsync(PhotoCaptureConstants.DeviceName,
+        var responseModel = await disWebSocketWrapper.RequestAsync(PhotoCaptureConstants.DeviceName,
             PhotoCaptureConstants.OpenCmd, timeout);
 
         return responseModel.Code switch
@@ -44,7 +44,7 @@ public class PhotoCaptureService(
 
     public async Task<bool> StopCaptureAsync(int? timeout = null)
     {
-        var responseModel = await disWebSocketWrapper.RequestWithOutParamAsync(PhotoCaptureConstants.DeviceName,
+        var responseModel = await disWebSocketWrapper.RequestAsync(PhotoCaptureConstants.DeviceName,
             PhotoCaptureConstants.StopCmd, timeout);
 
         return responseModel.IsSuccess;
@@ -52,7 +52,7 @@ public class PhotoCaptureService(
 
     public async Task<bool> TakePhotoAsync(int? timeout = null)
     {
-        var responseModel = await disWebSocketWrapper.RequestWithOutParamAsync(PhotoCaptureConstants.DeviceName,
+        var responseModel = await disWebSocketWrapper.RequestAsync(PhotoCaptureConstants.DeviceName,
             PhotoCaptureConstants.TakePhotoCmd, timeout);
 
         return responseModel.IsSuccess;

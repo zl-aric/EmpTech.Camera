@@ -361,7 +361,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     /// <param name="posidx">工位</param>
     /// <param name="isAsync">是否异步</param>
     /// <returns></returns>
-    public async Task<DisResponseModel> RequestWithOutParamAsync(
+    public async Task<DisResponseModel> RequestAsync(
         string deviceName,
         string cmd,
         int? timeout = null,
