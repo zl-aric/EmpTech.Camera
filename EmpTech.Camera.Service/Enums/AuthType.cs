@@ -9,39 +9,34 @@ public enum AuthType
     /// 未知的
     /// </summary>
     None,
-    
+
     /// <summary>
     /// 通过扫描身份证
     /// </summary>
     AuthByScanIdCard,
-    
+
     /// <summary>
     /// 通过输入身份证
     /// </summary>
     AuthByInputIdCard,
-    
+
     /// <summary>
     /// 通过扫描护照
     /// </summary>
     AuthByScanPassport,
-    
+
     /// <summary>
-    /// 通过输入身份证
+    /// 通过输入护照
     /// </summary>
     AuthByInputPassport,
-    
+
     /// <summary>
-    /// 通过扫描港澳台通行证
+    /// 通过输入台胞证
     /// </summary>
-    AuthByScanPermit,
-    
+    AuthByInputTWPermit,
+
     /// <summary>
-    /// 通过输入港澳台通行证
+    /// 通过输入回乡证（香港，澳门）
     /// </summary>
-    AuthByInputPermit,
-    
-    /// <summary>
-    /// 通过输入回乡证
-    /// </summary>
-    AuthByInputReentryPermit
+    AuthByInputHKPermit
 }

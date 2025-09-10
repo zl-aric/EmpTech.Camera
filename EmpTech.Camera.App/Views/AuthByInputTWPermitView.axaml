@@ -1,0 +1,66 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
+             xmlns:vm="clr-namespace:EmpTech.Camera.App.ViewModels"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
+             x:Class="EmpTech.Camera.App.Views.AuthByInputTWPermitView"
+             x:DataType="vm:AuthByInputTWPermitViewModel">
+    <Design.DataContext>
+        <vm:AuthByInputTWPermitViewModel />
+    </Design.DataContext>
+    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+                          SubHeaderText="{Binding SubHeaderText,Mode=TwoWay}"
+                          SubHeaderTextState="{Binding SubHeaderTextState,Mode=TwoWay }"
+                          CancelCommand="{Binding CancelCommand}"
+                          ShowSubHeaderPrefixText="False"
+                          ShowSubHeaderTip="False">
+        <layout:NewPageLayout.SubBodyContent>
+            <controls:OtherInputControl
+                InputType="TWPermit"
+                IsValid="{Binding IsValid,Mode=TwoWay}"
+                No="{Binding No,Mode=TwoWay}">
+            </controls:OtherInputControl>
+        </layout:NewPageLayout.SubBodyContent>
+        <layout:NewPageLayout.BodyActionContent>
+            <DockPanel Height="110"
+                       LastChildFill="False">
+                <Button DockPanel.Dock="Left"
+                        Classes="Btn-Default"
+                        Command="{Binding PrevStepCommand}"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c1;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Text="{lang:LocalizationMarkUp Button.Pre}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button DockPanel.Dock="Right"
+                        Classes="Btn-Success"
+                        Command="{Binding NextStepCommand}"
+                        CommandParameter="{x:Type vm:NotificationViewModel}"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c0;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Text="{lang:LocalizationMarkUp Button.BeginTakePhoto}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+        </layout:NewPageLayout.BodyActionContent>
+    </layout:NewPageLayout>
+</UserControl>

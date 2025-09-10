@@ -51,11 +51,12 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
                     <TextBlock Text="{lang:LocalizationMarkUp AuthScan.InputIdCardTip}"
-                               Foreground="#0068FE" FontSize="34" LineHeight="60"></TextBlock>
-                    <Button Content="{lang:LocalizationMarkUp AuthScan.InputIdCardButtonText}" 
+                               Foreground="#0068FE" FontSize="34" LineHeight="60">
+                    </TextBlock>
+                    <Button Content="{lang:LocalizationMarkUp AuthScan.InputIdCardButtonText}"
                             Command="{Binding NextStepCommand}"
                             CommandParameter="{x:Type vm:AuthByInputIdCardViewModel}"
-                            Classes="Btn-Primary" 
+                            Classes="Btn-Primary"
                             Height="60"
                             FontSize="30">
                     </Button>
@@ -70,7 +71,7 @@
         <layout:NewPageLayout.BodyActionContent>
             <DockPanel Height="110"
                        LastChildFill="False">
-                <Button DockPanel.Dock="Left" 
+                <Button DockPanel.Dock="Left"
                         Classes="Btn-Default"
                         Command="{Binding PrevStepCommand}"
                         Margin="10,0,20,0">
@@ -85,7 +86,7 @@
                                    HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                
+
                 <Button Classes="Btn-Danger"
                         DockPanel.Dock="Right"
                         Foreground="#FFFFFF"
@@ -93,6 +94,8 @@
                         MinWidth="253"
                         HorizontalAlignment="Right"
                         Margin="10,0,20,0"
+                        Command="{Binding NextStepCommand}"
+                        CommandParameter="{x:Type vm:AuthTypeViewModel}"
                         Content="{lang:LocalizationMarkUp AuthScan.ChangeAuthButtonText}">
                 </Button>
                 <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29"

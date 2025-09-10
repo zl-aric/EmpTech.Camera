@@ -10,6 +10,7 @@ using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Trace;
+using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.IDCard;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
@@ -48,8 +49,9 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
             var idCardInfo = await this._idCardReader.ReadAsync();
             if (idCardInfo != null)
             {
+                this.FlowData!.AuthType = AuthType.AuthByScanIdCard;
                 this.FlowData!.IdCardNo = idCardInfo["zjhm"].ToString();
-                CanNextStep = true;
+                this.NavigationService?.NavigateTo<NotificationViewModel>();
             }
         }
     }

@@ -1,4 +1,6 @@
-﻿namespace EmpTech.Camera.Utils
+﻿using System.Text.RegularExpressions;
+
+namespace EmpTech.Camera.Utils
 {
     /// <summary>
     /// 加密助手

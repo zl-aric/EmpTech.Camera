@@ -2,12 +2,18 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
         xmlns:controls="using:EmpTech.Camera.App.Layout"
-        xmlns:localization="clr-namespace:EmpTech.Camera.App.Localization">
+        xmlns:localization="clr-namespace:EmpTech.Camera.App.Localization"
+        xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters">
     <Design.PreviewWith>
-        <controls:NewPageLayout Width="1280" Height="1024" ShowSubHeaderTip="True" ShowSubHeaderPrefixText="True" />
+        <controls:NewPageLayout Width="1280" Height="1024" 
+                                ShowSubHeaderTip="True" 
+                                ShowSubHeaderPrefixText="True" />
     </Design.PreviewWith>
 
     <Style Selector="controls|NewPageLayout">
+        <Style.Resources>
+            <converters:SubHeaderTextStateToBrushConverter x:Key="SubHeaderTextStateToBrushConverter" />
+        </Style.Resources>
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Background="{TemplateBinding Background}">
@@ -72,15 +78,15 @@
                                Text="{Binding Title, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
                                LineHeight="120"
                                DockPanel.Dock="Left" />
-                    <Button  Classes="Btn-Normal"
-                             DockPanel.Dock="Right"
-                             Margin="0,0,30,0"
-                             Height="70"
-                             FontSize="32"
-                             Command="{Binding CancelCommand,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
-                             CommandParameter="{Binding CancelCommandParameter,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
-                             Content="{Binding CancelText,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
-                             IsVisible="{Binding ShowCancel,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
+                    <Button Classes="Btn-Normal"
+                            DockPanel.Dock="Right"
+                            Margin="0,0,30,0"
+                            Height="70"
+                            FontSize="32"
+                            Command="{Binding CancelCommand,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
+                            CommandParameter="{Binding CancelCommandParameter,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
+                            Content="{Binding CancelText,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
+                            IsVisible="{Binding ShowCancel,RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
                     </Button>
                 </DockPanel>
             </Template>
@@ -126,6 +132,9 @@
                                    TextAlignment="Center">
                         </TextBlock>
                         <TextBlock FontSize="44" LineHeight="66" TextAlignment="Center"
+                                   Foreground="{Binding SubHeaderTextState,
+                                    RelativeSource={RelativeSource AncestorType=controls:NewPageLayout},
+                                     Converter={StaticResource SubHeaderTextStateToBrushConverter}}"
                                    Text="{Binding SubHeaderText, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
                         </TextBlock>
                     </StackPanel>
@@ -133,7 +142,7 @@
                     <Border Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Margin="0,0,30,0"
                             IsVisible="{Binding ShowCountdown, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
                         <Grid>
-                            <gif:GifImage Width="100" Height="100"
+                            <gif:GifImage Width="72" Height="72"
                                           Source="avares://EmpTech.Camera.App/Assets/loading.gif" Stretch="Uniform" />
                             <TextBlock Classes="Emp_Countdown"
                                        Text="{Binding Countdown, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
@@ -149,7 +158,7 @@
         <Setter Property="BodyActionContent">
             <Template>
                 <DockPanel LastChildFill="False" Margin="20">
-                    <Button Classes="Btn-Default" 
+                    <Button Classes="Btn-Default"
                             DockPanel.Dock="Left"
                             Command="{Binding PreStepCommand, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
                             CommandParameter="{Binding PreStepCommandParameter, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
@@ -165,7 +174,7 @@
                                        HorizontalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    <Button Classes="Btn-Success" 
+                    <Button Classes="Btn-Success"
                             DockPanel.Dock="Right"
                             Command="{Binding NextStepCommand, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"
                             CommandParameter="{Binding NextStepCommandParameter, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}"

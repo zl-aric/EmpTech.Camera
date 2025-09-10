@@ -2,8 +2,11 @@
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.App.Layout;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 
@@ -12,25 +15,19 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class AuthByInputIdCardViewModel : ViewModelBase
 {
     private readonly ILogger _logger;
-    private bool? isNextStepAllowed;
 
-    public bool? IsNextStepAllowed
-    {
-        get => isNextStepAllowed;
-        set
-        {
-            if (SetProperty(ref isNextStepAllowed, value))
-            {
-                CanNextStep = value ?? false;
-            }
-        }
-    }
+    [ObservableProperty] private bool? isIdCardValid = null;
 
     [ObservableProperty] private string idCardNo = string.Empty;
+
+    [ObservableProperty] private string subHeaderText = string.Empty;
+
+    [ObservableProperty] private SubHeaderTextState subHeaderTextState = SubHeaderTextState.Default;
 
     public AuthByInputIdCardViewModel()
     {
         CanNextStep = false;
+        SubHeaderText = "请输入18位数身份证号码";
     }
 
     public AuthByInputIdCardViewModel(INavigationService navigationService,
@@ -42,10 +39,37 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
     {
         _logger = logger;
         CanNextStep = false;
+        SubHeaderText = localizationService.GetString("AuthInput.SubTitle");
+    }
+
+    partial void OnIsIdCardValidChanged(bool? value)
+    {
+        if (value.HasValue)
+        {
+            if (value.Value == true)
+            {
+                SubHeaderTextState = SubHeaderTextState.Successful;
+                SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubSuccessfulTitle");
+                CanNextStep = true;
+            }
+            else
+            {
+                SubHeaderTextState = SubHeaderTextState.Failed;
+                SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubFailedTitle");
+                CanNextStep = false;
+            }
+        }
+        else
+        {
+            SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubTitle");
+            SubHeaderTextState = SubHeaderTextState.Default;
+            CanNextStep = false;
+        }
     }
 
     protected override void OnBeforeNextStep(Type viewModelType)
     {
+        this.FlowData!.AuthType = AuthType.AuthByInputIdCard;
         this.FlowData!.IdCardNo = this.IdCardNo;
     }
 }

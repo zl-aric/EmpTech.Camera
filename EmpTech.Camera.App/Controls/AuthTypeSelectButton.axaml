@@ -1,0 +1,45 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:EmpTech.Camera.App.Controls">
+    <Design.PreviewWith>
+        <controls:AuthTypeSelectButton Width="490" Height="130"
+                                       Icon="avares://EmpTech.Camera.App/Assets/AuthType_InputForHK.png" />
+    </Design.PreviewWith>
+
+    <Style Selector="controls|AuthTypeSelectButton">
+        <!-- Set Defaults -->
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Background="{TemplateBinding Background}">
+                    <DockPanel LastChildFill="False" VerticalAlignment="Center">
+                        <TextBlock DockPanel.Dock="Left"
+                                   Foreground="#FFFFFF"
+                                   FontSize="34"
+                                   Margin="40"
+                                   Height="51"
+                                   Text="{TemplateBinding Text}">
+                        </TextBlock>
+                        <Image Width="140"
+                               Height="130"
+                               DockPanel.Dock="Right"
+                               Margin="0,0,33,0"
+                               Source="{TemplateBinding Icon}">
+                        </Image>
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                    <GradientStop Color="#2777F3" Offset="0.0" />
+                    <GradientStop Color="#115ED4" Offset="1.0" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="CornerRadius" Value="15"></Setter>
+    </Style>
+</Styles>

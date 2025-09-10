@@ -6,23 +6,61 @@
              xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
              x:Class="EmpTech.Camera.App.Views.AuthByInputIdCardView"
              x:DataType="vm:AuthByInputIdCardViewModel">
     <Design.DataContext>
         <vm:AuthByInputIdCardViewModel />
     </Design.DataContext>
-    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                       SubTitle="{lang:LocalizationMarkUp AuthInput.SubTitle}"
-                       MainText="{lang:LocalizationMarkUp AuthInput.MainText}"
-                       PreStepCommand="{Binding PrevStepCommand}"
-                       NextStepCommand="{Binding NextStepCommand}"
-                       NextStepCommandParameter="{x:Type vm:BusinessTypeSelectViewModel}"
-                       CancelCommand="{Binding CancelCommand}">
-        <layout:PageLayout.MainRightContent>
-            <controls:MainlandResidentsIdCardInputControl IsIdCardValid="{Binding IsNextStepAllowed,Mode=TwoWay}" 
-                                         IdCardNo="{Binding IdCardNo,Mode=TwoWay}"
-                                         Width="580" Height="550"></controls:MainlandResidentsIdCardInputControl>
-        </layout:PageLayout.MainRightContent>
-    </layout:PageLayout>
+    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+                          SubHeaderText="{Binding SubHeaderText,Mode=TwoWay}"
+                          SubHeaderTextState="{Binding SubHeaderTextState,Mode=TwoWay }"
+                          CancelCommand="{Binding CancelCommand}"
+                          ShowSubHeaderPrefixText="False"
+                          ShowSubHeaderTip="False">
+        <layout:NewPageLayout.SubBodyContent>
+            <controls:IdCardInputControl
+                IsIdCardValid="{Binding IsIdCardValid,Mode=TwoWay}"
+                IdCardNo="{Binding IdCardNo,Mode=TwoWay}">
+            </controls:IdCardInputControl>
+        </layout:NewPageLayout.SubBodyContent>
+        <layout:NewPageLayout.BodyActionContent>
+            <DockPanel Height="110"
+                       LastChildFill="False">
+                <Button DockPanel.Dock="Left"
+                        Classes="Btn-Default"
+                        Command="{Binding PrevStepCommand}"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c1;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Text="{lang:LocalizationMarkUp Button.Pre}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button DockPanel.Dock="Right"
+                        Classes="Btn-Success"
+                        Command="{Binding NextStepCommand}"
+                        CommandParameter="{x:Type vm:NotificationViewModel}"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c0;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Text="{lang:LocalizationMarkUp Button.BeginTakePhoto}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+        </layout:NewPageLayout.BodyActionContent>
+    </layout:NewPageLayout>
 </UserControl>

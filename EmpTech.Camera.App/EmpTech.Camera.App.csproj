@@ -114,6 +114,14 @@
         <DependentUpon>Resources.en.resx</DependentUpon>
       </Compile>
       <Compile Remove="Extensions\GlobalExceptionHandler.cs" />
+      <Compile Update="Views\AuthByInputHKPermitView.axaml.cs">
+        <DependentUpon>AuthByInputHKPermitView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Views\AuthByInputTWPermitView.axaml.cs">
+        <DependentUpon>AuthByInputTWPermitView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

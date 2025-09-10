@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Threading;
+using EmpTech.Camera.App.Enums;
 
 namespace EmpTech.Camera.App.Layout;
 
@@ -53,25 +54,25 @@ public class NewPageLayout : TemplatedControl
         get => GetValue(CancelCommandProperty);
         set => SetValue(CancelCommandProperty, value);
     }
-    
+
     public static readonly StyledProperty<ICommand> CancelCommandProperty =
         AvaloniaProperty.Register<NewPageLayout, ICommand>(nameof(CancelCommand));
-    
+
     public object? CancelCommandParameter
     {
         get => GetValue(CancelCommandParameterProperty);
         set => SetValue(CancelCommandParameterProperty, value);
     }
-    
+
     public static readonly StyledProperty<object?> CancelCommandParameterProperty =
         AvaloniaProperty.Register<NewPageLayout, object?>(nameof(CancelCommandParameter));
-    
+
     public bool ShowCancel
     {
         get => GetValue(ShowCancelProperty);
         set => SetValue(ShowCancelProperty, value);
     }
-    
+
     public static readonly StyledProperty<bool> ShowCancelProperty =
         AvaloniaProperty.Register<NewPageLayout, bool>(nameof(ShowCancel), true);
 
@@ -81,10 +82,9 @@ public class NewPageLayout : TemplatedControl
         set => SetValue(CancelTextProperty, value);
     }
 
-    public static readonly StyledProperty<string> CancelTextProperty=
+    public static readonly StyledProperty<string> CancelTextProperty =
         AvaloniaProperty.Register<NewPageLayout, string>(nameof(ShowCancel), "取消办理");
-    
-    
+
     #endregion
 
     #region Footer部分
@@ -126,44 +126,53 @@ public class NewPageLayout : TemplatedControl
     #region Body-Header部分
 
     public static readonly StyledProperty<object> SubHeaderContentProperty =
-        AvaloniaProperty.Register<NewPageLayout, object>(nameof(SubHeaderContent),"请仔细阅读以下照相须知");
-    
+        AvaloniaProperty.Register<NewPageLayout, object>(nameof(SubHeaderContent), "请仔细阅读以下照相须知");
+
     public object SubHeaderContent
     {
         get => GetValue(SubHeaderContentProperty);
         set => SetValue(SubHeaderContentProperty, value);
     }
-    
+
     public static readonly StyledProperty<string> SubHeaderPrefixTextProperty =
-        AvaloniaProperty.Register<NewPageLayout, string>(nameof(SubHeaderPrefixText),"张*阳");
+        AvaloniaProperty.Register<NewPageLayout, string>(nameof(SubHeaderPrefixText), "张*阳");
 
     public string SubHeaderPrefixText
     {
         get => GetValue(SubHeaderPrefixTextProperty);
         set => SetValue(SubHeaderPrefixTextProperty, value);
     }
-    
+
     public static readonly StyledProperty<bool> ShowSubHeaderPrefixTextProperty =
         AvaloniaProperty.Register<NewPageLayout, bool>(nameof(ShowSubHeaderPrefixText), true);
-    
+
     public bool ShowSubHeaderPrefixText
     {
         get => GetValue(ShowSubHeaderPrefixTextProperty);
         set => SetValue(ShowSubHeaderPrefixTextProperty, value);
     }
-    
+
+    public static readonly StyledProperty<SubHeaderTextState> SubHeaderTextStateProperty =
+        AvaloniaProperty.Register<NewPageLayout, SubHeaderTextState>(nameof(SubHeaderTextState));
+
+    public SubHeaderTextState SubHeaderTextState
+    {
+        get => GetValue(SubHeaderTextStateProperty);
+        set => SetValue(SubHeaderTextStateProperty, value);
+    }
+
     public static readonly StyledProperty<string> SubHeaderTextProperty =
-        AvaloniaProperty.Register<NewPageLayout, string>(nameof(SubHeaderText),"请仔细阅读以下照相须知");
+        AvaloniaProperty.Register<NewPageLayout, string>(nameof(SubHeaderText), "请仔细阅读以下照相须知");
 
     public string SubHeaderText
     {
         get => GetValue(SubHeaderTextProperty);
         set => SetValue(SubHeaderTextProperty, value);
     }
-    
+
     public static readonly StyledProperty<string> SubHeaderTipProperty =
-        AvaloniaProperty.Register<NewPageLayout, string>(nameof(SubHeaderTip),"432524*******0616");
-    
+        AvaloniaProperty.Register<NewPageLayout, string>(nameof(SubHeaderTip), "432524*******0616");
+
     public string SubHeaderTip
     {
         get => GetValue(SubHeaderTipProperty);
@@ -172,7 +181,7 @@ public class NewPageLayout : TemplatedControl
 
     public static readonly StyledProperty<bool> ShowSubHeaderTipProperty =
         AvaloniaProperty.Register<NewPageLayout, bool>(nameof(ShowSubHeaderTip), true);
-    
+
     public bool ShowSubHeaderTip
     {
         get => GetValue(ShowSubHeaderTipProperty);
@@ -184,7 +193,7 @@ public class NewPageLayout : TemplatedControl
 
     public static readonly StyledProperty<bool> ShowCountdownProperty =
         AvaloniaProperty.Register<NewPageLayout, bool>(nameof(ShowCountdown), true);
-    
+
     public int Countdown
     {
         get => GetValue(CountdownProperty);
@@ -196,7 +205,7 @@ public class NewPageLayout : TemplatedControl
         get => GetValue(ShowCountdownProperty);
         set => SetValue(ShowCountdownProperty, value);
     }
-    
+
     /// <summary>
     /// 倒计时结束，自动调用取消指令
     /// </summary>
@@ -228,7 +237,7 @@ public class NewPageLayout : TemplatedControl
         if (ShowCountdown)
             StartCountdown();
     }
-    
+
     #endregion
 
     #region Body-Content部分
@@ -241,7 +250,7 @@ public class NewPageLayout : TemplatedControl
         get => GetValue(SubBodyContentProperty);
         set => SetValue(SubBodyContentProperty, value);
     }
-    
+
     #endregion
 
     #region Body-Action部分
@@ -280,16 +289,12 @@ public class NewPageLayout : TemplatedControl
         AvaloniaProperty.Register<NewPageLayout, bool>(nameof(ShowNextStep), true);
 
 
-
-
     public static readonly StyledProperty<object?> PreStepCommandParameterProperty =
         AvaloniaProperty.Register<NewPageLayout, object?>(nameof(PreStepCommandParameter));
 
 
-
     public static readonly StyledProperty<object?> NextStepCommandParameterProperty =
         AvaloniaProperty.Register<NewPageLayout, object?>(nameof(NextStepCommandParameter));
-
 
 
     public bool ShowPreStep
@@ -297,8 +302,6 @@ public class NewPageLayout : TemplatedControl
         get => GetValue(ShowPreStepProperty);
         set => SetValue(ShowPreStepProperty, value);
     }
-
-
 
     public bool ShowNextStep
     {
@@ -319,7 +322,6 @@ public class NewPageLayout : TemplatedControl
     }
 
 
-
     public object? NextStepCommandParameter
     {
         get => GetValue(NextStepCommandParameterProperty);
@@ -327,13 +329,9 @@ public class NewPageLayout : TemplatedControl
     }
 
 
-
     public ICommand NextStepCommand
     {
         get => GetValue(NextStepCommandProperty);
         set => SetValue(NextStepCommandProperty, value);
     }
-
-
-   
 }
