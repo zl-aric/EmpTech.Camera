@@ -47,7 +47,7 @@ public partial class AuthByInputPassportViewModel : ViewModelBase
         }
     }
 
-    protected override void OnBeforeNextStep(Type viewModelType)
+    protected override void OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = AuthType.AuthByInputPassport;
         this.FlowData!.IdCardNo = this.No;

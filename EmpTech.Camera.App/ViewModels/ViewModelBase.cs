@@ -101,16 +101,11 @@ public partial class ViewModelBase : ObservableObject
     [RelayCommand(CanExecute = nameof(CanPrevStep))]
     public void PrevStep()
     {
-        OnBeforePrevStep();
+        OnPrevStep();
         NavigationService?.GoBack();
-        OnAfterPrevStep();
     }
 
-    protected virtual void OnBeforePrevStep()
-    {
-    }
-
-    protected virtual void OnAfterPrevStep()
+    protected virtual void OnPrevStep()
     {
     }
 
@@ -118,34 +113,26 @@ public partial class ViewModelBase : ObservableObject
     [RelayCommand(CanExecute = nameof(CanNextStep))]
     public void NextStep(Type viewModelType)
     {
-        OnBeforeNextStep(viewModelType);
+        OnNextStep(viewModelType);
         NavigationService?.NavigateTo(viewModelType);
-        OnAfterNextStep(viewModelType);
     }
 
-    protected virtual void OnBeforeNextStep(Type viewModelType)
+    protected virtual void OnNextStep(Type viewModelType)
     {
     }
 
-    protected virtual void OnAfterNextStep(Type viewModelType)
-    {
-    }
 
     [RelayCommand(CanExecute = nameof(CanCancel))]
     public void Cancel()
     {
-        OnBeforeCancel();
+        OnCancel();
         NavigationService?.NavigateTo<MainViewModel>();
-        OnAfterCancel();
     }
 
-    protected virtual void OnBeforeCancel()
+    protected virtual void OnCancel()
     {
     }
 
-    protected virtual void OnAfterCancel()
-    {
-    }
 
     protected virtual void Dispose(bool disposing)
     {

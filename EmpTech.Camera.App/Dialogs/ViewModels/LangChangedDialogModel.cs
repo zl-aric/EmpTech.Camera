@@ -17,11 +17,11 @@ public partial class LangChangedDialogModel : DialogModelBase
     {
         _languageService = languageService;
         _initialLanguageKey = _languageService.CurrentCulture.Name;
+    }
 
-        OnCancelAction = () =>
-        {
-            // 回退到初始语言
-            _languageService.ChangeLanguage(_initialLanguageKey);
-        };
+    protected override void OnCancel()
+    {
+        // 回退到初始语言
+        _languageService.ChangeLanguage(_initialLanguageKey);
     }
 }

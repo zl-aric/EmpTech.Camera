@@ -11,21 +11,26 @@ public partial class DialogModelBase : ObservableObject, IDialogResultProvider
 
     public Task<DialogResult> Result => _tcs.Task;
 
-    // 可选的子类回调
-    public Action? OnOkAction { get; set; }
-    public Action? OnCancelAction { get; set; }
+    // 可被子类覆盖
+    protected virtual void OnOk()
+    {
+    }
+
+    protected virtual void OnCancel()
+    {
+    }
 
     [RelayCommand]
     public void Ok()
     {
-        OnOkAction?.Invoke();
+        OnOk();
         _tcs.SetResult(DialogResult.Ok);
     }
 
     [RelayCommand]
     public void Cancel()
     {
-        OnCancelAction?.Invoke();
+        OnCancel();
         _tcs.SetResult(DialogResult.Cancel);
     }
 }

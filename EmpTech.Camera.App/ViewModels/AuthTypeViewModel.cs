@@ -22,7 +22,7 @@ public partial class AuthTypeViewModel : ViewModelBase
     {
     }
 
-    protected override void OnBeforeNextStep(Type viewModelType)
+    protected override void OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = viewModelType switch
         {
