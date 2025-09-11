@@ -150,6 +150,7 @@
                         MaxWidth="350"
                         MinWidth="253"
                         HorizontalAlignment="Right"
+                        Command="{Binding ChangeLanguageCommand}"
                         Margin="10,0,20,0">
                     <StackPanel Orientation="Horizontal" Spacing="20">
                         <TextBlock Classes="Btn-Default"
@@ -174,7 +175,6 @@
                            FontSize="34"
                            Padding="0,0,20,0"
                            Text="{lang:LocalizationMarkUp BusinessType.ChangeLangTip}">
-
                 </TextBlock>
             </DockPanel>
         </layout:NewPageLayout.BodyActionContent>

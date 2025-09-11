@@ -1,0 +1,45 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:dvm="clr-namespace:EmpTech.Camera.App.Dialogs.ViewModels"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="660"
+             x:Class="EmpTech.Camera.App.Dialogs.Views.LangChangedDialog"
+             x:DataType="dvm:LangChangedDialogModel"
+             MinHeight="500"
+             MinWidth="900">
+    <Design.DataContext>
+        <dvm:LangChangedDialogModel />
+    </Design.DataContext>
+    <Border CornerRadius="20" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <Border Grid.Row="0" Background="#E8EEF7"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center">
+                <TextBlock Text="{lang:LocalizationMarkUp LangChangedDialog.Title}"
+                           TextAlignment="Center"
+                           LineHeight="90"
+                           Foreground="#0068FE"
+                           FontSize="38">
+                </TextBlock>
+            </Border>
+            <Border Grid.Row="1" Background="#FFFFFF">
+                <controls:LanguageSelector></controls:LanguageSelector>
+            </Border>
+            <Border Grid.Row="2" Background="#E8EEF7">
+                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="40" Margin="25">
+                    <Button Classes="Btn-Default"
+                            Command="{Binding CancelCommand}"
+                            Content="{lang:LocalizationMarkUp LangChangedDialog.BtnCancel}">
+                    </Button>
+                    <Button Classes="Btn-Normal"
+                            Command="{Binding OkCommand}"
+                            Content="{lang:LocalizationMarkUp LangChangedDialog.BtnConfirm}">
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

@@ -13,6 +13,11 @@
     "ChangeAuthButtonText": "其他认证方式",
     "ChangeAuthButtonTip": "外国人、华侨、港澳台居民认证入口"
   },
+  "LangChangedDialog": {
+    "Title": "Please select the language",
+    "BtnCancel": "Cancel",
+    "BtnConfirm": "Confirm"
+  },
   "AuthType": {
     "SubTitle": "请选择认证方式",
     "Foreigner": "外国人与华侨",

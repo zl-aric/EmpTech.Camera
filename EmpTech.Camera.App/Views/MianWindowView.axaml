@@ -3,11 +3,20 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:EmpTech.Camera.App.ViewModels"
-		xmlns:local="using:EmpTech.Camera.App.Views"
+        xmlns:local="using:EmpTech.Camera.App.Views"
         mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
         x:Class="EmpTech.Camera.App.Views.MianWindowView"
         x:DataType="vm:MainWindowViewModel"
         SystemDecorations="None"
         WindowState="FullScreen">
-    <ContentControl Content="{Binding NavigationService.CurrentViewModel}"/>
+    <Grid>
+        <ContentControl Content="{Binding NavigationService.CurrentViewModel}" />
+
+        <!-- 弹窗 Overlay -->
+        <Grid x:Name="Overlay" Background="#80000000" IsVisible="False">
+            <ContentControl x:Name="OverlayContent"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+        </Grid>
+    </Grid>
 </Window>

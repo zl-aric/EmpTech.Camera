@@ -1,4 +1,4 @@
-﻿﻿﻿﻿using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
@@ -23,12 +23,10 @@ public partial class LanguageSelector : UserControl
         
         // 获取语言服务
         _languageService = App.Services?.GetService<ILocalizationService>();
-        
-        if (_languageService != null)
-        {
-            InitializeLanguages();
-            _languageService.LanguageChanged += OnLanguageServiceChanged;
-        }
+
+        if (_languageService == null) return;
+        InitializeLanguages();
+        _languageService.LanguageChanged += OnLanguageServiceChanged;
     }
     
     private void InitializeLanguages()
@@ -84,20 +82,18 @@ public partial class LanguageSelector : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        
-        if (change.Property == SelectedLanguageProperty && 
-            change.NewValue is LanguageItem selectedItem &&
-            _languageService != null)
+
+        if (change.Property != SelectedLanguageProperty ||
+            change.NewValue is not LanguageItem selectedItem ||
+            _languageService == null) return;
+        try
         {
-            try
-            {
-                _languageService.ChangeLanguage(selectedItem.Key);
-            }
-            catch (System.Exception ex)
-            {
-                // 记录错误但不中断用户操作
-                System.Diagnostics.Debug.WriteLine($"Failed to change language: {ex.Message}");
-            }
+            _languageService.ChangeLanguage(selectedItem.Key);
+        }
+        catch (System.Exception ex)
+        {
+            // 记录错误但不中断用户操作
+            System.Diagnostics.Debug.WriteLine($"Failed to change language: {ex.Message}");
         }
     }
 }

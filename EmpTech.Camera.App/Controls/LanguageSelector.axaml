@@ -72,7 +72,7 @@
         <!-- 每个选项显示为文本 -->
         <ListBox.ItemTemplate>
             <DataTemplate>
-                <Grid ColumnDefinitions="8*,*">
+                <Grid ColumnDefinitions="10*,*">
                     <TextBlock TextAlignment="Center" VerticalAlignment="Center"
                                LineHeight="90"
                                FontSize="{Binding #Root.FontSize}"

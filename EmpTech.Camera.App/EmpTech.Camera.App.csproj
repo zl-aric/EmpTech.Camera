@@ -135,4 +135,8 @@
     <ItemGroup>
       <Folder Include="Audio\en\" />
     </ItemGroup>
+
+    <ItemGroup>
+      <AvaloniaXaml Remove="Views\MessageDialogView.axaml" />
+    </ItemGroup>
 </Project>

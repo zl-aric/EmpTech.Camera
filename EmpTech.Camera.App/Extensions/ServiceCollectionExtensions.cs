@@ -1,4 +1,4 @@
-﻿﻿﻿using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using EmpTech.Camera.App.ViewModels;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Data.Extensions;
@@ -9,6 +9,8 @@ using Serilog;
 using System;
 using System.IO;
 using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.GlobalException;
 using EmpTech.Camera.App.Navigation;
 
@@ -27,8 +29,8 @@ namespace EmpTech.Camera.App.Extensions
                     .Build();
 
                 Log.Logger = new LoggerConfiguration()
-                            .ReadFrom.Configuration(configuration)
-                            .CreateLogger();
+                    .ReadFrom.Configuration(configuration)
+                    .CreateLogger();
 
                 // 注册 IConfiguration
                 collection.AddSingleton<IConfiguration>(configuration);
@@ -44,8 +46,8 @@ namespace EmpTech.Camera.App.Extensions
                     .Build();
 
                 Log.Logger = new LoggerConfiguration()
-                            .ReadFrom.Configuration(configuration)
-                            .CreateLogger();
+                    .ReadFrom.Configuration(configuration)
+                    .CreateLogger();
 
                 // 注册 IConfiguration
                 collection.AddSingleton<IConfiguration>(configuration);
@@ -55,26 +57,32 @@ namespace EmpTech.Camera.App.Extensions
 
             //添加导航服务
             collection.AddSingleton<INavigationService, NavigationService>();
-            
+
+            collection.AddSingleton<IDialogService, OverlayDialogService>();
+
             //添加多语言服务
             collection.AddLocalization();
             //添加语音播报服务
             collection.AddAudio();
-            
+
             // 添加异常处理服务
             collection.AddSingleton<IEnhancedExceptionHandlingService, EnhancedExceptionHandlingService>();
             collection.AddSingleton<IExceptionInfoService, ExceptionInfoService>();
-            
+
             // 注册数据层服务
             collection.AddDatabaseModule();
 
             // 注册服务层服务
             collection.AddServiceModule();
-            
+
             // 批量注册ViewModel
             collection.Scan(scan => scan
-                    .FromAssembliesOf(typeof(ViewModelBase))
-                    .AddClasses(classes => classes.AssignableTo<ViewModelBase>()).AsSelf().WithTransientLifetime());
+                .FromAssembliesOf(typeof(ViewModelBase))
+                .AddClasses(classes => classes.AssignableTo<ViewModelBase>()).AsSelf().WithTransientLifetime());
+            
+            collection.Scan(scan => scan
+                .FromAssembliesOf(typeof(DialogModelBase))
+                .AddClasses(classes => classes.AssignableTo<DialogModelBase>()).AsSelf().WithTransientLifetime());
         }
     }
 }
