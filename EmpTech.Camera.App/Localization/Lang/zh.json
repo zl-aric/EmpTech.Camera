@@ -32,9 +32,9 @@
     "IdCardNo": "身份证号",
     "PassportSubTitle": "请输入护照号码",
     "HKPermitSubTitle": "请输入回乡证号码",
-    "HKPermitSuccessfulSubTitle": "请输入回乡证号码",
-    "HKPermitFailedSubTitle": "回乡证号码验证通过",
-    "TWPermitSubTitle": "验证失败，请修改信息",
+    "HKPermitSuccessfulSubTitle": "回乡证号码验证通过",
+    "HKPermitFailedSubTitle": "验证失败，请修改信息",
+    "TWPermitSubTitle": "请输入台胞证号码",
     "TWPermitSuccessfulSubTitle": "台胞证号码验证通过",
     "TWPermitFailedSubTitle": "验证失败，请修改信息"
   },
