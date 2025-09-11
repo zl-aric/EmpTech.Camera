@@ -1,5 +1,6 @@
 ﻿using EmpTech.Camera.Service.IDCard;
 using EmpTech.Camera.Service.Lifetime;
+using EmpTech.Camera.Service.OCR;
 using EmpTech.Camera.Service.PhotoCapture;
 using EmpTech.Camera.Service.Printer.A4;
 using EmpTech.Camera.Service.Printer.EntrySlip;
@@ -19,6 +20,7 @@ namespace EmpTech.Camera.Service.Extensions
                     .AddClasses(classes => classes.AssignableTo<IScopedService>()).AsSelf().WithScopedLifetime());
             collection.AddIdCardReader();
             collection.AddPhotoCapture();
+            collection.AddOCRReader();
             collection.AddEntrySlipPrinter();
             collection.AddPhotoPrinter();
             collection.AddA4Printer();

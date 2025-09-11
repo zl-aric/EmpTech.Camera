@@ -19,6 +19,8 @@
         </Style>
     </UserControl.Styles>
     <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+                          CancelCommand="{Binding CancelCommand}"
+                          PreStepCommand="{Binding PrevStepCommand}"
                           SubHeaderText="{lang:LocalizationMarkUp AuthType.SubTitle}"
                           ShowNextStep="False"
                           ShowSubHeaderPrefixText="False"
@@ -43,6 +45,8 @@
                                 Margin="30,0,0,0"
                                 Width="490" Height="130"
                                 Text="{lang:LocalizationMarkUp AuthType.ScanPassport}"
+                                Command="{Binding NextStepCommand}"
+                                CommandParameter="{x:Type vm:AuthByScanPassportViewModel}"
                                 Icon="avares://EmpTech.Camera.App/Assets/AuthType_ScanPassport.png">
                             </controls:AuthTypeSelectButton>
 

@@ -273,8 +273,6 @@ public class NewPageLayout : TemplatedControl
         set => SetValue(ShowBodyActionProperty, value);
     }
 
-    #endregion
-
 
     public static readonly StyledProperty<ICommand> PreStepCommandProperty =
         AvaloniaProperty.Register<NewPageLayout, ICommand>(nameof(PreStepCommand));
@@ -334,4 +332,6 @@ public class NewPageLayout : TemplatedControl
         get => GetValue(NextStepCommandProperty);
         set => SetValue(NextStepCommandProperty, value);
     }
+
+    #endregion
 }

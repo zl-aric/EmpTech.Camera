@@ -9,9 +9,10 @@ public class OCRMockReader : IOCRReader
         return await Task.FromResult(true);
     }
 
-    public Task<JObject> ReadAsync(int? timeout = null)
+    public async Task<JObject> ReadAsync(int? timeout = null)
     {
-        throw new NotImplementedException();
+        await Task.Delay(1000 * 60);
+        return new JObject() { ["zjhm"] = "EP0031231" };
     }
 
     public async Task<bool> StopAsync(int? timeout = null)

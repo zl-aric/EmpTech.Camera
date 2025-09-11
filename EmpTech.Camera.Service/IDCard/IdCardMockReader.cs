@@ -20,10 +20,12 @@ namespace EmpTech.Camera.Service.IDCard
             return true;
         }
 
-        public Task<JObject> ReadAsync(int? timeout = null)
+        public async Task<JObject> ReadAsync(int? timeout = null)
         {
             logger.LogDebug("ReadAsync executed");
-            throw new NotImplementedException();
+            //一分钟后返回一个身份证号码
+            await Task.Delay(1000 * 60);
+            return new JObject() { ["zjhm"] = "43252419920829084X" };
         }
 
         public async Task<bool> StopAsync(int? timeout = null)

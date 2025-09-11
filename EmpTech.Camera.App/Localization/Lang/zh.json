@@ -7,6 +7,7 @@
   "FooterTip": "深圳市雄帝科技股份有限公司",
   "AuthScan": {
     "SubTitle": "中国大陆身份人员请扫描身份证",
+    "PassportTitle": "请扫描您的护照",
     "InputIdCardTip": "未带身份证，请点击",
     "InputIdCardButtonText": "输入身份证号",
     "ChangeAuthButtonText": "其他认证方式",
