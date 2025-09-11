@@ -118,13 +118,34 @@
             <Setter Property="Background" Value="#FFF3F3"></Setter>
         </Style>
     </UserControl.Styles>
-    <Grid RowDefinitions="Auto,*">
-        <TextBox Grid.Row="0" x:Name="PART_No"
-                 Margin="40"
-                 HorizontalAlignment="Center"
-                 IsReadOnly="True"
-                 Classes="id-input"
-                 Text="{Binding #Root.No,Mode=TwoWay}" />
+    <Grid RowDefinitions="Auto,*" Background="#CFD3DB">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Background="#FFFFFF">
+            <TextBox Grid.Column="0" Grid.ColumnSpan="2" x:Name="PART_No"
+                     Margin="40"
+                     HorizontalAlignment="Center"
+                     IsReadOnly="True"
+                     Classes="id-input"
+                     Text="{Binding #Root.No,Mode=TwoWay}" />
+            <TextBlock Grid.Column="1" FontSize="44"
+                       Width="300"
+                       Foreground="#108E17"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding #Root.IsValid, Converter={StaticResource IdCardValidConverter}, ConverterParameter=true}"
+                       FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                       Text="&#xe7c5;">
+            </TextBlock>
+            <TextBlock Grid.Column="1" FontSize="44"
+                       Width="150"
+                       Foreground="#DF1F1F"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding #Root.IsValid, Converter={StaticResource IdCardValidConverter}, ConverterParameter=false}"
+                       FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                       Text="&#xe7c4;">
+            </TextBlock>
+        </Grid>
+
         <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto"
               HorizontalAlignment="Center" VerticalAlignment="Center"
               RowSpacing="20">
