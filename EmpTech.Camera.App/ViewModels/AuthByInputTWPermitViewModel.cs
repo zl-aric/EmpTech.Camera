@@ -67,7 +67,7 @@ public partial class AuthByInputTWPermitViewModel : ViewModelBase
 
     protected override void OnNextStep(Type viewModelType)
     {
-        this.FlowData!.IdCardNo = this.No;
+        this.FlowData!.No = this.No;
         this.FlowData!.AuthType = AuthType.AuthByInputTWPermit;
     }
 }

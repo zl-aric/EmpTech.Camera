@@ -70,6 +70,6 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
     protected override void OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = AuthType.AuthByInputIdCard;
-        this.FlowData!.IdCardNo = this.IdCardNo;
+        this.FlowData!.No = this.IdCardNo;
     }
 }

@@ -24,8 +24,8 @@ public partial class NotificationViewModel : ViewModelBase
     {
         StartCountdown();
     }
-
-    [ObservableProperty] private string buttonReadedContent = string.Empty;
+    
+    [ObservableProperty] private string buttonReadContent = string.Empty;
 
     protected override void OnLocalizationChanged(object sender, CultureInfo culture)
     {
@@ -33,7 +33,7 @@ public partial class NotificationViewModel : ViewModelBase
         // 更新按钮文本
         if (CanNextStep)
         {
-            ButtonReadedContent = GetLocalizedString("Button.Read");
+            ButtonReadContent = GetLocalizedString("Button.Read");
         }
     }
 
@@ -50,17 +50,17 @@ public partial class NotificationViewModel : ViewModelBase
         timer.Tick += (sender, e) =>
         {
             countdown--;
-            var readedText = GetLocalizedString("Button.Read");
-            ButtonReadedContent = $"{readedText} ({countdown}s)";
+            var readText = GetLocalizedString("Button.Read");
+            ButtonReadContent = $"{readText} ({countdown}s)";
 
             if (countdown > 0) return;
             timer.Stop();
-            ButtonReadedContent = readedText;
+            ButtonReadContent = readText;
             CanNextStep = true;
         };
 
         timer.Start();
         var initialText = GetLocalizedString("Button.Read");
-        ButtonReadedContent = $"{initialText} ({countdown}s)";
+        ButtonReadContent = $"{initialText} ({countdown}s)";
     }
 }

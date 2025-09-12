@@ -1,0 +1,51 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             mc:Ignorable="d" d:DesignWidth="880" d:DesignHeight="550"
+             x:Class="EmpTech.Camera.App.Controls.ManTipControl"
+             x:Name="Root">
+    <WrapPanel ItemSpacing="27" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ManTipControl.Tip1}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Man/Tip1.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ManTipControl.Tip2}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Man/Tip2.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ManTipControl.Tip3}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Man/Tip3.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ManTipControl.Tip4}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Man/Tip4.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ManTipControl.Tip5}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Man/Tip5.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ManTipControl.Tip6}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Man/Tip6.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ManTipControl.Tip7}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Man/Tip7.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ManTipControl.Tip8}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Man/Tip8.png">
+        </controls:ImageTipControl>
+    </WrapPanel>
+</UserControl>

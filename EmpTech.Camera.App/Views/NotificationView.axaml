@@ -12,88 +12,61 @@
     <Design.DataContext>
         <vm:NotificationViewModel />
     </Design.DataContext>
-    <UserControl.Styles>
-        <Style Selector="Border.Border">
-            <Setter Property="CornerRadius" Value="10"></Setter>
-            <Setter Property="Background" Value="#FFFFFF"></Setter>
-            <Setter Property="BorderThickness" Value="1"></Setter>
-            <Setter Property="BoxShadow" Value="0 4 15 0 #A9A9A9"></Setter>
-            <Setter Property="Margin" Value="80,41,40,104"></Setter>
-        </Style>
-        <Style Selector="ItemsControl.ListItem">
-            <Setter Property="Margin" Value="40,64,5,69"></Setter>
-        </Style>
-        <Style Selector="StackPanel.VerticalStackPanel">
-            <Setter Property="Spacing" Value="26"></Setter>
-        </Style>
-        <Style Selector="StackPanel.HorizontalStackPanel TextBlock">
-            <Setter Property="Width" Value="528"></Setter>
-            <Setter Property="Margin" Value="5,0"></Setter>
-            <Setter Property="FontSize" Value="22"></Setter>
-            <Setter Property="Foreground" Value="#333333"></Setter>
-            <Setter Property="LineHeight" Value="36"></Setter>
-            <Setter Property="TextWrapping" Value="Wrap"></Setter>
-        </Style>
-        <Style Selector="StackPanel.HorizontalStackPanel Image">
-            <Setter Property="Width" Value="9"></Setter>
-            <Setter Property="Height" Value="15"></Setter>
-            <Setter Property="Margin" Value="0,11,19,0"></Setter>
-            <Setter Property="Source" Value="avares://EmpTech.Camera.App/Assets/list-icon.png"></Setter>
-        </Style>
-    </UserControl.Styles>
-    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                       SubTitle="{lang:LocalizationMarkUp Notification.SubTitle}"
-                       MainText="{lang:LocalizationMarkUp Notification.MainText}"
-                       MainTextFontSize="22">
-        <layout:PageLayout.MainRightContent>
-                <Border Classes="Border">
-                    <StackPanel>
-                        <ItemsControl Classes="ListItem">
-                            <ItemsControl.Items>
-                                <StackPanel Classes="VerticalStackPanel" Orientation="Vertical">
-                                    <StackPanel Orientation="Horizontal" Classes="HorizontalStackPanel">
-                                        <Image></Image>
-                                        <TextBlock Text="{lang:LocalizationMarkUp Notification.Text1}" />
-                                    </StackPanel>
-                                    <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal" VerticalAlignment="Top">
-                                        <Image></Image>
-                                        <TextBlock Text="{lang:LocalizationMarkUp Notification.Text2}" />
-                                    </StackPanel>
-                                    <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal">
-                                        <Image></Image>
-                                        <TextBlock Text="{lang:LocalizationMarkUp Notification.Text3}" />
-                                    </StackPanel>
-                                    <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal">
-                                        <Image></Image>
-                                        <TextBlock Text="{lang:LocalizationMarkUp Notification.Text4}" />
-                                    </StackPanel>
-                                    <StackPanel Classes="HorizontalStackPanel" Orientation="Horizontal">
-                                        <Image></Image>
-                                        <TextBlock Text="{lang:LocalizationMarkUp Notification.Text5}" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </ItemsControl.Items>
-                        </ItemsControl>
+
+    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+                          CancelCommand="{Binding CancelCommand}"
+                          PreStepCommand="{Binding PrevStepCommand}"
+                          SubHeaderText="{lang:LocalizationMarkUp Notification.SubTitle}"
+                          SubHeaderTip="{Binding SubHeaderTip}"
+                          SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                          ShowSubHeaderPrefixText="True"
+                          ShowSubHeaderTip="True">
+        <layout:NewPageLayout.SubBodyContent>
+            <Border CornerRadius="10" BoxShadow="0 0 20 0 #1E5B7AAC"
+                    Background="#FFFFFF" Width="1180" Height="583"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="Auto Auto" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <controls:ManTipControl Grid.Column="0" Width="860"></controls:ManTipControl>
+                    <controls:LookCameraControl Grid.Column="1"></controls:LookCameraControl>
+                </Grid>
+            </Border>
+        </layout:NewPageLayout.SubBodyContent>
+        <layout:NewPageLayout.BodyActionContent>
+            <DockPanel Height="110"
+                       LastChildFill="False">
+                <Button DockPanel.Dock="Left"
+                        Classes="Btn-Default"
+                        Command="{Binding PrevStepCommand}"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c1;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Text="{lang:LocalizationMarkUp Button.Pre}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
                     </StackPanel>
-                </Border>
-        </layout:PageLayout.MainRightContent>
-        <layout:PageLayout.ActionContent>
-            <!-- 覆盖按钮 -->
-            <Canvas>
-                <Button Classes="Btn-Normal"
-                        Content="{lang:LocalizationMarkUp Button.Cancel}" 
-                        Canvas.Right="463"
-                        Canvas.Bottom="20"
-                        Command="{Binding CancelCommand}"></Button>
-                <Button Classes="Btn-Danger"
-                        Content="{Binding ButtonReadedContent}"
-                        Width="350"
-                        Canvas.Right="73"
-                        Canvas.Bottom="20"
-                        Command="{Binding NextStepCommand}"
-                        CommandParameter="{x:Type vm:InstructionViewModel}">
                 </Button>
-            </Canvas>
-        </layout:PageLayout.ActionContent>
-    </layout:PageLayout>
+
+                <Button DockPanel.Dock="Right"
+                        Classes="Btn-Success"
+                        Command="{Binding NextStepCommand}"
+                        CommandParameter="{x:Type vm:PhotographViewModel}"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c2;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Text="{Binding ButtonReadContent}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+        </layout:NewPageLayout.BodyActionContent>
+    </layout:NewPageLayout>
 </UserControl>

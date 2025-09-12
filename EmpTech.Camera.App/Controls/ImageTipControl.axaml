@@ -1,0 +1,27 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
+             mc:Ignorable="d" d:DesignWidth="333" d:DesignHeight="333"
+             x:Class="EmpTech.Camera.App.Controls.ImageTipControl"
+             Width="180" MaxHeight="285"
+             x:Name="Root">
+    <UserControl.Resources>
+        <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
+    </UserControl.Resources>
+    <StackPanel HorizontalAlignment="Center" Margin="0,20,0,20"
+                Orientation="Vertical"
+                VerticalAlignment="Center">
+        <Image Source="{Binding #Root.ImagePath,Converter={StaticResource StringToBitmapConverter}}"
+               Width="160" Height="195" />
+        <TextBlock Text="{Binding #Root.Text}"
+                   MaxWidth="175"
+                   LineHeight="35"
+                   TextWrapping="Wrap"
+                   MaxHeight="70"
+                   FontSize="26"
+                   Foreground="#181818"
+                   TextAlignment="Center" />
+    </StackPanel>
+</UserControl>

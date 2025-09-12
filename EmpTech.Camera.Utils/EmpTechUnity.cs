@@ -1,6 +1,4 @@
-﻿using System.Text.RegularExpressions;
-
-namespace EmpTech.Camera.Utils
+﻿namespace EmpTech.Camera.Utils
 {
     /// <summary>
     /// 加密助手
@@ -15,21 +13,6 @@ namespace EmpTech.Camera.Utils
         /// </summary>
         public const string SystemUser = "SystemUser";
 
-        public static string EncodeIdCardNo(string idCardNo)
-        {
-            if (string.IsNullOrEmpty(idCardNo) || idCardNo.Length <= 4)
-                return idCardNo;
-            else if (idCardNo.Length <= 14)
-            {
-                int starsCount = idCardNo.Length - 4;
-                return idCardNo[..4] + new string('*', starsCount);
-            }
-            else
-            {
-                int endsCount = idCardNo.Length - 14;
-                return idCardNo[..4] + "**********" + idCardNo[^endsCount..];
-            }
-        }
 
         public static bool ValidateIdCard(string idCard)
         {
@@ -39,7 +22,7 @@ namespace EmpTech.Camera.Utils
             }
 
             // 验证前17位是否为数字
-            for (int i = 0; i < 17; i++)
+            for (var i = 0; i < 17; i++)
             {
                 if (!char.IsDigit(idCard[i]))
                 {
@@ -48,13 +31,13 @@ namespace EmpTech.Camera.Utils
             }
 
             // 验证最后一位是否为数字或X/x
-            char lastChar = idCard[17];
+            var lastChar = idCard[17];
             if (!(char.IsDigit(lastChar) || lastChar == 'X' || lastChar == 'x'))
             {
                 return false;
             }
 
-            string birthDateStr = idCard.Substring(6, 8);
+            var birthDateStr = idCard.Substring(6, 8);
             var isDate = DateTime.TryParseExact(birthDateStr, "yyyyMMdd", null,
                 System.Globalization.DateTimeStyles.None, out var birthDate);
             if (!isDate)
@@ -69,68 +52,143 @@ namespace EmpTech.Camera.Utils
             int[] weights = { 7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2 };
             char[] checkCodes = { '1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2' };
 
-            int sum = 0;
-            for (int i = 0; i < 17; i++)
+            var sum = 0;
+            for (var i = 0; i < 17; i++)
             {
                 sum += (idCard[i] - '0') * weights[i];
             }
 
-            int mod = sum % 11;
-            char correctCheckCode = checkCodes[mod];
+            var mod = sum % 11;
+            var correctCheckCode = checkCodes[mod];
 
             // 比较校验码（不区分大小写）
             return char.ToUpperInvariant(lastChar) == correctCheckCode;
         }
 
         /// <summary>
-        /// 卡证号加密
+        /// 通用脱敏方法
         /// </summary>
-        /// <param name="code"></param>
-        /// <returns></returns>
-        public static string EncodeCode(string code)
+        /// <param name="input">原始字符串</param>
+        /// <param name="maskChar">掩码字符，默认 * </param>
+        /// <param name="prefixLength">保留前几位</param>
+        /// <param name="suffixLength">保留后几位</param>
+        /// <returns>脱敏后的字符串</returns>
+        public static string MaskString(string input, int prefixLength = 0, int suffixLength = 0, char maskChar = '*')
         {
-            if (string.IsNullOrEmpty(code) || code.Length < 9)
-                return code;
-            else
-                return code[..2] + "****" + code[6..];
+            if (string.IsNullOrEmpty(input)) return input;
+
+            if (input.Length <= prefixLength + suffixLength)
+                return new string(maskChar, input.Length);
+
+            string prefix = input.Substring(0, prefixLength);
+            string suffix = input.Substring(input.Length - suffixLength);
+            string mask = new string(maskChar, input.Length - prefixLength - suffixLength);
+
+            return prefix + mask + suffix;
         }
 
         /// <summary>
-        /// 名称加密
+        /// 姓名脱敏
         /// </summary>
-        /// <param name="name"></param>
-        /// <returns></returns>
-        public static string EncodeName(string name)
+        public static string MaskName(string name)
         {
-            if (string.IsNullOrEmpty(name) || name.Length == 1)
-                return name;
+            if (string.IsNullOrEmpty(name)) return name;
+
+            int len = name.Length;
+
+            if (len == 1)
+                return "*";
+            else if (len == 2)
+                return name[0] + "*";
             else
+                return name[0] + new string('*', len - 2) + name[len - 1];
+        }
+
+        /// <summary>
+        /// 手机号脱敏
+        /// </summary>
+        public static string MaskMobile(string mobile)
+        {
+            return MaskString(mobile, 3, 4);
+        }
+
+        /// <summary>
+        /// 身份证号脱敏
+        /// </summary>
+        public static string MaskIDCard(string id)
+        {
+            return MaskString(id, 4, 4);
+        }
+
+        /// <summary>
+        /// 邮箱脱敏（保留前1位+域名，其他用*）
+        /// </summary>
+        public static string MaskEmail(string email)
+        {
+            if (string.IsNullOrEmpty(email)) return email;
+
+            int atIndex = email.IndexOf('@');
+            if (atIndex <= 1) return "*" + email.Substring(atIndex);
+
+            string prefix = email.Substring(0, 1);
+            string mask = new string('*', atIndex - 1);
+            string domain = email.Substring(atIndex);
+
+            return prefix + mask + domain;
+        }
+        
+        public static (int Age, bool IsMan) Parse(string idCard)
+        {
+            // 验证身份证号码长度
+            if (idCard.Length != 18)
             {
-                if (name.Length == 2)
-                    return name[0] + "*";
-                else
-                {
-                    var str = "";
-                    for (int i = 0; i < name.Length - 2; i++)
-                    {
-                        str += "*";
-                    }
-
-                    return name[0] + str + name[(name.Length - 1)..];
-                }
+                throw new ArgumentException("身份证号码必须是18位");
             }
+            var gender = ParseIsMan(idCard);
+            var age = ParseAge(idCard);
+            return (age, gender);
         }
 
         /// <summary>
-        /// 电话加密
+        /// 解析性别（第17位，索引16）
         /// </summary>
-        /// <param name="tel"></param>
-        /// <returns></returns>
-        public static string EncodeTelepone(string tel)
+        private static bool ParseIsMan(string idCard)
         {
-            if (tel.Length == 11)
-                return tel[..3] + "****" + tel[7..];
-            return tel;
+            var genderChar = idCard[16];
+
+            // 转换为数字
+            var genderDigit = genderChar - '0';
+
+            // 奇数男性，偶数女性
+            return genderDigit % 2 == 1 ? true : false;
+        }
+
+        /// <summary>
+        /// 解析年龄（第7-14位为出生日期）
+        /// </summary>
+        private static int ParseAge(string idCard)
+        {
+            // 提取出生日期字符串（YYYYMMDD格式）
+            var birthDateStr = idCard.Substring(6, 8);
+
+            // 解析出生日期
+            if (!DateTime.TryParseExact(birthDateStr, "yyyyMMdd",
+                    null, System.Globalization.DateTimeStyles.None, out var birthDate))
+            {
+                throw new ArgumentException("身份证中的出生日期格式错误");
+            }
+
+            // 计算年龄
+            var today = DateTime.Today;
+            var age = today.Year - birthDate.Year;
+
+            // 如果今年还没过生日，年龄减1
+            if (birthDate > today.AddYears(-age))
+            {
+                age--;
+            }
+
+            return age;
         }
 
         /// <summary>

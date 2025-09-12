@@ -1,0 +1,59 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             mc:Ignorable="d" d:DesignWidth="880" d:DesignHeight="550"
+             x:Class="EmpTech.Camera.App.Controls.ChildTipControl"
+             x:Name="Root">
+    <UserControl.Styles>
+        <Style Selector="Border">
+            <Setter Property="CornerRadius" Value="10"></Setter>
+            <Setter Property="BoxShadow" Value="0 0 20 0 #1E5B7AAC"></Setter>
+            <Setter Property="Background" Value="#FFFFFF"></Setter>
+        </Style>
+    </UserControl.Styles>
+
+    <WrapPanel ItemSpacing="27" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ChildTipControl.Tip1}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Child/Tip1.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ChildTipControl.Tip2}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Child/Tip2.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ChildTipControl.Tip3}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Child/Tip3.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ChildTipControl.Tip4}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Child/Tip4.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ChildTipControl.Tip5}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Child/Tip5.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ChildTipControl.Tip6}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Child/Tip6.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ChildTipControl.Tip7}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Child/Tip7.png">
+        </controls:ImageTipControl>
+
+        <controls:ImageTipControl
+            Text="{lang:LocalizationMarkUp ChildTipControl.Tip8}"
+            ImagePath="avares://EmpTech.Camera.App/Assets/Hint/Child/Tip8.png">
+        </controls:ImageTipControl>
+    </WrapPanel>
+</UserControl>

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Globalization;
-using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
@@ -45,6 +44,11 @@ public partial class ViewModelBase : ObservableObject
     {
         NavigationService = navigationService;
         FlowData = flowData;
+        if (FlowData != null)
+        {
+            SubHeaderPrefixText = FlowData.NameDescription;
+            SubHeaderTip = FlowData.NoDescription;
+        }
     }
 
     protected ViewModelBase(INavigationService navigationService, ILocalizationService localizationService)
@@ -67,13 +71,20 @@ public partial class ViewModelBase : ObservableObject
         LocalizationService = localizationService;
         AudioService = audioService;
         FlowData = flowData;
-
+        if (FlowData != null)
+        {
+            SubHeaderPrefixText = FlowData.NameDescription;
+            SubHeaderTip = FlowData.NoDescription;
+        }
         if (LocalizationService != null)
         {
             LocalizationService.LanguageChanged += OnLocalizationChanged;
         }
     }
 
+    [ObservableProperty] private string subHeaderPrefixText = string.Empty;
+    [ObservableProperty] private string subHeaderTip = string.Empty;
+    
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(NextStepCommand))]
     private bool canNextStep = true;
 

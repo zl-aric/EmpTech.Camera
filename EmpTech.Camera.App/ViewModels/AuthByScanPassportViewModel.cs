@@ -47,7 +47,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
             if (idCardInfo != null)
             {
                 this.FlowData!.AuthType = AuthType.AuthByScanPassport;
-                this.FlowData!.IdCardNo = idCardInfo["zjhm"].ToString();
+                this.FlowData!.No = idCardInfo["zjhm"].ToString();
                 this.NavigationService?.NavigateTo<NotificationViewModel>();
             }
         }

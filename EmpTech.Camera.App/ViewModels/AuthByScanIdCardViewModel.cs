@@ -50,7 +50,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
             if (idCardInfo != null)
             {
                 this.FlowData!.AuthType = AuthType.AuthByScanIdCard;
-                this.FlowData!.IdCardNo = idCardInfo["zjhm"].ToString();
+                this.FlowData!.No = idCardInfo["zjhm"].ToString();
                 this.NavigationService?.NavigateTo<NotificationViewModel>();
             }
         }

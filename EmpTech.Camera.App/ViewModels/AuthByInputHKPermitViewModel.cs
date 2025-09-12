@@ -68,6 +68,6 @@ public partial class AuthByInputHKPermitViewModel : ViewModelBase
     protected override void OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = AuthType.AuthByInputHKPermit;
-        this.FlowData!.IdCardNo = this.No;
+        this.FlowData!.No = this.No;
     }
 }

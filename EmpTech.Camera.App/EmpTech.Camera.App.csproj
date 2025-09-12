@@ -126,6 +126,14 @@
         <DependentUpon>AuthByScanPassportView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Controls\WomenTipControl.axaml.cs">
+        <DependentUpon>WomenTipControl.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Controls\ChildTipControl.axaml.cs">
+        <DependentUpon>ChildTipControl.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

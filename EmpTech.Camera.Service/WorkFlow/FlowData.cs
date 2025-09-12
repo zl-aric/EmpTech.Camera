@@ -1,5 +1,6 @@
 ﻿using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.Lifetime;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.Service.WorkFlow;
 
@@ -34,9 +35,60 @@ public class FlowData : IScopedService
     public BusinessType BusinessType { get; set; }
 
     /// <summary>
-    /// 身份证号码
+    /// 姓名
     /// </summary>
-    public string IdCardNo { get; set; }
+    public string Name { get; set; }
+
+    /// <summary>
+    /// 姓名脱敏
+    /// </summary>
+    public string NameDescription
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(this.Name) && this.AuthType == AuthType.AuthByScanIdCard)
+            {
+                return EmpTechUnity.MaskName(Name);
+            }
+
+            return string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// 证件号码
+    /// </summary>
+    public string No { get; set; }
+
+    /// <summary>
+    /// 证件号码脱敏
+    /// </summary>
+    public string NoDescription
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(this.No))
+            {
+                return this.AuthType is AuthType.AuthByInputIdCard or AuthType.AuthByScanIdCard
+                    ? EmpTechUnity.MaskIDCard(this.No)
+                    : EmpTechUnity.MaskString(this.No, 2, 4);
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+    }
+
+    /// <summary>
+    /// 性别
+    /// </summary>
+    public SexType Sex { get; set; }
+
+    /// <summary>
+    /// 年龄
+    /// </summary>
+    public int Age { get; set; }
 
     /// <summary>
     /// 拍摄后的照片
