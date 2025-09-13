@@ -8,6 +8,7 @@ using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.Camera.Utils;
 using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -71,5 +72,8 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
     {
         this.FlowData!.AuthType = AuthType.AuthByInputIdCard;
         this.FlowData!.No = this.IdCardNo;
+        var (age, isMan) = EmpTechUnity.Parse(this.IdCardNo);
+        this.FlowData!.Age = age;
+        this.FlowData.Sex = isMan ? SexType.Man : SexType.Women;
     }
 }

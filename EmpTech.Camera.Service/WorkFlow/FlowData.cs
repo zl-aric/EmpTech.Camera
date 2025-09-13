@@ -91,6 +91,11 @@ public class FlowData : IScopedService
     public int Age { get; set; }
 
     /// <summary>
+    /// 重拍次数
+    /// </summary>
+    public int ReTakeTimes { get; set; } = 1;
+
+    /// <summary>
     /// 拍摄后的照片
     /// </summary>
     public List<PhotoItem> Photos { get; set; }

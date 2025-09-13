@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
@@ -35,6 +36,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
             PhotoPath = path
         });
         this.SelectedPhoto = this.Photos.FirstOrDefault(r => r.Validated);
+        this.CanRetake = true;
     }
 
     public PhotographSelectViewModel(INavigationService navigationService,
@@ -49,9 +51,18 @@ public partial class PhotographSelectViewModel : ViewModelBase
         foreach (var photo in flowData.Photos)
             this.Photos.Add(photo);
         this.SelectedPhoto = this.Photos.FirstOrDefault(r => r.Validated);
+        this.CanRetake = this.FlowData!.ReTakeTimes > 0;
     }
 
+    [ObservableProperty] private bool canRetake;
     [ObservableProperty] private PhotoItem? selectedPhoto;
+
+    [RelayCommand]
+    public void ReTake()
+    {
+        this.FlowData!.ReTakeTimes--;
+        this.NavigationService?.GoBack();
+    }
 
     partial void OnSelectedPhotoChanged(PhotoItem? value)
     {

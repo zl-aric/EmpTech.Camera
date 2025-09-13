@@ -37,7 +37,7 @@
     <!-- 全局按钮样式 -->
     <Style Selector="Button">
         <Setter Property="Height" Value="80"></Setter>
-        <Setter Property="MinWidth" Value="200"></Setter>
+        <Setter Property="MinWidth" Value="175"></Setter>
         <Setter Property="MaxWidth" Value="400"></Setter>
         <Setter Property="CornerRadius" Value="10"></Setter>
         <Setter Property="FontSize" Value="32"></Setter>

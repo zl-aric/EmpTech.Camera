@@ -186,7 +186,7 @@
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                             <!-- 文本 -->
-                            <TextBlock Text="{localization:LocalizationMarkUp Button.Next}"
+                            <TextBlock Text="{localization:LocalizationMarkUp Button.Confirm}"
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                         </StackPanel>

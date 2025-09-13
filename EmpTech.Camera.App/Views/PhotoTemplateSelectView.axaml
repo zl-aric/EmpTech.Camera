@@ -14,21 +14,21 @@
     </Design.DataContext>
     <UserControl.Styles>
         <Style Selector="ListBoxItem">
-            <Setter Property="Width" Value="367"></Setter>
-            <Setter Property="Height" Value="606"></Setter>
+            <Setter Property="Width" Value="361"></Setter>
+            <Setter Property="Height" Value="600"></Setter>
             <Setter Property="Padding" Value="0"></Setter>
             <Setter Property="Margin" Value="0"></Setter>
             <Setter Property="CornerRadius" Value="10"></Setter>
-            <Setter Property="Background" Value="#E6F0FF"></Setter>
+            <Setter Property="Background" Value="#FFFFFF"></Setter>
             <Setter Property="BorderBrush" Value="#E5E5E5"></Setter>
             <Setter Property="BorderThickness" Value="1"></Setter>
             <Style Selector="^ Image.small-image">
-                <Setter Property="Width" Value="91"></Setter>
-                <Setter Property="Height" Value="126"></Setter>
+                <Setter Property="Width" Value="83"></Setter>
+                <Setter Property="Height" Value="107"></Setter>
             </Style>
             <Style Selector="^ Image.large-image">
-                <Setter Property="Width" Value="156"></Setter>
-                <Setter Property="Height" Value="192"></Setter>
+                <Setter Property="Width" Value="140"></Setter>
+                <Setter Property="Height" Value="212"></Setter>
             </Style>
             <Style Selector="^ Border">
                 <Setter Property="Background" Value="#C7DDFF"></Setter>
@@ -36,19 +36,19 @@
             <Style Selector="^ TextBlock">
                 <Setter Property="Foreground" Value="#181818"></Setter>
             </Style>
-            
+
             <!--  PointerOver State  -->
             <Style Selector="^:pointerover">
                 <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
-                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Background" Value="#FFFFFF" />
                     <Setter Property="Foreground" Value="Transparent" />
                 </Style>
             </Style>
-            
+
             <!--  Pressed State  -->
             <Style Selector="^:pressed">
                 <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
-                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Background" Value="#FFFFFF" />
                     <Setter Property="Foreground" Value="Transparent" />
                 </Style>
             </Style>
@@ -60,29 +60,29 @@
                 <Style Selector="^ TextBlock">
                     <Setter Property="Foreground" Value="#FFFFFF"></Setter>
                 </Style>
-                
+
                 <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
                     <Setter Property="BorderBrush" Value="#006EFF"></Setter>
                     <Setter Property="BorderThickness" Value="1"></Setter>
-                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Background" Value="#FFFFFF" />
                     <Setter Property="Foreground" Value="Transparent" />
                 </Style>
 
                 <!--  Selected Unfocused State  -->
                 <Style Selector="^:not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
-                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Background" Value="#FFFFFF" />
                     <Setter Property="Foreground" Value="Transparent" />
                 </Style>
 
                 <!--  Selected PointerOver State  -->
                 <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Background" Value="#FFFFFF" />
                     <Setter Property="Foreground" Value="Transparent" />
                 </Style>
 
                 <!--  Selected Pressed State  -->
                 <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                    <Setter Property="Background" Value="#E6F0FF" />
+                    <Setter Property="Background" Value="#FFFFFF" />
                     <Setter Property="Foreground" Value="Transparent" />
                 </Style>
             </Style>
@@ -92,19 +92,24 @@
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
         <converters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
     </UserControl.Resources>
-    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                       SubTitle="{lang:LocalizationMarkUp PhotoTemplate.SubTitle}"
-                       PreStepCommand="{Binding PrevStepCommand}"
-                       CancelCommand="{Binding CancelCommand}"
-                       NextStepCommand="{Binding GoNextStepCommand}">
-        <layout:PageLayout.MainContent>
+
+    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+                          CancelCommand="{Binding CancelCommand}"
+                          PreStepCommand="{Binding PrevStepCommand}"
+                          NextStepCommand="{Binding NextStepCommand}"
+                          SubHeaderText="{lang:LocalizationMarkUp PhotoTemplate.SubTitle}"
+                          SubHeaderTip="{Binding SubHeaderTip}"
+                          SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                          ShowSubHeaderPrefixText="True"
+                          ShowSubHeaderTip="True">
+        <layout:NewPageLayout.SubBodyContent>
             <ListBox Background="#FFFFFF"
                      ItemsSource="{Binding Templates}"
                      SelectedItem="{Binding SelectedTemplate}"
                      SelectionMode="Single">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <WrapPanel Orientation="Horizontal" ItemSpacing="100" HorizontalAlignment="Center"
+                        <WrapPanel Orientation="Horizontal" ItemSpacing="120" HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
                     </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
@@ -162,15 +167,16 @@
                                            Source="{Binding  PhotoPath,
                                                 Converter={StaticResource StringToBitmapConverter}}">
                                     </Image>
-                                    <Image Grid.Column="0" Grid.Row="0"
-                                           HorizontalAlignment="Left" VerticalAlignment="Top"
-                                           Width="60" Height="60"
+                                    <Image Grid.Column="2" Grid.Row="0"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top"
+                                           Width="110" Height="110"
                                            IsVisible="{Binding $parent[ListBoxItem].IsSelected}"
-                                           Source="avares://EmpTech.Camera.App/Assets/templateselectdtag.png">
+                                           Source="avares://EmpTech.Camera.App/Assets/SelectedTag.png">
                                     </Image>
                                 </Grid>
                                 <Border Grid.Row="1" CornerRadius="0,0,10,10">
-                                    <TextBlock Text="{lang:LocalizationMarkUp PhotoTemplate.TypeA}" TextAlignment="Center" VerticalAlignment="Center"
+                                    <TextBlock Text="{lang:LocalizationMarkUp PhotoTemplate.TypeA}"
+                                               TextAlignment="Center" VerticalAlignment="Center"
                                                HorizontalAlignment="Stretch" FontSize="30" LineHeight="54">
                                     </TextBlock>
                                 </Border>
@@ -195,16 +201,17 @@
                                            Source="{Binding  PhotoPath,
                                                 Converter={StaticResource StringToBitmapConverter}}">
                                     </Image>
-                                    <Image Grid.Column="0" Grid.Row="0"
-                                           HorizontalAlignment="Left" VerticalAlignment="Top"
-                                           Width="60" Height="60"
+                                    <Image Grid.Column="1" Grid.Row="0"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top"
+                                           Width="110" Height="110"
                                            IsVisible="{Binding $parent[ListBoxItem].IsSelected}"
-                                           Source="avares://EmpTech.Camera.App/Assets/templateselectdtag.png">
+                                           Source="avares://EmpTech.Camera.App/Assets/SelectedTag.png">
                                     </Image>
 
                                 </Grid>
                                 <Border Grid.Row="1" CornerRadius="0,0,10,10">
-                                    <TextBlock Text="{lang:LocalizationMarkUp PhotoTemplate.TypeB}" TextAlignment="Center" VerticalAlignment="Center"
+                                    <TextBlock Text="{lang:LocalizationMarkUp PhotoTemplate.TypeB}"
+                                               TextAlignment="Center" VerticalAlignment="Center"
                                                HorizontalAlignment="Stretch" FontSize="30" LineHeight="54">
                                     </TextBlock>
                                 </Border>
@@ -213,6 +220,6 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-        </layout:PageLayout.MainContent>
-    </layout:PageLayout>
+        </layout:NewPageLayout.SubBodyContent>
+    </layout:NewPageLayout>
 </UserControl>

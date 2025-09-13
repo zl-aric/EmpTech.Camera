@@ -7,6 +7,7 @@
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
              xmlns:services="clr-namespace:EmpTech.Camera.Service.WorkFlow;assembly=EmpTech.Camera.Service"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
              x:Class="EmpTech.Camera.App.Views.PhotographSelectView"
              x:DataType="vm:PhotographSelectViewModel">
@@ -16,25 +17,29 @@
     <UserControl.Resources>
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
     </UserControl.Resources>
-    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                       SubTitle="{lang:LocalizationMarkUp PhotographSelect.SubTitle}"
-                       MainText="{lang:LocalizationMarkUp PhotographSelect.MainText}"
-                       PreStepCommand="{Binding PrevStepCommand}"
-                       CancelCommand="{Binding CancelCommand}">
-        <layout:PageLayout.MainRightContent>
+
+    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+                          CancelCommand="{Binding CancelCommand}"
+                          PreStepCommand="{Binding PrevStepCommand}"
+                          SubHeaderText="{lang:LocalizationMarkUp PhotographSelect.SubTitle}"
+                          SubHeaderTip="{Binding SubHeaderTip}"
+                          SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                          ShowSubHeaderPrefixText="True"
+                          ShowSubHeaderTip="True">
+        <layout:NewPageLayout.SubBodyContent>
             <!-- 图片选择器 -->
             <ListBox Background="#FFFFFF"
                      ItemsSource="{Binding Photos}"
                      SelectedItem="{Binding SelectedPhoto}"
                      SelectionMode="Single">
-                
+
                 <ListBox.Styles>
                     <!-- 自定义样式 -->
                     <Style Selector="ListBoxItem">
                         <Setter Property="Padding" Value="0"></Setter>
-                        <Setter Property="Margin" Value="0"></Setter>
+                        <Setter Property="Margin" Value="0,0,50,0"></Setter>
                         <Setter Property="CornerRadius" Value="10"></Setter>
-                        <Setter Property="Background" Value="#E6F0FF"></Setter>
+                        <Setter Property="Background" Value="#FFFFFF"></Setter>
                         <Setter Property="BorderBrush" Value="#E5E5E5"></Setter>
                         <Setter Property="BorderThickness" Value="1"></Setter>
                         <Style Selector="^ /template/ Border#border">
@@ -45,13 +50,13 @@
                     <!-- 源码中的样式 -->
                     <!--  PointerOver State  -->
                     <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                        <Setter Property="Background" Value="#E6F0FF" />
+                        <Setter Property="Background" Value="#FFFFFF" />
                         <Setter Property="Foreground" Value="Transparent" />
                     </Style>
 
                     <!--  Pressed State  -->
                     <Style Selector="ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                        <Setter Property="Background" Value="#E6F0FF" />
+                        <Setter Property="Background" Value="#FFFFFF" />
                         <Setter Property="Foreground" Value="Transparent" />
                     </Style>
 
@@ -60,25 +65,25 @@
                         <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
                             <Setter Property="BorderBrush" Value="#006EFF"></Setter>
                             <Setter Property="BorderThickness" Value="1"></Setter>
-                            <Setter Property="Background" Value="#E6F0FF" />
+                            <Setter Property="Background" Value="#FFFFFF" />
                             <Setter Property="Foreground" Value="Transparent" />
                         </Style>
 
                         <!--  Selected Unfocused State  -->
                         <Style Selector="^:not(:focus) /template/ ContentPresenter#PART_ContentPresenter">
-                            <Setter Property="Background" Value="#E6F0FF" />
+                            <Setter Property="Background" Value="#FFFFFF" />
                             <Setter Property="Foreground" Value="Transparent" />
                         </Style>
 
                         <!--  Selected PointerOver State  -->
                         <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                            <Setter Property="Background" Value="#E6F0FF" />
+                            <Setter Property="Background" Value="#FFFFFF" />
                             <Setter Property="Foreground" Value="Transparent" />
                         </Style>
 
                         <!--  Selected Pressed State  -->
                         <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                            <Setter Property="Background" Value="#E6F0FF" />
+                            <Setter Property="Background" Value="#FFFFFF" />
                             <Setter Property="Foreground" Value="Transparent" />
                         </Style>
                     </Style>
@@ -94,12 +99,12 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="services:PhotoItem">
                         <Grid RowDefinitions="Auto,Auto">
-                            <Border Grid.Row="0">
+                            <Border Grid.Row="0" >
                                 <Grid RowDefinitions="Auto,Auto" Margin="10">
                                     <Image Grid.Row="0"
                                            Source="{Binding PhotoPath ,Converter={StaticResource StringToBitmapConverter}}"
-                                           Width="270"
-                                           Height="360"
+                                           Width="350"
+                                           Height="450"
                                            Stretch="Fill" />
                                     <Image Grid.Row="0"
                                            HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -109,7 +114,7 @@
                                     </Image>
                                 </Grid>
                             </Border>
-                            <TextBlock Grid.Row="1" Width="270"
+                            <TextBlock Grid.Row="1" Width="350"
                                        Margin="0,20,0,0"
                                        Height="80"
                                        FontSize="20"
@@ -122,30 +127,70 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-        </layout:PageLayout.MainRightContent>
-        <layout:PageLayout.ActionContent>
-            <Canvas>
-                <Button Classes="Btn-Danger"
-                        Content="{lang:LocalizationMarkUp Button.ReTake}"
-                        Canvas.Left="20"
-                        Canvas.Bottom="20"
-                        Command="{Binding PrevStepCommand}"
-                        CommandParameter="{x:Type vm:PhotographViewModel}">
-                </Button>
-                <Button Classes="Btn-Normal"
-                        Content="{lang:LocalizationMarkUp Button.Cancel}"
-                        Canvas.Left="220"
-                        Canvas.Bottom="20"
-                        Command="{Binding CancelCommand}">
-                </Button>
-                <Button Classes="Btn-Success"
-                        Content="{lang:LocalizationMarkUp Button.Next}"
-                        Canvas.Right="20"
-                        Canvas.Bottom="20"
+        </layout:NewPageLayout.SubBodyContent>
+        <layout:NewPageLayout.BodyActionContent>
+            <DockPanel Height="110"
+                       LastChildFill="False">
+                <!-- <Button DockPanel.Dock="Left" -->
+                <!--         Classes="Btn-Default" -->
+                <!--         Command="{Binding PrevStepCommand}" -->
+                <!--         Margin="10,0,20,0"> -->
+                <!--     <StackPanel Orientation="Horizontal" Spacing="6"> -->
+                <!--         <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont" -->
+                <!--                    Text="&#xe7c1;" -->
+                <!--                    VerticalAlignment="Center" -->
+                <!--                    HorizontalAlignment="Center" /> -->
+                <!--         ~1~ 文本 @1@ -->
+                <!--         <TextBlock Text="{lang:LocalizationMarkUp Button.Pre}" -->
+                <!--                    VerticalAlignment="Center" -->
+                <!--                    HorizontalAlignment="Center" /> -->
+                <!--     </StackPanel> -->
+                <!-- </Button> -->
+
+                <Button DockPanel.Dock="Right"
+                        Classes="Btn-Success"
                         Command="{Binding NextStepCommand}"
-                        CommandParameter="{x:Type vm:PhotoTemplateSelectViewModel}">
+                        CommandParameter="{x:Type vm:PhotoTemplateSelectViewModel}"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c2;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Text="{lang:LocalizationMarkUp Button.Confirm}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
                 </Button>
-            </Canvas>
-        </layout:PageLayout.ActionContent>
-    </layout:PageLayout>
+                <DockPanel DockPanel.Dock="Right" IsVisible="{Binding CanRetake}">
+                    <Button DockPanel.Dock="Right"
+                            Classes="Btn-Danger"
+                            Command="{Binding ReTakeCommand}"
+                            Margin="10,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                       Text="&#xe7c0;"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                            <!-- 文本 -->
+                            <TextBlock Text="{lang:LocalizationMarkUp Button.ReTake}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29"
+                                  Source="avares://EmpTech.Camera.App/Assets/arrows.gif" Stretch="Uniform" />
+                    <TextBlock DockPanel.Dock="Right"
+                               VerticalAlignment="Center"
+                               TextAlignment="Right"
+                               Foreground="#E58A22"
+                               FontSize="34"
+                               Text="{lang:LocalizationMarkUp PhotographSelect.TipText}">
+                    </TextBlock>
+                </DockPanel>
+            </DockPanel>
+        </layout:NewPageLayout.BodyActionContent>
+    </layout:NewPageLayout>
 </UserControl>

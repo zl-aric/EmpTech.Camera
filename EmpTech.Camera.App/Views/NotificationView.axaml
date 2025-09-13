@@ -26,7 +26,13 @@
                     Background="#FFFFFF" Width="1180" Height="583"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Grid ColumnDefinitions="Auto Auto" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <controls:ManTipControl Grid.Column="0" Width="860"></controls:ManTipControl>
+                    <ContentControl Grid.Column="0" Width="860"
+                                    Content="{Binding Tip}">
+                        <ContentControl.ContentTemplate>
+                            <vm:TipDataTemplateSelector />
+                        </ContentControl.ContentTemplate>
+                    </ContentControl>
+                    <!-- <controls:ManTipControl Grid.Column="0" Width="860"></controls:ManTipControl> -->
                     <controls:LookCameraControl Grid.Column="1"></controls:LookCameraControl>
                 </Grid>
             </Border>

@@ -13,6 +13,7 @@ using EmpTech.Camera.App.Trace;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.IDCard;
 using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.Camera.Utils;
 using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -50,7 +51,11 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
             if (idCardInfo != null)
             {
                 this.FlowData!.AuthType = AuthType.AuthByScanIdCard;
-                this.FlowData!.No = idCardInfo["zjhm"].ToString();
+                this.FlowData!.No = idCardInfo.No;
+                this.FlowData.Name = idCardInfo.Name;
+                var (age, isMan) = EmpTechUnity.Parse(idCardInfo.No);
+                this.FlowData!.Age = age;
+                this.FlowData.Sex = isMan ? SexType.Man : SexType.Women;
                 this.NavigationService?.NavigateTo<NotificationViewModel>();
             }
         }

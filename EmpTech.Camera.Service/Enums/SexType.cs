@@ -5,6 +5,7 @@
 /// </summary>
 public enum SexType
 {
-    Man,
-    Women
+    Man = 1,
+    Women = 2,
+    Unknown = 9
 }

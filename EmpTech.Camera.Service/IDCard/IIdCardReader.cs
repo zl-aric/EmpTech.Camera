@@ -6,7 +6,7 @@ namespace EmpTech.Camera.Service.IDCard
     {
         Task<bool> OpenAsync(int? timeout = null);
 
-        Task<JObject> ReadAsync(int? timeout = null);
+        Task<IdCardEntity?> ReadAsync(int? timeout = null);
 
         Task<bool> CloseAsync(int? timeout = null);
 
