@@ -134,6 +134,18 @@
         <DependentUpon>ChildTipControl.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Views\EntrySlipPrinterView.axaml.cs">
+        <DependentUpon>EntrySlipPrinterView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Dialogs\Views\AdminConfirmDialog.axaml.cs">
+        <DependentUpon>AdminConfirmDialog.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Controls\AdminPassportControl.axaml.cs">
+        <DependentUpon>AdminPassportControl.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

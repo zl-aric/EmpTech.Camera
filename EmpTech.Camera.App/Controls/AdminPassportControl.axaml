@@ -1,0 +1,307 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="640"
+             x:Class="EmpTech.Camera.App.Controls.AdminPassportControl"
+             x:Name="Root">
+    <UserControl.Resources>
+        <converters:BoolToBorderBrushConverter x:Key="BoolToBorderBrushConverter" />
+        <converters:BoolToForegroundConverter x:Key="BoolToForegroundConverter" />
+        <LinearGradientBrush x:Key="ButtonBackgroundPointerOver" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#004eff" Offset="0.0" />
+            <GradientStop Color="#0787ff" Offset="1.0" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#004eff" />
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF" />
+
+        <LinearGradientBrush x:Key="ButtonBackgroundPressed" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#004eff" Offset="0.0" />
+            <GradientStop Color="#0787ff" Offset="1.0" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#004eff" />
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF" />
+
+        <LinearGradientBrush x:Key="ButtonBackgroundDisabled" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#004eff" Offset="0.0" />
+            <GradientStop Color="#0787ff" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#004eff" />
+        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#FFFFFF" />
+
+        <LinearGradientBrush x:Key="AccentButtonBackground" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#004eff" Offset="0.0" />
+            <GradientStop Color="#0787ff" Offset="1.0" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#004eff" />
+        <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+
+        <LinearGradientBrush x:Key="AccentButtonBackgroundPointerOver" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#004eff" Offset="0.0" />
+            <GradientStop Color="#0787ff" Offset="1.0" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#004eff" />
+        <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+
+        <LinearGradientBrush x:Key="AccentButtonBackgroundPressed" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#004eff" Offset="0.0" />
+            <GradientStop Color="#0787ff" Offset="1.0" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#004eff" />
+        <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+
+        <LinearGradientBrush x:Key="AccentButtonBackgroundDisabled" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#004eff" Offset="0.0" />
+            <GradientStop Color="#0787ff" Offset="1.0" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="AccentButtonBorderBrushDisabled" Color="#004eff" />
+        <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="#FFFFFF" />
+        <converters:IdCardValidConverter x:Key="IdCardValidConverter" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Width" Value="78"></Setter>
+            <Setter Property="MinWidth" Value="78"></Setter>
+            <Setter Property="Height" Value="85"></Setter>
+            <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
+            <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
+            <Setter Property="FontSize" Value="34"></Setter>
+            <Setter Property="BorderThickness" Value="3"></Setter>
+            <Setter Property="BorderBrush" Value="#8B8B94"></Setter>
+            <Setter Property="Background" Value="#FFFFFF"></Setter>
+            <Setter Property="Foreground" Value="#303030"></Setter>
+        </Style>
+        <Style Selector="Button.clear-btn">
+            <Setter Property="Width" Value="130"></Setter>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                        <GradientStop Color="#AAB0BC" Offset="0.0" />
+                        <GradientStop Color="#A0A8B8" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style Selector="TextBox.id-input">
+            <Setter Property="FontWeight" Value="Bold"></Setter>
+            <Setter Property="Height" Value="80"></Setter>
+            <Setter Property="Width" Value="600"></Setter>
+            <Setter Property="CornerRadius" Value="14"></Setter>
+            <Setter Property="BorderThickness" Value="1.5"></Setter>
+            <Setter Property="Background" Value="#F6FAFF"></Setter>
+            <Setter Property="BorderBrush" Value="#0068FE"></Setter>
+            <Setter Property="Foreground" Value="#0068FE"></Setter>
+            <Setter Property="FontSize" Value="40"></Setter>
+            <Setter Property="LineHeight" Value="40"></Setter>
+            <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
+            <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
+        </Style>
+        <Style Selector="TextBox.in-progress">
+            <Setter Property="Foreground" Value="#E58A22" />
+            <Setter Property="BorderBrush" Value="#E58A22" />
+            <Setter Property="Background" Value="#FFF7EE"></Setter>
+        </Style>
+        <Style Selector="TextBox.completed">
+            <Setter Property="Foreground" Value="#0068FE" />
+            <Setter Property="BorderBrush" Value="#0068FE" />
+            <Setter Property="Background" Value="#F6FAFF"></Setter>
+        </Style>
+        <Style Selector="TextBox.valid">
+            <Setter Property="Foreground" Value="#108E17" />
+            <Setter Property="BorderBrush" Value="#108E17" />
+            <Setter Property="Background" Value="#F3FFF3"></Setter>
+        </Style>
+        <Style Selector="TextBox.invalid">
+            <Setter Property="Foreground" Value="#DF1F1F" />
+            <Setter Property="BorderBrush" Value="#DF1F1F" />
+            <Setter Property="Background" Value="#FFF3F3"></Setter>
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,*" Background="#CFD3DB">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Background="#E8EEF7">
+            <TextBox PasswordChar="*" Grid.Column="0" Grid.ColumnSpan="2" x:Name="PART_Passport"
+                     Margin="40"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center"
+                     IsReadOnly="True"
+                     Classes="id-input"
+                     Text="{Binding #Root.Passport,Mode=TwoWay}" />
+            <TextBlock Grid.Column="1" FontSize="44"
+                       Width="300"
+                       Foreground="#108E17"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding #Root.IsValid, Converter={StaticResource IdCardValidConverter}, ConverterParameter=true}"
+                       FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                       Text="&#xe7c5;">
+            </TextBlock>
+            <TextBlock Grid.Column="1" FontSize="44"
+                       Width="150"
+                       Foreground="#DF1F1F"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding #Root.IsValid, Converter={StaticResource IdCardValidConverter}, ConverterParameter=false}"
+                       FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                       Text="&#xe7c4;">
+            </TextBlock>
+        </Grid>
+
+        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto"
+              HorizontalAlignment="Center" VerticalAlignment="Center"
+              RowSpacing="20">
+            <!-- 第一行 -->
+            <Grid Grid.Row="0" ColumnSpacing="20"
+                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                  ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="1" Grid.Column="0" Content="1">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="2" Grid.Column="1" Content="2">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="3" Grid.Column="2" Content="3">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="4" Grid.Column="3" Content="4">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="5" Grid.Column="4" Content="5">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="6" Grid.Column="5" Content="6">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="7" Grid.Column="6" Content="7">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="8" Grid.Column="7" Content="8">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="9" Grid.Column="8" Content="9">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="0" Grid.Column="9" Content="0">
+                </Button>
+            </Grid>
+            <!-- 第二行 -->
+            <Grid Grid.Row="1" ColumnSpacing="20"
+                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                  ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="Q" Grid.Column="0" Content="Q">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="W" Grid.Column="1" Content="W">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="E" Grid.Column="2" Content="E">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="R" Grid.Column="3" Content="R">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="T" Grid.Column="4" Content="T">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="Y" Grid.Column="5" Content="Y">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="U" Grid.Column="6" Content="U">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="I" Grid.Column="7" Content="I">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="O" Grid.Column="8" Content="O">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="P" Grid.Column="9" Content="P">
+                </Button>
+                <!-- <Button Command="{Binding #Root.InputCommand}" -->
+                <!--         CommandParameter=" " -->
+                <!--         Grid.Row="1" Grid.Column="10" Content="Space"> -->
+                <!-- </Button> -->
+            </Grid>
+            <!-- 第三行 -->
+            <Grid Grid.Row="2" ColumnSpacing="20"
+                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                  ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="A" Grid.Column="0" Content="A">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="S" Grid.Column="1" Content="S">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="D" Grid.Column="2" Content="D">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="F" Grid.Column="3" Content="F">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="G" Grid.Column="4" Content="G">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="H" Grid.Column="5" Content="H">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="J" Grid.Column="6" Content="J">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="K" Grid.Column="7" Content="K">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="L" Grid.Column="8" Content="L">
+                </Button>
+                <Button Classes="clear-btn" Command="{Binding #Root.ClearCommand}" Grid.Column="9">
+                    <Button.Content>
+                        <TextBlock FontSize="32" Text="&#xE600;"
+                                   FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont">
+                        </TextBlock>
+                    </Button.Content>
+                </Button>
+            </Grid>
+            <!-- 第四行 -->
+            <Grid Grid.Row="3" ColumnSpacing="20"
+                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                  ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="Z" Grid.Column="0" Content="Z">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="X" Grid.Column="1" Content="X">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="C" Grid.Column="2" Content="C">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="V" Grid.Column="3" Content="V">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="B" Grid.Column="4" Content="B">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="N" Grid.Column="5" Content="N">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="M" Grid.Column="6" Content="M">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="." Grid.Column="7" Content=".">
+                </Button>
+                <Button Command="{Binding #Root.InputCommand}"
+                        CommandParameter="@" Grid.Column="8" Content="@">
+                </Button>
+                <Button Classes="clear-btn"
+                        Content="{lang:LocalizationMarkUp Button.ClearAll}"
+                        Command="{Binding #Root.ClearAllCommand}"
+                        Grid.Column="9">
+                </Button>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

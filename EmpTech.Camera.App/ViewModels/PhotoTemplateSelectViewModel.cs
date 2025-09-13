@@ -64,6 +64,6 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
     public async Task GoNextStep()
     {
         await this._printer?.PrintAsync(this.SelectedTemplate!.PhotoPath, this.SelectedTemplate!.Template)!;
-        this.NavigationService?.NavigateTo<FinishedViewModel>();
+        this.NavigationService?.NavigateTo<EntrySlipPrinterViewModel>();
     }
 }

@@ -18,6 +18,11 @@
     "BtnCancel": "Cancel",
     "BtnConfirm": "Confirm"
   },
+  "AdminConfirmDialog": {
+    "Title": "请输入管理员密码",
+    "BtnCancel": "取消",
+    "BtnConfirm": "管理员通过"
+  },
   "AuthType": {
     "SubTitle": "请选择认证方式",
     "Foreigner": "外国人与华侨",
@@ -53,7 +58,8 @@
     "StopTake": "中止拍照",
     "TakePhoto": "辅助拍照",
     "BeginTakePhoto": "开始拍照",
-    "Confirm": "确认"
+    "Confirm": "确认",
+    "ClearAll": "清空"
   },
   "BusinessType": {
     "SubTitle": "请选择您需要办理的业务",
@@ -98,7 +104,6 @@
   },
   "Notification": {
     "SubTitle": "请仔细阅读以下照相须知"
-    
   },
   "Menu": {
     "WorkTimeSetting": "工作时间段",

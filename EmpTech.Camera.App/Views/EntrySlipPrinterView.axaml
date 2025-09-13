@@ -1,0 +1,63 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
+             xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
+             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
+             x:Class="EmpTech.Camera.App.Views.EntrySlipPrinterView"
+             x:DataType="vm:EntrySlipPrinterViewModel">
+    <Design.DataContext>
+        <vm:EntrySlipPrinterViewModel />
+    </Design.DataContext>
+
+    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+                          CancelCommand="{Binding CancelCommand}"
+                          PreStepCommand="{Binding PrevStepCommand}"
+                          SubHeaderText="{lang:LocalizationMarkUp PhotoTemplate.SubTitle}"
+                          SubHeaderTip="{Binding SubHeaderTip}"
+                          SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                          ShowSubHeaderPrefixText="True"
+                          ShowSubHeaderTip="True">
+        <layout:NewPageLayout.SubBodyContent>
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border>
+                    <StackPanel Orientation="Horizontal">
+
+                    </StackPanel>
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="40" HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <Image Width="588" Height="490" Source="avares://EmpTech.Camera.App/Assets/notification.png"></Image>
+                    <Border>
+                        <Grid RowDefinitions="*,*,*,*,*,*,*,*,*,*" ColumnDefinitions="*,*">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Text="免费数码照片回执单"></TextBlock>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="照片编号"></TextBlock>
+                            <Image Grid.Row="1" Grid.Column="1"></Image>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="照片编号"></TextBlock>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="1231312313"></TextBlock>
+                            <Image Grid.Row="3" Width="100" Height="130" Grid.Column="1"
+                                   Source="avares://EmpTech.Camera.App/Assets/testphoto.jpg">
+                            </Image>
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="设备编号"></TextBlock>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="EMP-2903-01"></TextBlock>
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="照片类型"></TextBlock>
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="身份证"></TextBlock>
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="拍照人"></TextBlock>
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="李四"></TextBlock>
+                            <TextBlock Grid.Row="7" Grid.Column="0" Text="拍照时间"></TextBlock>
+                            <TextBlock Grid.Row="7" Grid.Column="1" Text="2025/09/03 10:11:42(AM)"></TextBlock>
+                            <TextBlock TextAlignment="Center"
+                                       Grid.Row="8" Grid.Column="0"
+                                       Grid.ColumnSpan="2"
+                                       Text="东新分局出入境">
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </layout:NewPageLayout.SubBodyContent>
+    </layout:NewPageLayout>
+</UserControl>
