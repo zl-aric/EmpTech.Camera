@@ -120,19 +120,19 @@
     "SubTitle": "请在15秒内选择一张满意的照片",
     "TipText": "对照片不满意？您还有1次重拍机会重拍"
   },
+  "PhotoTemplate": {
+    "SubTitle": "请选择照片打印尺寸",
+    "TypeA": "一寸照片",
+    "TypeB": "两寸照片"
+  },
   "EntrySlipPrinter": {
     "PrintingTitle": "正在打印回执单，预计耗时3s",
     "PrintedTitle": "请领取回执单",
     "Tip": "若回执单打印失败，请用手机拍摄下方电子回执单"
   },
   "Finished": {
-    "SubTitle": "拍照完成",
-    "MainText": "拍照完成，请取走回执，到前台办理业务"
-  },
-  "PhotoTemplate": {
-    "SubTitle": "请选择照片打印尺寸",
-    "TypeA": "一寸照片",
-    "TypeB": "两寸照片"
+    "SubTitle": "拍照成功！请到前台继续办理业务",
+    "Tip": "请带走您的身份证、眼镜、项链"
   },
   "Error": {
     "UnknownError": "未知错误",

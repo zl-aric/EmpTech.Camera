@@ -5,6 +5,7 @@
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              xmlns:lang="using:EmpTech.Camera.App.Localization"
              xmlns:layout="using:EmpTech.Camera.App.Layout"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
              x:Class="EmpTech.Camera.App.Views.FinishedView"
              x:DataType="vm:FinishedViewModel">
@@ -25,22 +26,42 @@
             <Setter Property="BorderBrush" Value="#40BD47"></Setter>
         </Style>
     </UserControl.Styles>
-    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                       SubTitle="{lang:LocalizationMarkUp Finished.SubTitle}"
-                       MainText="{lang:LocalizationMarkUp Finished.MainText}"
-                       ShowCancel="False" ShowPreStep="False">
-        <layout:PageLayout.MainRightContent>
-            <Canvas>
-                <Image Width="413" Height="496"  Canvas.Right="134" Canvas.Bottom="84"
-                       Source="avares://EmpTech.Camera.App/Assets/finished.png"></Image>
-            </Canvas>
-        </layout:PageLayout.MainRightContent>
-        <layout:PageLayout.ActionContent>
-            <Canvas>
-                <Button Canvas.Right="20" Canvas.Bottom="20" 
-                        Command="{Binding CancelCommand}"
-                        Content="{lang:LocalizationMarkUp Button.BackHome}"></Button>
-            </Canvas>
-        </layout:PageLayout.ActionContent>
-    </layout:PageLayout>
+
+    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+                          SubHeaderText="{lang:LocalizationMarkUp Finished.SubTitle}"
+                          ShowCancel="False" 
+                          ShowSubHeaderTip="False" 
+                          ShowSubHeaderPrefixText="False">
+        <layout:NewPageLayout.SubBodyContent>
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Margin="0,10,0,40" Width="700" Height="70" Background="#FFF9DB" CornerRadius="20">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <gif:GifImage
+                            Source="avares://EmpTech.Camera.App/Assets/ding.gif"
+                            Width="35"
+                            Height="35"
+                            Margin="20,0"
+                            Stretch="Uniform" />
+                        <TextBlock Foreground="#E58A22" FontSize="34"
+                                   Text="{lang:LocalizationMarkUp Finished.Tip}">
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="40" HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <Image Width="485" Height="430" Source="avares://EmpTech.Camera.App/Assets/finished.png"></Image>
+                </StackPanel>
+            </StackPanel>
+        </layout:NewPageLayout.SubBodyContent>
+        <layout:NewPageLayout.BodyActionContent>
+            <Button HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Margin="0,20"
+                    Content="{Binding BtnContent}"
+                    Classes="Btn-Primary"
+                    Foreground="#0068FE"
+                    Background="#FFFFFF">
+            </Button>
+        </layout:NewPageLayout.BodyActionContent>
+    </layout:NewPageLayout>
 </UserControl>

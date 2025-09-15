@@ -101,7 +101,8 @@
                                            Text="免费数码照片回执单">
                                 </TextBlock>
                                 <TextBlock Classes="text-header" Grid.Row="1" Grid.Column="0" Text="照片编号"></TextBlock>
-                                <Image Grid.Row="1" Grid.Column="1" Width="220" Height="50" Stretch="Fill" HorizontalAlignment="Left"
+                                <Image Grid.Row="1" Grid.Column="1" Width="220" Height="50" Stretch="Fill"
+                                       HorizontalAlignment="Left"
                                        Source="{Binding Barcode}">
                                 </Image>
                                 <TextBlock Classes="text-header" Grid.Row="2" Grid.Column="0" Text="照片编号"></TextBlock>
@@ -153,7 +154,7 @@
                 <Button DockPanel.Dock="Right"
                         Classes="Btn-Success"
                         Command="{Binding NextStepCommand}"
-                        CommandParameter="{x:Type vm:NotificationViewModel}"
+                        CommandParameter="{x:Type vm:FinishedViewModel}"
                         Margin="10,0,20,0">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
