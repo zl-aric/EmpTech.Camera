@@ -1,4 +1,9 @@
-﻿namespace EmpTech.Camera.Utils
+﻿using Avalonia.Media.Imaging;
+using SkiaSharp;
+using ZXing;
+using ZXing.SkiaSharp.Rendering;
+
+namespace EmpTech.Camera.Utils
 {
     /// <summary>
     /// 加密助手
@@ -136,7 +141,7 @@
 
             return prefix + mask + domain;
         }
-        
+
         public static (int Age, bool IsMan) Parse(string idCard)
         {
             // 验证身份证号码长度
@@ -144,6 +149,7 @@
             {
                 throw new ArgumentException("身份证号码必须是18位");
             }
+
             var gender = ParseIsMan(idCard);
             var age = ParseAge(idCard);
             return (age, gender);
@@ -205,5 +211,105 @@
                 yield return source.GetRange(i, Math.Min(size, source.Count - i));
             }
         }
+
+        public static Bitmap GenerateBarcode(string content, int width = 300, int height = 100)
+        {
+            var writer = new BarcodeWriter<SKBitmap>
+            {
+                Format = BarcodeFormat.CODE_128,
+                Options = new ZXing.Common.EncodingOptions
+                {
+                    Width = width,
+                    Height = height,
+                    Margin = 0,
+                    PureBarcode = true
+                },
+                Renderer = new SKBitmapRenderer()
+            };
+
+            var skBitmap = writer.Write(content);
+            skBitmap = CropWhiteEdges(skBitmap);
+            
+            using var image = SKImage.FromBitmap(skBitmap);
+            using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+
+            using var ms = new MemoryStream(data.ToArray());
+            return new Bitmap(ms);
+        }
+
+        private static SKBitmap CropWhiteEdges(SKBitmap bitmap)
+        {
+            int top = 0, bottom = bitmap.Height - 1, left = 0, right = bitmap.Width - 1;
+
+            // 找顶部边界
+            for (int y = 0; y < bitmap.Height; y++)
+            {
+                bool hasBlack = false;
+                for (int x = 0; x < bitmap.Width; x++)
+                {
+                    if (bitmap.GetPixel(x, y).Red < 255)
+                    {
+                        hasBlack = true;
+                        break;
+                    }
+                }
+                if (hasBlack) { top = y; break; }
+            }
+
+            // 找底部边界
+            for (int y = bitmap.Height - 1; y >= 0; y--)
+            {
+                bool hasBlack = false;
+                for (int x = 0; x < bitmap.Width; x++)
+                {
+                    if (bitmap.GetPixel(x, y).Red < 255)
+                    {
+                        hasBlack = true;
+                        break;
+                    }
+                }
+                if (hasBlack) { bottom = y; break; }
+            }
+
+            // 左右边界
+            for (int x = 0; x < bitmap.Width; x++)
+            {
+                bool hasBlack = false;
+                for (int y = 0; y < bitmap.Height; y++)
+                {
+                    if (bitmap.GetPixel(x, y).Red < 255)
+                    {
+                        hasBlack = true;
+                        break;
+                    }
+                }
+                if (hasBlack) { left = x; break; }
+            }
+
+            for (int x = bitmap.Width - 1; x >= 0; x--)
+            {
+                bool hasBlack = false;
+                for (int y = 0; y < bitmap.Height; y++)
+                {
+                    if (bitmap.GetPixel(x, y).Red < 255)
+                    {
+                        hasBlack = true;
+                        break;
+                    }
+                }
+                if (hasBlack) { right = x; break; }
+            }
+
+            int newWidth = right - left + 1;
+            int newHeight = bottom - top + 1;
+
+            SKBitmap cropped = new SKBitmap(newWidth, newHeight);
+
+            SKRectI subset = new SKRectI(left, top, right + 1, bottom + 1);
+            bitmap.ExtractSubset(cropped, subset);
+
+            return cropped;
+        }
+
     }
 }

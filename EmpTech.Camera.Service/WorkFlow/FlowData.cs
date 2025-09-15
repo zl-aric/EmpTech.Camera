@@ -11,13 +11,23 @@ public class FlowData : IScopedService
 {
     public FlowData()
     {
-        this.BusinessNo = Guid.NewGuid();
+        this.BusinessNo = Guid.NewGuid().ToString().Split('-').Last();
     }
+
+    /// <summary>
+    /// 设备编码
+    /// </summary>
+    public string DeviceNo { get; set; }
+
+    /// <summary>
+    /// 组织机构
+    /// </summary>
+    public string Organization { get; set; }
 
     /// <summary>
     /// 业务编号
     /// </summary>
-    public Guid BusinessNo { get; private set; }
+    public string BusinessNo { get; private set; }
 
     /// <summary>
     /// 认证方式

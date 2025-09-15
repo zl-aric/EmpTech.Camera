@@ -1,4 +1,6 @@
-﻿namespace EmpTech.Camera.Service.Enums;
+﻿using System.ComponentModel;
+
+namespace EmpTech.Camera.Service.Enums;
 
 /// <summary>
 /// 业务类型
@@ -8,25 +10,25 @@ public enum BusinessType
     /// <summary>
     /// 未知类型
     /// </summary>
-    None,
-    
+    [Description("未知")] None,
+
     /// <summary>
     /// 出入境业务
     /// </summary>
-    EntryAndExit,
-    
+    [Description("出入境")] EntryAndExit,
+
     /// <summary>
     /// 身份证业务
     /// </summary>
-    IdCard,
-    
+    [Description("身份证")] IdCard,
+
     /// <summary>
     /// 社保卡业务
     /// </summary>
-    SocialInsuranceCard,
-    
+    [Description("社保卡")] SocialInsuranceCard,
+
     /// <summary>
     /// 驾驶证业务
     /// </summary>
-    DrivingLicence
+    [Description("驾驶证")] DrivingLicence
 }

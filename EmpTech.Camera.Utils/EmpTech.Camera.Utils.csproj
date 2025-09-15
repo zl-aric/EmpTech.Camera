@@ -10,6 +10,13 @@
       <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.7" />
       <PackageReference Include="NETCore.Encrypt" Version="2.1.1" />
       <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+      <PackageReference Include="ZXing.Net.Bindings.SkiaSharp" Version="0.16.21" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Reference Include="Avalonia.Base">
+        <HintPath>..\..\..\..\packages\avalonia\11.3.3\ref\net8.0\Avalonia.Base.dll</HintPath>
+      </Reference>
     </ItemGroup>
 
 </Project>

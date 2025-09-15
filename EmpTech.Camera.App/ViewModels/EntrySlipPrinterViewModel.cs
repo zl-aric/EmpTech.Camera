@@ -1,19 +1,15 @@
 ﻿using System;
-using System.Collections.ObjectModel;
-using System.Linq;
 using System.Threading.Tasks;
-using Avalonia.Controls.Shapes;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
-using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
-using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.Printer.EntrySlip;
-using EmpTech.Camera.Service.Printer.Photo;
 using EmpTech.Camera.Service.WorkFlow;
-using Path = System.IO.Path;
+using EmpTech.Camera.Utils;
+using EmpTech.Camera.Utils.Extension;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -23,6 +19,8 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
 
     public EntrySlipPrinterViewModel()
     {
+        this.SubTitle = "请领取回执";
+        this.CanNextStep = false;
     }
 
     public EntrySlipPrinterViewModel(INavigationService navigationService,
@@ -32,6 +30,62 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         FlowData flowData)
         : base(navigationService, localizationService, audioService, flowData)
     {
+        this.CanNextStep = false;
         this._printer = printer;
+        this.SubTitle = this.LocalizationService?.GetString("EntrySlipPrinter.PrintingTitle");
+    }
+
+    [ObservableProperty] private bool isPrinting = true;
+    [ObservableProperty] private string subTitle;
+    [ObservableProperty] private string deviceId;
+    [ObservableProperty] private string organization;
+    [ObservableProperty] private string photoTypeName;
+    [ObservableProperty] private string photoSerialNumber;
+    [ObservableProperty] private string picPath;
+    [ObservableProperty] private string name;
+    [ObservableProperty] private Bitmap barcode;
+    [ObservableProperty] private string photoTime;
+
+
+    private EntrySlipPrinterDto BuildEntrySlipPrinterDto(FlowData flowData)
+    {
+        return new EntrySlipPrinterDto
+        {
+            DeviceID = flowData.DeviceNo,
+            Name4Print = flowData.Name ?? "佚名",
+            Organization = flowData.Organization,
+            PhotoTypeName = flowData.BusinessType.GetDescription(),
+            PhotoSerialNumber = flowData.BusinessNo.ToString(),
+            PicPath = flowData.SelectedPhoto.PhotoPath
+        };
+    }
+
+    private void UpdateUiFromDto(EntrySlipPrinterDto dto)
+    {
+        DeviceId = dto.DeviceID;
+        Name = dto.Name4Print;
+        Organization = dto.Organization;
+        PhotoTypeName = dto.PhotoTypeName;
+        PhotoSerialNumber = dto.PhotoSerialNumber;
+        PicPath = dto.PicPath;
+        Barcode = EmpTechUnity.GenerateBarcode(PhotoSerialNumber, 220, 50);
+        PhotoTime = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
+    }
+
+    [RelayCommand]
+    public async Task StartPrinting()
+    {
+        this.SubTitle = this.LocalizationService?.GetString("EntrySlipPrinter.PrintingTitle");
+        this.IsPrinting = true;
+        if (this._printer != null)
+        {
+            var dto = BuildEntrySlipPrinterDto(this.FlowData!);
+            UpdateUiFromDto(dto);
+            await this._printer!.PrintAsync(dto, 180);
+        }
+
+        this.CanNextStep = true;
+        this.SubTitle = this.LocalizationService?.GetString("EntrySlipPrinter.PrintedTitle");
+        this.IsPrinting = false;
     }
 }

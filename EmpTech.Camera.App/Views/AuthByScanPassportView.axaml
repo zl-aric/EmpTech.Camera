@@ -49,7 +49,7 @@
                           ShowSubHeaderTip="False">
         <layout:NewPageLayout.SubBodyContent>
             <gif:GifImage
-                Source="avares://EmpTech.Camera.App/Assets/auth.gif"
+                Source="avares://EmpTech.Camera.App/Assets/readingpassport.gif"
                 Width="636"
                 Height="530"
                 Stretch="Uniform" />

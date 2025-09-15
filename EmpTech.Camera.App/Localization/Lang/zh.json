@@ -59,7 +59,8 @@
     "TakePhoto": "辅助拍照",
     "BeginTakePhoto": "开始拍照",
     "Confirm": "确认",
-    "ClearAll": "清空"
+    "ClearAll": "清空",
+    "GetSlip": "我已获取凭证"
   },
   "BusinessType": {
     "SubTitle": "请选择您需要办理的业务",
@@ -119,24 +120,14 @@
     "SubTitle": "请在15秒内选择一张满意的照片",
     "TipText": "对照片不满意？您还有1次重拍机会重拍"
   },
-  "IdentitySelect": {
-    "SubTitle": "选择办理人类型",
-    "MainText": "请根据实际情况选择办理人类型"
-  },
-  "IdentityType": {
-    "MainlandResidents": "内地居民",
-    "OtherResidents": "港澳台居民或华侨",
-    "Foreigner": "外国人"
+  "EntrySlipPrinter": {
+    "PrintingTitle": "正在打印回执单，预计耗时3s",
+    "PrintedTitle": "请领取回执单",
+    "Tip": "若回执单打印失败，请用手机拍摄下方电子回执单"
   },
   "Finished": {
     "SubTitle": "拍照完成",
     "MainText": "拍照完成，请取走回执，到前台办理业务"
-  },
-  "Instruction": {
-    "SubTitle": "请认真阅读图示，端正姿势后拍照",
-    "Tip1": "坐姿端正",
-    "Tip2": "双肩自然水平",
-    "Tip3": "平视摄像头"
   },
   "PhotoTemplate": {
     "SubTitle": "请选择照片打印尺寸",
