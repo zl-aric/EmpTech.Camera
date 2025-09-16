@@ -18,13 +18,13 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
     private const int MessageIntervalFrames = 9;
     private const string DefaultTestImageName = "testphoto.jpg";
     private const string MockVideoStreamUrl = "http://localhost:5000/ws/";
-    
+
     private readonly ILogger<PhotoCaptureMockService> _logger;
     private HttpListener? _httpListener;
     private readonly ConcurrentBag<WebSocket> _clients = new();
     private readonly CancellationTokenSource _cancellationTokenSource = new();
     private bool _disposed;
-    
+
     public PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger)
     {
         _logger = logger;
@@ -47,7 +47,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _logger.LogDebug("OpenAsync executed");
-        
+
         _httpListener = new HttpListener();
         const string url = MockVideoStreamUrl;
         _httpListener.Prefixes.Add(url);
@@ -80,14 +80,14 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
     private string ReadTestImage()
     {
         var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DefaultTestImageName);
-        
+
         if (!File.Exists(path))
         {
             _logger.LogWarning("Test image not found at {Path}, using placeholder", path);
             // 返回一个简单的占位符
             return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("placeholder_image"));
         }
-        
+
         byte[] imageBytes = File.ReadAllBytes(path);
         return Convert.ToBase64String(imageBytes);
     }
@@ -115,21 +115,21 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         _logger.LogDebug("StartCaptureAsync executed");
         var seq = BuildSeq(PhotoCaptureConstants.StartCaptureCmd);
-        
+
         // 模拟返回数据（开始执行）
         await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
         yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
         {
             ["type"] = PhotoCaptureConstants.NotifyStartFinished
         }, timeout);
-        
+
         // 返回数据（照相设备初始化完成）
         await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
         yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
         {
             ["type"] = PhotoCaptureConstants.NotifyCaptureReady
         }, timeout);
-        
+
         // 返回数据（按钮控制）
         await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
         yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
@@ -144,13 +144,13 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         {
             if (_cancellationTokenSource.Token.IsCancellationRequested)
                 yield break;
-                
+
             var imageBase64 = ReadTestImage();
             try
             {
                 // 每0.1秒一张图片，插入发送到ws中
                 await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
-                
+
                 var clientsArray = _clients.ToArray(); // 避免并发修改异常
                 foreach (var client in clientsArray)
                 {
@@ -192,6 +192,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         }, timeout);
 
         // 最后返回数据（拍照完成）
+        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DefaultTestImageName);
         await Task.Delay(ProcessingDelayMs, _cancellationTokenSource.Token);
         yield return CreateResponse(seq, DisResponseCode.Success, new JObject()
         {
@@ -202,16 +203,16 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
                 new JObject()
                 {
                     ["passed"] = "true",
-                    ["photoPath_Org"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
-                    ["photoPath"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
+                    ["photoPath_Org"] = path,
+                    ["photoPath"] = path,
                     ["nopassReason"] = "",
                     ["needChangeClothes"] = "false"
                 },
                 new JObject()
                 {
                     ["passed"] = "true",
-                    ["photoPath_Org"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
-                    ["photoPath"] = "avares://EmpTech.Camera.App/Assets/testphoto.jpg",
+                    ["photoPath_Org"] = path,
+                    ["photoPath"] = path,
                     ["nopassReason"] = "",
                     ["needChangeClothes"] = "false"
                 }
@@ -223,9 +224,9 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _logger.LogDebug("StopCaptureAsync executed");
-        
+
         await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
-        
+
         await CleanupWebSocketResourcesAsync();
         return true;
     }
@@ -237,7 +238,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
         return true;
     }
-    
+
     /// <summary>
     /// 清理WebSocket资源
     /// </summary>
@@ -269,8 +270,10 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
             {
                 if (client.State == WebSocketState.Open)
                 {
-                    await client.CloseAsync(WebSocketCloseStatus.NormalClosure, "Service stopping", CancellationToken.None);
+                    await client.CloseAsync(WebSocketCloseStatus.NormalClosure, "Service stopping",
+                        CancellationToken.None);
                 }
+
                 client.Dispose();
             }
             catch (Exception ex)
@@ -278,11 +281,13 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
                 _logger.LogWarning(ex, "Error while closing WebSocket client");
             }
         }
-        
+
         // 清空客户端集合（ConcurrentBag没有Clear方法，所以重新创建）
-        while (_clients.TryTake(out _)) { }
+        while (_clients.TryTake(out _))
+        {
+        }
     }
-    
+
     /// <summary>
     /// 释放资源
     /// </summary>
@@ -291,7 +296,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         Dispose(true);
         GC.SuppressFinalize(this);
     }
-    
+
     /// <summary>
     /// 释放资源的具体实现
     /// </summary>
@@ -300,7 +305,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         if (!_disposed && disposing)
         {
             _cancellationTokenSource.Cancel();
-            
+
             try
             {
                 CleanupWebSocketResourcesAsync().GetAwaiter().GetResult();
@@ -309,7 +314,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
             {
                 _logger.LogError(ex, "Error during resource cleanup");
             }
-            
+
             _cancellationTokenSource.Dispose();
             _disposed = true;
         }

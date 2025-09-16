@@ -7,7 +7,6 @@ using Newtonsoft.Json;
 using System.Collections.Concurrent;
 using System.Net.WebSockets;
 using System.Text;
-using Newtonsoft.Json.Linq;
 
 namespace EmpTech.Camera.Service.DISWrapper;
 
@@ -303,7 +302,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 true,
                 _cts.Token
             );
-
+            _logger.LogDebug("Sent message: {Message}", message);
             _logger.LogInformation("Sent message with Seq: {Seq}", requestModel.Seq);
         }
         catch (Exception ex)

@@ -17,12 +17,12 @@ public class FlowData : IScopedService
     /// <summary>
     /// 设备编码
     /// </summary>
-    public string DeviceNo { get; set; }
+    public string DeviceNo { get; set; } = "EMP2931A";
 
     /// <summary>
     /// 组织机构
     /// </summary>
-    public string Organization { get; set; }
+    public string Organization { get; set; } = "测试地址";
 
     /// <summary>
     /// 业务编号
