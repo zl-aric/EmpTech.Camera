@@ -137,7 +137,7 @@ public partial class ViewModelBase : ObservableObject
     public void Cancel()
     {
         OnCancel();
-        NavigationService?.NavigateTo<MainViewModel>();
+        NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
     }
 
     protected virtual void OnCancel()

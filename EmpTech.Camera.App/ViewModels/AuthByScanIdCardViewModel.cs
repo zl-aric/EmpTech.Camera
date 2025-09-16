@@ -1,15 +1,8 @@
-﻿using System;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Input;
-using Avalonia;
-using Avalonia.Threading;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
-using EmpTech.Camera.App.Trace;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.IDCard;
 using EmpTech.Camera.Service.WorkFlow;

@@ -138,7 +138,11 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 } while (!result.EndOfMessage);
 
                 var message = Encoding.UTF8.GetString(memoryStream.ToArray());
-                _logger.LogInformation("Received message: {Message}", message);
+                //照相服务Trace消息太多
+                if (message.Contains("1031"))
+                    _logger.LogDebug("Received message: {Message}", message);
+                else
+                    _logger.LogInformation("Received message: {Message}", message);
 
                 var responseModel = JsonConvert.DeserializeObject<DisResponseModel>(message);
                 if (responseModel != null && responseModel.IsValid())
@@ -428,7 +432,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     /// <param name="isAsync">是否异步</param>
     /// <returns></returns>
     public async Task<DisResponseModel> RequestWithParamAsync<T>(
-        string deviceName, 
+        string deviceName,
         string cmd,
         T param = default(T),
         int? timeout = null,
@@ -495,7 +499,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     /// <param name="isAsync">是否异步</param>
     /// <returns></returns>
     public async IAsyncEnumerable<DisResponseModel> StreamWithOutParamAsync(
-        string deviceName, 
+        string deviceName,
         string cmd,
         int? timeout = null,
         string posidx = "00",
@@ -533,7 +537,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     /// <param name="isAsync">是否异步</param>
     /// <returns></returns>
     public async IAsyncEnumerable<DisResponseModel> StreamWithParamAsync<T>(
-        string deviceName, 
+        string deviceName,
         string cmd,
         T param = default(T),
         int? timeout = null,

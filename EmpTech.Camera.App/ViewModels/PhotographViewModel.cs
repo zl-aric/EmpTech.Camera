@@ -83,7 +83,7 @@ public partial class PhotographViewModel : ViewModelBase
                 var video_url = await this._photoCaptureService.OpenAsync();
                 var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
                 {
-                    PhotoType = "ExitAndEntry",
+                    PhotoType = this.FlowData!.BusinessType.ToString(),
                     Language = "zh"
                 }, 1800000);
                 await foreach (var subReponse in results)
