@@ -13,7 +13,8 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class BusinessTypeSelectViewModel : ViewModelBase
 {
     private readonly IDialogService? _dialogService;
-
+    private readonly FlowData? _FlowData;
+    
     public BusinessTypeSelectViewModel()
     {
     }
@@ -22,18 +23,17 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         IDialogService dialogService,
         INavigationService navigationService,
         ILocalizationService localizationService,
-        IAudioService audioService,
-        FlowData flowData) :
-        base(navigationService, localizationService, audioService, flowData)
+        IAudioService audioService) :
+        base(navigationService, localizationService, audioService)
     {
         _dialogService = dialogService;
-        navigationService.StartNewFlow();
+        _FlowData = navigationService.StartNewFlow<FlowData>();
     }
 
     [RelayCommand]
     private void SelectBusinessType(BusinessType type)
     {
-        this.FlowData!.BusinessType = type;
+        _FlowData!.BusinessType = type;
         CanNextStep = true;
         this.NavigationService!.NavigateTo(typeof(AuthByScanIdCardViewModel));
     }

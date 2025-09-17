@@ -1,16 +1,10 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.IO;
+﻿using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
-using Avalonia.Media;
-using EmpTech.Camera.App.Audio;
-using ManagedBass;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -52,7 +46,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     public void StartFlow()
     {
-        this.NavigationService!.StartNewFlow();
+        // this.NavigationService!.StartNewFlow();
     }
 
     [RelayCommand]

@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using Avalonia.Controls;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;

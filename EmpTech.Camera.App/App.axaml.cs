@@ -9,11 +9,7 @@ using EmpTech.Camera.App.Views;
 using EmpTech.Camera.Data.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using System;
-using System.Diagnostics;
 using System.Linq;
-using System.Threading.Tasks;
-using Avalonia.Media;
-using Avalonia.Media.Imaging;
 
 namespace EmpTech.Camera.App;
 

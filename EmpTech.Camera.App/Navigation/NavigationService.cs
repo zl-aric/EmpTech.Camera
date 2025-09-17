@@ -14,9 +14,8 @@ public partial class NavigationService : ObservableObject, INavigationService
     private readonly IServiceProvider _rootProvider;
     private IServiceScope? _currentFlowScope;
     private readonly Stack<ViewModelBase> _navigationStack = new();
-    
-    [ObservableProperty]
-    private ViewModelBase? _currentViewModel;
+
+    [ObservableProperty] private ViewModelBase? _currentViewModel;
 
     public NavigationService(IServiceProvider serviceProvider)
     {
@@ -24,21 +23,23 @@ public partial class NavigationService : ObservableObject, INavigationService
     }
 
     // 启动新流程
-    public void StartNewFlow()
+    public T StartNewFlow<T>()
     {
         _currentFlowScope?.Dispose(); // 清空上一次流程
         _currentFlowScope = _rootProvider.CreateScope();
+        var result = _currentFlowScope.ServiceProvider.GetRequiredService<T>();
+        return result;
     }
-    
+
     public void NavigateTo(Type viewModelType)
     {
         if (!typeof(ViewModelBase).IsAssignableFrom(viewModelType))
             throw new ArgumentException("无效的ViewModel类型");
 
         var method = GetType()
-            .GetMethod(nameof(NavigateTo),types:[])!
+            .GetMethod(nameof(NavigateTo), types: [])!
             .MakeGenericMethod(viewModelType);
-        
+
         method.Invoke(this, null);
     }
 
