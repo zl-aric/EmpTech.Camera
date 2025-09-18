@@ -5,8 +5,8 @@
         xmlns:localization="clr-namespace:EmpTech.Camera.App.Localization"
         xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters">
     <Design.PreviewWith>
-        <controls:NewPageLayout Width="1280" Height="1024" 
-                                ShowSubHeaderTip="True" 
+        <controls:NewPageLayout Width="1280" Height="1024"
+                                ShowSubHeaderTip="True"
                                 ShowSubHeaderPrefixText="True" />
     </Design.PreviewWith>
 
@@ -142,7 +142,7 @@
                     <Border Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Margin="0,0,30,0"
                             IsVisible="{Binding ShowCountdown, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">
                         <Grid>
-                            <gif:GifImage Width="72" Height="72"
+                            <gif:GifImage Width="72" Height="72" Opacity="0.99"
                                           Source="avares://EmpTech.Camera.App/Assets/loading.gif" Stretch="Uniform" />
                             <TextBlock Classes="Emp_Countdown"
                                        Text="{Binding Countdown, RelativeSource={RelativeSource AncestorType=controls:NewPageLayout}}">

@@ -20,7 +20,7 @@ public enum BusinessType
     /// <summary>
     /// 身份证业务
     /// </summary>
-    [Description("身份证")] IdCard,
+    [Description("身份证")] IDCard,
 
     /// <summary>
     /// 社保卡业务

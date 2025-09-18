@@ -36,12 +36,12 @@
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border Margin="0,10,0,40" Width="700" Height="70" Background="#FFF9DB" CornerRadius="20">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <gif:GifImage
-                            Source="avares://EmpTech.Camera.App/Assets/ding.gif"
-                            Width="35"
-                            Height="35"
-                            Margin="20,0"
-                            Stretch="Uniform" />
+                        <gif:GifImage Opacity="0.99"
+                                      Source="avares://EmpTech.Camera.App/Assets/ding.gif"
+                                      Width="35"
+                                      Height="35"
+                                      Margin="20,0"
+                                      Stretch="Uniform" />
                         <TextBlock Foreground="#E58A22" FontSize="34"
                                    Text="{lang:LocalizationMarkUp Finished.Tip}">
                         </TextBlock>

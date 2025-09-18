@@ -121,7 +121,7 @@
                     Text="{lang:LocalizationMarkUp BusinessType.IdCard}"
                     Description="{lang:LocalizationMarkUp BusinessType.IdCardDescription}"
                     Command="{Binding SelectBusinessTypeCommand}"
-                    CommandParameter="{x:Static enum:BusinessType.IdCard}">
+                    CommandParameter="{x:Static enum:BusinessType.IDCard}">
                     <controls:BusinessTypeSelectButton.Background>
                         <ImageBrush Stretch="UniformToFill"
                                     Source="avares://EmpTech.Camera.App/Assets/businesstype-idcard-bk.png">
@@ -165,7 +165,7 @@
                                    HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29"
+                <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29" Opacity="0.99"
                               Source="avares://EmpTech.Camera.App/Assets/arrows.gif" Stretch="Uniform" />
                 <TextBlock DockPanel.Dock="Right"
                            TextAlignment="Right"

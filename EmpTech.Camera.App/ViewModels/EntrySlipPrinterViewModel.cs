@@ -81,7 +81,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         {
             var dto = BuildEntrySlipPrinterDto(this.FlowData!);
             UpdateUiFromDto(dto);
-            await this._printer!.PrintAsync(dto, 180);
+            await this._printer!.PrintAsync(dto);
         }
 
         this.CanNextStep = true;

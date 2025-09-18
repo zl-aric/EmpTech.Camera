@@ -65,7 +65,7 @@
                 </Grid>
                 <Border Background="#FFFFFF" IsVisible="{Binding IsHanding}">
                     <Grid RowDefinitions="4*,*">
-                        <gif:GifImage Grid.Row="0" Margin="0,60,0,0"
+                        <gif:GifImage Grid.Row="0" Margin="0,60,0,0" Opacity="0.99"
                                       Source="avares://EmpTech.Camera.App/Assets/handingphoto.gif" Stretch="Uniform" />
                         <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" TextAlignment="Center"
                                    FontSize="40"

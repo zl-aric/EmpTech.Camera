@@ -8,4 +8,5 @@ public class PrinterConstants
     public const string StopCmd = "Stop";
     public const string DeviceName = "DEV_SlipPrinter";
     public const string EntrySlipDeviceName = "DEV_SlipPrinter";
+    public const string PhotoDeviceName = "DEV_Printer";
 }
