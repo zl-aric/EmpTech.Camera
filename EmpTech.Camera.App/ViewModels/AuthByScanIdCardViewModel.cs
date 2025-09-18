@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
@@ -37,30 +38,47 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     [RelayCommand]
     public async Task StartReading()
     {
-        if (this._idCardReader != null)
+        try
         {
-            _ = await this._idCardReader.OpenAsync();
-            var idCardInfo = await this._idCardReader.ReadAsync();
-            if (idCardInfo != null)
+            if (this._idCardReader != null)
             {
-                this.FlowData!.AuthType = AuthType.AuthByScanIdCard;
-                this.FlowData!.No = idCardInfo.No;
-                this.FlowData.Name = idCardInfo.Name;
-                var (age, isMan) = EmpTechUnity.Parse(idCardInfo.No);
-                this.FlowData!.Age = age;
-                this.FlowData.Sex = isMan ? SexType.Man : SexType.Women;
-                this.NavigationService?.NavigateTo<NotificationViewModel>();
+                var opened = await this._idCardReader.OpenAsync();
+                if (!opened) return;
+                var idCardInfo = await this._idCardReader.ReadAsync();
+                if (idCardInfo != null)
+                {
+                    this.FlowData!.AuthType = AuthType.AuthByScanIdCard;
+                    this.FlowData!.No = idCardInfo.No;
+                    this.FlowData.Name = idCardInfo.Name;
+                    var (age, isMan) = EmpTechUnity.Parse(idCardInfo.No);
+                    this.FlowData!.Age = age;
+                    this.FlowData.Sex = isMan ? SexType.Man : SexType.Women;
+                    this.NavigationService?.NavigateTo<NotificationViewModel>();
+                }
             }
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            throw;
         }
     }
 
     [RelayCommand]
     public async Task StopReading()
     {
-        if (this._idCardReader != null)
+        try
         {
-            await _idCardReader.StopAsync();
-            await _idCardReader.CloseAsync();
+            if (this._idCardReader != null)
+            {
+                await _idCardReader.StopAsync();
+                await _idCardReader.CloseAsync();
+            }
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            throw;
         }
     }
 }

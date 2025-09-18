@@ -1,13 +1,9 @@
 using System;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Dialogs;
-using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.ViewModels;
 using EmpTech.Camera.Utils.Exceptions;
-using Microsoft.Extensions.DependencyInjection;
-using Avalonia.Threading;
 
 namespace EmpTech.Camera.App.GlobalException
 {
