@@ -103,7 +103,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "WebSocket connection failed");
-            throw;
+            // 将通用异常转换为业务异常，以便更好地处理
+            throw new EmpTechException("WebSocket connection failed", ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
         }
     }
 
@@ -267,7 +268,12 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         {
             CleanupRequestResources(seq);
             _logger.LogError(ex, "Failed to get next message for Seq: {Seq}", seq);
-            throw;
+            // 将异常包装为业务异常
+            if (ex is DisWebSocketTimeOutException)
+            {
+                throw;
+            }
+            throw new EmpTechException("Failed to get next message", ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
         }
     }
 
@@ -309,7 +315,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         {
             CleanupRequestResources(requestModel.Seq);
             _logger.LogError(ex, "WebSocket send error");
-            throw;
+            // 将异常包装为业务异常
+            throw new EmpTechException("WebSocket send error", ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
         }
         finally
         {
@@ -416,7 +423,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         catch (Exception ex)
         {
             this._logger.LogError(ex, "{DeviceName} {Command} operation exception", deviceName, cmd);
-            throw;
+            // 将通用异常包装为业务异常
+            throw new EmpTechException($"{deviceName} {cmd} operation exception", ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
         }
     }
 
@@ -484,7 +492,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         catch (Exception ex)
         {
             this._logger.LogError(ex, "{DeviceName} {Command} operation exception", deviceName, cmd);
-            throw;
+            // 将通用异常包装为业务异常
+            throw new EmpTechException($"{deviceName} {cmd} operation exception", ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
         }
     }
 

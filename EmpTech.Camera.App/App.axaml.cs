@@ -26,16 +26,16 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        // 初始化全局异常处理
-        AppDomain.CurrentDomain.UnhandledException += GlobalExceptionHandler.HandleUnhandledException;
-        TaskScheduler.UnobservedTaskException += GlobalExceptionHandler.HandleUnobservedTaskException;
-        
         var collection = new ServiceCollection();
         collection.AddEmpServices();
 
         var serviceProvider = collection.BuildServiceProvider();
         Services = serviceProvider;
-
+    
+        // 初始化全局异常处理 - 移到服务提供者创建之后
+        AppDomain.CurrentDomain.UnhandledException += GlobalExceptionHandler.HandleUnhandledException;
+        TaskScheduler.UnobservedTaskException += GlobalExceptionHandler.HandleUnobservedTaskException;
+        
         if (!Design.IsDesignMode)
             serviceProvider.Mirate();
 

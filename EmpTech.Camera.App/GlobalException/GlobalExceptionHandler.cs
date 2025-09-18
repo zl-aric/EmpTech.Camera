@@ -1,7 +1,9 @@
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.DependencyInjection;
+using Avalonia.Threading;
 
 namespace EmpTech.Camera.App.GlobalException
 {
@@ -15,9 +17,15 @@ namespace EmpTech.Camera.App.GlobalException
         /// </summary>
         public static void HandleUnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
-            if (e.ExceptionObject is Exception exception)
+            if (e.ExceptionObject is not Exception exception) return;
+            try
             {
-                HandleException(exception);
+                HandleExceptionAsync(exception).Wait();
+            }
+            catch (Exception ex)
+            {
+                // 如果UI线程也无法访问，则使用默认处理机制
+                Console.WriteLine($"Failed to handle exception in UI thread: {ex}");
             }
         }
 
@@ -26,14 +34,14 @@ namespace EmpTech.Camera.App.GlobalException
         /// </summary>
         public static void HandleUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
         {
-            HandleException(e.Exception);
+            HandleExceptionAsync(e.Exception).Wait();
             e.SetObserved(); // 标记异常已处理，防止应用程序崩溃
         }
 
         /// <summary>
         /// 处理异常
         /// </summary>
-        private static void HandleException(Exception exception)
+        private static async Task HandleExceptionAsync(Exception exception)
         {
             try
             {
@@ -44,11 +52,11 @@ namespace EmpTech.Camera.App.GlobalException
                 {
                     if (exception is EmpTechException empTechException)
                     {
-                        exceptionHandlingService.HandleExceptionAsync(empTechException);
+                        await exceptionHandlingService.HandleExceptionAsync(empTechException);
                     }
                     else
                     {
-                        exceptionHandlingService.HandleExceptionAsync(exception);
+                        await exceptionHandlingService.HandleExceptionAsync(exception);
                     }
 
                     return;
@@ -72,6 +80,18 @@ namespace EmpTech.Camera.App.GlobalException
             // 在这里可以记录日志或执行其他默认处理逻辑
             // 注意：不要使用MessageBox.Show，因为这可能在某些环境下不可用
             Console.WriteLine($"Unhandled exception: {exception}");
+
+            // 可以考虑将异常信息写入日志文件
+            try
+            {
+                // 简单的日志记录
+                var logMessage = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Unhandled exception: {exception}\n";
+                File.AppendAllText("error.log", logMessage);
+            }
+            catch
+            {
+                // 忽略日志记录失败
+            }
         }
     }
 }

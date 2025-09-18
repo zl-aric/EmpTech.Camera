@@ -7,6 +7,7 @@ using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.ViewModels;
 using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.DependencyInjection;
+using Avalonia.Threading;
 
 namespace EmpTech.Camera.App.GlobalException
 {
@@ -35,7 +36,7 @@ namespace EmpTech.Camera.App.GlobalException
         /// <summary>
         /// 处理业务异常
         /// </summary>
-        public void HandleExceptionAsync(EmpTechException exception)
+        public async Task HandleExceptionAsync(EmpTechException exception)
         {
             var exceptionInfo = _exceptionInfoService.GetExceptionInfo(exception.ErrorCode);
             var details = exception.ToString();
@@ -43,13 +44,13 @@ namespace EmpTech.Camera.App.GlobalException
             switch (exceptionInfo.Severity)
             {
                 case ExceptionNotifyType.UserRecoverable:
-                     HandleUserRecoverableExceptionAsync(exceptionInfo, details);
+                    await HandleUserRecoverableExceptionAsync(exceptionInfo, details);
                     break;
                 case ExceptionNotifyType.AdminRequired:
-                     HandleAdminRequiredExceptionAsync(exceptionInfo, details);
+                    await HandleAdminRequiredExceptionAsync(exceptionInfo, details);
                     break;
                 case ExceptionNotifyType.SystemUnavailable:
-                     HandleSystemUnavailableExceptionAsync(exceptionInfo, details);
+                    await HandleSystemUnavailableExceptionAsync(exceptionInfo, details);
                     break;
             }
         }
@@ -57,12 +58,12 @@ namespace EmpTech.Camera.App.GlobalException
         /// <summary>
         /// 处理一般异常
         /// </summary>
-        public void HandleExceptionAsync(Exception exception,
+        public async Task HandleExceptionAsync(Exception exception,
             string errorCode = EmpTechException.DefaultErrorCode)
         {
             if (exception is EmpTechException empTechException)
             {
-                 HandleExceptionAsync(empTechException);
+                await HandleExceptionAsync(empTechException);
                 return;
             }
 
@@ -72,22 +73,21 @@ namespace EmpTech.Camera.App.GlobalException
             switch (exceptionInfo.Severity)
             {
                 case ExceptionNotifyType.UserRecoverable:
-                     HandleUserRecoverableExceptionAsync(exceptionInfo, details);
+                    await HandleUserRecoverableExceptionAsync(exceptionInfo, details);
                     break;
                 case ExceptionNotifyType.AdminRequired:
-                     HandleAdminRequiredExceptionAsync(exceptionInfo, details);
+                    await HandleAdminRequiredExceptionAsync(exceptionInfo, details);
                     break;
                 case ExceptionNotifyType.SystemUnavailable:
-                     HandleSystemUnavailableExceptionAsync(exceptionInfo, details);
+                    await HandleSystemUnavailableExceptionAsync(exceptionInfo, details);
                     break;
             }
-
         }
 
         /// <summary>
         /// 处理用户可恢复的异常
         /// </summary>
-        public void HandleUserRecoverableExceptionAsync(ExceptionInfo exceptionInfo, string details = null)
+        public async Task HandleUserRecoverableExceptionAsync(ExceptionInfo exceptionInfo, string details = null)
         {
             var localizedMessage =
                 _languageService.GetString($"Error.{exceptionInfo.ErrorCode}") ?? exceptionInfo.Message;
@@ -95,107 +95,103 @@ namespace EmpTech.Camera.App.GlobalException
                                     exceptionInfo.Solution;
 
             // 对于用户可恢复的异常，显示弹框而不是导航到异常页面
-            if (App.Services != null)
+            try
             {
-                var dialogModel = App.Services.GetService(typeof(ExceptionDialogModel)) as ExceptionDialogModel;
-                if (dialogModel != null)
+                var result = await ExceptionDialogHelper.ShowExceptionDialogAsync(
+                    exceptionInfo.ErrorCode,
+                    localizedMessage,
+                    details ?? string.Empty,
+                    localizedSolution
+                );
+
+                // 根据用户选择处理结果（重试或取消）
+                if (result == DialogResult.Ok)
                 {
-                    dialogModel.SetExceptionInfo(
-                        exceptionInfo.ErrorCode,
-                        localizedMessage,
-                        details ?? string.Empty,
-                        localizedSolution
-                    );
-
-                    var result =  _dialogService.ShowDialogAsync<ExceptionDialogModel>().GetAwaiter().GetResult();
-                    // 根据用户选择处理结果（重试或取消）
-                    if (result == DialogResult.Ok)
-                    {
-                        // 用户选择重试，可以在这里添加重试逻辑
-                    }
-                    else
-                    {
-                        // 用户选择取消，可以在这里添加取消逻辑
-                    }
-
-                    return;
+                    // 用户选择重试，可以在这里添加重试逻辑
                 }
+                else
+                {
+                    // 用户选择取消，可以在这里添加取消逻辑
+                }
+            }
+            catch (Exception ex)
+            {
+                // 如果对话框显示失败，记录到控制台
+                Console.WriteLine($"Failed to show dialog: {ex}");
             }
         }
 
         /// <summary>
         /// 处理需要管理员处理的异常
         /// </summary>
-        public void HandleAdminRequiredExceptionAsync(ExceptionInfo exceptionInfo, string details = null)
+        public async Task HandleAdminRequiredExceptionAsync(ExceptionInfo exceptionInfo, string details = null)
         {
             var localizedMessage =
                 _languageService.GetString($"Error.{exceptionInfo.ErrorCode}") ?? exceptionInfo.Message;
             var localizedSolution = _languageService.GetString($"Solution.{exceptionInfo.ErrorCode}") ??
                                     exceptionInfo.Solution;
-            // 对于用户可恢复的异常，显示弹框而不是导航到异常页面
-            if (App.Services != null)
+
+            // 对于需要管理员处理的异常，显示弹框
+            try
             {
-                var dialogModel = App.Services.GetService(typeof(ExceptionDialogModel)) as ExceptionDialogModel;
-                if (dialogModel != null)
+                var result = await ExceptionDialogHelper.ShowExceptionDialogAsync(
+                    exceptionInfo.ErrorCode,
+                    localizedMessage,
+                    details ?? string.Empty,
+                    localizedSolution
+                );
+
+                // 根据用户选择处理结果（重试或取消）
+                if (result == DialogResult.Ok)
                 {
-                    dialogModel.SetExceptionInfo(
-                        exceptionInfo.ErrorCode,
-                        localizedMessage,
-                        details ?? string.Empty,
-                        localizedSolution
-                    );
-
-                    var result =  _dialogService.ShowDialogAsync(dialogModel).GetAwaiter().GetResult();
-                    // 根据用户选择处理结果（重试或取消）
-                    if (result == DialogResult.Ok)
-                    {
-                        // 用户选择重试，可以在这里添加重试逻辑
-                    }
-                    else
-                    {
-                        // 用户选择取消，可以在这里添加取消逻辑
-                    }
-
-                    return;
+                    // 用户选择重试，可以在这里添加重试逻辑
                 }
+                else
+                {
+                    // 用户选择取消，可以在这里添加取消逻辑
+                }
+            }
+            catch (Exception ex)
+            {
+                // 如果对话框显示失败，记录到控制台
+                Console.WriteLine($"Failed to show dialog: {ex}");
             }
         }
 
         /// <summary>
         /// 处理系统不可用异常
         /// </summary>
-        public void HandleSystemUnavailableExceptionAsync(ExceptionInfo exceptionInfo, string details = null)
+        public async Task HandleSystemUnavailableExceptionAsync(ExceptionInfo exceptionInfo, string details = null)
         {
             var localizedMessage =
                 _languageService.GetString($"Error.{exceptionInfo.ErrorCode}") ?? exceptionInfo.Message;
             var localizedSolution = _languageService.GetString($"Solution.{exceptionInfo.ErrorCode}") ??
                                     exceptionInfo.Solution;
-            // 对于用户可恢复的异常，显示弹框而不是导航到异常页面
-            if (App.Services != null)
+
+            // 对于系统不可用异常，显示弹框
+            try
             {
-                var dialogModel = App.Services.GetService(typeof(ExceptionDialogModel)) as ExceptionDialogModel;
-                if (dialogModel != null)
+                var result = await ExceptionDialogHelper.ShowExceptionDialogAsync(
+                    exceptionInfo.ErrorCode,
+                    localizedMessage,
+                    details ?? string.Empty,
+                    localizedSolution
+                );
+
+                // 根据用户选择处理结果（重试或取消）
+                if (result == DialogResult.Ok)
                 {
-                    dialogModel.SetExceptionInfo(
-                        exceptionInfo.ErrorCode,
-                        localizedMessage,
-                        details ?? string.Empty,
-                        localizedSolution
-                    );
-
-                    var result =  _dialogService.ShowDialogAsync<ExceptionDialogModel>().GetAwaiter().GetResult();
-                    // 根据用户选择处理结果（重试或取消）
-                    if (result == DialogResult.Ok)
-                    {
-                        // 用户选择重试，可以在这里添加重试逻辑
-                    }
-                    else
-                    {
-                        // 用户选择取消，可以在这里添加取消逻辑
-                    }
-
-                    return;
+                    // 用户选择重试，可以在这里添加重试逻辑
                 }
+                else
+                {
+                    // 用户选择取消，可以在这里添加取消逻辑
+                }
+            }
+            catch (Exception ex)
+            {
+                // 如果对话框显示失败，记录到控制台
+                Console.WriteLine($"Failed to show dialog: {ex}");
             }
         }
     }
