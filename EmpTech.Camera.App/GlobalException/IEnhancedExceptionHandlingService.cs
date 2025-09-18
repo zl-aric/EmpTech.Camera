@@ -13,26 +13,26 @@ namespace EmpTech.Camera.App.GlobalException
         /// <summary>
         /// 处理业务异常
         /// </summary>
-        Task HandleExceptionAsync(EmpTechException exception);
+        void HandleExceptionAsync(EmpTechException exception);
         
         /// <summary>
         /// 处理一般异常
         /// </summary>
-        Task HandleExceptionAsync(Exception exception, string errorCode = EmpTechException.DefaultErrorCode);
+        void HandleExceptionAsync(Exception exception, string errorCode = EmpTechException.DefaultErrorCode);
         
         /// <summary>
         /// 处理用户可恢复的异常
         /// </summary>
-        Task HandleUserRecoverableExceptionAsync(ExceptionInfo exceptionInfo, string details = null);
+        void HandleUserRecoverableExceptionAsync(ExceptionInfo exceptionInfo, string details = null);
         
         /// <summary>
         /// 处理需要管理员处理的异常
         /// </summary>
-        Task HandleAdminRequiredExceptionAsync(ExceptionInfo exceptionInfo, string details = null);
+        void HandleAdminRequiredExceptionAsync(ExceptionInfo exceptionInfo, string details = null);
         
         /// <summary>
         /// 处理系统不可用异常
         /// </summary>
-        Task HandleSystemUnavailableExceptionAsync(ExceptionInfo exceptionInfo, string details = null);
+        void HandleSystemUnavailableExceptionAsync(ExceptionInfo exceptionInfo, string details = null);
     }
 }

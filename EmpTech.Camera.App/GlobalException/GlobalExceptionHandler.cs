@@ -33,7 +33,7 @@ namespace EmpTech.Camera.App.GlobalException
         /// <summary>
         /// 处理异常
         /// </summary>
-        private static async void HandleException(Exception exception)
+        private static void HandleException(Exception exception)
         {
             try
             {
@@ -44,12 +44,13 @@ namespace EmpTech.Camera.App.GlobalException
                 {
                     if (exception is EmpTechException empTechException)
                     {
-                        await exceptionHandlingService.HandleExceptionAsync(empTechException);
+                        exceptionHandlingService.HandleExceptionAsync(empTechException);
                     }
                     else
                     {
-                        await exceptionHandlingService.HandleExceptionAsync(exception);
+                        exceptionHandlingService.HandleExceptionAsync(exception);
                     }
+
                     return;
                 }
 
