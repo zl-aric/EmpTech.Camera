@@ -12,7 +12,7 @@
         <ContentControl Content="{Binding NavigationService.CurrentViewModel}" />
 
         <!-- 弹窗 Overlay -->
-        <Grid x:Name="Overlay" Background="#80000000" IsVisible="False">
+        <Grid x:Name="Overlay" Background="#80000000" IsVisible="False" Panel.ZIndex="1000">
             <ContentControl x:Name="OverlayContent"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center" />
