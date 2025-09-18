@@ -8,5 +8,7 @@ public interface IDialogService
 {
     Task<DialogResult> ShowDialogAsync<T>() where T : DialogModelBase;
 
+    Task<DialogResult> ShowDialogAsync(DialogModelBase model);
+    
     void SetOwner(Window window);
 }

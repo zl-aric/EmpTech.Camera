@@ -69,6 +69,9 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddSingleton<IEnhancedExceptionHandlingService, EnhancedExceptionHandlingService>();
             collection.AddSingleton<IExceptionInfoService, ExceptionInfoService>();
 
+            // 添加异常对话框服务
+            collection.AddExceptionDialog();
+
             // 注册数据层服务
             collection.AddDatabaseModule();
 

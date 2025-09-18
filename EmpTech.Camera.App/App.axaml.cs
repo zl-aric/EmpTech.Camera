@@ -10,6 +10,8 @@ using EmpTech.Camera.Data.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
+using System.Threading.Tasks;
+using EmpTech.Camera.App.GlobalException;
 
 namespace EmpTech.Camera.App;
 
@@ -25,8 +27,8 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         // 初始化全局异常处理
-        // AppDomain.CurrentDomain.UnhandledException += GlobalExceptionHandler.HandleUnhandledException;
-        // TaskScheduler.UnobservedTaskException += GlobalExceptionHandler.HandleUnobservedTaskException;
+        AppDomain.CurrentDomain.UnhandledException += GlobalExceptionHandler.HandleUnhandledException;
+        TaskScheduler.UnobservedTaskException += GlobalExceptionHandler.HandleUnobservedTaskException;
         
         var collection = new ServiceCollection();
         collection.AddEmpServices();

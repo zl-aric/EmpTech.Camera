@@ -15,8 +15,7 @@ namespace EmpTech.Camera.App.GlobalException
         /// </summary>
         public static void HandleUnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
-            var exception = e.ExceptionObject as Exception;
-            if (exception != null)
+            if (e.ExceptionObject is Exception exception)
             {
                 HandleException(exception);
             }
@@ -25,7 +24,7 @@ namespace EmpTech.Camera.App.GlobalException
         /// <summary>
         /// 处理未观察到的任务异常
         /// </summary>
-        public static void HandleUnobservedTaskException(object sender, UnobservedTaskExceptionEventArgs e)
+        public static void HandleUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
         {
             HandleException(e.Exception);
             e.SetObserved(); // 标记异常已处理，防止应用程序崩溃
@@ -40,21 +39,18 @@ namespace EmpTech.Camera.App.GlobalException
             {
                 // 获取异常处理服务
                 var serviceProvider = App.Services;
-                if (serviceProvider != null)
+                var exceptionHandlingService = serviceProvider?.GetService<IEnhancedExceptionHandlingService>();
+                if (exceptionHandlingService != null)
                 {
-                    var exceptionHandlingService = serviceProvider.GetService<IEnhancedExceptionHandlingService>();
-                    if (exceptionHandlingService != null)
+                    if (exception is EmpTechException empTechException)
                     {
-                        if (exception is EmpTechException empTechException)
-                        {
-                            await exceptionHandlingService.HandleExceptionAsync(empTechException);
-                        }
-                        else
-                        {
-                            await exceptionHandlingService.HandleExceptionAsync(exception);
-                        }
-                        return;
+                        await exceptionHandlingService.HandleExceptionAsync(empTechException);
                     }
+                    else
+                    {
+                        await exceptionHandlingService.HandleExceptionAsync(exception);
+                    }
+                    return;
                 }
 
                 // 如果无法通过DI获取服务，则使用默认处理

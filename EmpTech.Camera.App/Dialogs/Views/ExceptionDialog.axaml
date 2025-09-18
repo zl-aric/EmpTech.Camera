@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:dvm="clr-namespace:EmpTech.Camera.App.Dialogs.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="EmpTech.Camera.App.Dialogs.Views.ExceptionDialog"
+             x:DataType="dvm:ExceptionDialogModel"
+             MinHeight="400"
+             MinWidth="600"
+             MaxWidth="800">
+    <Design.DataContext>
+        <dvm:ExceptionDialogModel />
+    </Design.DataContext>
+    <Border Background="White" CornerRadius="10" BorderBrush="#DDD" BorderThickness="1">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <!-- 标题栏 -->
+            <Border Grid.Row="0" Background="#F5F5F5" CornerRadius="10,10,0,0">
+                <TextBlock Text="错误信息" 
+                           Margin="20,15" 
+                           FontSize="18" 
+                           FontWeight="Bold" 
+                           Foreground="#333"/>
+            </Border>
+
+            <!-- 内容区域 -->
+            <ScrollViewer Grid.Row="1" Padding="20" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="15">
+                    <!-- 错误码展示 -->
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="错误码:" 
+                                   FontSize="14" 
+                                   FontWeight="Bold" 
+                                   Foreground="#666"/>
+                        <TextBlock Text="{Binding ErrorCode}" 
+                                   FontSize="14" 
+                                   Foreground="Red" 
+                                   FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <!-- 错误详情展示 -->
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="错误详情:" 
+                                   FontSize="14" 
+                                   FontWeight="Bold" 
+                                   Foreground="#666"/>
+                        <TextBlock Text="{Binding Message}" 
+                                   FontSize="14" 
+                                   Foreground="#333" 
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <!-- 解决方案展示 -->
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="解决方案:" 
+                                   FontSize="14" 
+                                   FontWeight="Bold" 
+                                   Foreground="#666"/>
+                        <TextBlock Text="{Binding Solution}" 
+                                   FontSize="14" 
+                                   Foreground="#333" 
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <!-- 详细信息（可展开/收起） -->
+                    <StackPanel Spacing="5">
+                        <Button Content="{Binding ShowDetails, StringFormat='详细信息 ({0})'}"
+                                Command="{Binding ToggleDetailsCommand}"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                Foreground="Blue"
+                                HorizontalAlignment="Left"
+                                Padding="0"/>
+                        <Border Background="#F9F9F9" 
+                                BorderBrush="#DDD" 
+                                BorderThickness="1" 
+                                CornerRadius="5"
+                                IsVisible="{Binding ShowDetails}"
+                                Padding="10"
+                                Margin="0,5,0,0">
+                            <TextBlock Text="{Binding Details}" 
+                                       FontSize="12" 
+                                       Foreground="#666" 
+                                       TextWrapping="Wrap"
+                                       FontFamily="Courier New"/>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 操作按钮 -->
+            <Border Grid.Row="2" Background="#F5F5F5" CornerRadius="0,0,10,10">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,15">
+                    <Button Content="取消" 
+                            Command="{Binding CancelCommand}"
+                            Background="#FFF" 
+                            BorderBrush="#CCC" 
+                            Foreground="#333"
+                            Padding="15,8"
+                            Margin="0,0,10,0"/>
+                    <Button Content="重试" 
+                            Command="{Binding OkCommand}"
+                            Background="#007ACC" 
+                            BorderBrush="#007ACC" 
+                            Foreground="White"
+                            Padding="15,8"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

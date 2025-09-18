@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.Utils.Exceptions;
 
 namespace EmpTech.Camera.App.GlobalException
