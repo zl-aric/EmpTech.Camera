@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System.Collections.Concurrent;
 using System.Net.WebSockets;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace EmpTech.Camera.Service.DISWrapper;
@@ -33,9 +34,6 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
 
     #region 基础请求封装
 
-    /// <summary>
-    /// 获取超时时间（带安全边距）
-    /// </summary>
     private int GetTimeoutWithMargin(string seq)
     {
         if (!_outTimestamps.TryGetValue(seq, out var outTime))
@@ -45,9 +43,6 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         return outTime;
     }
 
-    /// <summary>
-    /// 清理请求相关资源
-    /// </summary>
     private void CleanupRequestResources(string seq)
     {
         try
@@ -65,18 +60,12 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         }
     }
 
-    /// <summary>
-    /// 验证输入参数
-    /// </summary>
     private static void ValidateSeq(string seq)
     {
         if (string.IsNullOrWhiteSpace(seq))
             throw new ArgumentException("Sequence cannot be null or whitespace.", nameof(seq));
     }
 
-    /// <summary>
-    /// 确保连接已建立
-    /// </summary>
     private async Task EnsureConnectedAsync()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -103,14 +92,10 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "WebSocket connection failed");
-            // 将通用异常转换为业务异常，以便更好地处理
-            throw new EmpTechException("WebSocket connection failed", ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
+            throw;
         }
     }
 
-    /// <summary>
-    /// 接收消息循环
-    /// </summary>
     private async Task ReceiveMessagesLoopAsync()
     {
         var buffer = new byte[DisWebSocketConstants.ReceiveBufferSize];
@@ -138,7 +123,6 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 } while (!result.EndOfMessage);
 
                 var message = Encoding.UTF8.GetString(memoryStream.ToArray());
-                //照相服务Trace消息太多
                 if (message.Contains("1031"))
                     _logger.LogDebug("Received message: {Message}", message);
                 else
@@ -147,11 +131,9 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 var responseModel = JsonConvert.DeserializeObject<DisResponseModel>(message);
                 if (responseModel != null && responseModel.IsValid())
                 {
-                    // 双重保障：如果队列不存在则创建
                     var messageQueue = _receivedMessages.GetOrAdd(
                         responseModel.Seq,
                         _ => new BlockingCollection<DisResponseModel>());
-
                     messageQueue.Add(responseModel);
                     if (responseModel.IsFinished)
                         messageQueue.CompleteAdding();
@@ -174,48 +156,55 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             catch (Exception ex)
             {
                 _logger.LogError(ex, "WebSocket receive error");
-                await Task.Delay(DisWebSocketConstants.RetryDelayMs); // 短暂等待后继续尝试接收
+                await Task.Delay(DisWebSocketConstants.RetryDelayMs);
             }
         }
 
         _isReceiving = false;
     }
 
-    /// <summary>
-    /// 异步获取消息队列中的所有消息（按序逐条返回）
-    /// </summary>
-    public async IAsyncEnumerable<DisResponseModel> GetMessagesAsync(string seq)
+    public async IAsyncEnumerable<DisResponseModel> GetMessagesAsync(
+        string seq,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ValidateSeq(seq);
 
-        var outTime = GetTimeoutWithMargin(seq);
-        using var timeoutCts = new CancellationTokenSource(outTime);
-        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token, timeoutCts.Token);
-
-        // 先获取队列
         if (!_receivedMessages.TryGetValue(seq, out var messageQueue))
         {
             throw new KeyNotFoundException($"Sequence '{seq}' not found in received messages");
         }
 
+        var outTime = GetTimeoutWithMargin(seq);
+
+        using var timeoutCts = new CancellationTokenSource(outTime);
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(
+            _cts.Token, // 内部全局取消
+            timeoutCts.Token, // 请求超时
+            cancellationToken // 外部取消
+        );
+        
         while (true)
         {
             DisResponseModel result;
             try
             {
-                result = await Task.Run(() => messageQueue.Take(linkedCts.Token), linkedCts.Token);
+                // 直接等待消息，不需要 Task.Run
+                result = messageQueue.Take(linkedCts.Token);
             }
             catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
             {
-                // 超时后移除队列
                 CleanupRequestResources(seq);
                 throw new DisWebSocketTimeOutException();
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // 外部主动取消，不算超时
+                throw;
             }
 
             yield return result;
 
-            // 如果队列已经完成并消费干净，则移除
             if (!messageQueue.IsCompleted) continue;
             CleanupRequestResources(seq);
             break;
@@ -223,80 +212,69 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     }
 
 
-    /// <summary>
-    /// 异步获取下一条消息
-    /// </summary>
-    public async Task<DisResponseModel> GetNextMessageAsync(string seq)
+    public Task<DisResponseModel> GetNextMessageAsync(string seq, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ValidateSeq(seq);
 
+        if (!_receivedMessages.TryGetValue(seq, out var messageQueue))
+        {
+            throw new KeyNotFoundException($"Sequence '{seq}' not found in received messages");
+        }
+
+        var outTime = GetTimeoutWithMargin(seq);
+        using var timeoutCts = new CancellationTokenSource(outTime);
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(
+            _cts.Token, // 内部全局取消
+            timeoutCts.Token, // 内部请求超时
+            cancellationToken // 外部调用方取消
+        );
+
         try
         {
-            return await Task.Run(() =>
+            var result = messageQueue.Take(linkedCts.Token);
+            if (messageQueue.IsCompleted)
             {
-                var outTime = GetTimeoutWithMargin(seq);
-                using var timeoutCts = new CancellationTokenSource(outTime);
-                using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token, timeoutCts.Token);
+                CleanupRequestResources(seq);
+            }
 
-                // 先获取队列
-                if (!_receivedMessages.TryGetValue(seq, out var messageQueue))
-                {
-                    throw new KeyNotFoundException($"Sequence '{seq}' not found in received messages");
-                }
-
-                try
-                {
-                    // 等待消息到达
-                    var result = messageQueue.Take(linkedCts.Token);
-
-                    // 成功获取消息后移除队列
-                    if (messageQueue.IsCompleted)
-                    {
-                        CleanupRequestResources(seq);
-                    }
-
-                    return result;
-                }
-                catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
-                {
-                    throw new DisWebSocketTimeOutException();
-                }
-            }, _cts.Token);
+            return Task.FromResult(result);
+        }
+        catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
+        {
+            CleanupRequestResources(seq);
+            throw new DisWebSocketTimeOutException();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // 外部主动取消，不抛超时异常，而是原样抛出
+            throw;
         }
         catch (Exception ex)
         {
             CleanupRequestResources(seq);
             _logger.LogError(ex, "Failed to get next message for Seq: {Seq}", seq);
-            // 将异常包装为业务异常
-            if (ex is DisWebSocketTimeOutException)
-            {
-                throw;
-            }
-            throw new EmpTechException("Failed to get next message", ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
+            throw new EmpTechException("Failed to get next message", ErrorCodeUnity.DisWebSocketResponseFormatError,
+                ex);
         }
     }
 
-    /// <summary>
-    /// 发送消息（线程安全）
-    /// </summary>
-    public async Task SendMessageAsync<T>(DisRequestModel<T> requestModel)
+
+    public async Task SendMessageAsync<T>(DisRequestModel<T> requestModel,
+        CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-
-        if (requestModel == null)
-            throw new ArgumentNullException(nameof(requestModel));
-
-        // 验证请求模型
+        ArgumentNullException.ThrowIfNull(requestModel);
         requestModel.Validate();
 
         await EnsureConnectedAsync();
 
-        await _sendLock.WaitAsync(_cts.Token);
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token, cancellationToken);
+
+        await _sendLock.WaitAsync(linkedCts.Token);
         try
         {
             var timeout = int.Parse(requestModel.Timeout);
-            // 如果队列已存在则复用，否则创建新队列
             _receivedMessages.GetOrAdd(requestModel.Seq, _ => new BlockingCollection<DisResponseModel>());
             _outTimestamps.GetOrAdd(requestModel.Seq, timeout);
 
@@ -306,7 +284,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 new ArraySegment<byte>(bytes),
                 WebSocketMessageType.Text,
                 true,
-                _cts.Token
+                linkedCts.Token
             );
             _logger.LogDebug("Sent message: {Message}", message);
             _logger.LogInformation("Sent message with Seq: {Seq}", requestModel.Seq);
@@ -315,7 +293,6 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         {
             CleanupRequestResources(requestModel.Seq);
             _logger.LogError(ex, "WebSocket send error");
-            // 将异常包装为业务异常
             throw new EmpTechException("WebSocket send error", ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
         }
         finally
@@ -324,16 +301,13 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         }
     }
 
-    /// <summary>
-    /// 断开连接
-    /// </summary>
     public async Task DisconnectAsync()
     {
         if (_disposed) return;
 
         try
         {
-            _cts.Cancel();
+            await _cts.CancelAsync();
 
             if (_clientWebSocket.State == WebSocketState.Open)
             {
@@ -362,21 +336,13 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         return true;
     }
 
-    /// <summary>
-    /// 1问1答 场景,无额外参数
-    /// </summary>
-    /// <param name="deviceName">设备名称</param>
-    /// <param name="cmd">命令</param>
-    /// <param name="timeout">超时时间,毫秒</param>
-    /// <param name="posidx">工位</param>
-    /// <param name="isAsync">是否异步</param>
-    /// <returns></returns>
     public async Task<DisResponseModel> RequestAsync(
         string deviceName,
         string cmd,
         int? timeout = null,
         string posidx = "00",
-        bool isAsync = false)
+        bool isAsync = false,
+        CancellationToken cancellationToken = default)
     {
         try
         {
@@ -394,8 +360,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 requestModel.Async = DisWebSocketConstants.AsyncMode;
             }
 
-            await this.SendMessageAsync(requestModel);
-            var responseModel = await this.GetNextMessageAsync(requestModel.Seq);
+            await this.SendMessageAsync(requestModel, cancellationToken);
+            var responseModel = await this.GetNextMessageAsync(requestModel.Seq, cancellationToken);
             if (responseModel == null)
                 throw new EmpTechException("The content does not meet the requirements",
                     ErrorCodeUnity.DisWebSocketResponseFormatError);
@@ -415,6 +381,11 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             this._logger.LogError("{DeviceName} {Command} operation timed out", deviceName, cmd);
             throw;
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            this._logger.LogWarning("{DeviceName} {Command} operation canceled by caller", deviceName, cmd);
+            throw;
+        }
         catch (EmpTechException)
         {
             this._logger.LogError("{DeviceName} {Command} operation exception", deviceName, cmd);
@@ -423,28 +394,18 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         catch (Exception ex)
         {
             this._logger.LogError(ex, "{DeviceName} {Command} operation exception", deviceName, cmd);
-            // 将通用异常包装为业务异常
-            throw new EmpTechException($"{deviceName} {cmd} operation exception", ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
+            throw;
         }
     }
 
-    /// <summary>
-    /// 1问1答场景,有额外参数
-    /// </summary>
-    /// <param name="deviceName">设备名称</param>
-    /// <param name="cmd">命令</param>
-    /// <param name="posidx">工位</param>
-    /// <param name="param">额外参数</param>
-    /// <param name="timeout">超时时间,毫秒</param>
-    /// <param name="isAsync">是否异步</param>
-    /// <returns></returns>
     public async Task<DisResponseModel> RequestWithParamAsync<T>(
         string deviceName,
         string cmd,
         T param = default(T),
         int? timeout = null,
         string posidx = "00",
-        bool isAsync = false)
+        bool isAsync = false,
+        CancellationToken cancellationToken = default)
     {
         try
         {
@@ -463,8 +424,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 requestModel.Async = DisWebSocketConstants.AsyncMode;
             }
 
-            await this.SendMessageAsync(requestModel);
-            var responseModel = await this.GetNextMessageAsync(requestModel.Seq);
+            await this.SendMessageAsync(requestModel, cancellationToken);
+            var responseModel = await this.GetNextMessageAsync(requestModel.Seq, cancellationToken);
             if (responseModel == null)
                 throw new EmpTechException("The content does not meet the requirements",
                     ErrorCodeUnity.DisWebSocketResponseFormatError);
@@ -484,6 +445,11 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             this._logger.LogError("{DeviceName} {Command} operation timed out", deviceName, cmd);
             throw;
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            this._logger.LogWarning("{DeviceName} {Command} operation canceled by caller", deviceName, cmd);
+            throw;
+        }
         catch (EmpTechException)
         {
             this._logger.LogError("{DeviceName} {Command} operation exception", deviceName, cmd);
@@ -492,26 +458,18 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         catch (Exception ex)
         {
             this._logger.LogError(ex, "{DeviceName} {Command} operation exception", deviceName, cmd);
-            // 将通用异常包装为业务异常
-            throw new EmpTechException($"{deviceName} {cmd} operation exception", ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
+            throw new EmpTechException($"{deviceName} {cmd} operation exception",
+                ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
         }
     }
 
-    /// <summary>
-    /// 1问多答场景
-    /// </summary>
-    /// <param name="deviceName">设备名称</param>
-    /// <param name="cmd">命令</param>
-    /// <param name="timeout">超时时间,毫秒</param>
-    /// <param name="posidx">工位</param>
-    /// <param name="isAsync">是否异步</param>
-    /// <returns></returns>
     public async IAsyncEnumerable<DisResponseModel> StreamWithOutParamAsync(
         string deviceName,
         string cmd,
         int? timeout = null,
         string posidx = "00",
-        bool isAsync = false)
+        bool isAsync = false,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var seq = $"{deviceName}_{cmd}_{DateTime.Now.Ticks}";
         DisRequestModel requestModel = new()
@@ -527,30 +485,21 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             requestModel.Async = DisWebSocketConstants.AsyncMode;
         }
 
-        await this.SendMessageAsync(requestModel);
-        await foreach (var subResponse in this.GetMessagesAsync(requestModel.Seq))
+        await this.SendMessageAsync(requestModel, cancellationToken);
+        await foreach (var subResponse in this.GetMessagesAsync(requestModel.Seq, cancellationToken))
         {
             yield return subResponse;
         }
     }
 
-    /// <summary>
-    /// 1问多答场景，额外参数
-    /// </summary>
-    /// <param name="deviceName">设备名称</param>
-    /// <param name="cmd">命令</param>
-    /// <param name="param">额外参数</param>
-    /// <param name="timeout">超时时间,毫秒</param>
-    /// <param name="posidx"></param>
-    /// <param name="isAsync">是否异步</param>
-    /// <returns></returns>
     public async IAsyncEnumerable<DisResponseModel> StreamWithParamAsync<T>(
         string deviceName,
         string cmd,
         T param = default(T),
         int? timeout = null,
         string posidx = "00",
-        bool isAsync = false)
+        bool isAsync = false,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var seq = $"{deviceName}_{cmd}_{DateTime.Now.Ticks}";
         DisRequestModel<T> requestModel = new()
@@ -567,8 +516,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             requestModel.Async = DisWebSocketConstants.AsyncMode;
         }
 
-        await this.SendMessageAsync(requestModel);
-        await foreach (var subResponse in this.GetMessagesAsync(requestModel.Seq))
+        await this.SendMessageAsync(requestModel, cancellationToken);
+        await foreach (var subResponse in this.GetMessagesAsync(requestModel.Seq, cancellationToken))
         {
             yield return subResponse;
         }
@@ -576,19 +525,14 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
 
     #endregion
 
-    /// <summary>
-    /// 释放资源
-    /// </summary>
     public void Dispose()
     {
         if (_disposed) return;
 
         _disposed = true;
 
-        // 取消所有操作
         _cts.Cancel();
 
-        // 清理消息队列
         foreach (var queue in _receivedMessages.Values)
         {
             queue?.Dispose();
@@ -597,7 +541,6 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         _receivedMessages.Clear();
         _outTimestamps.Clear();
 
-        // 清理WebSocket和同步对象
         _clientWebSocket?.Dispose();
         _sendLock?.Dispose();
         _cts?.Dispose();

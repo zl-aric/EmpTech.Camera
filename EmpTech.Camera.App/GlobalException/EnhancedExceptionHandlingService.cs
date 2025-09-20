@@ -126,31 +126,22 @@ namespace EmpTech.Camera.App.GlobalException
                 _languageService.GetString($"Error.{exceptionInfo.ErrorCode}") ?? exceptionInfo.Message;
             var localizedSolution = _languageService.GetString($"Solution.{exceptionInfo.ErrorCode}") ??
                                     exceptionInfo.Solution;
+            
+            var result = await ExceptionDialogHelper.ShowExceptionDialogAsync(
+                exceptionInfo.ErrorCode,
+                localizedMessage,
+                details ?? string.Empty,
+                localizedSolution
+            );
 
-            // 对于需要管理员处理的异常，显示弹框
-            try
+            // 根据用户选择处理结果（重试或取消）
+            if (result == DialogResult.Ok)
             {
-                var result = await ExceptionDialogHelper.ShowExceptionDialogAsync(
-                    exceptionInfo.ErrorCode,
-                    localizedMessage,
-                    details ?? string.Empty,
-                    localizedSolution
-                );
-
-                // 根据用户选择处理结果（重试或取消）
-                if (result == DialogResult.Ok)
-                {
-                    // 用户选择重试，可以在这里添加重试逻辑
-                }
-                else
-                {
-                    // 用户选择取消，可以在这里添加取消逻辑
-                }
+                // 用户选择重试，可以在这里添加重试逻辑
             }
-            catch (Exception ex)
+            else
             {
-                // 如果对话框显示失败，记录到控制台
-                Console.WriteLine($"Failed to show dialog: {ex}");
+                // 用户选择取消，可以在这里添加取消逻辑
             }
         }
 

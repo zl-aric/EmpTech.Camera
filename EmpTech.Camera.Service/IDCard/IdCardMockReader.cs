@@ -5,33 +5,20 @@ namespace EmpTech.Camera.Service.IDCard
 {
     public class IdCardMockReader(ILogger<IdCardMockReader> logger) : IIdCardReader
     {
-        private CancellationTokenSource? _cts;
-
-
-        public async Task<bool> OpenAsync(int? timeout = null)
+        public async Task<bool> OpenAsync(int? timeout = null, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("OpenAsync executed");
-            await Task.Delay(100);
-            _cts = new CancellationTokenSource();
+            await Task.Delay(4000, cancellationToken);
             return true;
         }
 
-        public async Task<IdCardEntity?> ReadAsync(int? timeout = null)
+        public async Task<IdCardEntity?> ReadAsync(int? timeout = null, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("ReadAsync executed");
-
-            if (_cts == null)
-                throw new InvalidOperationException("Reader not opened.");
             try
             {
-                using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-                if (timeout.HasValue)
-                {
-                    linkedCts.CancelAfter(timeout.Value);
-                }
-
                 //一分钟后返回一个身份证号码
-                await Task.Delay(1000 * 60, linkedCts.Token);
+                await Task.Delay(1000 * 30, cancellationToken);
                 IdCardEntity entity = new()
                 {
                     Address = "测试地址",
@@ -50,21 +37,17 @@ namespace EmpTech.Camera.Service.IDCard
             }
         }
 
-        public async Task<bool> StopAsync(int? timeout = null)
+        public async Task<bool> StopAsync(int? timeout = null, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("StopAsync executed");
-            await _cts?.CancelAsync();
-            await Task.Delay(100);
+            await Task.Delay(100, cancellationToken);
             return true;
         }
 
-        public async Task<bool> CloseAsync(int? timeout = null)
+        public async Task<bool> CloseAsync(int? timeout = null, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("CloseAsync executed");
-            await _cts?.CancelAsync();
-            _cts?.Dispose();
-            _cts = null;
-            await Task.Delay(100);
+            await Task.Delay(100, cancellationToken);
             return true;
         }
     }

@@ -22,8 +22,16 @@ namespace EmpTech.Camera.App.GlobalException
         /// <param name="e"></param>
         public static void HanDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
-            _ = HandleExceptionAsync(e.Exception);
-            e.Handled = true;
+            try
+            {
+                _ = HandleExceptionAsync(e.Exception);
+                e.Handled = true;
+            }
+            catch (Exception exception)
+            {
+                Console.WriteLine(exception);
+                throw;
+            }
         }
 
         /// <summary>
@@ -31,10 +39,18 @@ namespace EmpTech.Camera.App.GlobalException
         /// </summary>
         public static void HandleUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
         {
-            _ = HandleExceptionAsync(e.Exception);
-            e.SetObserved();
+            try
+            {
+                _ = HandleExceptionAsync(e.Exception);
+                e.SetObserved();
+            }
+            catch (Exception exception)
+            {
+                Console.WriteLine(exception);
+                throw;
+            }
         }
-        
+
         /// <summary>
         /// 处理未捕获的异常
         /// </summary>
@@ -43,7 +59,7 @@ namespace EmpTech.Camera.App.GlobalException
             if (e.ExceptionObject is not Exception exception) return;
             _ = HandleExceptionAsync(exception);
         }
-        
+
         /// <summary>
         /// 处理异常
         /// </summary>

@@ -13,19 +13,17 @@ public class IdCardReader(
     DisWebSocketWrapper disWebSocketWrapper)
     : IIdCardReader
 {
-    public async Task<bool> OpenAsync(int? timeout = null)
+    public async Task<bool> OpenAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
-        var responseModel = await disWebSocketWrapper.RequestAsync(IdCardConstants.DeviceName,
-            IdCardConstants.OpenCmd, timeout);
-
+        var responseModel = await disWebSocketWrapper.RequestAsync(IdCardConstants.DeviceName, IdCardConstants.OpenCmd,
+            timeout, cancellationToken: cancellationToken);
         return responseModel.IsSuccess;
     }
 
-    public async Task<IdCardEntity?> ReadAsync(int? timeout = null)
+    public async Task<IdCardEntity?> ReadAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
-        var responseModel = await disWebSocketWrapper.RequestAsync(IdCardConstants.DeviceName,
-            IdCardConstants.ReadCmd, timeout);
-
+        var responseModel = await disWebSocketWrapper.RequestAsync(IdCardConstants.DeviceName, IdCardConstants.ReadCmd,
+            timeout, cancellationToken: cancellationToken);
         if (responseModel.Data == null) return null;
         IdCardEntity entity = new()
         {
@@ -39,21 +37,19 @@ public class IdCardReader(
             Nation = responseModel.Data["mz"]!.ToString().Trim(),
         };
         return entity;
-
     }
 
-    public async Task<bool> CloseAsync(int? timeout = null)
+    public async Task<bool> CloseAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
-        var responseModel = await disWebSocketWrapper.RequestAsync(IdCardConstants.DeviceName,
-            IdCardConstants.CloseCmd, timeout);
-
+        var responseModel = await disWebSocketWrapper.RequestAsync(IdCardConstants.DeviceName, IdCardConstants.CloseCmd,
+            timeout, cancellationToken: cancellationToken);
         return responseModel.IsSuccess;
     }
 
-    public async Task<bool> StopAsync(int? timeout = null)
+    public async Task<bool> StopAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(IdCardConstants.DeviceName,
-            IdCardConstants.StopCmd, timeout);
+            IdCardConstants.StopCmd, timeout, cancellationToken: cancellationToken);
 
         return responseModel.IsSuccess;
     }
