@@ -5,6 +5,7 @@ using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
@@ -25,11 +26,11 @@ public partial class PhotographViewModel : ViewModelBase
     private readonly ILogger<PhotographViewModel>? _logger;
     private ClientWebSocket? _videoWSClient;
 
-
     public PhotographViewModel()
     {
         this.CanNextStep = false;
         this.IsHanding = false;
+        this.BodyContent = this;
     }
 
     public PhotographViewModel(IPhotoCaptureService photoCaptureService,
@@ -44,6 +45,7 @@ public partial class PhotographViewModel : ViewModelBase
         this._logger = logger;
         this.CanNextStep = false;
         this.IsHanding = false;
+        this.BodyContent = this;
     }
 
     [ObservableProperty] private string videoUrl = "avares://EmpTech.Camera.App/Assets/face_placehoder.png";
@@ -52,6 +54,10 @@ public partial class PhotographViewModel : ViewModelBase
     /// 提示消息
     /// </summary>
     [ObservableProperty] private string tipText = string.Empty;
+
+    [ObservableProperty] private int countdown = 180;
+
+    [ObservableProperty] private object? bodyContent = null;
 
     /// <summary>
     /// 提示图片
@@ -74,6 +80,8 @@ public partial class PhotographViewModel : ViewModelBase
     {
         try
         {
+            StartCountdown();
+
             if (this._photoCaptureService != null)
             {
                 this.IsHanding = false;
@@ -212,5 +220,29 @@ public partial class PhotographViewModel : ViewModelBase
     protected override void OnCancel()
     {
         this._photoCaptureService?.StopCaptureAsync().GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    /// 倒计时结束，自动调用取消指令
+    /// </summary>
+    private void StartCountdown()
+    {
+        var _timer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+        _timer.Tick += (s, e) =>
+        {
+            if (this.Countdown > 0)
+            {
+                this.Countdown--;
+            }
+            else
+            {
+                _timer?.Stop();
+                CancelCommand?.Execute(null);
+            }
+        };
+        _timer.Start();
     }
 }

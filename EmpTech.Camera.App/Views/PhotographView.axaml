@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
              xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
@@ -23,58 +22,164 @@
         </EventTriggerBehavior>
     </Interaction.Behaviors>
 
-    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                       SubTitle="{lang:LocalizationMarkUp Photograph.SubTitle}"
-                       ShowAction="False">
-        <layout:PageLayout.MainContent>
+    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+                          ShowCountdown="False">
+        <layout:NewPageLayout.BodyContent>
             <Grid>
-                <Grid ColumnDefinitions="82*,46*" IsVisible="{Binding !IsHanding}">
-                    <Border Grid.Column="0" Background="#B4BDC0">
-                        <Image Margin="120,0"
-                               Stretch="Fill"
-                               HorizontalAlignment="Stretch"
-                               VerticalAlignment="Stretch"
-                               Source="{Binding VideoUrl, Converter={StaticResource StringToBitmapConverter}}">
-                        </Image>
+                <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="40*,66*,40*"
+                      IsVisible="{Binding !IsHanding}">
+                    <Border Grid.Row="0" Grid.Column="0"
+                            VerticalAlignment="Top"
+                            CornerRadius="0,0,14,14"
+                            Padding="0,0,10,0"
+                            Background="#E6F1FF"
+                            HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="20"
+                                    VerticalAlignment="Center">
+                            <TextBlock FontSize="28" LineHeight="48" Foreground="#0068FE"
+                                       Margin="20,0,0,0"
+                                       FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                       Text="&#xe7bf;">
+                            </TextBlock>
+                            <TextBlock FontSize="28" LineHeight="48" Foreground="#0068FE"
+                                       Text="{Binding SubHeaderTip}">
+                            </TextBlock>
+                        </StackPanel>
                     </Border>
-                    <Canvas Grid.Column="1" Background="#FFFFFF">
-                        <Image Source="{Binding TipImageUrl,Converter={StaticResource StringToBitmapConverter}}"
-                               Width="358" Height="441" Canvas.Right="50" Canvas.Top="50">
-                        </Image>
-                        <TextBlock Width="358" Height="100" FontSize="22" LineHeight="33"
-                                   Padding="0,22,0,0"
-                                   TextWrapping="Wrap"
-                                   Canvas.Right="50" Canvas.Bottom="195"
-                                   Text="{Binding TipText}">
-                        </TextBlock>
 
-                        <Button Classes="Btn-Success"
-                                Content="{lang:LocalizationMarkUp Button.TakePhoto}" Width="180" Height="60"
-                                Canvas.Right="140" Canvas.Bottom="85"
+                    <Image Grid.Row="0" Grid.Column="1"
+                           Grid.RowSpan="4"
+                           Stretch="Fill"
+                           Source="{Binding VideoUrl, Converter={StaticResource StringToBitmapConverter}}">
+                    </Image>
+
+                    <Border Grid.Row="0" Grid.Column="1"
+                            Grid.RowSpan="2"
+                            CornerRadius="100"
+                            Margin="40,20"
+                            MaxHeight="110"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Background="#000000"
+                            Opacity="0.5">
+                        <TextBlock
+                            Margin="40,0"
+                            Text="{Binding TipText}"
+                            TextAlignment="Center"
+                            TextWrapping="WrapWithOverflow"
+                            FontSize="36" Foreground="#FF3D3D">
+                        </TextBlock>
+                    </Border>
+
+                    <Grid Grid.Row="0" Grid.Column="2"
+                          Grid.RowSpan="2"
+                          HorizontalAlignment="Right"
+                          Margin="0,40,30,0">
+                        <gif:GifImage Width="72" Height="72" Opacity="0.99"
+                                      Source="avares://EmpTech.Camera.App/Assets/loading.gif" Stretch="Uniform" />
+                        <TextBlock Classes="Emp_Countdown"
+                                   Text="{Binding Countdown}">
+                        </TextBlock>
+                    </Grid>
+
+                    <DockPanel LastChildFill="False"
+                               Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3">
+                        <Button Classes="Btn-Danger"
+                                DockPanel.Dock="Right"
+                                Content="{lang:LocalizationMarkUp Button.TakePhoto}"
+                                Width="196" Height="80"
+                                Margin="0,0,20,20"
                                 Command="{Binding TakePhotoCommand}"
                                 IsVisible="{Binding !CanCancel}">
                         </Button>
 
-                        <Button Classes="Btn-Normal"
-                                Content="{lang:LocalizationMarkUp Button.StopTake}" Width="180" Height="60"
-                                Canvas.Right="140" Canvas.Bottom="85"
+                        <Button DockPanel.Dock="Left" Classes="Btn-Default"
+                                Content="{lang:LocalizationMarkUp Button.StopTake}"
+                                Width="196" Height="80"
+                                Margin="20,0,0,20"
                                 Command="{Binding CancelCommand}"
                                 IsVisible="{Binding CanCancel}">
                         </Button>
-                    </Canvas>
+                    </DockPanel>
                 </Grid>
-                <Border Background="#FFFFFF" IsVisible="{Binding IsHanding}">
-                    <Grid RowDefinitions="4*,*">
-                        <gif:GifImage Grid.Row="0" Margin="0,60,0,0" Opacity="0.99"
-                                      Source="avares://EmpTech.Camera.App/Assets/handingphoto.gif" Stretch="Uniform" />
-                        <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" TextAlignment="Center"
-                                   FontSize="40"
-                                   Foreground="Red"
-                                   Grid.Row="1" Text="{lang:LocalizationMarkUp Photograph.PhotoHanding}">
-                        </TextBlock>
+
+
+                <Grid RowDefinitions="Auto,*,Auto"
+                      IsVisible="{Binding IsHanding}">
+                    <Grid Grid.Row="0" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+                        <Border Grid.Row="0"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="2"
+                                CornerRadius="0,0,14,14"
+                                Padding="0,0,10,0"
+                                Background="#E6F1FF"
+                                HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="20"
+                                        VerticalAlignment="Center">
+                                <TextBlock FontSize="28" LineHeight="48" Foreground="#0068FE"
+                                           Margin="20,0,0,0"
+                                           FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                           Text="&#xe7bf;">
+                                </TextBlock>
+                                <TextBlock FontSize="28" LineHeight="48" Foreground="#0068FE"
+                                           Text="{Binding SubHeaderTip}">
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Grid.Row="1"
+                                    Grid.Column="0"
+                                    Grid.ColumnSpan="2"
+                                    Spacing="10"
+                                    HorizontalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <TextBlock FontSize="44" LineHeight="66"
+                                       Text="{Binding SubHeaderPrefixText}"
+                                       Foreground="#0068FE"
+                                       TextAlignment="Center">
+                            </TextBlock>
+                            <TextBlock FontSize="44" LineHeight="66" TextAlignment="Center"
+                                       Foreground="#181818"
+                                       Text="{lang:LocalizationMarkUp Photograph.SubTitle}">
+                            </TextBlock>
+                        </StackPanel>
+
+                        <Border Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Margin="0,0,30,0">
+                            <Grid>
+                                <gif:GifImage Width="72" Height="72" Opacity="0.99"
+                                              Source="avares://EmpTech.Camera.App/Assets/loading.gif" Stretch="Uniform" />
+                                <TextBlock Classes="Emp_Countdown"
+                                           Text="{Binding Countdown}">
+                                </TextBlock>
+                            </Grid>
+                        </Border>
                     </Grid>
-                </Border>
+                    <Border Grid.Row="1" Background="#FFFFFF">
+                        <Grid RowDefinitions="4*,*">
+                            <gif:GifImage Grid.Row="0" Margin="0,60,0,0" Opacity="0.99"
+                                          Source="avares://EmpTech.Camera.App/Assets/handingphoto.gif"
+                                          Stretch="Uniform" />
+                            <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" TextAlignment="Center"
+                                       FontSize="40"
+                                       Foreground="Red"
+                                       Grid.Row="1" Text="{lang:LocalizationMarkUp Photograph.PhotoHanding}">
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+                    <DockPanel Grid.Row="2" LastChildFill="False" Margin="20">
+                        <Button DockPanel.Dock="Left" Classes="Btn-Default"
+                                Content="{lang:LocalizationMarkUp Button.StopTake}"
+                                Width="196" Height="80"
+                                Margin="20,0,0,20"
+                                Command="{Binding CancelCommand}"
+                                IsVisible="{Binding CanCancel}">
+                        </Button>
+                    </DockPanel>
+                </Grid>
             </Grid>
-        </layout:PageLayout.MainContent>
-    </layout:PageLayout>
+        </layout:NewPageLayout.BodyContent>
+    </layout:NewPageLayout>
 </UserControl>

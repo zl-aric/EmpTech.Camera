@@ -113,7 +113,7 @@
   },
   "Photograph": {
     "Tip": "照片要求：人像清晰，层次丰富，神态自然，无明显畸变",
-    "SubTitle": "智能调节中",
+    "SubTitle": "照片正在处理中，预计耗时10s",
     "PhotoHanding": "照片正在处理中,请稍后..."
   },
   "PhotographSelect": {

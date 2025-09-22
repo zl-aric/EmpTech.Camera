@@ -5,6 +5,7 @@ using System.Text;
 using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Utils;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace EmpTech.Camera.Service.PhotoCapture;
@@ -156,7 +157,11 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
                 {
                     if (client.State == WebSocketState.Open)
                     {
-                        var bytes = Encoding.UTF8.GetBytes(imageBase64);
+                        var item = new JObject();
+                        item["code"] = "0";
+                        item["VideoFrame"] = imageBase64;
+                        var str = JsonConvert.SerializeObject(item);
+                        var bytes = Encoding.UTF8.GetBytes(str);
                         await client.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true,
                             _cancellationTokenSource.Token);
                     }

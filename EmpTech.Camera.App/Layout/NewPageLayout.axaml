@@ -27,15 +27,14 @@
                                               Grid.Row="0" />
 
                             <Grid Grid.Row="1">
-                                <!-- 自定义 MainContent 覆盖 -->
+                                <!-- 自定义 BodyContent 覆盖 -->
                                 <ContentPresenter Name="PART_Body"
-                                                  IsVisible="{Binding BodyContent, 
-                                              RelativeSource={RelativeSource TemplatedParent}, 
-                                              Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                  IsVisible="{Binding BodyContent, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}"
                                                   Content="{TemplateBinding BodyContent}" />
 
                                 <!-- 默认内容 -->
                                 <Grid Name="PART_BodyFallBack"
+                                      IsVisible="{Binding BodyContent, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNull}}"
                                       RowDefinitions="Auto,*,Auto">
 
                                     <!-- PART_Body_Header -->

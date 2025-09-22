@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Net.Http;
 using System.Net.WebSockets;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
@@ -26,6 +27,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     private readonly ILogger<AuthByScanIdCardViewModel>? _logger;
     private readonly IDialogService? _dialogService;
     private readonly ResiliencePipeline _compositePipeline;
+  
 
     public AuthByScanIdCardViewModel()
     {
@@ -107,7 +109,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 {
                     _logger?.LogInformation("开始执行身份证读取流程");
                     _ = await this._idCardReader.OpenAsync(null, token);
-          
+
                     _logger?.LogInformation("打开身份证阅读器成功，开始读取数据");
                     var idCardInfo = await this._idCardReader.ReadAsync(null, token);
                     await _idCardReader.CloseAsync(null, token);
@@ -128,7 +130,12 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 }
             });
         }
-        catch (Exception e)
+        catch (TaskCanceledException)
+        {
+            //do nothing
+            _logger?.LogDebug("指令被取消,请忽略");
+        }
+        catch (Exception)
         {
             await this._dialogService?.ShowErrorAsync("读取身份证失败,请联系管理员");
         }
@@ -139,7 +146,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     {
         try
         {
-            if (this._idCardReader != null)
+            if (_idCardReader != null)
             {
                 await _idCardReader.StopAsync();
             }
