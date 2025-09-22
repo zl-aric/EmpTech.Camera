@@ -1,0 +1,88 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:dvm="clr-namespace:EmpTech.Camera.App.Dialogs.ViewModels"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
+             mc:Ignorable="d" d:DesignWidth="870" d:DesignHeight="560"
+             MinHeight="560" MinWidth="870"
+             x:Class="EmpTech.Camera.App.Dialogs.Views.MessageDialog"
+             x:DataType="dvm:MessageDialogModel">
+    <Design.DataContext>
+        <dvm:MessageDialogModel />
+    </Design.DataContext>
+
+    <UserControl.Resources>
+        <converters:DialogTypeToIconConverter x:Key="DialogTypeToIconConverter" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.Icon">
+            <Setter Property="FontSize" Value="200"></Setter>
+        </Style>
+        <Style Selector="TextBlock.text-message">
+            <Setter Property="FontSize" Value="44"></Setter>
+            <Setter Property="TextAlignment" Value="Center"></Setter>
+            <Setter Property="LineHeight" Value="50"></Setter>
+            <Setter Property="MaxHeight" Value="150"></Setter>
+            <Setter Property="MaxWidth" Value="584"></Setter>
+            <Setter Property="TextWrapping" Value="WrapWithOverflow"></Setter>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="White" CornerRadius="10" BorderBrush="#DDD" BorderThickness="1">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <TextBlock Grid.Row="0"
+                       IsVisible="{Binding DialogType}"
+                       Classes="Icon"
+                       FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                       Text="{Binding DialogType ,Converter={StaticResource DialogTypeToIconConverter}}"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center">
+                <Interaction.Behaviors>
+                    <DataTriggerBehavior Binding="{Binding DialogType}"
+                                         ComparisonCondition="Equal" Value="Successful">
+                        <ChangePropertyAction PropertyName="Foreground" Value="DarkGreen" />
+                    </DataTriggerBehavior>
+                    <DataTriggerBehavior Binding="{Binding DialogType}"
+                                         ComparisonCondition="Equal" Value="Error">
+                        <ChangePropertyAction PropertyName="Foreground" Value="Red" />
+                    </DataTriggerBehavior>
+                    <DataTriggerBehavior Binding="{Binding DialogType}"
+                                         ComparisonCondition="Equal" Value="Warning">
+                        <ChangePropertyAction PropertyName="Foreground" Value="Orange" />
+                    </DataTriggerBehavior>
+                </Interaction.Behaviors>
+            </TextBlock>
+            <TextBlock Grid.Row="1"
+                       Classes="text-message"
+                       Text="{Binding Message}">
+                <Interaction.Behaviors>
+                    <DataTriggerBehavior Binding="{Binding DialogType}"
+                                         ComparisonCondition="Equal" Value="Successful">
+                        <ChangePropertyAction PropertyName="Foreground" Value="DarkGreen" />
+                    </DataTriggerBehavior>
+                    <DataTriggerBehavior Binding="{Binding DialogType}"
+                                         ComparisonCondition="Equal" Value="Error">
+                        <ChangePropertyAction PropertyName="Foreground" Value="Red" />
+                    </DataTriggerBehavior>
+                    <DataTriggerBehavior Binding="{Binding DialogType}"
+                                         ComparisonCondition="Equal" Value="Warning">
+                        <ChangePropertyAction PropertyName="Foreground" Value="Orange" />
+                    </DataTriggerBehavior>
+                </Interaction.Behaviors>
+
+            </TextBlock>
+            <Border Grid.Row="2" Background="#E8EEF7">
+                <StackPanel
+                    Spacing="40"
+                    Orientation="Horizontal"
+                    Margin="0,25"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                    <Button Command="{Binding CancelCommand}" Classes="Btn-Default" Content="取消" IsVisible="{Binding ShowNoButton}"></Button>
+                    <Button Command="{Binding OkCommand}" Classes="Btn-Normal" Content="确认" IsVisible="{Binding ShowYesButton}"></Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

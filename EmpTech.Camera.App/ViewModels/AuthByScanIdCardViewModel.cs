@@ -4,6 +4,7 @@ using System.Net.WebSockets;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.GlobalException;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
@@ -14,7 +15,6 @@ using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.Logging;
 using Polly;
-using Polly.CircuitBreaker;
 using Polly.Retry;
 using Polly.Timeout;
 
@@ -24,7 +24,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
 {
     private readonly IIdCardReader? _idCardReader;
     private readonly ILogger<AuthByScanIdCardViewModel>? _logger;
-    private readonly IEnhancedExceptionHandlingService? _enhancedExceptionHandlingService;
+    private readonly IDialogService? _dialogService;
     private readonly ResiliencePipeline _compositePipeline;
 
     public AuthByScanIdCardViewModel()
@@ -38,13 +38,13 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         IAudioService audioService,
         FlowData flowData,
         ILogger<AuthByScanIdCardViewModel> logger,
-        IEnhancedExceptionHandlingService enhancedExceptionHandlingService)
+        IDialogService dialogService)
         : base(navigationService, localizationService, audioService, flowData)
     {
         this._idCardReader = idCardReader;
         this._logger = logger;
         this.CanNextStep = true;
-        this._enhancedExceptionHandlingService = enhancedExceptionHandlingService;
+        this._dialogService = dialogService;
         this._compositePipeline = CreateCompositePipeline();
     }
 
@@ -74,13 +74,13 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                             //重启DIS服务
                             ProcessHelper.ReStartProcess(@"D:\EmpDIS_ToZhangLong\bin\EmpDIS.exe");
                             await Task.Delay(3000);
-                            _logger?.LogWarning("身份证读取流程失败，重启DIS服务");
+                            _logger?.LogWarning("身份证读取失败，重启DIS服务");
                             break;
                         default:
                             break;
                     }
 
-                    _logger?.LogWarning("身份证读取流程失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
+                    _logger?.LogWarning("身份证读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
                     await ValueTask.CompletedTask;
                 }
             })
@@ -89,7 +89,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 Timeout = TimeSpan.FromSeconds(30),
                 OnTimeout = (args) =>
                 {
-                    _logger?.LogWarning("执行超时");
+                    _logger?.LogWarning("身份证读取失败，执行超时");
                     return ValueTask.CompletedTask;
                 }
             })
@@ -130,8 +130,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            this._logger?.LogError("最终处理失败");
-            await this._enhancedExceptionHandlingService?.HandleExceptionAsync(e);
+            await this._dialogService?.ShowErrorAsync("读取身份证失败,请联系管理员");
         }
     }
 
