@@ -31,24 +31,24 @@ public partial class NavigationService : ObservableObject, INavigationService
         return result;
     }
 
-    public void NavigateTo(Type viewModelType)
+    public void NavigateTo(Type viewModelType, bool cacheEnable = true)
     {
         if (!typeof(ViewModelBase).IsAssignableFrom(viewModelType))
             throw new ArgumentException("无效的ViewModel类型");
 
         var method = GetType()
-            .GetMethod(nameof(NavigateTo), types: [])!
+            .GetMethod(nameof(NavigateTo), types: [typeof(bool)])!
             .MakeGenericMethod(viewModelType);
 
-        method.Invoke(this, null);
+        method.Invoke(this, [cacheEnable]);
     }
 
-    public void NavigateTo<T>() where T : ViewModelBase
+    public void NavigateTo<T>(bool cacheEnable = true) where T : ViewModelBase
     {
         var provider = _currentFlowScope?.ServiceProvider ?? _rootProvider;
         var viewModel = provider.GetRequiredService<T>();
 
-        if (CurrentViewModel != null)
+        if (CurrentViewModel != null && cacheEnable)
         {
             _navigationStack.Push(CurrentViewModel);
         }
