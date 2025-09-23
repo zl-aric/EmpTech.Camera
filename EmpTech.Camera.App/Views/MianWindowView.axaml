@@ -11,7 +11,7 @@
     <Grid>
         <ContentControl Content="{Binding NavigationService.CurrentViewModel}" />
 
-        <WrapPanel ItemSpacing="20">
+        <WrapPanel ItemSpacing="20" IsVisible="{Binding NavigationService.CurrentViewModel.ShowSpecicalButtons}">
             <Button Height="110" MinWidth="120" Opacity="0" Content="退出" Command="{Binding OutCommand}"></Button>
             <Button Height="110" Content="设置" Opacity="0" Command="{Binding SettingCommand}"></Button>
         </WrapPanel>

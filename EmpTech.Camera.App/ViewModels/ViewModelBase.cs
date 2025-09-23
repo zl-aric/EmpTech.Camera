@@ -82,6 +82,7 @@ public partial class ViewModelBase : ObservableObject
         }
     }
 
+    [ObservableProperty] private bool showSpecicalButtons = true;
     [ObservableProperty] private string subHeaderPrefixText = string.Empty;
     [ObservableProperty] private string subHeaderTip = string.Empty;
     

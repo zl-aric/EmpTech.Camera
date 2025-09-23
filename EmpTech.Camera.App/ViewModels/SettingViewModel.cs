@@ -1,4 +1,4 @@
-﻿﻿using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
@@ -23,17 +23,19 @@ public partial class SettingViewModel : ViewModelBase
         InitMenuItems();
     }
 
-    public SettingViewModel(INavigationService navigationService, 
-        ILocalizationService localizationService) 
+    public SettingViewModel(INavigationService navigationService,
+        ILocalizationService localizationService)
         : base(navigationService, localizationService)
     {
         InitMenuItems();
+        ShowSpecicalButtons = false;
     }
 
     protected override void OnLocalizationChanged(object sender, CultureInfo culture)
     {
         base.OnLocalizationChanged(sender, culture);
         InitMenuItems(); // 重新初始化菜单项以更新文本
+        ShowSpecicalButtons = false;
     }
 
     private void InitMenuItems()
