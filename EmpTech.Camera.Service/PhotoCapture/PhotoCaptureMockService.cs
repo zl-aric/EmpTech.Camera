@@ -22,7 +22,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
 
     private readonly ILogger<PhotoCaptureMockService> _logger;
     private HttpListener? _httpListener;
-    private readonly ConcurrentBag<WebSocket> _clients = new();
+    private readonly ConcurrentBag<WebSocket> _clients = [];
     private readonly CancellationTokenSource _cancellationTokenSource = new();
     private bool _disposed;
 
@@ -49,6 +49,8 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         _logger.LogDebug("OpenAsync executed");
 
+        await CleanupWebSocketResourcesAsync();
+        
         _httpListener = new HttpListener();
         const string url = MockVideoStreamUrl;
         _httpListener.Prefixes.Add(url);
@@ -231,8 +233,6 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         _logger.LogDebug("StopCaptureAsync executed");
 
         await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
-
-        await CleanupWebSocketResourcesAsync();
         return true;
     }
 
@@ -287,7 +287,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
             }
         }
 
-        // 清空客户端集合（ConcurrentBag没有Clear方法，所以重新创建）
+        // 清空客户端集合
         while (_clients.TryTake(out _))
         {
         }
