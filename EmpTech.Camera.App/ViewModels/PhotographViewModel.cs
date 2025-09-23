@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.IO;
+using System.Net.Http;
 using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
@@ -9,14 +10,19 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.PhotoCapture;
 using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Polly;
+using Polly.Retry;
+using Polly.Timeout;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -25,6 +31,7 @@ public partial class PhotographViewModel : ViewModelBase
     private readonly IPhotoCaptureService? _photoCaptureService;
     private readonly ILogger<PhotographViewModel>? _logger;
     private ClientWebSocket? _videoWSClient;
+    private IDialogService? _dialogService;
 
     public PhotographViewModel()
     {
@@ -37,6 +44,7 @@ public partial class PhotographViewModel : ViewModelBase
         ILocalizationService localizationService,
         IAudioService audioService,
         FlowData flowData,
+        IDialogService dialogService,
         ILogger<PhotographViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData)
     {
@@ -44,8 +52,9 @@ public partial class PhotographViewModel : ViewModelBase
         this._logger = logger;
         this.CanNextStep = false;
         this.IsHanding = false;
+        this._dialogService = dialogService;
     }
-
+    
     [ObservableProperty] private string videoUrl = "avares://EmpTech.Camera.App/Assets/face_placehoder.png";
 
     /// <summary>
@@ -148,9 +157,7 @@ public partial class PhotographViewModel : ViewModelBase
                 }
                 else
                 {
-                    //拍照失败
-                    throw new EmpTechException($"dis error: {subReponse.Message}",
-                        subReponse.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+                    await this._dialogService?.ShowErrorAsync("系统异常,请联系管理员");
                 }
             }
         }

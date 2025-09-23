@@ -27,8 +27,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     private readonly ILogger<AuthByScanIdCardViewModel>? _logger;
     private readonly IDialogService? _dialogService;
     private readonly ResiliencePipeline _compositePipeline;
-  
-
+    
     public AuthByScanIdCardViewModel()
     {
         this.CanNextStep = true;
@@ -137,7 +136,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         }
         catch (Exception)
         {
-            await this._dialogService?.ShowErrorAsync("读取身份证失败,请联系管理员");
+            await this._dialogService?.ShowErrorAsync("系统异常,请联系管理员");
         }
     }
 

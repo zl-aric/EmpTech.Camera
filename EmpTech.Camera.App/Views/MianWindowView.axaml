@@ -11,6 +11,11 @@
     <Grid>
         <ContentControl Content="{Binding NavigationService.CurrentViewModel}" />
 
+        <WrapPanel>
+            <Button Height="120" Content="退出" Command="{Binding OutCommand}"></Button>
+            <Button Height="120" Content="设置"></Button>
+        </WrapPanel>
+
         <!-- 弹窗 Overlay -->
         <Grid x:Name="Overlay" Background="#80000000" IsVisible="False" Panel.ZIndex="1000">
             <ContentControl x:Name="OverlayContent"

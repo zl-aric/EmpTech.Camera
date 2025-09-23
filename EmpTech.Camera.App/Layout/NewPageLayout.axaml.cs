@@ -85,6 +85,9 @@ public class NewPageLayout : TemplatedControl
     public static readonly StyledProperty<string> CancelTextProperty =
         AvaloniaProperty.Register<NewPageLayout, string>(nameof(ShowCancel), "取消办理");
 
+    
+    
+    
     #endregion
 
     #region Footer部分
@@ -121,8 +124,7 @@ public class NewPageLayout : TemplatedControl
     }
 
     #endregion
-
-
+    
     #region Body-Header部分
 
     public static readonly StyledProperty<object> SubHeaderContentProperty =
