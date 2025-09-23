@@ -5,11 +5,11 @@
              xmlns:dvm="clr-namespace:EmpTech.Camera.App.Dialogs.ViewModels"
              xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
-             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="900"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="780"
              x:Class="EmpTech.Camera.App.Dialogs.Views.AdminConfirmDialog"
              x:DataType="dvm:AdminConfirmDialogModel"
-             MinHeight="900"
-             MinWidth="900">
+             Height="780"
+             Width="1200">
     <Design.DataContext>
         <dvm:AdminConfirmDialogModel />
     </Design.DataContext>
@@ -20,7 +20,7 @@
                     VerticalAlignment="Center">
                 <TextBlock Text="{lang:LocalizationMarkUp AdminConfirmDialog.Title}"
                            TextAlignment="Center"
-                           LineHeight="90"
+                           LineHeight="60"
                            Foreground="#0068FE"
                            FontSize="38">
                 </TextBlock>

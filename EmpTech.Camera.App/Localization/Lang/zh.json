@@ -21,7 +21,7 @@
   "AdminConfirmDialog": {
     "Title": "请输入管理员密码",
     "BtnCancel": "取消",
-    "BtnConfirm": "管理员通过"
+    "BtnConfirm": "确认"
   },
   "AuthType": {
     "SubTitle": "请选择认证方式",
