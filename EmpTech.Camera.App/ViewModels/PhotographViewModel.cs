@@ -30,7 +30,6 @@ public partial class PhotographViewModel : ViewModelBase
     {
         this.CanNextStep = false;
         this.IsHanding = false;
-        this.BodyContent = this;
     }
 
     public PhotographViewModel(IPhotoCaptureService photoCaptureService,
@@ -45,7 +44,6 @@ public partial class PhotographViewModel : ViewModelBase
         this._logger = logger;
         this.CanNextStep = false;
         this.IsHanding = false;
-        this.BodyContent = this;
     }
 
     [ObservableProperty] private string videoUrl = "avares://EmpTech.Camera.App/Assets/face_placehoder.png";
@@ -56,8 +54,6 @@ public partial class PhotographViewModel : ViewModelBase
     [ObservableProperty] private string tipText = string.Empty;
 
     [ObservableProperty] private int countdown = 180;
-
-    [ObservableProperty] private object? bodyContent = null;
 
     /// <summary>
     /// 提示图片
