@@ -38,4 +38,14 @@ public partial class MainWindowViewModel : ViewModelBase
             }
         }
     }
+
+    [RelayCommand]
+    public async Task Setting()
+    {
+        var result = await _dialogService.ShowDialogAsync<AdminConfirmDialogModel>();
+        if (result == DialogResult.Ok)
+        {
+           NavigationService.NavigateTo<SettingViewModel>();
+        }
+    }
 }
