@@ -78,94 +78,85 @@ public partial class PhotographViewModel : ViewModelBase
     [RelayCommand]
     public async Task StartCapture()
     {
-        try
+        StartCountdown();
+
+        if (this._photoCaptureService != null)
         {
-            StartCountdown();
-
-            if (this._photoCaptureService != null)
+            this.IsHanding = false;
+            CanCancel = false;
+            _ = await this._photoCaptureService.InitAsync();
+            CanCancel = true;
+            var video_url = await this._photoCaptureService.OpenAsync();
+            var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
             {
-                this.IsHanding = false;
-                CanCancel = false;
-                _ = await this._photoCaptureService.InitAsync();
-                CanCancel = true;
-                var video_url = await this._photoCaptureService.OpenAsync();
-                var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
+                PhotoType = this.FlowData!.BusinessType.ToString(),
+                Language = "zh"
+            }, 1800000);
+            await foreach (var subReponse in results)
+            {
+                if (!subReponse.IsFinished)
                 {
-                    PhotoType = this.FlowData!.BusinessType.ToString(),
-                    Language = "zh"
-                }, 1800000);
-                await foreach (var subReponse in results)
-                {
-                    if (!subReponse.IsFinished)
+                    //trace 消息处理
+                    var responseType = subReponse.Data["type"].ToString();
+                    switch (responseType)
                     {
-                        //trace 消息处理
-                        var responseType = subReponse.Data["type"].ToString();
-                        switch (responseType)
-                        {
-                            case "NotifyStartFinished":
-                                //开始执行
-                                break;
-                            case "NotifyCaptureReady":
-                                //照相设备初始化完成,此时可以开始显示视频流
-                                // 不阻塞当前方法
-                                _ = Task.Run(async () =>
-                                {
-                                    await ConnectWebSocketAsync(video_url, content => { VideoUrl = content; });
-                                });
-                                break;
-                            case "NotifyCameraClosed":
-                                //相机已关闭,此时隐藏视频流，显示处理中动画
-                                if (_videoWSClient != null)
-                                    _videoWSClient.Dispose();
-                                this.IsHanding = true;
-                                break;
-                            case "NotifyButtonStatus":
-                                //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
-                                CanCancel = false;
-                                break;
-                            case "NotifyMessage":
-                                //提示消息,
-                                this.TipText = subReponse.Data["msg"].ToString();
-                                this.TipImageUrl = subReponse.Data["imgPath"].ToString();
-                                break;
-                        }
-                    }
-                    else if (subReponse.IsSuccess)
-                    {
-                        //拍照成功,进入下一步
-                        CanCancel = true;
-                        FlowData.Photos = [];
-                        if (subReponse.Data["photos"] is JArray photos)
-                        {
-                            foreach (var photo in photos)
+                        case "NotifyStartFinished":
+                            //开始执行
+                            break;
+                        case "NotifyCaptureReady":
+                            //照相设备初始化完成,此时可以开始显示视频流
+                            // 不阻塞当前方法
+                            _ = Task.Run(async () =>
                             {
-                                var photoItem = new PhotoItem
-                                {
-                                    NotValidatedReason = photo["nopassReason"].ToString(),
-                                    OriginalPath = photo["photoPath_Org"].ToString(),
-                                    PhotoPath = photo["photoPath"].ToString(),
-                                    Validated = bool.Parse(photo["passed"].ToString())
-                                };
-                                FlowData.Photos.Add(photoItem);
-                            }
-                        }
-
-                        this.NavigationService!.NavigateTo<PhotographSelectViewModel>();
-                    }
-                    else
-                    {
-                        //拍照失败
-                        throw new EmpTechException($"dis error: {subReponse.Message}",
-                            subReponse.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+                                await ConnectWebSocketAsync(video_url, content => { VideoUrl = content; });
+                            });
+                            break;
+                        case "NotifyCameraClosed":
+                            //相机已关闭,此时隐藏视频流，显示处理中动画
+                            if (_videoWSClient != null)
+                                _videoWSClient.Dispose();
+                            this.IsHanding = true;
+                            break;
+                        case "NotifyButtonStatus":
+                            //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
+                            CanCancel = false;
+                            break;
+                        case "NotifyMessage":
+                            //提示消息,
+                            this.TipText = subReponse.Data["msg"].ToString();
+                            this.TipImageUrl = subReponse.Data["imgPath"].ToString();
+                            break;
                     }
                 }
+                else if (subReponse.IsSuccess)
+                {
+                    //拍照成功,进入下一步
+                    CanCancel = true;
+                    FlowData.Photos = [];
+                    if (subReponse.Data["photos"] is JArray photos)
+                    {
+                        foreach (var photo in photos)
+                        {
+                            var photoItem = new PhotoItem
+                            {
+                                NotValidatedReason = photo["nopassReason"].ToString(),
+                                OriginalPath = photo["photoPath_Org"].ToString(),
+                                PhotoPath = photo["photoPath"].ToString(),
+                                Validated = bool.Parse(photo["passed"].ToString())
+                            };
+                            FlowData.Photos.Add(photoItem);
+                        }
+                    }
 
-                // await this._photoCaptureService.StopCaptureAsync();
+                    this.NavigationService!.NavigateTo<PhotographSelectViewModel>();
+                }
+                else
+                {
+                    //拍照失败
+                    throw new EmpTechException($"dis error: {subReponse.Message}",
+                        subReponse.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError);
+                }
             }
-        }
-        catch (Exception e)
-        {
-            throw;
         }
     }
 
