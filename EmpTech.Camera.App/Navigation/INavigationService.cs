@@ -10,9 +10,9 @@ public interface INavigationService
 
     T StartNewFlow<T>();
 
-    void NavigateTo(Type viewModelType, bool cacheEnable = true);
+    void NavigateTo(Type viewModelType);
 
-    void NavigateTo<T>(bool cacheEnable = true) where T : ViewModelBase;
+    void NavigateTo<T>() where T : ViewModelBase;
 
     bool CanGoBack();
     void GoBack();

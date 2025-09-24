@@ -26,6 +26,7 @@ public partial class SettingViewModel : ViewModelBase
 
     public SettingViewModel()
     {
+        CacheEnable = false;
         InitMenuItems();
     }
 
@@ -35,6 +36,7 @@ public partial class SettingViewModel : ViewModelBase
         ILocalizationService localizationService)
         : base(navigationService, localizationService)
     {
+        CacheEnable = false;
         InitMenuItems();
         ShowSpecicalButtons = false;
     }

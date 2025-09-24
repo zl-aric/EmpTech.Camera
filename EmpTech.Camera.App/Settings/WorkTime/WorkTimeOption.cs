@@ -20,13 +20,7 @@ public class WorkTimeOption : BaseOption<WorkTimeOption>
             new WorkTimePeriod
             {
                 StartTime = new System.TimeSpan(9, 0, 0),
-                EndTime = new System.TimeSpan(12, 0, 0)
-            },
-
-            new WorkTimePeriod
-            {
-                StartTime = new System.TimeSpan(14, 0, 0),
-                EndTime = new System.TimeSpan(18, 0, 0)
+                EndTime = new System.TimeSpan(10, 0, 0)
             }
         ];
     }

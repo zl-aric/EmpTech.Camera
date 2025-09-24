@@ -11,6 +11,8 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class ViewModelBase : ObservableObject
 {
+    public bool CacheEnable { get; set; } = false;
+
     protected IAudioService? AudioService { get; private set; }
 
     protected INavigationService? NavigationService { get; private set; }
