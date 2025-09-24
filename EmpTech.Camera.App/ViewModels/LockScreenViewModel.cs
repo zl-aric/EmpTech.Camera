@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Dialogs;
@@ -6,6 +7,7 @@ using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using Microsoft.Extensions.Options;
 using EmpTech.Camera.App.Settings.WorkTime;
+using Avalonia.Threading;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -13,6 +15,9 @@ public partial class LockScreenViewModel : ViewModelBase
 {
     private readonly IOptionsMonitor<WorkTimeOption> _workTimeOptions;
     private readonly IDialogService _dialogService;
+    private readonly DispatcherTimer _timeTimer;
+    private readonly DispatcherTimer _checkUnlockTimer;
+    private DispatcherTimer? _longPressTimer;
 
     [ObservableProperty] private string _currentTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
@@ -23,6 +28,17 @@ public partial class LockScreenViewModel : ViewModelBase
     public LockScreenViewModel()
     {
         CacheEnable = false;
+        // 启动定时器更新时间显示
+        _timeTimer = new DispatcherTimer();
+        _timeTimer.Interval = TimeSpan.FromSeconds(1);
+        _timeTimer.Tick += (sender, args) => { CurrentTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); };
+        _timeTimer.Start();
+
+        // 启动定时检查解锁的定时器，每30秒检查一次
+        _checkUnlockTimer = new DispatcherTimer();
+        _checkUnlockTimer.Interval = TimeSpan.FromMinutes(1);
+        _checkUnlockTimer.Tick += (sender, args) => { CheckUnlock(); };
+        _checkUnlockTimer.Start();
     }
 
     public LockScreenViewModel(
@@ -38,8 +54,23 @@ public partial class LockScreenViewModel : ViewModelBase
         UpdateWorkTimeMessage();
 
         // 启动定时器更新时间显示
-        var timer = new System.Threading.Timer(_ => { CurrentTime = DateTime.Now.ToString("HH:mm:ss"); },
-            null, TimeSpan.Zero, TimeSpan.FromSeconds(1));
+        _timeTimer = new DispatcherTimer();
+        _timeTimer.Interval = TimeSpan.FromSeconds(1);
+        _timeTimer.Tick += (sender, args) => { CurrentTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); };
+        _timeTimer.Start();
+
+        // 启动定时检查解锁的定时器，每30秒检查一次
+        _checkUnlockTimer = new DispatcherTimer();
+        _checkUnlockTimer.Interval = TimeSpan.FromSeconds(30);
+        _checkUnlockTimer.Tick += (sender, args) => { CheckUnlock(); };
+        _checkUnlockTimer.Start();
+    }
+
+    // 释放资源
+    public void Dispose()
+    {
+        _timeTimer?.Stop();
+        _checkUnlockTimer?.Stop();
     }
 
     private void UpdateWorkTimeMessage()
@@ -66,17 +97,9 @@ public partial class LockScreenViewModel : ViewModelBase
         WorkTimeMessage = "当前为非工作时间";
     }
 
-    [RelayCommand]
-    private void Unlock()
-    {
-        // 简单的解锁逻辑，实际应用中可能需要密码验证
-        NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
-    }
-
-    [RelayCommand]
+    // 检查是否可以解锁（在工作时间内）
     private void CheckUnlock()
     {
-        // 检查是否可以解锁（在工作时间内）
         if (IsInWorkTime())
         {
             Unlock();
@@ -85,6 +108,12 @@ public partial class LockScreenViewModel : ViewModelBase
         {
             UpdateWorkTimeMessage();
         }
+    }
+
+    public void Unlock()
+    {
+        // 简单的解锁逻辑，实际应用中可能需要密码验证
+        NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
     }
 
     private bool IsInWorkTime()
@@ -105,5 +134,33 @@ public partial class LockScreenViewModel : ViewModelBase
         }
 
         return false;
+    }
+
+    [RelayCommand]
+    public void Released()
+    {
+        _longPressTimer?.Stop();
+    }
+
+    [RelayCommand]
+    public void Pressed()
+    {
+        if (_longPressTimer == null)
+        {
+            _longPressTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(3)
+            };
+            _longPressTimer.Tick += OnLongPressTimerTick;
+        }
+
+        _longPressTimer?.Stop();
+        _longPressTimer?.Start();
+    }
+
+    private void OnLongPressTimerTick(object? sender, EventArgs e)
+    {
+        _longPressTimer?.Stop();
+        NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
     }
 }

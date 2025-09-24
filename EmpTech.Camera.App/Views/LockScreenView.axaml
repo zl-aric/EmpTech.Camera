@@ -9,10 +9,18 @@
     <Design.DataContext>
         <vm:LockScreenViewModel />
     </Design.DataContext>
+    <Interaction.Behaviors>
+        <EventTriggerBehavior EventName="PointerPressed">
+            <InvokeCommandAction Command="{Binding PressedCommand}" />
+        </EventTriggerBehavior>
+        <EventTriggerBehavior EventName="PointerReleased">
+            <InvokeCommandAction Command="{Binding ReleasedCommand}" />
+        </EventTriggerBehavior>
+    </Interaction.Behaviors>
     
     <Grid Background="#2C3E50">
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="30">
-            <TextBlock Text="🔒" FontSize="72" HorizontalAlignment="Center" />
+            <TextBlock Text="🔒" FontSize="72" Foreground="Red" HorizontalAlignment="Center" />
             
             <TextBlock Text="{Binding LockMessage}" 
                       FontSize="24" 
@@ -30,21 +38,11 @@
                       HorizontalAlignment="Center" 
                       Foreground="#BDC3C7" />
             
-            <StackPanel Orientation="Horizontal" Spacing="20" Margin="0,20,0,0">
-                <Button Content="检查解锁" 
-                        Command="{Binding CheckUnlockCommand}"
-                        FontSize="16"
-                        Padding="20,10"
-                        Background="#3498DB"
-                        Foreground="White" />
-                
-                <Button Content="强制解锁" 
-                        Command="{Binding UnlockCommand}"
-                        FontSize="16"
-                        Padding="20,10"
-                        Background="#27AE60"
-                        Foreground="White" />
-            </StackPanel>
+            <TextBlock Text="长按屏幕3秒强制解锁" 
+                      FontSize="14" 
+                      HorizontalAlignment="Center" 
+                      Foreground="#BDC3C7"
+                      Margin="0,20,0,0" />
         </StackPanel>
     </Grid>
 </UserControl>

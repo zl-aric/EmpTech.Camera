@@ -28,14 +28,14 @@ public partial class MainWindowViewModel : ViewModelBase
         NavigationService = navigationService;
         _dialogService = dialogService;
         _workTimeOptions = workTimeOptions;
-        
+
         // 初始化工作时间检查定时器
         _workTimeCheckTimer = new DispatcherTimer();
         _workTimeCheckTimer.Interval = TimeSpan.FromMinutes(1); // 每分钟检查一次
         _workTimeCheckTimer.Tick += OnWorkTimeCheckTimerTick!;
         _workTimeCheckTimer.Start();
-        
         NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
+        CheckAndLockScreenIfNeeded();
     }
 
     [RelayCommand]
@@ -46,7 +46,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                desktop.Shutdown(); 
+                desktop.Shutdown();
             }
         }
     }
@@ -57,51 +57,23 @@ public partial class MainWindowViewModel : ViewModelBase
         var result = await _dialogService.ShowDialogAsync<AdminConfirmDialogModel>();
         if (result == DialogResult.Ok)
         {
-           NavigationService.NavigateTo<Settings.SettingViewModel>();
+            NavigationService.NavigateTo<Settings.SettingViewModel>();
         }
     }
-    
+
     // 工作时间检查定时器回调
     private void OnWorkTimeCheckTimerTick(object? sender, EventArgs e)
     {
         CheckAndLockScreenIfNeeded();
     }
-    
+
     // 检查是否需要锁屏
     private void CheckAndLockScreenIfNeeded()
     {
-        var workTimeOption = _workTimeOptions.CurrentValue;
-        
-        // 如果工作时间检查未启用，则不锁屏
-        if (!workTimeOption.Enable)
-            return;
-        
-        // 检查当前时间是否在工作时间内
-        if (!IsInWorkTime(workTimeOption))
+        if (!_workTimeOptions.CurrentValue.IsInWorkTime() &&
+            NavigationService.CurrentViewModel?.GetType() == typeof(BusinessTypeSelectViewModel))
         {
-            // 如果当前不在锁屏页面，则导航到锁屏页面
-            var currentViewModel = NavigationService.CurrentViewModel;
-            if (currentViewModel?.GetType() != typeof(LockScreenViewModel))
-            {
-                NavigationService.NavigateTo<LockScreenViewModel>();
-            }
+            NavigationService.NavigateTo<LockScreenViewModel>();
         }
-    }
-    
-    // 检查当前时间是否在工作时间内
-    private bool IsInWorkTime(WorkTimeOption workTimeOption)
-    {
-        var now = DateTime.Now;
-        var currentTime = now.TimeOfDay;
-        
-        foreach (var period in workTimeOption.Periods)
-        {
-            if (currentTime >= period.StartTime && currentTime <= period.EndTime)
-            {
-                return true;
-            }
-        }
-        
-        return false;
     }
 }

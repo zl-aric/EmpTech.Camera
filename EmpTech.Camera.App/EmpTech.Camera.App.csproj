@@ -41,6 +41,8 @@
         <None Update="icon.png">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
+        <AvaloniaResource Remove="logs\**" />
+        <None Remove="logs\**" />
     </ItemGroup>
 
     <ItemGroup>
@@ -110,6 +112,7 @@
         <Generator>PublicResXFileCodeGenerator</Generator>
         <LastGenOutput>Resources.en.Designer.cs</LastGenOutput>
       </EmbeddedResource>
+      <EmbeddedResource Remove="logs\**" />
     </ItemGroup>
 
     <ItemGroup>
@@ -169,6 +172,7 @@
       <Compile Update="Settings\IdentityAuth\IdentityAuthSetting.axaml.cs">
         <DependentUpon>IdentityAuthSetting.axaml</DependentUpon>
       </Compile>
+      <Compile Remove="logs\**" />
     </ItemGroup>
 
     <ItemGroup>
@@ -181,5 +185,10 @@
 
     <ItemGroup>
       <AvaloniaXaml Remove="Views\MessageDialogView.axaml" />
+      <AvaloniaXaml Remove="logs\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <AdditionalFiles Remove="logs\**" />
     </ItemGroup>
 </Project>
