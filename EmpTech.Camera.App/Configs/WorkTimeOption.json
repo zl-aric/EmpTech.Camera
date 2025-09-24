@@ -1,0 +1,13 @@
+{
+  "Enable": true,
+  "Periods": [
+    {
+      "StartTime": "09:00:00",
+      "EndTime": "12:00:00"
+    },
+    {
+      "StartTime": "14:00:00",
+      "EndTime": "18:00:00"
+    }
+  ]
+}
