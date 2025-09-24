@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Configuration;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -71,7 +72,7 @@ public partial class WorkTimeSettingModel : SettingModelBase
         var workTimeOption = new WorkTimeOption
         {
             Enable = this.Enabled,
-            Periods = new System.Collections.Generic.List<WorkTimePeriod>(this.Periods)
+            Periods = new List<WorkTimePeriod>(this.Periods)
         };
 
         // 注意：直接修改 appsettings.json 在运行时是不推荐的

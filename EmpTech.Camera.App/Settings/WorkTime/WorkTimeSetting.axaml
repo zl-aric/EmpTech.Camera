@@ -18,15 +18,31 @@
     </UserControl.Styles>
 
     <ScrollViewer>
-        <Grid RowDefinitions="Auto,*,Auto">
-            <Grid Grid.Row="0" RowDefinitions="Auto,Auto" ColumnDefinitions="1*,3*" ColumnSpacing="20" RowSpacing="20"
+        <Grid RowDefinitions="Auto,*">
+            <Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto"
+                  ColumnDefinitions="1*,3*"
+                  ColumnSpacing="20"
+                  VerticalAlignment="Center"
+                  RowSpacing="20"
                   Margin="20">
-                <CheckBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Left" IsChecked="{Binding Enabled}">是否开启</CheckBox>
+                <!-- 时间段列表标题 -->
+                <TextBlock Grid.Row="0" Grid.Column="0" 
+                           Classes="text-header" 
+                           Text="是否开启:"
+                           TextAlignment="Right"
+                           VerticalAlignment="Center">
+                </TextBlock>
+                <CheckBox Grid.Row="0" Grid.Column="1"
+                          HorizontalAlignment="Left"
+                          IsChecked="{Binding Enabled}"
+                          Content="是否开启">
+                </CheckBox>
 
                 <!-- 时间段列表标题 -->
-                <TextBlock Grid.Row="1" Grid.Column="0" Classes="text-header" Text="工作时间段："
+                <TextBlock Grid.Row="1" Grid.Column="0" Classes="text-header" Text="工作时间段:"
                            TextAlignment="Right"
-                           VerticalAlignment="Top" Margin="0,10,0,0">
+                           VerticalAlignment="Top" 
+                           Margin="0,10,0,0">
                 </TextBlock>
                 <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Vertical">
                     <ItemsControl ItemsSource="{Binding Periods}">
@@ -52,10 +68,14 @@
                             Command="{Binding AddPeriodCommand}"
                             Margin="0,10,0,0" HorizontalAlignment="Left" />
                 </StackPanel>
+                
+                <Button Width="100" Grid.Row="2" HorizontalContentAlignment="Center"
+                        Background="#027BF7"
+                        Foreground="#FFFFFFF"
+                        Grid.Column="1"
+                        Command="{Binding SaveSettingsCommand}"
+                        Content="保存"  />
             </Grid>
-            <Button Grid.Row="2"
-                    Command="{Binding SaveSettingsCommand}"
-                    Content="保存" Margin="20,0,20,20" HorizontalAlignment="Right" />
         </Grid>
     </ScrollViewer>
 </UserControl>
