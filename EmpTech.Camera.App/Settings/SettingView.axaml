@@ -3,11 +3,12 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:settings="clr-namespace:EmpTech.Camera.App.Settings"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
              x:Class="EmpTech.Camera.App.Views.SettingView"
-             x:DataType="{x:Type vm:SettingViewModel}">
+             x:DataType="{x:Type settings:SettingViewModel}">
     <Design.DataContext>
-      <vm:SettingViewModel />
+      <settings:SettingViewModel />
     </Design.DataContext>
 
     <Grid ColumnDefinitions="*,4*">
