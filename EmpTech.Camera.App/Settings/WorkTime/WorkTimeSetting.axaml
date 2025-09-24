@@ -26,8 +26,8 @@
                   RowSpacing="20"
                   Margin="20">
                 <!-- 时间段列表标题 -->
-                <TextBlock Grid.Row="0" Grid.Column="0" 
-                           Classes="text-header" 
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           Classes="text-header"
                            Text="是否开启:"
                            TextAlignment="Right"
                            VerticalAlignment="Center">
@@ -41,7 +41,7 @@
                 <!-- 时间段列表标题 -->
                 <TextBlock Grid.Row="1" Grid.Column="0" Classes="text-header" Text="工作时间段:"
                            TextAlignment="Right"
-                           VerticalAlignment="Top" 
+                           VerticalAlignment="Top"
                            Margin="0,10,0,0">
                 </TextBlock>
                 <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Vertical">
@@ -68,13 +68,13 @@
                             Command="{Binding AddPeriodCommand}"
                             Margin="0,10,0,0" HorizontalAlignment="Left" />
                 </StackPanel>
-                
+
                 <Button Width="100" Grid.Row="2" HorizontalContentAlignment="Center"
                         Background="#027BF7"
                         Foreground="#FFFFFF"
                         Grid.Column="1"
                         Command="{Binding SaveSettingsCommand}"
-                        Content="保存"  />
+                        Content="保存" />
             </Grid>
         </Grid>
     </ScrollViewer>
