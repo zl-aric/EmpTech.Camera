@@ -8,6 +8,7 @@ using EmpTech.Camera.App.Localization;
 using Microsoft.Extensions.Options;
 using EmpTech.Camera.App.Settings.WorkTime;
 using Avalonia.Threading;
+using EmpTech.Camera.App.Dialogs.ViewModels;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -158,9 +159,11 @@ public partial class LockScreenViewModel : ViewModelBase
         _longPressTimer?.Start();
     }
 
-    private void OnLongPressTimerTick(object? sender, EventArgs e)
+    private async void OnLongPressTimerTick(object? sender, EventArgs e)
     {
         _longPressTimer?.Stop();
-        NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
+        var result = await this._dialogService.ShowDialogAsync<AdminConfirmDialogModel>();
+        if (result == DialogResult.Ok)
+            NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
     }
 }
