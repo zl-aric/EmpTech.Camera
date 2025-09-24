@@ -10,6 +10,9 @@ public partial class DialogModelBase : ObservableObject, IDialogResultProvider
 
     public Task<DialogResult> Result => _tcs.Task;
 
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(OkCommand))]
+    private bool canOk = true;
+    
     // 可被子类覆盖
     protected virtual void OnOk()
     {
@@ -19,7 +22,7 @@ public partial class DialogModelBase : ObservableObject, IDialogResultProvider
     {
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanOk))]
     public void Ok()
     {
         OnOk();

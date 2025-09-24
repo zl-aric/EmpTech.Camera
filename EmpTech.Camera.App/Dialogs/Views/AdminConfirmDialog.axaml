@@ -35,7 +35,6 @@
                             Content="{lang:LocalizationMarkUp AdminConfirmDialog.BtnCancel}">
                     </Button>
                     <Button Classes="Btn-Normal"
-                            IsEnabled="{Binding IsValid}"
                             Command="{Binding OkCommand}"
                             Content="{lang:LocalizationMarkUp AdminConfirmDialog.BtnConfirm}">
                     </Button>

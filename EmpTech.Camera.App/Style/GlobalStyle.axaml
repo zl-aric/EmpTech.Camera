@@ -35,7 +35,35 @@
     </Design.PreviewWith>
 
     <!-- 全局按钮样式 -->
-    <Style Selector="Button">
+    <!-- <Style Selector="Button"> -->
+    <!--     <Setter Property="Height" Value="80"></Setter> -->
+    <!--     <Setter Property="MinWidth" Value="175"></Setter> -->
+    <!--     <Setter Property="MaxWidth" Value="400"></Setter> -->
+    <!--     <Setter Property="CornerRadius" Value="10"></Setter> -->
+    <!--     <Setter Property="FontSize" Value="32"></Setter> -->
+    <!--     <Setter Property="FontWeight" Value="400"></Setter> -->
+    <!--     <Setter Property="HorizontalContentAlignment" Value="Center"></Setter> -->
+    <!--     <Setter Property="VerticalContentAlignment" Value="Center"></Setter> -->
+    <!--     <Setter Property="FontFamily" Value="{DynamicResource FontRegular}"></Setter> -->
+    <!-- -->
+    <!--     ~1~ disabled样式 @1@ -->
+    <!--     <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter"> -->
+    <!--         <Setter Property="Background" Value="#DDDDDD" /> -->
+    <!--         <Setter Property="BorderBrush" Value="#CCCCCC" /> -->
+    <!--         <Setter Property="Foreground" Value="#999999" /> -->
+    <!--     </Style> -->
+    <!--     <Style Selector="^.accent"> -->
+    <!--         <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter"> -->
+    <!--             <Setter Property="Background" Value="#DDDDDD" /> -->
+    <!--             <Setter Property="BorderBrush" Value="#CCCCCC" /> -->
+    <!--             <Setter Property="Foreground" Value="#999999" /> -->
+    <!--         </Style> -->
+    <!--     </Style> -->
+    <!-- </Style> -->
+
+    <!-- 绿色渐变按钮样式 -->
+    <Style Selector="Button.Btn-Success">
+        <!-- 常态样式 -->
         <Setter Property="Height" Value="80"></Setter>
         <Setter Property="MinWidth" Value="175"></Setter>
         <Setter Property="MaxWidth" Value="400"></Setter>
@@ -45,25 +73,6 @@
         <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
         <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
         <Setter Property="FontFamily" Value="{DynamicResource FontRegular}"></Setter>
-
-        <!-- disabled样式 -->
-        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#DDDDDD" />
-            <Setter Property="BorderBrush" Value="#CCCCCC" />
-            <Setter Property="Foreground" Value="#999999" />
-        </Style>
-        <Style Selector="^.accent">
-            <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="#DDDDDD" />
-                <Setter Property="BorderBrush" Value="#CCCCCC" />
-                <Setter Property="Foreground" Value="#999999" />
-            </Style>
-        </Style>
-    </Style>
-
-    <!-- 绿色渐变按钮样式 -->
-    <Style Selector="Button.Btn-Success">
-        <!-- 常态样式 -->
         <Setter Property="Foreground" Value="#FFFFFF"></Setter>
         <Setter Property="Background">
             <Setter.Value>
@@ -148,6 +157,15 @@
 
     <!-- 蓝色渐变按钮样式 -->
     <Style Selector="Button.Btn-Primary">
+        <Setter Property="Height" Value="80"></Setter>
+        <Setter Property="MinWidth" Value="175"></Setter>
+        <Setter Property="MaxWidth" Value="400"></Setter>
+        <Setter Property="CornerRadius" Value="10"></Setter>
+        <Setter Property="FontSize" Value="32"></Setter>
+        <Setter Property="FontWeight" Value="400"></Setter>
+        <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
+        <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
+        <Setter Property="FontFamily" Value="{DynamicResource FontRegular}"></Setter>
         <!-- 常态样式 -->
         <Setter Property="Foreground" Value="#FFFFFF"></Setter>
         <Setter Property="Background">
@@ -233,6 +251,15 @@
 
     <!-- 蓝色按钮样式 -->
     <Style Selector="Button.Btn-Normal">
+        <Setter Property="Height" Value="80"></Setter>
+        <Setter Property="MinWidth" Value="175"></Setter>
+        <Setter Property="MaxWidth" Value="400"></Setter>
+        <Setter Property="CornerRadius" Value="10"></Setter>
+        <Setter Property="FontSize" Value="32"></Setter>
+        <Setter Property="FontWeight" Value="400"></Setter>
+        <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
+        <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
+        <Setter Property="FontFamily" Value="{DynamicResource FontRegular}"></Setter>
         <!-- 常态样式 -->
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="Background" Value="#1F6BE0" />
@@ -276,6 +303,15 @@
 
     <!-- 橙色渐变按钮样式 -->
     <Style Selector="Button.Btn-Danger">
+        <Setter Property="Height" Value="80"></Setter>
+        <Setter Property="MinWidth" Value="175"></Setter>
+        <Setter Property="MaxWidth" Value="400"></Setter>
+        <Setter Property="CornerRadius" Value="10"></Setter>
+        <Setter Property="FontSize" Value="32"></Setter>
+        <Setter Property="FontWeight" Value="400"></Setter>
+        <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
+        <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
+        <Setter Property="FontFamily" Value="{DynamicResource FontRegular}"></Setter>
         <!-- 常态样式 -->
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="Background" Value="#FFA800" />
@@ -319,6 +355,15 @@
 
      <!-- 默认按钮样式 -->
     <Style Selector="Button.Btn-Default">
+        <Setter Property="Height" Value="80"></Setter>
+        <Setter Property="MinWidth" Value="175"></Setter>
+        <Setter Property="MaxWidth" Value="400"></Setter>
+        <Setter Property="CornerRadius" Value="10"></Setter>
+        <Setter Property="FontSize" Value="32"></Setter>
+        <Setter Property="FontWeight" Value="400"></Setter>
+        <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
+        <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
+        <Setter Property="FontFamily" Value="{DynamicResource FontRegular}"></Setter>
         <!-- 常态样式 -->
         <Setter Property="Foreground" Value="#777777"></Setter>
         <Setter Property="Background" Value="#FFFFFF"></Setter>
