@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:identityAuth="clr-namespace:EmpTech.Camera.App.Settings.IdentityAuth"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="650"
+             x:Class="EmpTech.Camera.App.Settings.IdentityAuth.IdentityAuthSetting"
+             x:DataType="identityAuth:IdentityAuthSettingModel"
+             x:Name="Root">
+    <Design.DataContext>
+        <identityAuth:IdentityAuthSettingModel />
+    </Design.DataContext>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.text-header">
+            <Setter Property="VerticalAlignment" Value="Center"></Setter>
+            <Setter Property="TextAlignment" Value="Right"></Setter>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <Grid RowDefinitions="Auto,Auto,Auto">
+            <Grid Grid.Row="0" RowDefinitions="Auto,Auto"
+                  ColumnDefinitions="1*,3*"
+                  ColumnSpacing="20"
+                  VerticalAlignment="Center"
+                  RowSpacing="20"
+                  Margin="20">
+                <!-- 认证方式列表标题 -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Classes="text-header" Text="认证方式:"
+                           TextAlignment="Right"
+                           VerticalAlignment="Top" 
+                           Margin="0,10,0,0">
+                </TextBlock>
+                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Vertical">
+                    <ItemsControl ItemsSource="{Binding AuthMethods}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      ColumnSpacing="10" Margin="0,5">
+                                    <TextBox Grid.Column="0" Text="{Binding}" />
+                                    <Button Grid.Column="1" Content="删除"
+                                            Command="{Binding DataContext.RemoveAuthMethodCommand,ElementName=Root}"
+                                            CommandParameter="{Binding}" Margin="10,0,0,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="添加认证方式"
+                            Command="{Binding AddAuthMethodCommand}"
+                            Margin="0,10,0,0" HorizontalAlignment="Left" />
+                </StackPanel>
+                
+                <!-- 生物识别选项 -->
+                <TextBlock Grid.Row="1" Grid.Column="0" 
+                           Classes="text-header" 
+                           Text="生物识别:"
+                           TextAlignment="Right"
+                           VerticalAlignment="Center">
+                </TextBlock>
+                <CheckBox Grid.Row="1" Grid.Column="1"
+                          HorizontalAlignment="Left"
+                          IsChecked="{Binding RequireBiometric}"
+                          Content="是否需要生物识别">
+                </CheckBox>
+                
+                <Button Width="100" Grid.Row="2" HorizontalContentAlignment="Center"
+                        Background="#027BF7"
+                        Foreground="#FFFFFFF"
+                        Grid.Column="1"
+                        Command="{Binding SaveSettingsCommand}"
+                        Content="保存"  />
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

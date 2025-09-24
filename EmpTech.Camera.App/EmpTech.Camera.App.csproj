@@ -51,6 +51,15 @@
       <Content Include="appsettings.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </Content>
+      <Content Update="Settings\Jsons\businesstype.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </Content>
+      <Content Update="Settings\Jsons\identityauth.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </Content>
+      <Content Update="Settings\Jsons\worktime.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </Content>
     </ItemGroup>
 
     <ItemGroup>
@@ -150,6 +159,15 @@
       <Compile Update="Settings\SettingView.axaml.cs">
         <DependentUpon>SettingView.axaml</DependentUpon>
         <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Settings\WorkTime\WorkTimeSetting.axaml.cs">
+        <DependentUpon>WorkTimeSetting.axaml</DependentUpon>
+      </Compile>
+      <Compile Update="Settings\BusinessType\BusinessTypeSetting.axaml.cs">
+        <DependentUpon>BusinessTypeSetting.axaml</DependentUpon>
+      </Compile>
+      <Compile Update="Settings\IdentityAuth\IdentityAuthSetting.axaml.cs">
+        <DependentUpon>IdentityAuthSetting.axaml</DependentUpon>
       </Compile>
     </ItemGroup>
 

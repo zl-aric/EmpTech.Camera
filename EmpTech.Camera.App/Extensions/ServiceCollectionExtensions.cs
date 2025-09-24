@@ -13,6 +13,7 @@ using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.GlobalException;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Settings;
 
 namespace EmpTech.Camera.App.Extensions
 {
@@ -53,6 +54,9 @@ namespace EmpTech.Camera.App.Extensions
                 collection.AddSingleton<IConfiguration>(configuration);
             }
 
+            //注册配置文件
+            collection.AddAppSettings();
+            
             collection.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
 
             //添加导航服务

@@ -10,6 +10,8 @@ using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.WorkTime;
+using EmpTech.Camera.App.Settings.BusinessType;
+using EmpTech.Camera.App.Settings.IdentityAuth;
 using EmpTech.Camera.App.ViewModels;
 
 namespace EmpTech.Camera.App.Settings;
@@ -89,13 +91,13 @@ public partial class SettingViewModel : ViewModelBase
             new SettingMenuItem()
             {
                 Title = GetLocalizedString("Menu.BusinessTypeSetting"),
-                PageViewModel = typeof(WorkTimeSettingModel),
+                PageViewModel = typeof(BusinessTypeSettingModel),
                 Order = 2
             },
             new SettingMenuItem()
             {
                 Title = GetLocalizedString("Menu.IdentityAuthSetting"),
-                PageViewModel = typeof(WorkTimeSettingModel),
+                PageViewModel = typeof(IdentityAuthSettingModel),
                 Order = 3
             }
         };

@@ -71,7 +71,7 @@
                 
                 <Button Width="100" Grid.Row="2" HorizontalContentAlignment="Center"
                         Background="#027BF7"
-                        Foreground="#FFFFFFF"
+                        Foreground="#FFFFFF"
                         Grid.Column="1"
                         Command="{Binding SaveSettingsCommand}"
                         Content="保存"  />

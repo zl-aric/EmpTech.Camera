@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:businessType="clr-namespace:EmpTech.Camera.App.Settings.BusinessType"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="650"
+             x:Class="EmpTech.Camera.App.Settings.BusinessType.BusinessTypeSetting"
+             x:DataType="businessType:BusinessTypeSettingModel"
+             x:Name="Root">
+    <Design.DataContext>
+        <businessType:BusinessTypeSettingModel />
+    </Design.DataContext>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.text-header">
+            <Setter Property="VerticalAlignment" Value="Center"></Setter>
+            <Setter Property="TextAlignment" Value="Right"></Setter>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <Grid RowDefinitions="Auto,*">
+            <Grid Grid.Row="0" RowDefinitions="Auto,Auto"
+                  ColumnDefinitions="1*,3*"
+                  ColumnSpacing="20"
+                  VerticalAlignment="Center"
+                  RowSpacing="20"
+                  Margin="20">
+                <!-- 业务类型列表标题 -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Classes="text-header" Text="业务类型:"
+                           TextAlignment="Right"
+                           VerticalAlignment="Top" 
+                           Margin="0,10,0,0">
+                </TextBlock>
+                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Vertical">
+                    <ItemsControl ItemsSource="{Binding Types}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      ColumnSpacing="10" Margin="0,5">
+                                    <TextBox Grid.Column="0" Text="{Binding}" />
+                                    <Button Grid.Column="1" Content="删除"
+                                            Command="{Binding DataContext.RemoveTypeCommand,ElementName=Root}"
+                                            CommandParameter="{Binding}" Margin="10,0,0,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="添加业务类型"
+                            Command="{Binding AddTypeCommand}"
+                            Margin="0,10,0,0" HorizontalAlignment="Left" />
+                </StackPanel>
+                
+                <Button Width="100" Grid.Row="1" HorizontalContentAlignment="Center"
+                        Background="#027BF7"
+                        Foreground="#FFFFFF"
+                        Grid.Column="1"
+                        Command="{Binding SaveSettingsCommand}"
+                        Content="保存"  />
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
