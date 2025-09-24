@@ -45,7 +45,7 @@ public partial class MainWindowViewModel : ViewModelBase
         var result = await _dialogService.ShowDialogAsync<AdminConfirmDialogModel>();
         if (result == DialogResult.Ok)
         {
-           NavigationService.NavigateTo<SettingViewModel>(false);
+           NavigationService.NavigateTo<Settings.SettingViewModel>(false);
         }
     }
 }

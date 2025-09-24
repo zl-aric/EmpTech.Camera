@@ -1,6 +1,8 @@
-﻿namespace EmpTech.Camera.App.Settings.WorkTime;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-public class WorkTimeSettingModel
+namespace EmpTech.Camera.App.Settings.WorkTime;
+
+public partial class WorkTimeSettingModel : SettingModelBase
 {
-    
+    [ObservableProperty] private bool enabled;
 }

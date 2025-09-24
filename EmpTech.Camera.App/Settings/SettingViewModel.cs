@@ -1,14 +1,18 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Localization;
-using OpenTelemetry.Resources;
+using EmpTech.Camera.App.Settings.WorkTime;
+using EmpTech.Camera.App.ViewModels;
 
-namespace EmpTech.Camera.App.ViewModels;
+namespace EmpTech.Camera.App.Settings;
 
 public partial class SettingViewModel : ViewModelBase
 {
@@ -23,7 +27,9 @@ public partial class SettingViewModel : ViewModelBase
         InitMenuItems();
     }
 
-    public SettingViewModel(INavigationService navigationService,
+    public SettingViewModel(
+        IServiceProvider rootProvider,
+        INavigationService navigationService,
         ILocalizationService localizationService)
         : base(navigationService, localizationService)
     {
@@ -38,6 +44,38 @@ public partial class SettingViewModel : ViewModelBase
         ShowSpecicalButtons = false;
     }
 
+    [RelayCommand]
+    public void SelectItemChanged(SettingMenuItem item)
+    {
+        CurrentSettingPage = CreatePageControl(item);
+    }
+
+    private Control? CreatePageControl(SettingMenuItem item)
+    {
+        if (item?.PageViewModel == null)
+            return null;
+
+        // 1. 创建 ViewModel
+        var viewModel = Activator.CreateInstance(item.PageViewModel);
+        if (viewModel == null)
+            return null;
+
+        // 2. 根据命名约定找到 View 类型
+        var vmName = item.PageViewModel.FullName!; 
+        var viewName = vmName.Replace("SettingModel", "Setting");
+        var viewType = Type.GetType(viewName);
+        
+        Control? control = null;
+        if (viewType != null)
+        {
+            control = (Control)Activator.CreateInstance(viewType)!;
+        }
+
+        control.DataContext = viewModel;
+
+        return control;
+    }
+
     private void InitMenuItems()
     {
         var items = new List<SettingMenuItem>
@@ -45,26 +83,20 @@ public partial class SettingViewModel : ViewModelBase
             new SettingMenuItem()
             {
                 Title = GetLocalizedString("Menu.WorkTimeSetting"),
-                PageViewModel = new object(),
+                PageViewModel = typeof(WorkTimeSettingModel),
                 Order = 1
             },
             new SettingMenuItem()
             {
                 Title = GetLocalizedString("Menu.BusinessTypeSetting"),
-                PageViewModel = new object(),
+                PageViewModel = typeof(WorkTimeSettingModel),
                 Order = 2
             },
             new SettingMenuItem()
             {
                 Title = GetLocalizedString("Menu.IdentityAuthSetting"),
-                PageViewModel = new object(),
+                PageViewModel = typeof(WorkTimeSettingModel),
                 Order = 3
-            },
-            new SettingMenuItem()
-            {
-                Title = "本地化文本编辑",
-                PageViewModel = new LocalizationEditorViewModel(NavigationService!, LocalizationService!),
-                Order = 4
             }
         };
 
@@ -74,6 +106,5 @@ public partial class SettingViewModel : ViewModelBase
 
         // 默认选中第一项
         SelectedMenuItem = MenuItems.FirstOrDefault();
-        CurrentSettingPage = SelectedMenuItem?.PageViewModel;
     }
 }

@@ -1,6 +1,7 @@
-﻿namespace EmpTech.Camera.App.Settings;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-public class SettingModelBase
+namespace EmpTech.Camera.App.Settings;
+
+public class SettingModelBase : ObservableObject
 {
-    
 }

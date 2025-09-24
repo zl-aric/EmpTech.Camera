@@ -1,8 +1,6 @@
-﻿using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Markup.Xaml;
+﻿using Avalonia.Controls;
 
-namespace EmpTech.Camera.App.Views;
+namespace EmpTech.Camera.App.Settings;
 
 public partial class SettingView : UserControl
 {

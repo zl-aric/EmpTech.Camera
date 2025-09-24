@@ -147,6 +147,10 @@
         <DependentUpon>AdminPassportControl.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Settings\SettingView.axaml.cs">
+        <DependentUpon>SettingView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

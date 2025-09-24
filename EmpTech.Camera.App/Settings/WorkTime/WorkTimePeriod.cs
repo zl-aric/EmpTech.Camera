@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace EmpTech.Camera.App.Settings.WorkTimeSetting;
+namespace EmpTech.Camera.App.Settings.WorkTime;
 
 public class WorkTimePeriod
 {

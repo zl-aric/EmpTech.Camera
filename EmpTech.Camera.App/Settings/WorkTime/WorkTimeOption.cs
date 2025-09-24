@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace EmpTech.Camera.App.Settings;
+namespace EmpTech.Camera.App.Settings.WorkTime;
 
 public class WorkTimeOption
 {
