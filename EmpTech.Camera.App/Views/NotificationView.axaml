@@ -13,7 +13,7 @@
         <vm:NotificationViewModel />
     </Design.DataContext>
 
-    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           CancelCommand="{Binding CancelCommand}"
                           PreStepCommand="{Binding PrevStepCommand}"
                           SubHeaderText="{lang:LocalizationMarkUp Notification.SubTitle}"
@@ -21,7 +21,7 @@
                           SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
                           ShowSubHeaderPrefixText="True"
                           ShowSubHeaderTip="True">
-        <layout:NewPageLayout.SubBodyContent>
+        <layout:PageLayout.SubBodyContent>
             <Border CornerRadius="10" BoxShadow="0 0 20 0 #1E5B7AAC"
                     Background="#FFFFFF" Width="1180" Height="583"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -36,8 +36,8 @@
                     <controls:LookCameraControl Grid.Column="1"></controls:LookCameraControl>
                 </Grid>
             </Border>
-        </layout:NewPageLayout.SubBodyContent>
-        <layout:NewPageLayout.BodyActionContent>
+        </layout:PageLayout.SubBodyContent>
+        <layout:PageLayout.BodyActionContent>
             <DockPanel Height="110"
                        LastChildFill="False">
                 <Button DockPanel.Dock="Left"
@@ -73,6 +73,6 @@
                     </StackPanel>
                 </Button>
             </DockPanel>
-        </layout:NewPageLayout.BodyActionContent>
-    </layout:NewPageLayout>
+        </layout:PageLayout.BodyActionContent>
+    </layout:PageLayout>
 </UserControl>

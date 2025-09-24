@@ -21,89 +21,89 @@
         <vm:LocalizationEditorViewModel />
     </Design.DataContext>
 
-    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                       SubTitle="本地化文本编辑器"
-                       ShowNextStep="False"
-                       PreStepCommand="{Binding PrevStepCommand}"
-                       CancelCommand="{Binding CancelCommand}">
-        <layout:PageLayout.HeaderContent>
-            <StackPanel Orientation="Horizontal" Spacing="10" Margin="10">
-                <ComboBox ItemsSource="{Binding AvailableLanguages}"
-                          SelectedItem="{Binding SelectedLanguage}"
-                          Width="200">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="globalization:CultureInfo">
-                            <TextBlock Text="{Binding NativeName}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-
-                <TextBox Text="{Binding SearchText}"
-                         Watermark="搜索关键词..."
-                         Width="200" />
-
-                <CheckBox Content="仅显示已修改项"
-                          IsChecked="{Binding ShowOnlyModified}" />
-
-                <Button Content="保存修改"
-                        Command="{Binding SaveChangesCommand}"
-                        Classes="Btn-Success" />
-
-                <Button Content="重新加载"
-                        Command="{Binding ReloadDataCommand}"
-                        Classes="Btn-Default" />
-            </StackPanel>
-        </layout:PageLayout.HeaderContent>
-
-        <layout:PageLayout.MainContent>
-            <ScrollViewer>
-                <Grid ColumnDefinitions="200,400,400,60" Margin="10">
-                    <Grid.Styles>
-                        <Style Selector="TextBlock.header">
-                            <Setter Property="FontWeight" Value="Bold" />
-                            <Setter Property="Margin" Value="5" />
-                        </Style>
-                        <Style Selector="TextBox.editor">
-                            <Setter Property="Margin" Value="5" />
-                            <Setter Property="Padding" Value="5" />
-                        </Style>
-                    </Grid.Styles>
-
-                    <!-- 表头 -->
-                    <TextBlock Grid.Column="0" Classes="header" Text="键名" />
-                    <TextBlock Grid.Column="1" Classes="header" Text="默认文本 (中文)" />
-                    <TextBlock Grid.Column="2" Classes="header" Text="翻译文本" />
-                    <TextBlock Grid.Column="3" Classes="header" Text="状态" />
-
-                    <!-- 数据行 -->
-                    <ItemsControl Grid.ColumnSpan="4" Grid.Column="0"
-                                  ItemsSource="{Binding LocalizationItems,Mode=TwoWay}"
-                                  Margin="0,30,0,0">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="models:LocalizationComparisonItem">
-                                <Grid ColumnDefinitions="200,400,400,60" Margin="0,5,0,0">
-                                    <TextBox Grid.Column="0"
-                                             Text="{Binding Key}"
-                                             Classes="editor"
-                                             IsReadOnly="True" />
-                                    <TextBox Grid.Column="1"
-                                             Text="{Binding DefaultText}"
-                                             Classes="editor"
-                                             IsReadOnly="True" />
-                                    <TextBox Grid.Column="2"
-                                             Text="{Binding TranslatedText}"
-                                             Classes="editor"
-                                             Background="{Binding IsModified, Converter={StaticResource BoolToBackgroundConverter}}" />
-                                    <TextBlock Grid.Column="3"
-                                               Text="{Binding IsModified, Converter={StaticResource BoolToStringConverter}}"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Grid>
-            </ScrollViewer>
-        </layout:PageLayout.MainContent>
-    </layout:PageLayout>
+    <!-- <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}" -->
+    <!--                    SubTitle="本地化文本编辑器" -->
+    <!--                    ShowNextStep="False" -->
+    <!--                    PreStepCommand="{Binding PrevStepCommand}" -->
+    <!--                    CancelCommand="{Binding CancelCommand}"> -->
+    <!--     <layout:PageLayout.HeaderContent> -->
+    <!--         <StackPanel Orientation="Horizontal" Spacing="10" Margin="10"> -->
+    <!--             <ComboBox ItemsSource="{Binding AvailableLanguages}" -->
+    <!--                       SelectedItem="{Binding SelectedLanguage}" -->
+    <!--                       Width="200"> -->
+    <!--                 <ComboBox.ItemTemplate> -->
+    <!--                     <DataTemplate x:DataType="globalization:CultureInfo"> -->
+    <!--                         <TextBlock Text="{Binding NativeName}" /> -->
+    <!--                     </DataTemplate> -->
+    <!--                 </ComboBox.ItemTemplate> -->
+    <!--             </ComboBox> -->
+    <!-- -->
+    <!--             <TextBox Text="{Binding SearchText}" -->
+    <!--                      Watermark="搜索关键词..." -->
+    <!--                      Width="200" /> -->
+    <!-- -->
+    <!--             <CheckBox Content="仅显示已修改项" -->
+    <!--                       IsChecked="{Binding ShowOnlyModified}" /> -->
+    <!-- -->
+    <!--             <Button Content="保存修改" -->
+    <!--                     Command="{Binding SaveChangesCommand}" -->
+    <!--                     Classes="Btn-Success" /> -->
+    <!-- -->
+    <!--             <Button Content="重新加载" -->
+    <!--                     Command="{Binding ReloadDataCommand}" -->
+    <!--                     Classes="Btn-Default" /> -->
+    <!--         </StackPanel> -->
+    <!--     </layout:PageLayout.HeaderContent> -->
+    <!-- -->
+    <!--     <layout:PageLayout.MainContent> -->
+    <!--         <ScrollViewer> -->
+    <!--             <Grid ColumnDefinitions="200,400,400,60" Margin="10"> -->
+    <!--                 <Grid.Styles> -->
+    <!--                     <Style Selector="TextBlock.header"> -->
+    <!--                         <Setter Property="FontWeight" Value="Bold" /> -->
+    <!--                         <Setter Property="Margin" Value="5" /> -->
+    <!--                     </Style> -->
+    <!--                     <Style Selector="TextBox.editor"> -->
+    <!--                         <Setter Property="Margin" Value="5" /> -->
+    <!--                         <Setter Property="Padding" Value="5" /> -->
+    <!--                     </Style> -->
+    <!--                 </Grid.Styles> -->
+    <!-- -->
+    <!--                 ~1~ 表头 @1@ -->
+    <!--                 <TextBlock Grid.Column="0" Classes="header" Text="键名" /> -->
+    <!--                 <TextBlock Grid.Column="1" Classes="header" Text="默认文本 (中文)" /> -->
+    <!--                 <TextBlock Grid.Column="2" Classes="header" Text="翻译文本" /> -->
+    <!--                 <TextBlock Grid.Column="3" Classes="header" Text="状态" /> -->
+    <!-- -->
+    <!--                 ~1~ 数据行 @1@ -->
+    <!--                 <ItemsControl Grid.ColumnSpan="4" Grid.Column="0" -->
+    <!--                               ItemsSource="{Binding LocalizationItems,Mode=TwoWay}" -->
+    <!--                               Margin="0,30,0,0"> -->
+    <!--                     <ItemsControl.ItemTemplate> -->
+    <!--                         <DataTemplate x:DataType="models:LocalizationComparisonItem"> -->
+    <!--                             <Grid ColumnDefinitions="200,400,400,60" Margin="0,5,0,0"> -->
+    <!--                                 <TextBox Grid.Column="0" -->
+    <!--                                          Text="{Binding Key}" -->
+    <!--                                          Classes="editor" -->
+    <!--                                          IsReadOnly="True" /> -->
+    <!--                                 <TextBox Grid.Column="1" -->
+    <!--                                          Text="{Binding DefaultText}" -->
+    <!--                                          Classes="editor" -->
+    <!--                                          IsReadOnly="True" /> -->
+    <!--                                 <TextBox Grid.Column="2" -->
+    <!--                                          Text="{Binding TranslatedText}" -->
+    <!--                                          Classes="editor" -->
+    <!--                                          Background="{Binding IsModified, Converter={StaticResource BoolToBackgroundConverter}}" /> -->
+    <!--                                 <TextBlock Grid.Column="3" -->
+    <!--                                            Text="{Binding IsModified, Converter={StaticResource BoolToStringConverter}}" -->
+    <!--                                            HorizontalAlignment="Center" -->
+    <!--                                            VerticalAlignment="Center" /> -->
+    <!--                             </Grid> -->
+    <!--                         </DataTemplate> -->
+    <!--                     </ItemsControl.ItemTemplate> -->
+    <!--                 </ItemsControl> -->
+    <!--             </Grid> -->
+    <!--         </ScrollViewer> -->
+    <!--     </layout:PageLayout.MainContent> -->
+    <!-- </layout:PageLayout> -->
 </UserControl>

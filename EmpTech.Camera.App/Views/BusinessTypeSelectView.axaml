@@ -96,15 +96,14 @@
             </Style>
 
         </Style>
-
-
     </UserControl.Styles>
-    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           SubHeaderText="{lang:LocalizationMarkUp BusinessType.SubTitle}"
                           ShowSubHeaderPrefixText="False"
                           ShowSubHeaderTip="False"
+                          ShowCountdown="False"
                           ShowCancel="False">
-        <layout:NewPageLayout.SubBodyContent>
+        <layout:PageLayout.SubBodyContent>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="60">
                 <controls:BusinessTypeSelectButton
                     Text="{lang:LocalizationMarkUp BusinessType.EntryAndExit}"
@@ -140,8 +139,8 @@
                     </controls:BusinessTypeSelectButton.Background>
                 </controls:BusinessTypeSelectButton>
             </StackPanel>
-        </layout:NewPageLayout.SubBodyContent>
-        <layout:NewPageLayout.BodyActionContent>
+        </layout:PageLayout.SubBodyContent>
+        <layout:PageLayout.BodyActionContent>
             <DockPanel Background="#FFF4C4" Height="110"
                        LastChildFill="False">
                 <Button DockPanel.Dock="Right"
@@ -177,6 +176,6 @@
                            Text="{lang:LocalizationMarkUp BusinessType.ChangeLangTip}">
                 </TextBlock>
             </DockPanel>
-        </layout:NewPageLayout.BodyActionContent>
-    </layout:NewPageLayout>
+        </layout:PageLayout.BodyActionContent>
+    </layout:PageLayout>
 </UserControl>

@@ -12,20 +12,20 @@
     <Design.DataContext>
         <vm:AuthByInputHKPermitViewModel />
     </Design.DataContext>
-    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           SubHeaderText="{Binding SubHeaderText,Mode=TwoWay}"
                           SubHeaderTextState="{Binding SubHeaderTextState,Mode=TwoWay }"
                           CancelCommand="{Binding CancelCommand}"
                           ShowSubHeaderPrefixText="False"
                           ShowSubHeaderTip="False">
-        <layout:NewPageLayout.SubBodyContent>
+        <layout:PageLayout.SubBodyContent>
             <controls:OtherInputControl
                 InputType="HKAndMacaoPermit"
                 IsValid="{Binding IsValid,Mode=TwoWay}"
                 No="{Binding No,Mode=TwoWay}">
             </controls:OtherInputControl>
-        </layout:NewPageLayout.SubBodyContent>
-        <layout:NewPageLayout.BodyActionContent>
+        </layout:PageLayout.SubBodyContent>
+        <layout:PageLayout.BodyActionContent>
             <DockPanel Height="110"
                        LastChildFill="False">
                 <Button DockPanel.Dock="Left"
@@ -61,6 +61,6 @@
                     </StackPanel>
                 </Button>
             </DockPanel>
-        </layout:NewPageLayout.BodyActionContent>
-    </layout:NewPageLayout>
+        </layout:PageLayout.BodyActionContent>
+    </layout:PageLayout>
 </UserControl>

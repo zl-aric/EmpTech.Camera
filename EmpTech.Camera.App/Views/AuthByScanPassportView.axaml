@@ -40,20 +40,20 @@
         </Style>
     </UserControl.Styles>
 
-    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           SubHeaderText="{lang:LocalizationMarkUp AuthScan.PassportTitle}"
                           CancelCommand="{Binding CancelCommand}"
                           PreStepCommand="{Binding PrevStepCommand}"
                           ShowSubHeaderPrefixText="False"
                           ShowNextStep="False"
                           ShowSubHeaderTip="False">
-        <layout:NewPageLayout.SubBodyContent>
+        <layout:PageLayout.SubBodyContent>
             <gif:GifImage
                 Opacity="0.99"
                 Source="avares://EmpTech.Camera.App/Assets/readingpassport.gif"
                 Width="636"
                 Height="530"
                 Stretch="Uniform" />
-        </layout:NewPageLayout.SubBodyContent>
-    </layout:NewPageLayout>
+        </layout:PageLayout.SubBodyContent>
+    </layout:PageLayout>
 </UserControl>

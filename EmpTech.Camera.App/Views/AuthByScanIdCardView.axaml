@@ -40,12 +40,12 @@
         </Style>
     </UserControl.Styles>
 
-    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           SubHeaderText="{lang:LocalizationMarkUp AuthScan.SubTitle}"
                           CancelCommand="{Binding CancelCommand}"
                           ShowSubHeaderPrefixText="False"
                           ShowSubHeaderTip="False">
-        <layout:NewPageLayout.SubBodyContent>
+        <layout:PageLayout.SubBodyContent>
             <StackPanel Orientation="Vertical" Spacing="30">
                 <StackPanel Orientation="Horizontal" Spacing="15" Margin="0,14,0,0"
                             HorizontalAlignment="Center"
@@ -68,8 +68,8 @@
                     Height="530"
                     Stretch="Uniform" />
             </StackPanel>
-        </layout:NewPageLayout.SubBodyContent>
-        <layout:NewPageLayout.BodyActionContent>
+        </layout:PageLayout.SubBodyContent>
+        <layout:PageLayout.BodyActionContent>
             <DockPanel Height="110"
                        LastChildFill="False">
                 <Button DockPanel.Dock="Left"
@@ -113,6 +113,6 @@
 
                 </TextBlock>
             </DockPanel>
-        </layout:NewPageLayout.BodyActionContent>
-    </layout:NewPageLayout>
+        </layout:PageLayout.BodyActionContent>
+    </layout:PageLayout>
 </UserControl>

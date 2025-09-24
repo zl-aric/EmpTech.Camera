@@ -21,6 +21,5 @@
         <StyleInclude Source="Controls/EmpTagButton2.axaml"></StyleInclude>
         <StyleInclude Source="avares://EmpTech.Camera.App/Style/GlobalStyle.axaml" />
         <StyleInclude Source="avares://EmpTech.Camera.App/Layout/PageLayout.axaml" />
-        <StyleInclude Source="avares://EmpTech.Camera.App/Layout/NewPageLayout.axaml" />
     </Application.Styles>
 </Application>

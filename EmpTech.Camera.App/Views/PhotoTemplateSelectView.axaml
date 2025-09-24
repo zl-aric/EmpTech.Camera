@@ -93,7 +93,7 @@
         <converters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
     </UserControl.Resources>
 
-    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           CancelCommand="{Binding CancelCommand}"
                           PreStepCommand="{Binding PrevStepCommand}"
                           NextStepCommand="{Binding GoNextStepCommand}"
@@ -102,7 +102,7 @@
                           SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
                           ShowSubHeaderPrefixText="True"
                           ShowSubHeaderTip="True">
-        <layout:NewPageLayout.SubBodyContent>
+        <layout:PageLayout.SubBodyContent>
             <ListBox Background="#FFFFFF"
                      ItemsSource="{Binding Templates}"
                      SelectedItem="{Binding SelectedTemplate}"
@@ -220,6 +220,6 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-        </layout:NewPageLayout.SubBodyContent>
-    </layout:NewPageLayout>
+        </layout:PageLayout.SubBodyContent>
+    </layout:PageLayout>
 </UserControl>

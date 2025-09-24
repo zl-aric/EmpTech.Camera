@@ -22,9 +22,9 @@
         </EventTriggerBehavior>
     </Interaction.Behaviors>
 
-    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           ShowCountdown="False">
-        <layout:NewPageLayout.BodyContent>
+        <layout:PageLayout.BodyContent>
             <Grid>
                 <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="40*,66*,40*"
                       IsVisible="{Binding !IsHanding}">
@@ -180,6 +180,6 @@
                     </DockPanel>
                 </Grid>
             </Grid>
-        </layout:NewPageLayout.BodyContent>
-    </layout:NewPageLayout>
+        </layout:PageLayout.BodyContent>
+    </layout:PageLayout>
 </UserControl>

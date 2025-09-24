@@ -18,7 +18,7 @@
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
     </UserControl.Resources>
 
-    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           CancelCommand="{Binding CancelCommand}"
                           PreStepCommand="{Binding PrevStepCommand}"
                           SubHeaderText="{lang:LocalizationMarkUp PhotographSelect.SubTitle}"
@@ -26,7 +26,7 @@
                           SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
                           ShowSubHeaderPrefixText="True"
                           ShowSubHeaderTip="True">
-        <layout:NewPageLayout.SubBodyContent>
+        <layout:PageLayout.SubBodyContent>
             <!-- 图片选择器 -->
             <ListBox Background="#FFFFFF"
                      ItemsSource="{Binding Photos}"
@@ -127,8 +127,8 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-        </layout:NewPageLayout.SubBodyContent>
-        <layout:NewPageLayout.BodyActionContent>
+        </layout:PageLayout.SubBodyContent>
+        <layout:PageLayout.BodyActionContent>
             <DockPanel Height="110"
                        LastChildFill="False">
                 <!-- <Button DockPanel.Dock="Left" -->
@@ -192,6 +192,6 @@
                     </TextBlock>
                 </DockPanel>
             </DockPanel>
-        </layout:NewPageLayout.BodyActionContent>
-    </layout:NewPageLayout>
+        </layout:PageLayout.BodyActionContent>
+    </layout:PageLayout>
 </UserControl>

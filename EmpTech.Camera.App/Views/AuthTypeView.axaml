@@ -18,14 +18,14 @@
             <Setter Property="BoxShadow" Value="0 0 20 0 #1E5B7AAC"></Setter>
         </Style>
     </UserControl.Styles>
-    <layout:NewPageLayout Title="{lang:LocalizationMarkUp AppName}"
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           CancelCommand="{Binding CancelCommand}"
                           PreStepCommand="{Binding PrevStepCommand}"
                           SubHeaderText="{lang:LocalizationMarkUp AuthType.SubTitle}"
                           ShowNextStep="False"
                           ShowSubHeaderPrefixText="False"
                           ShowSubHeaderTip="False">
-        <layout:NewPageLayout.SubBodyContent>
+        <layout:PageLayout.SubBodyContent>
             <Grid RowDefinitions="*,*" ColumnDefinitions="*,*">
                 <Border Grid.Row="0" Grid.ColumnSpan="2" Height="248"
                         Margin="70,40">
@@ -120,6 +120,6 @@
                     </Grid>
                 </Border>
             </Grid>
-        </layout:NewPageLayout.SubBodyContent>
-    </layout:NewPageLayout>
+        </layout:PageLayout.SubBodyContent>
+    </layout:PageLayout>
 </UserControl>
