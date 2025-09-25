@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Settings.DisWebSocket;

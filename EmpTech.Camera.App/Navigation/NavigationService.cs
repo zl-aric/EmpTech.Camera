@@ -30,7 +30,7 @@ public partial class NavigationService : ObservableObject, INavigationService
         var result = _currentFlowScope.ServiceProvider.GetRequiredService<T>();
         return result;
     }
-
+    
     public void NavigateTo(Type viewModelType)
     {
         if (!typeof(ViewModelBase).IsAssignableFrom(viewModelType))
@@ -47,7 +47,7 @@ public partial class NavigationService : ObservableObject, INavigationService
     {
         var provider = _currentFlowScope?.ServiceProvider ?? _rootProvider;
         var viewModel = provider.GetRequiredService<T>();
-        
+
         if (CurrentViewModel is { CacheEnable: true })
         {
             _navigationStack.Push(CurrentViewModel);

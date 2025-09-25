@@ -382,7 +382,7 @@
         <Setter Property="FontFamily" Value="{DynamicResource FontRegular}"></Setter>
     </Style>
 
-    <Style Selector="TextBlock.form-header">
+    <Style Selector="TextBlock.form-row-header">
         <Setter Property="VerticalAlignment" Value="Center"></Setter>
         <Setter Property="TextAlignment" Value="Right"></Setter>
     </Style>

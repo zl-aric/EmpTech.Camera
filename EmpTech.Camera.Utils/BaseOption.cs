@@ -12,7 +12,7 @@ public abstract class BaseOption<T> where T : BaseOption<T>, new()
     /// 配置文件路径
     /// </summary>
     [JsonIgnore]
-    public string ConfigFilePath { get; set; } = $"Configs/{typeof(T).Name}.json";
+    public string ConfigFilePath { get; } = $"Configs/{typeof(T).Name}.json";
 
     /// <summary>
     /// 从JSON文件加载配置

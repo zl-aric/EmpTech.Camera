@@ -28,7 +28,7 @@
                     <TextBlock Text="{Binding Title}" Padding="12 8" />
                 </DataTemplate>
             </ListBox.ItemTemplate>
-
+            
             <ListBox.Styles>
                 <!-- 默认样式 -->
                 <Style Selector="ListBoxItem">
@@ -36,7 +36,7 @@
                     <Setter Property="Foreground" Value="Black" />
                     <Setter Property="Margin" Value="0 2" />
                 </Style>
-
+            
                 <!-- 选中样式 -->
                 <Style Selector="ListBoxItem:selected">
                     <Setter Property="Background" Value="#DDEEFF" />
@@ -47,12 +47,8 @@
         <!-- 右侧配置内容，带切换动画 -->
         <Border Grid.Column="1" Cursor="20" Margin="20,20"
                 ClipToBounds="True">
-            <Grid RowDefinitions="Auto,*">
-                <TextBlock Grid.Row="0"
-                    Text="{Binding SelectedMenuItem.Title}"
-                    TextAlignment="Center">
-                </TextBlock>
-                <TransitioningContentControl Grid.Row="1"
+            <Grid RowDefinitions="Auto,*,Auto">
+                <TransitioningContentControl Grid.Row="0"
                                              Content="{Binding CurrentSettingPage}">
                     <TransitioningContentControl.PageTransition>
                         <CompositePageTransition>
@@ -61,6 +57,11 @@
                         </CompositePageTransition>
                     </TransitioningContentControl.PageTransition>
                 </TransitioningContentControl>
+                <DockPanel Grid.Row="2" LastChildFill="False">
+                    <Button Classes="Btn-Default" Width="100" MinWidth="100" Height="40" FontSize="15"
+                            DockPanel.Dock="Right" Content="关闭" Command="{Binding CloseCommand}">
+                    </Button>
+                </DockPanel>
             </Grid>
         </Border>
     </Grid>

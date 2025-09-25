@@ -1,0 +1,180 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:idCard="clr-namespace:EmpTech.Camera.App.Settings.IdCard"
+             xmlns:forms="clr-namespace:EmpTech.Camera.App.Controls.Forms"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="EmpTech.Camera.App.Settings.IdCard.IdCardSetting"
+             x:DataType="idCard:IdCardSettingModel">
+    <Design.DataContext>
+        <idCard:IdCardSettingModel />
+    </Design.DataContext>
+
+    <ScrollViewer>
+        <StackPanel VerticalAlignment="Center" Spacing="10" Margin="20" >
+            <forms:FormItem Label="运行时">
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Runtimes}"
+                          SelectedItem="{Binding Runtime, Mode=TwoWay}" />
+            </forms:FormItem>
+
+            <forms:FormItem Label="模拟时间(秒)">
+                <NumericUpDown Minimum="0"
+                               Maximum="1000"
+                               Increment="1"
+                               Value="{Binding MockTime}" />
+            </forms:FormItem>
+
+            <forms:FormItem ShowLabel="False">
+                <CheckBox HorizontalAlignment="Left"
+                          IsChecked="{Binding Retryable}"
+                          Content="失败时是否重试">
+                </CheckBox>
+            </forms:FormItem>
+
+            <forms:FormItem Label="重试次数">
+                <NumericUpDown Minimum="1"
+                               Maximum="5"
+                               Increment="1"
+                               Value="{Binding RetryTimes}" />
+            </forms:FormItem>
+
+            <forms:FormItem ShowLabel="False">
+                <CheckBox Grid.Row="4" Grid.Column="1"
+                          HorizontalAlignment="Left"
+                          IsChecked="{Binding ExpiryDateValidated}"
+                          Content="是否验证身份证有效期">
+                </CheckBox>
+            </forms:FormItem>
+
+            <forms:FormItem ShowLabel="False">
+                <CheckBox Grid.Row="5" Grid.Column="1"
+                          HorizontalAlignment="Left"
+                          IsChecked="{Binding EnableInputName}"
+                          Content="是否可以输入姓名">
+                </CheckBox>
+            </forms:FormItem>
+
+            <forms:FormItem Label="最小年龄限制">
+                <NumericUpDown Grid.Row="6" Grid.Column="1"
+                               Minimum="0"
+                               Maximum="100"
+                               Increment="1"
+                               Value="{Binding MinAge}" />
+            </forms:FormItem>
+            
+            <Button Width="100" Grid.Row="7" HorizontalContentAlignment="Center"
+                    Background="#027BF7"
+                    Foreground="#FFFFFF"
+                    Grid.Column="1"
+                    Command="{Binding SaveSettingsCommand}"
+                    Content="保存" />
+        </StackPanel>
+        <!-- <Grid RowDefinitions="Auto,*"> -->
+        <!--     <Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" -->
+        <!--           ColumnDefinitions="1*,3*" -->
+        <!--           ColumnSpacing="20" -->
+        <!--           VerticalAlignment="Center" -->
+        <!--           RowSpacing="20" -->
+        <!--           Margin="20"> -->
+        <!--         ~1~ 运行时 @1@ -->
+        <!--         <TextBlock Grid.Row="0" Grid.Column="0" -->
+        <!--                    Classes="form-row-header" -->
+        <!--                    Text="运行时:" -->
+        <!--                    TextAlignment="Right" -->
+        <!--                    VerticalAlignment="Center"> -->
+        <!--         </TextBlock> -->
+        <!--         <ComboBox Grid.Row="0" Grid.Column="1" -->
+        <!--                   Width="200" -->
+        <!--                   ItemsSource="{Binding Runtimes}" -->
+        <!--                   SelectedItem="{Binding Runtime, Mode=TwoWay}" /> -->
+        <!-- -->
+        <!--         ~1~ 模拟时间 @1@ -->
+        <!--         <TextBlock Grid.Row="1" Grid.Column="0" -->
+        <!--                    Classes="form-row-header" -->
+        <!--                    Text="模拟时间(秒):" -->
+        <!--                    TextAlignment="Right" -->
+        <!--                    VerticalAlignment="Center"> -->
+        <!--         </TextBlock> -->
+        <!--         <NumericUpDown Grid.Row="1" Grid.Column="1" -->
+        <!--                        Minimum="0" -->
+        <!--                        Maximum="1000" -->
+        <!--                        Increment="1" -->
+        <!--                        Value="{Binding MockTime}" /> -->
+        <!-- -->
+        <!--         ~1~ 失败时是否重试 @1@ -->
+        <!--         <TextBlock Grid.Row="2" Grid.Column="0" -->
+        <!--                    Classes="form-row-header" -->
+        <!--                    Text="失败时是否重试:" -->
+        <!--                    TextAlignment="Right" -->
+        <!--                    VerticalAlignment="Center"> -->
+        <!--         </TextBlock> -->
+        <!--         <CheckBox Grid.Row="2" Grid.Column="1" -->
+        <!--                   HorizontalAlignment="Left" -->
+        <!--                   IsChecked="{Binding Retryable}" -->
+        <!--                   Content="失败时是否重试"> -->
+        <!--         </CheckBox> -->
+        <!-- -->
+        <!--         ~1~ RetryTimes @1@ -->
+        <!--         <TextBlock Grid.Row="3" Grid.Column="0" -->
+        <!--                    Classes="form-row-header" -->
+        <!--                    Text="重试次数:" -->
+        <!--                    TextAlignment="Right" -->
+        <!--                    VerticalAlignment="Center"> -->
+        <!--         </TextBlock> -->
+        <!--         <NumericUpDown Grid.Row="3" Grid.Column="1" -->
+        <!--                        Minimum="1" -->
+        <!--                        Maximum="5" -->
+        <!--                        Increment="1" -->
+        <!--                        Value="{Binding RetryTimes}" /> -->
+        <!-- -->
+        <!--         ~1~ 是否验证身份证有效期 @1@ -->
+        <!--         <TextBlock Grid.Row="4" Grid.Column="0" -->
+        <!--                    Classes="form-row-header" -->
+        <!--                    Text="是否验证身份证有效期:" -->
+        <!--                    TextAlignment="Right" -->
+        <!--                    VerticalAlignment="Center"> -->
+        <!--         </TextBlock> -->
+        <!--         <CheckBox Grid.Row="4" Grid.Column="1" -->
+        <!--                   HorizontalAlignment="Left" -->
+        <!--                   IsChecked="{Binding ExpiryDateValidated}" -->
+        <!--                   Content="是否验证身份证有效期"> -->
+        <!--         </CheckBox> -->
+        <!-- -->
+        <!--         ~1~ 是否可以输入姓名 @1@ -->
+        <!--         <TextBlock Grid.Row="5" Grid.Column="0" -->
+        <!--                    Classes="form-row-header" -->
+        <!--                    Text="是否可以输入姓名:" -->
+        <!--                    TextAlignment="Right" -->
+        <!--                    VerticalAlignment="Center"> -->
+        <!--         </TextBlock> -->
+        <!--         <CheckBox Grid.Row="5" Grid.Column="1" -->
+        <!--                   HorizontalAlignment="Left" -->
+        <!--                   IsChecked="{Binding EnableInputName}" -->
+        <!--                   Content="是否可以输入姓名"> -->
+        <!--         </CheckBox> -->
+        <!-- -->
+        <!--         ~1~ 最小年龄限制 @1@ -->
+        <!--         <TextBlock Grid.Row="6" Grid.Column="0" -->
+        <!--                    Classes="form-row-header" -->
+        <!--                    Text="最小年龄限制:" -->
+        <!--                    TextAlignment="Right" -->
+        <!--                    VerticalAlignment="Center"> -->
+        <!--         </TextBlock> -->
+        <!--         <NumericUpDown Grid.Row="6" Grid.Column="1" -->
+        <!--                        Minimum="0" -->
+        <!--                        Maximum="100" -->
+        <!--                        Increment="1" -->
+        <!--                        Value="{Binding MinAge}" /> -->
+        <!-- -->
+        <!--         <Button Width="100" Grid.Row="7" HorizontalContentAlignment="Center" -->
+        <!--                 Background="#027BF7" -->
+        <!--                 Foreground="#FFFFFF" -->
+        <!--                 Grid.Column="1" -->
+        <!--                 Command="{Binding SaveSettingsCommand}" -->
+        <!--                 Content="保存" /> -->
+        <!--     </Grid> -->
+        <!-- </Grid> -->
+    </ScrollViewer>
+</UserControl>

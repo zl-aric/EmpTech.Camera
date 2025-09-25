@@ -1,4 +1,6 @@
-﻿namespace EmpTech.Camera.Utils;
+﻿using EmpTech.Camera.Utils;
+
+namespace EmpTech.Camera.Service.DISWrapper;
 
 public class DisWebSocketOption : BaseOption<DisWebSocketOption>
 {

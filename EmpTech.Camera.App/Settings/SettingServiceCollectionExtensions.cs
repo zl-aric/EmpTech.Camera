@@ -4,6 +4,8 @@ using Microsoft.Extensions.Primitives;
 using System;
 using System.IO;
 using EmpTech.Camera.App.Settings.WorkTime;
+using EmpTech.Camera.Service.DISWrapper;
+using EmpTech.Camera.Service.IDCard;
 using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Settings;
@@ -15,23 +17,42 @@ public static class SettingServiceCollectionExtensions
         // 注册 WorkTimeOption
         services.Configure<WorkTimeOption>(options =>
         {
-            var workTimeOption = WorkTimeOption.LoadFromFile();
-            options.Enable = workTimeOption.Enable;
-            options.Periods = workTimeOption.Periods;
-            options.ConfigFilePath = workTimeOption.ConfigFilePath;
+            var option = WorkTimeOption.LoadFromFile();
+            options.Enable = option.Enable;
+            options.Periods = option.Periods;
         });
-        
-        
-        // 添加文件监视器以实现热重载
+
+        // 注册 DisWebSocketOption
+        services.Configure<DisWebSocketOption>(options =>
+        {
+            var option = DisWebSocketOption.LoadFromFile();
+            options.BufferSize = option.BufferSize;
+            options.DisAddress = option.DisAddress;
+            options.RetryDelayMs = option.RetryDelayMs;
+            options.TimeoutMarginMs = option.TimeoutMarginMs;
+        });
+
+        // 注册 IdCardOption
+        services.Configure<IdCardOption>(options =>
+        {
+            var option = IdCardOption.LoadFromFile();
+            options.MockTime = option.MockTime;
+            options.Runtime = option.Runtime;
+            options.Retryable = option.Retryable;
+            options.RetryTimes = option.RetryTimes;
+        });
+
         services.AddSingleton<IOptionsChangeTokenSource<WorkTimeOption>>(provider =>
             new FileChangeTokenSource<WorkTimeOption>(
                 WorkTimeOption.LoadFromFile().ConfigFilePath));
-    }
-    
-    // 提供一个方法来更新配置并保存到文件
-    public static void UpdateAndSaveWorkTimeOption(this IServiceCollection services, WorkTimeOption updatedOption)
-    {
-        updatedOption.SaveToFile();
+        
+        services.AddSingleton<IOptionsChangeTokenSource<IdCardOption>>(provider =>
+            new FileChangeTokenSource<IdCardOption>(
+                IdCardOption.LoadFromFile().ConfigFilePath));
+        
+        services.AddSingleton<IOptionsChangeTokenSource<DisWebSocketOption>>(provider =>
+            new FileChangeTokenSource<DisWebSocketOption>(
+                DisWebSocketOption.LoadFromFile().ConfigFilePath));
     }
 }
 
@@ -40,7 +61,7 @@ public class FileChangeTokenSource<T>(string filePath) : IOptionsChangeTokenSour
     where T : BaseOption<T>, new()
 {
     public string Name => Options.DefaultName;
-    
+
     public IChangeToken GetChangeToken()
     {
         return new ConfigurationReloadToken(filePath);
@@ -53,7 +74,7 @@ public class ConfigurationReloadToken : IChangeToken
     private readonly FileSystemWatcher? _watcher;
     private bool _hasChanged;
     private event Action? _changeCallback;
-    
+
     public ConfigurationReloadToken(string filePath)
     {
         _hasChanged = false;
@@ -67,17 +88,17 @@ public class ConfigurationReloadToken : IChangeToken
         _watcher.Changed += OnFileChanged;
         _watcher.EnableRaisingEvents = true;
     }
-    
+
     public bool HasChanged => _hasChanged;
-    
+
     public bool ActiveChangeCallbacks => true;
-    
+
     public IDisposable RegisterChangeCallback(Action<object?> callback, object? state)
     {
         _changeCallback += () => callback(state);
         return null;
     }
-    
+
     private void OnFileChanged(object sender, FileSystemEventArgs e)
     {
         _hasChanged = true;

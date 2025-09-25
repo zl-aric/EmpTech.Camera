@@ -1,0 +1,59 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:EmpTech.Camera.App.Controls.Forms">
+    <Design.PreviewWith>
+        <controls:FormItem Width="500" Label="表单头" Tip="提示信息" ErrorMessage="错误信息">
+            <TextBox Text="123131"></TextBox>
+        </controls:FormItem>
+
+        <!-- <controls:FormItem Width="500" Label="表单头" Tip="提示信息" ErrorMessage="错误信息" ShowLabel="False"> -->
+        <!--     <TextBox Text="123131"></TextBox> -->
+        <!-- </controls:FormItem> -->
+    </Design.PreviewWith>
+
+    <Style Selector="controls|FormItem">
+        <!-- Set Defaults -->
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid RowDefinitions="Auto,*" ColumnDefinitions="Auto,*">
+                    <!-- Header -->
+                    <Border Grid.Row="0" Grid.Column="0"
+                            ZIndex="1"
+                            Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                            Padding="5,0,5,0"
+                            Margin="5,0,0,0">
+                        <TextBlock
+                            Text="{TemplateBinding Label}"
+                            FontWeight="Bold"
+                            IsVisible="{TemplateBinding ShowLabel}" />
+                    </Border>
+                    <!-- Content Area -->
+                    <Border Grid.Row="0" Grid.Column="0"
+                            Grid.RowSpan="2"
+                            Padding="0,5,0,0"
+                            Grid.ColumnSpan="2"
+                            CornerRadius="4"
+                            Margin="0,10,0,0"
+                            BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                            BorderThickness="1">
+                        <StackPanel Margin="10,10">
+                            <!-- 内容插槽 -->
+                            <ContentPresenter Content="{TemplateBinding Content}" />
+                            <!-- 错误提示 -->
+                            <TextBlock Text="{TemplateBinding Tip}"
+                                       FontSize="12"
+                                       Margin="0,2,0,0"
+                                       IsVisible="{TemplateBinding Tip, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                            <TextBlock Text="{TemplateBinding ErrorMessage}"
+                                       Foreground="Red"
+                                       FontSize="12"
+                                       Margin="0,2,0,0"
+                                       IsVisible="{TemplateBinding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+</Styles>

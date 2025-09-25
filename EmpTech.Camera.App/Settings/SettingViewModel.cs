@@ -10,8 +10,10 @@ using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.DisWebSocket;
+using EmpTech.Camera.App.Settings.IdCard;
 using EmpTech.Camera.App.Settings.WorkTime;
 using EmpTech.Camera.App.ViewModels;
+using EmpTech.Camera.Service.IDCard;
 
 namespace EmpTech.Camera.App.Settings;
 
@@ -40,6 +42,7 @@ public partial class SettingViewModel : ViewModelBase
         ShowSpecicalButtons = false;
     }
 
+
     protected override void OnLocalizationChanged(object sender, CultureInfo culture)
     {
         base.OnLocalizationChanged(sender, culture);
@@ -53,6 +56,12 @@ public partial class SettingViewModel : ViewModelBase
         CurrentSettingPage = CreatePageControl(item);
     }
 
+    [RelayCommand]
+    public void Close()
+    {
+        this.NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
+    }
+
     private Control? CreatePageControl(SettingMenuItem item)
     {
         if (item?.PageViewModel == null)
@@ -64,10 +73,10 @@ public partial class SettingViewModel : ViewModelBase
             return null;
 
         // 2. 根据命名约定找到 View 类型
-        var vmName = item.PageViewModel.FullName!; 
+        var vmName = item.PageViewModel.FullName!;
         var viewName = vmName.Replace("SettingModel", "Setting");
         var viewType = Type.GetType(viewName);
-        
+
         Control? control = null;
         if (viewType != null)
         {
@@ -91,10 +100,16 @@ public partial class SettingViewModel : ViewModelBase
             },
             new SettingMenuItem()
             {
-                Title = GetLocalizedString("Menu.GeneralSetting"),
+                Title = GetLocalizedString("Menu.DisWebSocketSetting"),
                 PageViewModel = typeof(DisWebSocketSettingModel),
-                Order = 1
-            }
+                Order = 2
+            },
+            new SettingMenuItem()
+            {
+            Title = GetLocalizedString("Menu.IdCardSetting"),
+            PageViewModel = typeof(IdCardSettingModel),
+            Order = 3
+        }
         };
 
         MenuItems = new ObservableCollection<SettingMenuItem>(
