@@ -10,12 +10,6 @@
     <Design.DataContext>
         <workTime:WorkTimeSettingModel />
     </Design.DataContext>
-    <UserControl.Styles>
-        <Style Selector="TextBlock.text-header">
-            <Setter Property="VerticalAlignment" Value="Center"></Setter>
-            <Setter Property="TextAlignment" Value="Right"></Setter>
-        </Style>
-    </UserControl.Styles>
 
     <ScrollViewer>
         <Grid RowDefinitions="Auto,*">
@@ -27,7 +21,7 @@
                   Margin="20">
                 <!-- 时间段列表标题 -->
                 <TextBlock Grid.Row="0" Grid.Column="0"
-                           Classes="text-header"
+                           Classes="form-header"
                            Text="是否开启:"
                            TextAlignment="Right"
                            VerticalAlignment="Center">

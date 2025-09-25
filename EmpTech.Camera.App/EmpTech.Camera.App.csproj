@@ -166,9 +166,6 @@
       <Compile Update="Settings\WorkTime\WorkTimeSetting.axaml.cs">
         <DependentUpon>WorkTimeSetting.axaml</DependentUpon>
       </Compile>
-      <Compile Update="Settings\BusinessType\BusinessTypeSetting.axaml.cs">
-        <DependentUpon>BusinessTypeSetting.axaml</DependentUpon>
-      </Compile>
       <Compile Update="Settings\IdentityAuth\IdentityAuthSetting.axaml.cs">
         <DependentUpon>IdentityAuthSetting.axaml</DependentUpon>
       </Compile>

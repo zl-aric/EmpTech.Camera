@@ -1,7 +1,6 @@
-using System.IO;
 using Newtonsoft.Json;
 
-namespace EmpTech.Camera.App.Settings;
+namespace EmpTech.Camera.Utils;
 
 /// <summary>
 /// 配置选项基类，提供从JSON文件加载和保存的通用功能

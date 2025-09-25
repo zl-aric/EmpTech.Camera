@@ -4,8 +4,7 @@ using Microsoft.Extensions.Primitives;
 using System;
 using System.IO;
 using EmpTech.Camera.App.Settings.WorkTime;
-using EmpTech.Camera.App.Settings.BusinessType;
-using EmpTech.Camera.App.Settings.IdentityAuth;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Settings;
 
@@ -22,49 +21,15 @@ public static class SettingServiceCollectionExtensions
             options.ConfigFilePath = workTimeOption.ConfigFilePath;
         });
         
-        // 注册 BusinessTypeOption
-        services.Configure<BusinessTypeOption>(options =>
-        {
-            var businessTypeOption = BusinessTypeOption.LoadFromFile();
-            options.Types = businessTypeOption.Types;
-            options.ConfigFilePath = businessTypeOption.ConfigFilePath;
-        });
-        
-        // 注册 IdentityAuthOption
-        services.Configure<IdentityAuthOption>(options =>
-        {
-            var identityAuthOption = IdentityAuthOption.LoadFromFile();
-            options.AuthMethods = identityAuthOption.AuthMethods;
-            options.RequireBiometric = identityAuthOption.RequireBiometric;
-            options.ConfigFilePath = identityAuthOption.ConfigFilePath;
-        });
         
         // 添加文件监视器以实现热重载
         services.AddSingleton<IOptionsChangeTokenSource<WorkTimeOption>>(provider =>
             new FileChangeTokenSource<WorkTimeOption>(
                 WorkTimeOption.LoadFromFile().ConfigFilePath));
-                
-        services.AddSingleton<IOptionsChangeTokenSource<BusinessTypeOption>>(provider =>
-            new FileChangeTokenSource<BusinessTypeOption>(
-                BusinessTypeOption.LoadFromFile().ConfigFilePath));
-                
-        services.AddSingleton<IOptionsChangeTokenSource<IdentityAuthOption>>(provider =>
-            new FileChangeTokenSource<IdentityAuthOption>(
-                IdentityAuthOption.LoadFromFile().ConfigFilePath));
     }
     
     // 提供一个方法来更新配置并保存到文件
     public static void UpdateAndSaveWorkTimeOption(this IServiceCollection services, WorkTimeOption updatedOption)
-    {
-        updatedOption.SaveToFile();
-    }
-    
-    public static void UpdateAndSaveBusinessTypeOption(this IServiceCollection services, BusinessTypeOption updatedOption)
-    {
-        updatedOption.SaveToFile();
-    }
-    
-    public static void UpdateAndSaveIdentityAuthOption(this IServiceCollection services, IdentityAuthOption updatedOption)
     {
         updatedOption.SaveToFile();
     }

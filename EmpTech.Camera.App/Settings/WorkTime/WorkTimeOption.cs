@@ -1,10 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
-using EmpTech.Camera.App.Navigation;
-using Newtonsoft.Json;
-using EmpTech.Camera.App.Settings;
-using EmpTech.Camera.App.ViewModels;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Settings.WorkTime;
 

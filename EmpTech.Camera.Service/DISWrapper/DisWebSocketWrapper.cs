@@ -8,13 +8,14 @@ using System.Collections.Concurrent;
 using System.Net.WebSockets;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.Service.DISWrapper;
 
 public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
 {
+    private readonly IOptionsMonitor<DisWebSocketOption> _disWebSocketOption;
     private readonly ILogger<DisWebSocketWrapper> _logger;
-    private readonly IConfiguration _configuration;
     private readonly string _url;
     private ClientWebSocket _clientWebSocket = new();
     private readonly SemaphoreSlim _sendLock = new(1, 1);
@@ -24,12 +25,12 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     private volatile bool _isReceiving;
     private bool _disposed;
 
-    public DisWebSocketWrapper(ILogger<DisWebSocketWrapper> logger, IConfiguration configuration)
+    public DisWebSocketWrapper(ILogger<DisWebSocketWrapper> logger,
+        IOptionsMonitor<DisWebSocketOption> disWebSocketOption)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-        _url = _configuration[DisWebSocketConstants.ConnectionUrlConfigKey] ??
-               DisWebSocketConstants.DefaultConnectionUrl;
+        this._disWebSocketOption = disWebSocketOption;
+        _url = disWebSocketOption.CurrentValue.DisAddress;
     }
 
     #region 基础请求封装
@@ -37,9 +38,9 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     private int GetTimeoutWithMargin(string seq)
     {
         if (!_outTimestamps.TryGetValue(seq, out var outTime))
-            outTime = EmpTechUnity.DisWebSocketOutTime + DisWebSocketConstants.TimeoutMarginMs;
+            outTime = EmpTechUnity.DisWebSocketOutTime + this._disWebSocketOption.CurrentValue.TimeoutMarginMs;
         else
-            outTime += DisWebSocketConstants.TimeoutMarginMs;
+            outTime += this._disWebSocketOption.CurrentValue.TimeoutMarginMs;
         return outTime;
     }
 
@@ -98,7 +99,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
 
     private async Task ReceiveMessagesLoopAsync()
     {
-        var buffer = new byte[DisWebSocketConstants.ReceiveBufferSize];
+        var buffsize = _disWebSocketOption.CurrentValue.BufferSize * 1024 * 1024;
+        var buffer = new byte[buffsize];
 
         while (!_cts.Token.IsCancellationRequested && _clientWebSocket.State == WebSocketState.Open)
         {
@@ -156,7 +158,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             catch (Exception ex)
             {
                 _logger.LogError(ex, "WebSocket receive error");
-                await Task.Delay(DisWebSocketConstants.RetryDelayMs);
+                await Task.Delay(this._disWebSocketOption.CurrentValue.RetryDelayMs);
             }
         }
 
@@ -183,7 +185,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             timeoutCts.Token, // 请求超时
             cancellationToken // 外部取消
         );
-        
+
         while (true)
         {
             DisResponseModel result;

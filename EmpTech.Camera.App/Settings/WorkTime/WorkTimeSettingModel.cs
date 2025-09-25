@@ -9,25 +9,22 @@ using EmpTech.Camera.Utils.Extension;
 
 namespace EmpTech.Camera.App.Settings.WorkTime;
 
-public partial class WorkTimeSettingModel : SettingModelBase
+public partial class WorkTimeSettingModel : SettingModelBase<WorkTimeOption>
 {
     [ObservableProperty] private bool enabled;
 
     [ObservableProperty] private ObservableCollection<WorkTimePeriod> periods = new();
 
-    private WorkTimeOption _workTimeOption;
 
-    public WorkTimeSettingModel()
+    public WorkTimeSettingModel() : base()
     {
-        // 初始化默认值
-        _workTimeOption = WorkTimeOption.LoadFromFile();
         LoadSettings();
     }
-    
+
     private void LoadSettings()
     {
-        Enabled = _workTimeOption.Enable;
-        Periods = new ObservableCollection<WorkTimePeriod>(_workTimeOption.Periods ?? new List<WorkTimePeriod>());
+        Enabled = Option.Enable;
+        Periods = new ObservableCollection<WorkTimePeriod>(Option.Periods ?? []);
     }
 
     [RelayCommand]
@@ -45,14 +42,9 @@ public partial class WorkTimeSettingModel : SettingModelBase
         }
     }
 
-    [RelayCommand]
-    private void SaveSettings()
+    protected override void OnSaveSettings()
     {
-        // 更新 WorkTimeOption 对象
-        _workTimeOption.Enable = this.Enabled;
-        _workTimeOption.Periods = new List<WorkTimePeriod>(this.Periods);
-        
-        // 保存到独立的配置文件
-        _workTimeOption.SaveToFile();
+        Option.Enable = this.Enabled;
+        Option.Periods = new List<WorkTimePeriod>(this.Periods);
     }
 }
