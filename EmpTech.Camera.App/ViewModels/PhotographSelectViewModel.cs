@@ -7,8 +7,11 @@ using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Settings.TakePhoto;
+using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -24,14 +27,14 @@ public partial class PhotographSelectViewModel : ViewModelBase
         this.Photos.Add(new PhotoItem()
         {
             Validated = true,
-            NotValidatedReason = "不符合要求，不符合要求，不符合要求不符合要求不符合要求不符合要求不符合要求，不符合要求",
+            NotValidatedReason = "错误1",
             OriginalPath = path,
             PhotoPath = path
         });
         this.Photos.Add(new PhotoItem()
         {
             Validated = true,
-            NotValidatedReason = "不符合要求，不符合要求，不符合要求不符合要求不符合要求不符合要求不符合要求，不符合要求",
+            NotValidatedReason = "错误2",
             OriginalPath = path,
             PhotoPath = path
         });
@@ -42,7 +45,9 @@ public partial class PhotographSelectViewModel : ViewModelBase
     public PhotographSelectViewModel(INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
+        TakePhotoRecordService recordService,
         FlowData flowData,
+        IOptionsMonitor<TakePhotoOption> option,
         ILogger<PhotographSelectViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData)
     {
@@ -51,7 +56,17 @@ public partial class PhotographSelectViewModel : ViewModelBase
         foreach (var photo in flowData.Photos)
             this.Photos.Add(photo);
         this.SelectedPhoto = this.Photos.FirstOrDefault(r => r.Validated);
-        this.CanRetake = this.FlowData!.ReTakeTimes > 0;
+        if (option.CurrentValue.RestrictionEnable)
+        {
+            var records = recordService.GetLastRecordCountAsync(this.FlowData!.No, option.CurrentValue.IntervalTime)
+                .GetAwaiter().GetResult();
+            this.FlowData!.ReTakeTimes = Math.Max(0, option.CurrentValue.TakePhotoTimes - records);
+            this.CanRetake = this.FlowData!.ReTakeTimes > 0 && option.CurrentValue.ShowReTakeButton;
+        }
+        else
+        {
+            this.CanRetake = option.CurrentValue.ShowReTakeButton;
+        }
     }
 
     [ObservableProperty] private bool canRetake;
@@ -60,17 +75,14 @@ public partial class PhotographSelectViewModel : ViewModelBase
     [RelayCommand]
     public void ReTake()
     {
-        this.FlowData!.ReTakeTimes--;
-        this.NavigationService?.GoBack();
+        this.NavigationService?.NavigateTo(typeof(PhotographViewModel));
     }
 
     partial void OnSelectedPhotoChanged(PhotoItem? value)
     {
         if (value is not { Validated: true }) return;
-        if (this.FlowData != null)
-        {
-            this.FlowData!.SelectedPhoto = value;
-            CanNextStep = true;
-        }
+        if (this.FlowData == null) return;
+        this.FlowData!.SelectedPhoto = value;
+        CanNextStep = true;
     }
 }

@@ -131,22 +131,6 @@
         <layout:PageLayout.BodyActionContent>
             <DockPanel Height="110"
                        LastChildFill="False">
-                <!-- <Button DockPanel.Dock="Left" -->
-                <!--         Classes="Btn-Default" -->
-                <!--         Command="{Binding PrevStepCommand}" -->
-                <!--         Margin="10,0,20,0"> -->
-                <!--     <StackPanel Orientation="Horizontal" Spacing="6"> -->
-                <!--         <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont" -->
-                <!--                    Text="&#xe7c1;" -->
-                <!--                    VerticalAlignment="Center" -->
-                <!--                    HorizontalAlignment="Center" /> -->
-                <!--         ~1~ 文本 @1@ -->
-                <!--         <TextBlock Text="{lang:LocalizationMarkUp Button.Pre}" -->
-                <!--                    VerticalAlignment="Center" -->
-                <!--                    HorizontalAlignment="Center" /> -->
-                <!--     </StackPanel> -->
-                <!-- </Button> -->
-
                 <Button DockPanel.Dock="Right"
                         Classes="Btn-Success"
                         Command="{Binding NextStepCommand}"
@@ -157,7 +141,6 @@
                                    Text="&#xe7c2;"
                                    VerticalAlignment="Center"
                                    HorizontalAlignment="Center" />
-                        <!-- 文本 -->
                         <TextBlock Text="{lang:LocalizationMarkUp Button.Confirm}"
                                    VerticalAlignment="Center"
                                    HorizontalAlignment="Center" />

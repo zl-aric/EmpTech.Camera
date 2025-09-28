@@ -1,0 +1,68 @@
+﻿using EmpTech.Camera.Utils;
+
+namespace EmpTech.Camera.App.Settings.TakePhoto;
+
+public class TakePhotoOption : BaseOption<TakePhotoOption>
+{
+    #region 拍照须知页面限制
+
+    /// <summary>
+    /// 拍照提示阅读时间
+    /// </summary>
+    public int TipReadTime { get; set; }
+
+    /// <summary>
+    /// 是否可以自动跳转到拍照页面
+    /// </summary>
+    public bool AutoSkipEnabled { get; set; }
+
+    #endregion
+
+    #region 拍照相关限制
+
+    /// <summary>
+    /// 是否开启拍照限制
+    /// </summary>
+    public bool RestrictionEnable { get; set; }
+
+    /// <summary>
+    /// 拍照次数限制
+    /// </summary>
+    public int TakePhotoTimes { get; set; }
+
+    /// <summary>
+    /// 拍照间隔时间（分）
+    /// </summary>
+    public int IntervalTime { get; set; }
+
+    /// <summary>
+    /// 当有合格照片时，是否展示重拍按钮
+    /// </summary>
+    public bool ShowReTakeButton { get; set; }
+
+    /// <summary>
+    /// 是否可以强制通过，当照片都不合格时
+    /// </summary>
+    public bool ForcepassEnable { get; set; }
+    
+    /// <summary>
+    /// 自动选择照片的时间
+    /// </summary>
+    public int AutoSelectPhotoTime { get; set; }
+
+    #endregion
+
+
+    public TakePhotoOption()
+    {
+        this.TipReadTime = 5;
+        this.AutoSkipEnabled = true;
+        this.RestrictionEnable = true;
+        this.TakePhotoTimes = 3;
+        this.IntervalTime = 10;
+        this.ShowReTakeButton = true;
+        this.ForcepassEnable = true;
+        this.AutoSelectPhotoTime = 15;
+       
+    }
+}

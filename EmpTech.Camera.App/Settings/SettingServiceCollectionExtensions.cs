@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using System;
 using System.IO;
+using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.App.Settings.WorkTime;
 using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.IDCard;
@@ -42,17 +43,31 @@ public static class SettingServiceCollectionExtensions
             options.RetryTimes = option.RetryTimes;
         });
 
+        // 注册 TakePhotoOption
+        services.Configure<TakePhotoOption>(options =>
+        {
+            var option = TakePhotoOption.LoadFromFile();
+            options.AutoSelectPhotoTime = option.AutoSelectPhotoTime;
+            options.ShowReTakeButton = option.ShowReTakeButton;
+            options.TipReadTime = option.TipReadTime;
+            options.ForcepassEnable = option.ForcepassEnable;
+        });
+
         services.AddSingleton<IOptionsChangeTokenSource<WorkTimeOption>>(provider =>
             new FileChangeTokenSource<WorkTimeOption>(
                 WorkTimeOption.LoadFromFile().ConfigFilePath));
-        
+
         services.AddSingleton<IOptionsChangeTokenSource<IdCardOption>>(provider =>
             new FileChangeTokenSource<IdCardOption>(
                 IdCardOption.LoadFromFile().ConfigFilePath));
-        
+
         services.AddSingleton<IOptionsChangeTokenSource<DisWebSocketOption>>(provider =>
             new FileChangeTokenSource<DisWebSocketOption>(
                 DisWebSocketOption.LoadFromFile().ConfigFilePath));
+
+        services.AddSingleton<IOptionsChangeTokenSource<TakePhotoOption>>(provider =>
+            new FileChangeTokenSource<TakePhotoOption>(
+                TakePhotoOption.LoadFromFile().ConfigFilePath));
     }
 }
 

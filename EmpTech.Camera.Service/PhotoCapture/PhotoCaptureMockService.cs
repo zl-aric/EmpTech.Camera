@@ -212,7 +212,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
                     ["passed"] = "true",
                     ["photoPath_Org"] = path,
                     ["photoPath"] = path,
-                    ["nopassReason"] = "",
+                    ["nopassReason"] = "错误1",
                     ["needChangeClothes"] = "false"
                 },
                 new JObject()
@@ -220,7 +220,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
                     ["passed"] = "true",
                     ["photoPath_Org"] = path,
                     ["photoPath"] = path,
-                    ["nopassReason"] = "",
+                    ["nopassReason"] = "错误2",
                     ["needChangeClothes"] = "false"
                 }
             }

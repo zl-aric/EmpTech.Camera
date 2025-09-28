@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Globalization;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Threading;
@@ -8,15 +10,18 @@ using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Controls;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
+using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class NotificationViewModel : ViewModelBase
 {
+    private readonly IOptionsMonitor<TakePhotoOption>? _option;
     [ObservableProperty] private TipViewModel tip;
-    
+
     public NotificationViewModel()
     {
         StartCountdown();
@@ -25,11 +30,14 @@ public partial class NotificationViewModel : ViewModelBase
     public NotificationViewModel(INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
+        IOptionsMonitor<TakePhotoOption> option,
         FlowData flowData)
         : base(navigationService, localizationService, audioService, flowData)
     {
+        this._option = option;
+
         StartCountdown();
-        
+
         // 根据 FlowData 初始化 Tip
         Tip = new TipViewModel
         {
@@ -37,7 +45,7 @@ public partial class NotificationViewModel : ViewModelBase
             Sex = flowData.Sex
         };
     }
-    
+
     [ObservableProperty] private string buttonReadContent = string.Empty;
 
     protected override void OnLocalizationChanged(object sender, CultureInfo culture)
@@ -54,13 +62,15 @@ public partial class NotificationViewModel : ViewModelBase
     {
         CanNextStep = false;
         var countdown = 5;
+        if (this._option != null)
+            countdown = this._option.CurrentValue.TipReadTime;
 
         var timer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(1)
         };
 
-        timer.Tick += (sender, e) =>
+        timer.Tick += async (sender, e) =>
         {
             countdown--;
             var readText = GetLocalizedString("Button.Read");
@@ -70,6 +80,10 @@ public partial class NotificationViewModel : ViewModelBase
             timer.Stop();
             ButtonReadContent = readText;
             CanNextStep = true;
+
+            if (this._option is not
+                { CurrentValue: { AutoSkipEnabled: true } }) return;
+            NextStepCommand.Execute(typeof(PhotographViewModel));
         };
 
         timer.Start();

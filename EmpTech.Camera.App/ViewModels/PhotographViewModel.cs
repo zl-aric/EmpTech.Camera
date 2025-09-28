@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Net.WebSockets;
 using System.Text;
@@ -13,6 +14,7 @@ using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.PhotoCapture;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
@@ -28,6 +30,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotographViewModel : ViewModelBase
 {
+    private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IPhotoCaptureService? _photoCaptureService;
     private readonly ILogger<PhotographViewModel>? _logger;
     private ClientWebSocket? _videoWSClient;
@@ -45,16 +48,18 @@ public partial class PhotographViewModel : ViewModelBase
         IAudioService audioService,
         FlowData flowData,
         IDialogService dialogService,
+        TakePhotoRecordService takePhotoRecordService,
         ILogger<PhotographViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData)
     {
+        this._photoRecordService = takePhotoRecordService;
         this._photoCaptureService = photoCaptureService;
         this._logger = logger;
         this.CanNextStep = false;
         this.IsHanding = false;
         this._dialogService = dialogService;
     }
-    
+
     [ObservableProperty] private string videoUrl = "avares://EmpTech.Camera.App/Assets/face_placehoder.png";
 
     /// <summary>
@@ -118,8 +123,7 @@ public partial class PhotographViewModel : ViewModelBase
                             break;
                         case "NotifyCameraClosed":
                             //相机已关闭,此时隐藏视频流，显示处理中动画
-                            if (_videoWSClient != null)
-                                _videoWSClient.Dispose();
+                            _videoWSClient?.Dispose();
                             this.IsHanding = true;
                             break;
                         case "NotifyButtonStatus":
@@ -151,6 +155,12 @@ public partial class PhotographViewModel : ViewModelBase
                             };
                             FlowData.Photos.Add(photoItem);
                         }
+                    }
+
+                    //添加一个拍照成功的记录
+                    if (FlowData is { Photos: not null } && FlowData.Photos.Any(r => r.Validated))
+                    {
+                        await this._photoRecordService?.AddAsync(FlowData.No)!;
                     }
 
                     this.NavigationService!.NavigateTo<PhotographSelectViewModel>();

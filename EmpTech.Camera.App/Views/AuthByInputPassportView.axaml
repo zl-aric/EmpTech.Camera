@@ -45,8 +45,7 @@
 
                 <Button DockPanel.Dock="Right"
                         Classes="Btn-Success"
-                        Command="{Binding NextStepCommand}"
-                        CommandParameter="{x:Type vm:NotificationViewModel}"
+                        Command="{Binding ValidateTakePhotoLimitedCommand}"
                         Margin="10,0,20,0">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"

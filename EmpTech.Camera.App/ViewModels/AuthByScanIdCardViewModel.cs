@@ -11,8 +11,11 @@ using EmpTech.Camera.App.Exceptions.IdCard;
 using EmpTech.Camera.App.GlobalException;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Settings.TakePhoto;
+using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.IDCard;
+using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
@@ -31,6 +34,9 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     private readonly IDialogService? _dialogService;
     private readonly ResiliencePipeline _compositePipeline;
     private readonly IOptionsMonitor<IdCardOption> _options;
+    private readonly IOptionsMonitor<DisWebSocketOption> _disWebSocketOption;
+    private readonly IOptionsMonitor<TakePhotoOption> _takePhotoOption;
+    private readonly TakePhotoRecordService _photoRecordService;
 
     public AuthByScanIdCardViewModel()
     {
@@ -44,9 +50,15 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         FlowData flowData,
         ILogger<AuthByScanIdCardViewModel> logger,
         IOptionsMonitor<IdCardOption> options,
+        IOptionsMonitor<DisWebSocketOption> disWebSocketOption,
+        IOptionsMonitor<TakePhotoOption> takePhotoOption,
+        TakePhotoRecordService takePhotoRecordService,
         IDialogService dialogService)
         : base(navigationService, localizationService, audioService, flowData)
     {
+        this._photoRecordService = takePhotoRecordService;
+        this._takePhotoOption = takePhotoOption;
+        this._disWebSocketOption = disWebSocketOption;
         this._options = options;
         this._idCardReader = idCardReader;
         this._logger = logger;
@@ -65,7 +77,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                     .Handle<WebSocketException>()
                     .Handle<EmpTechException>(r => r.RetryEnabled)
                     .Handle<TimeoutRejectedException>(),
-                MaxRetryAttempts = 2,
+                MaxRetryAttempts = _options.CurrentValue.RetryTimes,
                 DelayGenerator = (args) =>
                 {
                     var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
@@ -78,7 +90,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                         case HttpRequestException:
                         case WebSocketException:
                             //重启DIS服务
-                            ProcessHelper.ReStartProcess(@"D:\EmpDIS_ToZhangLong\bin\EmpDIS.exe");
+                            ProcessHelper.ReStartProcess(_disWebSocketOption.CurrentValue.DisAppName);
                             await Task.Delay(3000);
                             _logger?.LogWarning("身份证读取失败，重启DIS服务");
                             break;
@@ -115,6 +127,18 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
             if (idCardInfo != null)
             {
                 _logger?.LogInformation("读取身份证信息成功");
+
+                //校验是否可以继续拍照
+                if (_takePhotoOption.CurrentValue.RestrictionEnable)
+                {
+                    var counts = await _photoRecordService.GetLastRecordCountAsync(idCardInfo.No,
+                        _takePhotoOption.CurrentValue.IntervalTime);
+                    if (counts >= _takePhotoOption.CurrentValue.TakePhotoTimes)
+                    {
+                        throw new TakePhotoLimitedException();
+                    }
+                }
+
                 var (age, isMan) = EmpTechUnity.Parse(idCardInfo.No);
                 if (age < this._options.CurrentValue.MinAge)
                 {
@@ -168,12 +192,12 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         }
         catch (EmpTechException ex)
         {
-            var message = this.LocalizationService?.GetString(ex.ErrorCode);
+            var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
             await this._dialogService?.ShowErrorAsync(message);
         }
         catch (Exception)
         {
-            var message = this.LocalizationService?.GetString(ErrorCodeUnity.SystemError);
+            var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
             await this._dialogService?.ShowErrorAsync(message);
         }
     }

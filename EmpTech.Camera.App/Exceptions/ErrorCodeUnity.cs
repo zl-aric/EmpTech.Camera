@@ -11,4 +11,10 @@ public class ErrorCodeUnity
     public const string IdCardNoDataError = "IdCard0003";
 
     #endregion
+
+    #region 照片采集
+
+    public const string TakePhotoLimitedError = "TakePhoto0001";
+
+    #endregion
 }

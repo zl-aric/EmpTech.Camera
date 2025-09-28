@@ -8,6 +8,11 @@ public interface ILocalizationService
 {
     string GetString(string key);
     string GetString(string key, params object[] args);
+    
+    string GetErrorString(string key);
+    
+    string GetErrorString(string key, params object[] args);
+    
     void ChangeLanguage(CultureInfo culture);
     void ChangeLanguage(string cultureName);
     CultureInfo CurrentCulture { get; }
