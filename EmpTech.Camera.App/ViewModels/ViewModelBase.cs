@@ -11,7 +11,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class ViewModelBase : ObservableObject
 {
-    public bool CacheEnable { get; set; } = false;
+    public bool CacheEnable { get; set; } = true;
 
     protected IAudioService? AudioService { get; private set; }
 
@@ -78,6 +78,7 @@ public partial class ViewModelBase : ObservableObject
             SubHeaderPrefixText = FlowData.NameDescription;
             SubHeaderTip = FlowData.NoDescription;
         }
+
         if (LocalizationService != null)
         {
             LocalizationService.LanguageChanged += OnLocalizationChanged;
@@ -87,7 +88,7 @@ public partial class ViewModelBase : ObservableObject
     [ObservableProperty] private bool showSpecicalButtons = true;
     [ObservableProperty] private string subHeaderPrefixText = string.Empty;
     [ObservableProperty] private string subHeaderTip = string.Empty;
-    
+
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(NextStepCommand))]
     private bool canNextStep = true;
 

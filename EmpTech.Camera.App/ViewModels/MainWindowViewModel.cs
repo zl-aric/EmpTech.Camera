@@ -71,6 +71,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private void CheckAndLockScreenIfNeeded()
     {
         if (!_workTimeOptions.CurrentValue.IsInWorkTime() &&
+            _workTimeOptions.CurrentValue.Enable &&
             NavigationService.CurrentViewModel?.GetType() == typeof(BusinessTypeSelectViewModel))
         {
             NavigationService.NavigateTo<LockScreenViewModel>();

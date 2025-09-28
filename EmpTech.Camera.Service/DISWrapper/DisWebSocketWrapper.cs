@@ -8,6 +8,7 @@ using System.Collections.Concurrent;
 using System.Net.WebSockets;
 using System.Runtime.CompilerServices;
 using System.Text;
+using EmpTech.Camera.Service.DISWrapper.Exceptions;
 using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.Service.DISWrapper;
@@ -256,8 +257,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         {
             CleanupRequestResources(seq);
             _logger.LogError(ex, "Failed to get next message for Seq: {Seq}", seq);
-            throw new EmpTechException("Failed to get next message", ErrorCodeUnity.DisWebSocketResponseFormatError,
-                ex);
+            throw new DisWebSocketResponseFormatException();
         }
     }
 
@@ -295,7 +295,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         {
             CleanupRequestResources(requestModel.Seq);
             _logger.LogError(ex, "WebSocket send error");
-            throw new EmpTechException("WebSocket send error", ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
+            throw new DisWebSocketResponseFormatException();
         }
         finally
         {
@@ -365,15 +365,13 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             await this.SendMessageAsync(requestModel, cancellationToken);
             var responseModel = await this.GetNextMessageAsync(requestModel.Seq, cancellationToken);
             if (responseModel == null)
-                throw new EmpTechException("The content does not meet the requirements",
-                    ErrorCodeUnity.DisWebSocketResponseFormatError);
+                throw new DisWebSocketResponseFormatException();
 
             _ = responseModel.Code switch
             {
                 DisResponseCode.Success => true,
                 DisResponseCode.Cancelled => IngorCancel(deviceName, cmd),
-                _ => throw new EmpTechException($"dis error: {responseModel.Message}",
-                    responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError)
+                _ => throw new DisServiceException(responseModel.Code, responseModel.Message)
             };
 
             return responseModel;
@@ -429,15 +427,13 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             await this.SendMessageAsync(requestModel, cancellationToken);
             var responseModel = await this.GetNextMessageAsync(requestModel.Seq, cancellationToken);
             if (responseModel == null)
-                throw new EmpTechException("The content does not meet the requirements",
-                    ErrorCodeUnity.DisWebSocketResponseFormatError);
+                throw new DisWebSocketResponseFormatException();
 
             _ = responseModel.Code switch
             {
                 DisResponseCode.Success => true,
                 DisResponseCode.Cancelled => IngorCancel(deviceName, cmd),
-                _ => throw new EmpTechException($"dis error: {responseModel.Message}",
-                    responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError)
+                _ => throw new DisServiceException(responseModel.Code, responseModel.Message)
             };
 
             return responseModel;
@@ -460,8 +456,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
         catch (Exception ex)
         {
             this._logger.LogError(ex, "{DeviceName} {Command} operation exception", deviceName, cmd);
-            throw new EmpTechException($"{deviceName} {cmd} operation exception",
-                ErrorCodeUnity.DisWebSocketResponseFormatError, ex);
+            throw new DisWebSocketInnerException(ex);
         }
     }
 

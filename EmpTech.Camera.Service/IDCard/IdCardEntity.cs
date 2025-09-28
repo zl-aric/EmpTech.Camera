@@ -18,7 +18,7 @@ public class IdCardEntity
     /// 性别
     /// </summary>
     public required SexType Sex { get; set; }
-    
+
     /// <summary>
     /// 名族
     /// </summary>
@@ -56,12 +56,42 @@ public class IdCardEntity
     /// <summary>
     /// 有效期-开始日期
     /// </summary>
-    public DateTime BeginExpireData { get; set; }
-    
+    public DateTime? BeginExpireData
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(this.ExpiryDate))
+                return null;
+            else
+            {
+                var item = this.ExpiryDate.Split('-')[0];
+                if (DateTime.TryParse(item, out var dt))
+                    return dt;
+                else
+                    return null;
+            }
+        }
+    }
+
     /// <summary>
-    /// 有效期-技术日期
+    /// 有效期-结束日期
     /// </summary>
-    public DateTime EndExpireData { get; set; }
+    public DateTime? EndExpireData
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(this.ExpiryDate))
+                return null;
+            else
+            {
+                var item = this.ExpiryDate.Split('-')[1];
+                if (DateTime.TryParse(item, out var dt))
+                    return dt;
+                else
+                    return null;
+            }
+        }
+    }
 
     /// <summary>
     /// 出生日期

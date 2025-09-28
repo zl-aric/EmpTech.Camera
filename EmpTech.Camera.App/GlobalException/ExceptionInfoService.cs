@@ -55,34 +55,35 @@ namespace EmpTech.Camera.App.GlobalException
         /// <returns>异常信息字典</returns>
         private Dictionary<string, ExceptionInfo> LoadExceptionInfos()
         {
-            // 从JSON配置文件加载异常信息
-            // 或者硬编码常用的异常信息
-            var infos = new Dictionary<string, ExceptionInfo>
-            {
-                {
-                    ErrorCodeUnity.DisWebSocketTimeOut,
-                    new ExceptionInfo
-                    {
-                        ErrorCode = ErrorCodeUnity.DisWebSocketTimeOut,
-                        Message = "WebSocket响应超时",
-                        Solution = "请检查网络连接或联系管理员",
-                        Severity = ExceptionNotifyType.AdminRequired
-                    }
-                },
-                {
-                    ErrorCodeUnity.DisWebSocketResponseFormatError,
-                    new ExceptionInfo
-                    {
-                        ErrorCode = ErrorCodeUnity.DisWebSocketResponseFormatError,
-                        Message = "WebSocket响应格式错误",
-                        Solution = "系统无法解析服务器响应，请联系管理员",
-                        Severity = ExceptionNotifyType.SystemUnavailable
-                    }
-                }
-                // 可以继续添加更多异常信息
-            };
-            
-            return infos;
+            // // 从JSON配置文件加载异常信息
+            // // 或者硬编码常用的异常信息
+            // var infos = new Dictionary<string, ExceptionInfo>
+            // {
+            //     {
+            //         ErrorCodeUnity.DisWebSocketTimeOut,
+            //         new ExceptionInfo
+            //         {
+            //             ErrorCode = ErrorCodeUnity.DisWebSocketTimeOut,
+            //             Message = "WebSocket响应超时",
+            //             Solution = "请检查网络连接或联系管理员",
+            //             Severity = ExceptionNotifyType.AdminRequired
+            //         }
+            //     },
+            //     {
+            //         ErrorCodeUnity.DisWebSocketResponseFormatError,
+            //         new ExceptionInfo
+            //         {
+            //             ErrorCode = ErrorCodeUnity.DisWebSocketResponseFormatError,
+            //             Message = "WebSocket响应格式错误",
+            //             Solution = "系统无法解析服务器响应，请联系管理员",
+            //             Severity = ExceptionNotifyType.SystemUnavailable
+            //         }
+            //     }
+            //     // 可以继续添加更多异常信息
+            // };
+            //
+            // return infos;
+            return default;
         }
     }
 }

@@ -5,6 +5,14 @@ namespace EmpTech.Camera.Service.DISWrapper;
 /// </summary>
 public static class DisWebSocketConstants
 {
+    public const string DisWebSocketTimeOut = "DIS0001";
+
+    public const string DisWebSocketResponseFormatError = "DIS0002";
+
+    public const string DisUnConnectable = "DIS0003";
+
+    public const string DisWebSocketInnerError = "DIS9999";
+
     #region 默认值常量
 
     /// <summary>

@@ -27,8 +27,7 @@ public class PhotoCaptureService(
         {
             DisResponseCode.Success => responseModel.Data["video_url"][0][responseModel.Posidx].ToString(),
             DisResponseCode.Cancelled => LogAndReturnEmpty(responseModel.Code),
-            _ => throw new EmpTechException($"dis error: {responseModel.Message}",
-                responseModel.Code ?? ErrorCodeUnity.DisWebSocketResponseFormatError)
+            _ => throw new ArgumentOutOfRangeException()
         };
     }
 

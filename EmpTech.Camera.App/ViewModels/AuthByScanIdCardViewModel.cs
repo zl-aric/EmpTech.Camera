@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Exceptions;
+using EmpTech.Camera.App.Exceptions.IdCard;
 using EmpTech.Camera.App.GlobalException;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
@@ -15,6 +17,7 @@ using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Polly;
 using Polly.Retry;
 using Polly.Timeout;
@@ -27,7 +30,8 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     private readonly ILogger<AuthByScanIdCardViewModel>? _logger;
     private readonly IDialogService? _dialogService;
     private readonly ResiliencePipeline _compositePipeline;
-    
+    private readonly IOptionsMonitor<IdCardOption> _options;
+
     public AuthByScanIdCardViewModel()
     {
         this.CanNextStep = true;
@@ -39,9 +43,11 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         IAudioService audioService,
         FlowData flowData,
         ILogger<AuthByScanIdCardViewModel> logger,
+        IOptionsMonitor<IdCardOption> options,
         IDialogService dialogService)
         : base(navigationService, localizationService, audioService, flowData)
     {
+        this._options = options;
         this._idCardReader = idCardReader;
         this._logger = logger;
         this.CanNextStep = true;
@@ -57,8 +63,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 ShouldHandle = new PredicateBuilder()
                     .Handle<HttpRequestException>()
                     .Handle<WebSocketException>()
-                    .Handle<DisWebSocketTimeOutException>()
-                    .Handle<EmpTechException>()
+                    .Handle<EmpTechException>(r => r.RetryEnabled)
                     .Handle<TimeoutRejectedException>(),
                 MaxRetryAttempts = 2,
                 DelayGenerator = (args) =>
@@ -97,46 +102,79 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
             .Build();
     }
 
+    private async Task ReadIdCardAsync(CancellationToken token = default)
+    {
+        if (this._idCardReader != null)
+        {
+            _logger?.LogInformation("开始执行身份证读取流程");
+            _ = await this._idCardReader.OpenAsync(null, token);
+
+            _logger?.LogInformation("打开身份证阅读器成功，开始读取数据");
+            var idCardInfo = await this._idCardReader.ReadAsync(null, token);
+            await _idCardReader.CloseAsync(null, token);
+            if (idCardInfo != null)
+            {
+                _logger?.LogInformation("读取身份证信息成功");
+                var (age, isMan) = EmpTechUnity.Parse(idCardInfo.No);
+                if (age < this._options.CurrentValue.MinAge)
+                {
+                    _logger?.LogInformation("身份证年龄限制");
+                    throw new IdCardAgeLimitedException();
+                }
+
+                if (_options.CurrentValue.ExpiryDateValidated)
+                {
+                    if (idCardInfo.BeginExpireData.HasValue && DateTime.Now < idCardInfo.BeginExpireData.Value ||
+                        idCardInfo.EndExpireData.HasValue && DateTime.Now > idCardInfo.EndExpireData.Value)
+                    {
+                        _logger?.LogInformation("身份证有效期检查过期");
+                        throw new IdCardExpiredException();
+                    }
+                }
+
+                this.FlowData!.AuthType = AuthType.AuthByScanIdCard;
+                this.FlowData!.No = idCardInfo.No;
+                this.FlowData.Name = idCardInfo.Name;
+                this.FlowData!.Age = age;
+                this.FlowData.Sex = isMan ? SexType.Man : SexType.Women;
+                this.NavigationService?.NavigateTo<NotificationViewModel>();
+            }
+            else
+            {
+                _logger?.LogInformation("没有读取到身份证信息");
+                throw new IdCardNoDataException();
+            }
+        }
+    }
+
     [RelayCommand]
     public async Task StartReading()
     {
         try
         {
-            await _compositePipeline.ExecuteAsync(async token =>
+            if (_options.CurrentValue.Retryable)
             {
-                if (this._idCardReader != null)
-                {
-                    _logger?.LogInformation("开始执行身份证读取流程");
-                    _ = await this._idCardReader.OpenAsync(null, token);
-
-                    _logger?.LogInformation("打开身份证阅读器成功，开始读取数据");
-                    var idCardInfo = await this._idCardReader.ReadAsync(null, token);
-                    await _idCardReader.CloseAsync(null, token);
-                    if (idCardInfo != null)
-                    {
-                        this.FlowData!.AuthType = AuthType.AuthByScanIdCard;
-                        this.FlowData!.No = idCardInfo.No;
-                        this.FlowData.Name = idCardInfo.Name;
-                        var (age, isMan) = EmpTechUnity.Parse(idCardInfo.No);
-                        this.FlowData!.Age = age;
-                        this.FlowData.Sex = isMan ? SexType.Man : SexType.Women;
-                        this.NavigationService?.NavigateTo<NotificationViewModel>();
-                    }
-                    else
-                    {
-                        throw new EmpTechException("读取身份证数据为空", ErrorCodeUnity.IdCardReadFailed);
-                    }
-                }
-            });
+                await _compositePipeline.ExecuteAsync(async token => { await ReadIdCardAsync(token); });
+            }
+            else
+            {
+                await ReadIdCardAsync();
+            }
         }
         catch (TaskCanceledException)
         {
             //do nothing
             _logger?.LogDebug("指令被取消,请忽略");
         }
+        catch (EmpTechException ex)
+        {
+            var message = this.LocalizationService?.GetString(ex.ErrorCode);
+            await this._dialogService?.ShowErrorAsync(message);
+        }
         catch (Exception)
         {
-            await this._dialogService?.ShowErrorAsync("系统异常,请联系管理员");
+            var message = this.LocalizationService?.GetString(ErrorCodeUnity.SystemError);
+            await this._dialogService?.ShowErrorAsync(message);
         }
     }
 
