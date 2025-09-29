@@ -123,17 +123,6 @@ public static class SettingServiceCollectionExtensions
             prop.SetValue(target, val);
         }
     }
-
-    // // 用于复制属性值
-    // private static void ApplyOptionValues<T>(T target) where T : BaseOption<T>, new()
-    // {
-    //     var loaded = BaseOption<T>.LoadFromFile();
-    //     foreach (var prop in typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance))
-    //     {
-    //         if (!prop.CanWrite) continue;
-    //         prop.SetValue(target, prop.GetValue(loaded));
-    //     }
-    // }
 }
 
 // 文件更改令牌源实现
