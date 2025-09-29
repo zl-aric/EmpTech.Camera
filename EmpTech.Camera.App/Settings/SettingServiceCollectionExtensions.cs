@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using System;
 using System.IO;
+using EmpTech.Camera.App.Settings.Print;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.App.Settings.WorkTime;
 using EmpTech.Camera.Service.DISWrapper;
@@ -53,6 +54,15 @@ public static class SettingServiceCollectionExtensions
             options.ForcepassEnable = option.ForcepassEnable;
         });
 
+        // 注册 TakePhotoOption
+        services.Configure<PrintOption>(options =>
+        {
+            var option = PrintOption.LoadFromFile();
+            options.ChargeOrNot = option.ChargeOrNot;
+            options.NeedAdminConfirm = option.NeedAdminConfirm;
+            options.PhotoPrintEnabled = option.PhotoPrintEnabled;
+        });
+
         services.AddSingleton<IOptionsChangeTokenSource<WorkTimeOption>>(provider =>
             new FileChangeTokenSource<WorkTimeOption>(
                 WorkTimeOption.LoadFromFile().ConfigFilePath));
@@ -68,6 +78,10 @@ public static class SettingServiceCollectionExtensions
         services.AddSingleton<IOptionsChangeTokenSource<TakePhotoOption>>(provider =>
             new FileChangeTokenSource<TakePhotoOption>(
                 TakePhotoOption.LoadFromFile().ConfigFilePath));
+
+        services.AddSingleton<IOptionsChangeTokenSource<PrintOption>>(provider =>
+            new FileChangeTokenSource<PrintOption>(
+                PrintOption.LoadFromFile().ConfigFilePath));
     }
 }
 

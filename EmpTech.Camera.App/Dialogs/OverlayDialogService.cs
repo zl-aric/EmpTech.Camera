@@ -246,5 +246,33 @@ namespace EmpTech.Camera.App.Dialogs
             overlay.IsVisible = false;
             return result;
         }
+
+        public async Task<DialogResult> ShowPhotoManualAysnc(string message)
+        {
+            if (_owner == null)
+                throw new InvalidOperationException("Owner window is not set.");
+
+            var viewModel = _rootProvider.GetRequiredService<PhotoManualDialogModel>();
+            viewModel.Message = message;
+            var control = (Control)Activator.CreateInstance(typeof(PhotoManualDialog))!;
+            control.DataContext = viewModel;
+            var overlay = _owner.FindControl<Grid>("Overlay");
+            var overlayContent = _owner.FindControl<ContentControl>("OverlayContent");
+
+            if (overlay == null || overlayContent == null)
+                throw new InvalidOperationException(
+                    "Overlay or OverlayContent not found. Please ensure that the main window has added Overlay.");
+
+            overlayContent.Content = control;
+            overlay.IsVisible = true;
+
+            var result = DialogResult.None;
+            if (viewModel is IDialogResultProvider provider)
+                result = await provider.Result;
+
+            overlayContent.Content = null;
+            overlay.IsVisible = false;
+            return result;
+        }
     }
 }

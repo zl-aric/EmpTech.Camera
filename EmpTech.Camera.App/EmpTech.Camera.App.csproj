@@ -170,6 +170,10 @@
         <DependentUpon>IdentityAuthSetting.axaml</DependentUpon>
       </Compile>
       <Compile Remove="logs\**" />
+      <Compile Update="Dialogs\Views\PhotoManualDialog.axaml.cs">
+        <DependentUpon>PhotoManualDialog.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

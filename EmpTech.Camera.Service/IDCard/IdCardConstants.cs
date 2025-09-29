@@ -1,3 +1,5 @@
+using EmpTech.Camera.Service.Enums;
+
 namespace EmpTech.Camera.Service.IDCard;
 
 /// <summary>
@@ -5,6 +7,17 @@ namespace EmpTech.Camera.Service.IDCard;
 /// </summary>
 public static class IdCardConstants
 {
+    public const string MockKey = "IdCardMock";
+    public const string RealKey = "IdCardReal";
+
+    public static string GetServiceKey(PeripheralDeviceRuntime runtime)
+        => runtime switch
+        {
+            PeripheralDeviceRuntime.Mock => MockKey,
+            PeripheralDeviceRuntime.Real => RealKey,
+            _ => throw new ArgumentOutOfRangeException(nameof(runtime))
+        };
+    
     // 命令常量
     public const string OpenCmd = "Open";
     public const string CloseCmd = "Close";

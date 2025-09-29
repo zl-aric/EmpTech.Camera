@@ -2,11 +2,17 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Dialogs.ViewModels;
+using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Settings.Print;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
@@ -17,29 +23,17 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotographSelectViewModel : ViewModelBase
 {
+    private readonly ILogger? _logger;
+    private readonly IDialogService? _dialogService;
+    private DispatcherTimer? _autoSelectPhotoTimer;
+    private readonly IOptionsMonitor<TakePhotoOption>? _option;
+    private readonly IOptionsMonitor<PrintOption>? _photoPrintOption;
+    private readonly TakePhotoRecordService? _recordService;
     public ObservableCollection<PhotoItem> Photos { get; } = [];
 
     public PhotographSelectViewModel()
     {
-        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "testphoto.jpg");
-        this.CanNextStep = false;
-        this.Photos.Clear();
-        this.Photos.Add(new PhotoItem()
-        {
-            Validated = true,
-            NotValidatedReason = "错误1",
-            OriginalPath = path,
-            PhotoPath = path
-        });
-        this.Photos.Add(new PhotoItem()
-        {
-            Validated = true,
-            NotValidatedReason = "错误2",
-            OriginalPath = path,
-            PhotoPath = path
-        });
-        this.SelectedPhoto = this.Photos.FirstOrDefault(r => r.Validated);
-        this.CanRetake = true;
+        this.DesignInit();
     }
 
     public PhotographSelectViewModel(INavigationService navigationService,
@@ -48,41 +42,206 @@ public partial class PhotographSelectViewModel : ViewModelBase
         TakePhotoRecordService recordService,
         FlowData flowData,
         IOptionsMonitor<TakePhotoOption> option,
+        IOptionsMonitor<PrintOption> photoPrintOption,
+        IDialogService dialogService,
         ILogger<PhotographSelectViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData)
     {
+        this._logger = logger;
+        this._photoPrintOption = photoPrintOption;
+        this._dialogService = dialogService;
+        this._option = option;
+        this._recordService = recordService;
+        this.Init();
+    }
+
+    private void DesignInit()
+    {
+        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "testphoto.jpg");
         this.CanNextStep = false;
         this.Photos.Clear();
-        foreach (var photo in flowData.Photos)
-            this.Photos.Add(photo);
-        this.SelectedPhoto = this.Photos.FirstOrDefault(r => r.Validated);
-        if (option.CurrentValue.RestrictionEnable)
+        this.Photos.Add(new PhotoItem()
         {
-            var records = recordService.GetLastRecordCountAsync(this.FlowData!.No, option.CurrentValue.IntervalTime)
-                .GetAwaiter().GetResult();
-            this.FlowData!.ReTakeTimes = Math.Max(0, option.CurrentValue.TakePhotoTimes - records);
-            this.CanRetake = this.FlowData!.ReTakeTimes > 0 && option.CurrentValue.ShowReTakeButton;
+            Validated = false,
+            NotValidatedReason = "错误1",
+            OriginalPath = path,
+            PhotoPath = path
+        });
+        this.Photos.Add(new PhotoItem()
+        {
+            Validated = false,
+            NotValidatedReason = "错误2",
+            OriginalPath = path,
+            PhotoPath = path
+        });
+        RecalculateSelectable();
+        this.SelectedPhoto = this.Photos.FirstOrDefault(r => r.Validated);
+        this.CanRetake = true;
+        this.TipText = "对照片不满意？您还有1次重拍机会重拍";
+        this.SubTitleContent = "请选择照片";
+    }
+
+    private void Init()
+    {
+        this.CanNextStep = false;
+        this.Photos.Clear();
+        foreach (var photo in this.FlowData!.Photos)
+            this.Photos.Add(photo);
+        RecalculateSelectable();
+        this.SelectedPhoto = this.Photos.FirstOrDefault(r => r.Validated);
+        if (this.SelectedPhoto != null)
+        {
+            StartCountdown();
         }
         else
         {
-            this.CanRetake = option.CurrentValue.ShowReTakeButton;
+            SubTitleContent = GetLocalizedString("PhotographSelect.NoQalifiedPhotoSubTitle");
+        }
+
+        if (this.SelectedPhoto != null)
+        {
+            if (this._option!.CurrentValue.RestrictionEnable)
+            {
+                var records = this._recordService!
+                    .GetLastRecordCountAsync(this.FlowData!.No, this._option!.CurrentValue.IntervalTime)
+                    .GetAwaiter().GetResult();
+                this.FlowData!.ReTakeTimes = Math.Max(0, this._option!.CurrentValue.TakePhotoTimes - records);
+                this.CanRetake = this.FlowData!.ReTakeTimes > 0 && this._option!.CurrentValue.ShowReTakeButton;
+                this.TipText = string.Format(GetLocalizedString("PhotographSelect.LimitedTipText"),
+                    this.FlowData.ReTakeTimes);
+            }
+            else
+            {
+                this.FlowData!.ReTakeTimes = 1;
+                this.CanRetake = true;
+                this.TipText = GetLocalizedString("PhotographSelect.NoLimitedTipText");
+            }
+
+            this.SubHeaderTextState = SubHeaderTextState.Successful;
+        }
+        else
+        {
+            this.CanRetake = this._option!.CurrentValue.ShowReTakeButton;
+            this.TipText = GetLocalizedString("PhotographSelect.NoLimitedTipText");
+            this.SubHeaderTextState = SubHeaderTextState.Failed;
         }
     }
 
     [ObservableProperty] private bool canRetake;
     [ObservableProperty] private PhotoItem? selectedPhoto;
+    [ObservableProperty] private string subTitleContent = string.Empty;
+    [ObservableProperty] private string tipText = string.Empty;
+    [ObservableProperty] private SubHeaderTextState subHeaderTextState;
 
     [RelayCommand]
     public void ReTake()
     {
+        StopAutoSelectPhotoTimer();
         this.NavigationService?.NavigateTo(typeof(PhotographViewModel));
+    }
+
+    [RelayCommand]
+    public async Task Confirm()
+    {
+        if (this.SelectedPhoto == null) return;
+        StopAutoSelectPhotoTimer();
+        if (this.SelectedPhoto.Validated)
+        {
+            GotoNext();
+        }
+        else
+        {
+            if (_dialogService == null) return;
+            //等管理员确认后才能下一步
+            var result = await _dialogService.ShowPhotoManualAysnc(this.SelectedPhoto.NotValidatedReason);
+            if (result == DialogResult.Ok)
+            {
+                result = await this._dialogService.ShowDialogAsync<AdminConfirmDialogModel>();
+                if (result == DialogResult.Ok)
+                {
+                    GotoNext();
+                }
+            }
+        }
+    }
+
+    private void GotoNext()
+    {
+        if (_photoPrintOption!.CurrentValue.PhotoPrintEnabled)
+        {
+            NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel));
+        }
+        else
+        {
+            NextStepCommand.Execute(_photoPrintOption!.CurrentValue.EntrySlipEnabled
+                ? typeof(EntrySlipPrinterViewModel)
+                : typeof(FinishedViewModel));
+        }
+    }
+
+    /// <summary>
+    /// 计算照片是否可以选择
+    /// </summary>
+    private void RecalculateSelectable()
+    {
+        if (this.Photos.Any(r => r.Validated))
+        {
+            foreach (var photo in this.Photos)
+            {
+                photo.IsSelectable = photo.Validated;
+            }
+        }
+        else
+        {
+            foreach (var photo in this.Photos)
+            {
+                photo.IsSelectable = true;
+            }
+        }
+    }
+
+    protected override void OnCancel()
+    {
+        StopAutoSelectPhotoTimer();
+    }
+
+    private void StopAutoSelectPhotoTimer()
+    {
+        if (_autoSelectPhotoTimer == null) return;
+        _autoSelectPhotoTimer?.Stop();
+        _autoSelectPhotoTimer = null;
     }
 
     partial void OnSelectedPhotoChanged(PhotoItem? value)
     {
-        if (value is not { Validated: true }) return;
+        if (value == null) return;
         if (this.FlowData == null) return;
         this.FlowData!.SelectedPhoto = value;
         CanNextStep = true;
+    }
+
+    private void StartCountdown()
+    {
+        var countdown = 15;
+        if (this._option != null)
+            countdown = this._option.CurrentValue.AutoSelectPhotoTime;
+
+        _autoSelectPhotoTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+
+        var subTitle = GetLocalizedString("PhotographSelect.SubTitle");
+        _autoSelectPhotoTimer.Tick += async (sender, e) =>
+        {
+            countdown--;
+            SubTitleContent = string.Format(subTitle, countdown);
+            if (countdown > 0) return;
+            StopAutoSelectPhotoTimer();
+            NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel));
+        };
+
+        StopAutoSelectPhotoTimer();
+        SubTitleContent = string.Format(subTitle, countdown);
     }
 }

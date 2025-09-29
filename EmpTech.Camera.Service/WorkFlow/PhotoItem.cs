@@ -21,4 +21,9 @@ public class PhotoItem
     /// 未通过检查的原因
     /// </summary>
     public string NotValidatedReason { get; set; }
+    
+    /// <summary>
+    /// 是否可以选择
+    /// </summary>
+    public bool IsSelectable { get; set; }
 }

@@ -117,8 +117,10 @@
     "PhotoHanding": "照片正在处理中,请稍后..."
   },
   "PhotographSelect": {
-    "SubTitle": "请在15秒内选择一张满意的照片",
-    "TipText": "对照片不满意？您还有1次重拍机会重拍"
+    "SubTitle": "请在{0}秒内选择一张满意的照片",
+    "NoQalifiedPhotoSubTitle": "无合格的照片,请重拍",
+    "LimitedTipText": "对照片不满意？您还有{0}次重拍机会重拍",
+    "NoLimitedTipText": "对照片不满意？请重拍"
   },
   "PhotoTemplate": {
     "SubTitle": "请选择照片打印尺寸",

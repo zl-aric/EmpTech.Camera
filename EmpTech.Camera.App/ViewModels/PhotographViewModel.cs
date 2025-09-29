@@ -14,12 +14,19 @@ using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Settings.Print;
+using EmpTech.Camera.App.Settings.TakePhoto;
+using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.PhotoCapture;
+using EmpTech.Camera.Service.Printer;
+using EmpTech.Camera.Service.Printer.EntrySlip;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Polly;
@@ -30,6 +37,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotographViewModel : ViewModelBase
 {
+    private readonly IOptionsMonitor<TakePhotoOption>? _option;
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IPhotoCaptureService? _photoCaptureService;
     private readonly ILogger<PhotographViewModel>? _logger;
@@ -42,7 +50,8 @@ public partial class PhotographViewModel : ViewModelBase
         this.IsHanding = false;
     }
 
-    public PhotographViewModel(IPhotoCaptureService photoCaptureService,
+    public PhotographViewModel(IServiceProvider serviceProvider,
+        IOptionsMonitor<TakePhotoOption> option,
         INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
@@ -52,8 +61,10 @@ public partial class PhotographViewModel : ViewModelBase
         ILogger<PhotographViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData)
     {
+        this._option = option;
         this._photoRecordService = takePhotoRecordService;
-        this._photoCaptureService = photoCaptureService;
+        var key = PhotoCaptureConstants.GetServiceKey(option.CurrentValue.Runtime);
+        this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);
         this._logger = logger;
         this.CanNextStep = false;
         this.IsHanding = false;

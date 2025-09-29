@@ -15,7 +15,7 @@ public enum BusinessType
     /// <summary>
     /// 出入境业务
     /// </summary>
-    [Description("出入境")] EntryAndExit,
+    [Description("出入境")] ExitAndEntry,
 
     /// <summary>
     /// 身份证业务

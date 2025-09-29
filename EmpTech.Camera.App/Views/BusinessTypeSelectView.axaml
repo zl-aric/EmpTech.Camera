@@ -109,7 +109,7 @@
                     Text="{lang:LocalizationMarkUp BusinessType.EntryAndExit}"
                     Description="{lang:LocalizationMarkUp BusinessType.EntryAndExitDescription}"
                     Command="{Binding SelectBusinessTypeCommand}"
-                    CommandParameter="{x:Static enum:BusinessType.EntryAndExit}">
+                    CommandParameter="{x:Static enum:BusinessType.ExitAndEntry}">
                     <controls:BusinessTypeSelectButton.Background>
                         <ImageBrush Stretch="UniformToFill"
                                     Source="avares://EmpTech.Camera.App/Assets/businesstype-entryandout-bk.png">

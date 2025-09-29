@@ -35,4 +35,6 @@ public interface IDialogService
     Task ShowErrorAsync(string message);
 
     Task<DialogResult> ShowConfirmAsync(string message, MessageDialogType type);
+
+    Task<DialogResult> ShowPhotoManualAysnc(string message);
 }

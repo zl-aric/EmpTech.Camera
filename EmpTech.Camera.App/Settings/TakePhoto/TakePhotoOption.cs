@@ -1,4 +1,5 @@
-﻿using EmpTech.Camera.Utils;
+﻿using EmpTech.Camera.Service.Enums;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Settings.TakePhoto;
 
@@ -20,6 +21,11 @@ public class TakePhotoOption : BaseOption<TakePhotoOption>
 
     #region 拍照相关限制
 
+    /// <summary>
+    /// 照相服务运行时
+    /// </summary>
+    public PeripheralDeviceRuntime Runtime { get; set; }
+    
     /// <summary>
     /// 是否开启拍照限制
     /// </summary>

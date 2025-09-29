@@ -6,16 +6,21 @@ using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Settings.Print;
+using EmpTech.Camera.Service.Printer;
 using EmpTech.Camera.Service.Printer.EntrySlip;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Extension;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class EntrySlipPrinterViewModel : ViewModelBase
 {
     private readonly IEntrySlipPrinter? _printer;
+    private readonly IOptionsMonitor<PrintOption>? _option;
 
     public EntrySlipPrinterViewModel()
     {
@@ -25,14 +30,17 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
 
     public EntrySlipPrinterViewModel(INavigationService navigationService,
         ILocalizationService localizationService,
-        IEntrySlipPrinter printer,
+        IServiceProvider serviceProvider,
+        IOptionsMonitor<PrintOption> option,
         IAudioService audioService,
         FlowData flowData)
         : base(navigationService, localizationService, audioService, flowData)
     {
         this.CanNextStep = false;
-        this._printer = printer;
-        this.SubTitle = this.LocalizationService?.GetString("EntrySlipPrinter.PrintingTitle");
+        this._option = option;
+        var key = PrinterConstants.GetEntrySlipServiceKey(option.CurrentValue.EntrySlipRuntime);
+        this._printer = serviceProvider.GetRequiredKeyedService<IEntrySlipPrinter>(key);
+        this.SubTitle = this.LocalizationService!.GetString("EntrySlipPrinter.PrintingTitle");
     }
 
     [ObservableProperty] private bool isPrinting = true;
@@ -49,13 +57,17 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
 
     private EntrySlipPrinterDto BuildEntrySlipPrinterDto(FlowData flowData)
     {
+        var name = _option!.CurrentValue.NameEncrypted
+            ? flowData.NameDescription
+            : flowData.Name;
+
         return new EntrySlipPrinterDto
         {
             DeviceID = flowData.DeviceNo,
-            Name4Print = flowData.Name ?? "佚名",
+            Name4Print = string.IsNullOrWhiteSpace(name) ? "佚名" : name,
             Organization = flowData.Organization,
             PhotoTypeName = flowData.BusinessType.GetDescription(),
-            PhotoSerialNumber = flowData.BusinessNo.ToString(),
+            PhotoSerialNumber = flowData.BusinessNo,
             PicPath = flowData.SelectedPhoto.PhotoPath
         };
     }
@@ -75,7 +87,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     [RelayCommand]
     public async Task StartPrinting()
     {
-        this.SubTitle = this.LocalizationService?.GetString("EntrySlipPrinter.PrintingTitle");
+        this.SubTitle = this.LocalizationService!.GetString("EntrySlipPrinter.PrintingTitle");
         this.IsPrinting = true;
         if (this._printer != null)
         {
@@ -85,7 +97,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         }
 
         this.CanNextStep = true;
-        this.SubTitle = this.LocalizationService?.GetString("EntrySlipPrinter.PrintedTitle");
+        this.SubTitle = this.LocalizationService!.GetString("EntrySlipPrinter.PrintedTitle");
         this.IsPrinting = false;
     }
 }

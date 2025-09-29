@@ -19,6 +19,7 @@ using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Exceptions;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Polly;
@@ -43,13 +44,13 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         this.CanNextStep = true;
     }
 
-    public AuthByScanIdCardViewModel(IIdCardReader idCardReader,
+    public AuthByScanIdCardViewModel(IServiceProvider serviceProvider,
         INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
         FlowData flowData,
         ILogger<AuthByScanIdCardViewModel> logger,
-        IOptionsMonitor<IdCardOption> options,
+        IOptionsMonitor<IdCardOption> option,
         IOptionsMonitor<DisWebSocketOption> disWebSocketOption,
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
         TakePhotoRecordService takePhotoRecordService,
@@ -59,12 +60,14 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         this._photoRecordService = takePhotoRecordService;
         this._takePhotoOption = takePhotoOption;
         this._disWebSocketOption = disWebSocketOption;
-        this._options = options;
-        this._idCardReader = idCardReader;
+        this._options = option;
         this._logger = logger;
         this.CanNextStep = true;
         this._dialogService = dialogService;
         this._compositePipeline = CreateCompositePipeline();
+
+        var key = IdCardConstants.GetServiceKey(option.CurrentValue.Runtime);
+        this._idCardReader = serviceProvider.GetRequiredKeyedService<IIdCardReader>(key);
     }
 
     private ResiliencePipeline CreateCompositePipeline()

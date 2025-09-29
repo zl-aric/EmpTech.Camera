@@ -1,11 +1,14 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.Enums;
+using EmpTech.Camera.Service.IDCard;
 using EmpTech.Camera.Service.OCR;
 using EmpTech.Camera.Service.WorkFlow;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -22,7 +25,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         this.CanPrevStep = true;
     }
 
-    public AuthByScanPassportViewModel(IOCRReader ocrReader,
+    public AuthByScanPassportViewModel(IServiceProvider serviceProvider,
         INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
@@ -30,11 +33,12 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         ILogger<AuthByScanIdCardViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData)
     {
-        this._ocrReader = ocrReader;
         this._logger = logger;
         this.CanNextStep = true;
         this.CanCancel = true;
         this.CanPrevStep = true;
+        var key = OCRConstants.MockKey;
+        this._ocrReader = serviceProvider.GetRequiredKeyedService<IOCRReader>(key);
     }
 
     [RelayCommand]

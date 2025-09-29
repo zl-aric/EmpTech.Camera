@@ -94,6 +94,10 @@ public partial class AuthByInputHKPermitViewModel : ViewModelBase
                 var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.TakePhotoLimitedError);
                 await this._dialogService?.ShowErrorAsync(message!)!;
             }
+            else
+            {
+                NextStepCommand.Execute(typeof(NotificationViewModel));
+            }
         }
         else
         {

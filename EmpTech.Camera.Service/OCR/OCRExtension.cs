@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using EmpTech.Camera.Service.Enums;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.Service.OCR;
@@ -7,15 +7,7 @@ public static class OCRExtension
 {
     public static void AddOCRReader(this IServiceCollection services)
     {
-        var configuration = services.BuildServiceProvider().GetRequiredService<IConfiguration>();
-        var providerType = configuration["OCRReaderProvider"];
-        if (providerType != null && providerType.Equals("mock", StringComparison.CurrentCultureIgnoreCase))
-        {
-            services.AddSingleton<IOCRReader, OCRMockReader>();
-        }
-        else
-        {
-            services.AddSingleton<IOCRReader, OCRReader>();
-        }
+        services.AddKeyedSingleton<IOCRReader, OCRMockReader>(OCRConstants.MockKey);
+        services.AddKeyedSingleton<IOCRReader, OCRReader>(OCRConstants.RealKey);
     }
 }
