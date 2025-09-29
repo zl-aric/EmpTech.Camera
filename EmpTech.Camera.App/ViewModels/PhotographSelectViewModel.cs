@@ -15,6 +15,7 @@ using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Settings.Print;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
+using EmpTech.Camera.Service.Printer;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;

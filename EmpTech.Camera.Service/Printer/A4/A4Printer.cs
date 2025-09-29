@@ -6,14 +6,14 @@ namespace EmpTech.Camera.Service.Printer.A4;
 
 public class A4Printer(
     ILogger<A4Printer> logger,
-    IOptionsMonitor<A4PrinterSetting> printerOptions,
+    IOptionsMonitor<PrintOption> printerOptions,
     DisWebSocketWrapper disWebSocketWrapper) : IA4Printer
 {
     private const string ECLPath = "Printer/A4/A4Printer.ecl";
     public async Task<bool> OpenAsync(int? timeout = null)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(PrinterConstants.DeviceName,
-            PrinterConstants.OpenCmd, timeout, printerOptions.CurrentValue.Station);
+            PrinterConstants.OpenCmd, timeout, printerOptions.CurrentValue.A4Station);
         return responseModel.IsSuccess;
     }
 
@@ -21,14 +21,14 @@ public class A4Printer(
     {
         printerDto.CfgName = $"{AppContext.BaseDirectory}{ECLPath}";
         var responseModel = await disWebSocketWrapper.RequestWithParamAsync(PrinterConstants.DeviceName,
-            PrinterConstants.LayoutPrintCmd, printerDto, timeout, printerOptions.CurrentValue.Station);
+            PrinterConstants.LayoutPrintCmd, printerDto, timeout, printerOptions.CurrentValue.A4Station);
         return responseModel.IsSuccess;
     }
 
     public async Task<bool> StopAsync(int? timeout = null)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(PrinterConstants.DeviceName,
-            PrinterConstants.StopCmd, timeout, printerOptions.CurrentValue.Station);
+            PrinterConstants.StopCmd, timeout, printerOptions.CurrentValue.A4Station);
         return responseModel.IsSuccess;
     }
 }

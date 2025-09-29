@@ -1,7 +1,7 @@
 ﻿using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Utils;
 
-namespace EmpTech.Camera.App.Settings.Print;
+namespace EmpTech.Camera.Service.Printer;
 
 /// <summary>
 /// 照片打印配置项

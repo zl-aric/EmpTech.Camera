@@ -6,7 +6,7 @@ namespace EmpTech.Camera.Service.Printer.EntrySlip;
 
 public class EntrySlipPrinter(
     ILogger<EntrySlipPrinter> logger,
-    IOptionsMonitor<EntrySlipPrinterSetting> printerOptions,
+    IOptionsMonitor<PrintOption> printerOptions,
     DisWebSocketWrapper disWebSocketWrapper)
     : IEntrySlipPrinter
 {
@@ -15,7 +15,7 @@ public class EntrySlipPrinter(
     public async Task<bool> OpenAsync(int? timeout = null)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(PrinterConstants.EntrySlipDeviceName,
-            PrinterConstants.OpenCmd, timeout, printerOptions.CurrentValue.Station);
+            PrinterConstants.OpenCmd, timeout, printerOptions.CurrentValue.EntrySlipStation);
 
         return responseModel.IsSuccess;
     }
@@ -24,14 +24,14 @@ public class EntrySlipPrinter(
     {
         printerDto.CfgName = $"{AppContext.BaseDirectory}{ECLPath}";
         var responseModel = await disWebSocketWrapper.RequestWithParamAsync(PrinterConstants.EntrySlipDeviceName,
-            PrinterConstants.LayoutPrintCmd, printerDto, timeout, printerOptions.CurrentValue.Station);
+            PrinterConstants.LayoutPrintCmd, printerDto, timeout, printerOptions.CurrentValue.EntrySlipStation);
         return responseModel.IsSuccess;
     }
 
     public async Task<bool> StopAsync(int? timeout = null)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(PrinterConstants.EntrySlipDeviceName,
-            PrinterConstants.StopCmd, timeout, printerOptions.CurrentValue.Station);
+            PrinterConstants.StopCmd, timeout, printerOptions.CurrentValue.EntrySlipStation);
 
         return responseModel.IsSuccess;
     }

@@ -1,0 +1,87 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:takePhoto="clr-namespace:EmpTech.Camera.App.Settings.TakePhoto"
+             xmlns:forms="clr-namespace:EmpTech.Camera.App.Controls.Forms"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="EmpTech.Camera.App.Settings.TakePhoto.TakePhotoSetting"
+             x:DataType="takePhoto:TakePhotoSettingModel">
+    <Design.DataContext>
+        <takePhoto:TakePhotoSettingModel />
+    </Design.DataContext>
+
+    <ScrollViewer>
+        <StackPanel VerticalAlignment="Center" Spacing="10" Margin="20">
+            <forms:FormItem Label="拍照提示阅读时间(秒)">
+                <NumericUpDown Minimum="1"
+                               Maximum="100"
+                               Increment="1"
+                               Value="{Binding TipReadTime}" />
+            </forms:FormItem>
+            
+            <forms:FormItem ShowLabel="False">
+                <CheckBox HorizontalAlignment="Left"
+                          IsChecked="{Binding AutoSkipEnabled}"
+                          Content="是否自动跳转到拍照页面?">
+                </CheckBox>
+            </forms:FormItem>
+
+            <forms:FormItem Label="照相服务运行时">
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Runtimes}"
+                          SelectedItem="{Binding Runtime, Mode=TwoWay}" />
+            </forms:FormItem>
+
+            <forms:FormItem ShowLabel="False">
+                <CheckBox HorizontalAlignment="Left"
+                          IsChecked="{Binding RestrictionEnable}"
+                          Content="是否开启拍照限制?">
+                </CheckBox>
+            </forms:FormItem>
+            
+            <forms:FormItem Label="拍照次数限制">
+                <NumericUpDown Minimum="1"
+                               Maximum="10"
+                               Increment="1"
+                               Value="{Binding TakePhotoTimes}" />
+            </forms:FormItem>
+            
+            <forms:FormItem Label="拍照间隔时间（分）">
+                <NumericUpDown Minimum="1"
+                               Maximum="999"
+                               Increment="1"
+                               Value="{Binding IntervalTime}" />
+            </forms:FormItem>
+            
+            <forms:FormItem ShowLabel="False">
+                <CheckBox HorizontalAlignment="Left"
+                          IsChecked="{Binding ShowReTakeButton}"
+                          Content="当有合格照片时，是否显示重拍按钮?">
+                </CheckBox>
+            </forms:FormItem>
+            
+            <forms:FormItem ShowLabel="False">
+                <CheckBox HorizontalAlignment="Left"
+                          IsChecked="{Binding ForcepassEnable}"
+                          Content="当照片都不合格时,是否可以强制通过?">
+                </CheckBox>
+            </forms:FormItem>
+            
+            <forms:FormItem Label="自动选择照片的时间(秒)">
+                <NumericUpDown Minimum="1"
+                               Maximum="100"
+                               Increment="1"
+                               Value="{Binding AutoSelectPhotoTime}" />
+            </forms:FormItem>
+            
+            <Button Width="100" Grid.Row="7" HorizontalContentAlignment="Center"
+                    Background="#027BF7"
+                    Foreground="#FFFFFF"
+                    Grid.Column="1"
+                    Command="{Binding SaveSettingsCommand}"
+                    Content="保存" />
+        </StackPanel>
+
+    </ScrollViewer>
+</UserControl>
