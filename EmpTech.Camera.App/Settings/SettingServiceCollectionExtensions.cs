@@ -6,11 +6,6 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using EmpTech.Camera.App.Settings.Print;
-using EmpTech.Camera.App.Settings.TakePhoto;
-using EmpTech.Camera.App.Settings.WorkTime;
-using EmpTech.Camera.Service.DISWrapper;
-using EmpTech.Camera.Service.IDCard;
 using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Settings;
@@ -110,7 +105,7 @@ public static class SettingServiceCollectionExtensions
         services.AddSingleton(typeof(IOptionsChangeTokenSource<>).MakeGenericType(optionType), tokenSourceInstance);
     }
 
-    // 复制属性的通用方法（非常简单、易于调试）
+    // 复制属性的通用方法
     private static void CopyProperties<T>(T target, T source)
     {
         if (target == null) throw new ArgumentNullException(nameof(target));
