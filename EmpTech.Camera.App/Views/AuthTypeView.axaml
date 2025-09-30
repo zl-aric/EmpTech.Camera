@@ -13,113 +13,173 @@
         <vm:AuthTypeViewModel />
     </Design.DataContext>
     <UserControl.Styles>
-        <Style Selector="Border">
+        <Style Selector="Button.btn-auth">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="HorizontalAlignment" Value="Center"></Setter>
+            <!-- pointerover样式 -->
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="#FFFFFF" />
+            </Style>
+
+            <!-- pressed样式 -->
+            <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="#FFFFFF" />
+            </Style>
+
+            <!-- accent样式 -->
+            <Style Selector="^.accent">
+                <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="#FFFFFF" />
+                </Style>
+
+                <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="#FFFFFF" />
+                </Style>
+
+                <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="#FFFFFF" />
+                </Style>
+            </Style>
+        </Style>
+
+        <Style Selector="Border.emp-container">
             <Setter Property="CornerRadius" Value="10"></Setter>
             <Setter Property="BoxShadow" Value="0 0 20 0 #1E5B7AAC"></Setter>
+            <Setter Property="Width" Value="880"></Setter>
+            <Setter Property="Height" Value="170"></Setter>
+        </Style>
+
+        <Style Selector="controls|AuthTypeSelectButton">
+            <Setter Property="Width" Value="426"></Setter>
+            <Setter Property="Height" Value="110"></Setter>
+            <Setter Property="Margin" Value="40,0"></Setter>
         </Style>
     </UserControl.Styles>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                          CancelCommand="{Binding CancelCommand}"
-                          PreStepCommand="{Binding PrevStepCommand}"
-                          SubHeaderText="{lang:LocalizationMarkUp AuthType.SubTitle}"
-                          ShowNextStep="False"
-                          ShowSubHeaderPrefixText="False"
-                          ShowSubHeaderTip="False">
+                       CancelCommand="{Binding CancelCommand}"
+                       PreStepCommand="{Binding PrevStepCommand}"
+                       SubHeaderText="{lang:LocalizationMarkUp AuthType.SubTitle}"
+                       ShowNextStep="False"
+                       ShowSubHeaderPrefixText="False"
+                       ShowSubHeaderTip="False">
         <layout:PageLayout.SubBodyContent>
-            <Grid RowDefinitions="*,*" ColumnDefinitions="*,*">
-                <Border Grid.Row="0" Grid.ColumnSpan="2" Height="248"
-                        Margin="70,40">
-                    <Grid RowDefinitions="Auto,*" VerticalAlignment="Top">
-                        <TextBlock Grid.Row="0"
-                                   Foreground="#E58A22"
-                                   FontSize="32"
-                                   LineHeight="48"
-                                   Margin="30,20"
-                                   FontWeight="Bold"
-                                   Text="{lang:LocalizationMarkUp AuthType.Foreigner}">
-                        </TextBlock>
+            <StackPanel Spacing="36" Margin="0,20">
+                <Button Classes="btn-auth"
+                        IsVisible="{Binding !IsIdCard}"
+                        Command="{Binding NextStepCommand}"
+                        CommandParameter="{x:Type vm:AuthByInputIdCardViewModel}">
+                    <Border Classes="emp-container">
+                        <Grid RowDefinitions="*,*"
+                              ColumnDefinitions="*,*">
+                            <TextBlock Grid.Row="0"
+                                       Grid.RowSpan="2"
+                                       Grid.Column="0"
+                                       Margin="50,0"
+                                       Foreground="#E58A22"
+                                       FontSize="34"
+                                       VerticalAlignment="Center"
+                                       FontWeight="Bold"
+                                       Text="{lang:LocalizationMarkUp AuthType.MainlandResidents}">
+                            </TextBlock>
 
-                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="100">
-
-                            <controls:AuthTypeSelectButton
-                                Margin="30,0,0,0"
-                                Width="490" Height="130"
-                                Text="{lang:LocalizationMarkUp AuthType.ScanPassport}"
-                                Command="{Binding NextStepCommand}"
-                                CommandParameter="{x:Type vm:AuthByScanPassportViewModel}"
-                                Icon="avares://EmpTech.Camera.App/Assets/AuthType_ScanPassport.png">
+                            <controls:AuthTypeSelectButton Grid.Row="0" Grid.RowSpan="2"
+                                                           Grid.Column="1"
+                                                           Text="{lang:LocalizationMarkUp AuthType.InputIdCard}"
+                                                           Icon="avares://EmpTech.Camera.App/Assets/AuthType_InputIdCard.png">
                             </controls:AuthTypeSelectButton>
-
-                            <controls:AuthTypeSelectButton
-                                Width="490" Height="130"
-                                Text="{lang:LocalizationMarkUp AuthType.InputPassport}"
-                                Command="{Binding NextStepCommand}"
-                                CommandParameter="{x:Type vm:AuthByInputPassportViewModel}"
-                                Icon="avares://EmpTech.Camera.App/Assets/AuthType_InputPassport.png">
+                        </Grid>
+                    </Border>
+                </Button>
+                <Button Classes="btn-auth"
+                        IsVisible="{Binding IsIdCard}"
+                        Command="{Binding NextStepCommand}"
+                        CommandParameter="{x:Type vm:AuthByInputPassportViewModel}">
+                    <Border Classes="emp-container">
+                        <Grid RowDefinitions="*,*"
+                              ColumnDefinitions="*,*">
+                            <TextBlock Grid.Row="0"
+                                       Grid.RowSpan="2"
+                                       Grid.Column="0"
+                                       Margin="50"
+                                       Foreground="#E58A22"
+                                       FontSize="34"
+                                       VerticalAlignment="Center"
+                                       FontWeight="Bold"
+                                       Text="{lang:LocalizationMarkUp AuthType.Foreigner}">
+                            </TextBlock>
+                            <controls:AuthTypeSelectButton Grid.Row="0" Grid.RowSpan="2"
+                                                           Grid.Column="1"
+                                                           Text="{lang:LocalizationMarkUp AuthType.InputPassport}"
+                                                           Icon="avares://EmpTech.Camera.App/Assets/AuthType_ScanPassport.png">
                             </controls:AuthTypeSelectButton>
-                        </StackPanel>
-                    </Grid>
-
-                </Border>
-                <Border Grid.Row="1" Grid.Column="0" Margin="70,0,20,20" Height="248">
-                    <Grid RowDefinitions="Auto,*" VerticalAlignment="Top">
-                        <StackPanel Grid.Row="0" Orientation="Horizontal"
-                                    HorizontalAlignment="Left"
-                                    Margin="0,20"
-                                    VerticalAlignment="Center">
-                            <TextBlock Foreground="#088710"
-                                       FontSize="32"
-                                       LineHeight="48"
-                                       Margin="30,0,5,0"
+                        </Grid>
+                    </Border>
+                </Button>
+                <Button Classes="btn-auth"
+                        Command="{Binding NextStepCommand}"
+                        CommandParameter="{x:Type vm:AuthByInputHKPermitViewModel}">
+                    <Border Classes="emp-container">
+                        <Grid RowDefinitions="*,*"
+                              ColumnDefinitions="*,*">
+                            <TextBlock Grid.Row="0"
+                                       Grid.Column="0"
+                                       Margin="50,0"
+                                       Foreground="#088710"
+                                       FontSize="34"
+                                       VerticalAlignment="Bottom"
                                        FontWeight="Bold"
                                        Text="{lang:LocalizationMarkUp AuthType.MacaoAndHongKong}">
                             </TextBlock>
-                            <TextBlock Foreground="#777777"
+                            <TextBlock Grid.Row="1"
+                                       Grid.Column="0"
+                                       Margin="50,0"
+                                       Foreground="#777777"
                                        FontSize="26"
-                                       LineHeight="48"
+                                       VerticalAlignment="Top"
                                        Text="{lang:LocalizationMarkUp AuthType.ChineseCitizen}">
                             </TextBlock>
-                        </StackPanel>
-                        <controls:AuthTypeSelectButton
-                            Grid.Row="1"
-                            Width="490" Height="130"
-                            Text="{lang:LocalizationMarkUp AuthType.InputForHK}"
-                            Command="{Binding NextStepCommand}"
-                            CommandParameter="{x:Type vm:AuthByInputHKPermitViewModel}"
-                            Icon="avares://EmpTech.Camera.App/Assets/AuthType_InputForHK.png">
-                        </controls:AuthTypeSelectButton>
-                    </Grid>
-                </Border>
-                <Border Grid.Row="1" Grid.Column="1" Margin="20,0,70,20" Height="248">
-                    <Grid RowDefinitions="Auto,*" VerticalAlignment="Top">
-                        <StackPanel Grid.Row="0" Orientation="Horizontal"
-                                    Margin="0,20"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center">
-                            <TextBlock Foreground="#238EFF"
-                                       FontSize="32"
-                                       LineHeight="48"
-                                       Margin="30,0,5,0"
+                            <controls:AuthTypeSelectButton Grid.Row="0" Grid.RowSpan="2"
+                                                           Grid.Column="1"
+                                                           Text="{lang:LocalizationMarkUp AuthType.InputForHK}"
+                                                           Icon="avares://EmpTech.Camera.App/Assets/AuthType_InputForHK.png">
+                            </controls:AuthTypeSelectButton>
+                        </Grid>
+                    </Border>
+                </Button>
+                <Button Classes="btn-auth"
+                        Command="{Binding NextStepCommand}"
+                        CommandParameter="{x:Type vm:AuthByInputTWPermitViewModel}">
+                    <Border Classes="emp-container">
+                        <Grid RowDefinitions="*,*"
+                              ColumnDefinitions="*,*">
+                            <TextBlock Grid.Row="0"
+                                       Grid.Column="0"
+                                       Margin="50,0"
+                                       Foreground="#238EFF"
+                                       FontSize="34"
+                                       VerticalAlignment="Bottom"
                                        FontWeight="Bold"
                                        Text="{lang:LocalizationMarkUp AuthType.Taiwan}">
                             </TextBlock>
-                            <TextBlock Foreground="#777777"
+
+                            <TextBlock Grid.Row="1"
+                                       Grid.Column="0"
+                                       Margin="50,0"
+                                       Foreground="#777777"
                                        FontSize="26"
-                                       LineHeight="48"
+                                       VerticalAlignment="Top"
                                        Text="{lang:LocalizationMarkUp AuthType.ChineseCitizen}">
                             </TextBlock>
-                        </StackPanel>
-                        <controls:AuthTypeSelectButton
-                            Grid.Row="1"
-                            Width="490" Height="130"
-                            Text="{lang:LocalizationMarkUp AuthType.InputForTW}"
-                            Command="{Binding NextStepCommand}"
-                            CommandParameter="{x:Type vm:AuthByInputTWPermitViewModel}"
-                            Icon="avares://EmpTech.Camera.App/Assets/AuthType_InputForTW.png">
-                        </controls:AuthTypeSelectButton>
-                    </Grid>
-                </Border>
-            </Grid>
+
+                            <controls:AuthTypeSelectButton Grid.Row="0" Grid.RowSpan="2"
+                                                           Grid.Column="1"
+                                                           Text="{lang:LocalizationMarkUp AuthType.InputForTW}"
+                                                           Icon="avares://EmpTech.Camera.App/Assets/AuthType_InputForTW.png">
+                            </controls:AuthTypeSelectButton>
+                        </Grid>
+                    </Border>
+                </Button>
+            </StackPanel>
         </layout:PageLayout.SubBodyContent>
     </layout:PageLayout>
 </UserControl>

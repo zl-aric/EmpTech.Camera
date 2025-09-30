@@ -1,10 +1,14 @@
 ﻿using System;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
+using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -12,16 +16,21 @@ public partial class AuthTypeViewModel : ViewModelBase
 {
     public AuthTypeViewModel()
     {
+        this.IsIdCard = false;
     }
 
     public AuthTypeViewModel(INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
-        FlowData flowData) :
+        FlowData flowData,
+        IOptionsMonitor<GeneralOption> option) :
         base(navigationService, localizationService, audioService, flowData)
     {
+        this.IsIdCard = option.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader;
     }
 
+    [ObservableProperty] private bool _isIdCard;
+    
     protected override void OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = viewModelType switch

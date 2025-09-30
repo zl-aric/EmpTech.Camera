@@ -7,11 +7,14 @@
   "FooterTip": "深圳市雄帝科技股份有限公司",
   "AuthScan": {
     "SubTitle": "中国大陆身份人员请扫描身份证",
-    "PassportTitle": "请扫描您的护照",
     "InputIdCardTip": "未带身份证，请点击",
     "InputIdCardButtonText": "输入身份证号",
-    "ChangeAuthButtonText": "其他认证方式",
-    "ChangeAuthButtonTip": "外国人、华侨、港澳台居民认证入口"
+    "ChangeAuthButtonTip": "外国人、华侨、港澳台居民认证入口",
+    "PassportTitle": "请扫描您的护照",
+    "PassportTip": "未带护照，请点击",
+    "InputPassportButtonText": "输入护照号",
+    "PassportChangeAuthButtonTip": "内地居民、华侨、港澳台居民认证入口",
+    "ChangeAuthButtonText": "其他认证方式"
   },
   "LangChangedDialog": {
     "Title": "Please select the language",
@@ -25,10 +28,12 @@
   },
   "AuthType": {
     "SubTitle": "请选择认证方式",
-    "Foreigner": "外国人与华侨",
-    "MacaoAndHongKong": "港澳居民",
-    "Taiwan": "台湾居民",
-    "ChineseCitizen": "(中国公民)",
+    "MainlandResidents": "中国大陆居民认证",
+    "Foreigner": "外国人/华侨认证",
+    "MacaoAndHongKong": "港澳居民认证",
+    "Taiwan": "台湾居民认证",
+    "ChineseCitizen": "中国公民",
+    "InputIdCard": "输入身份证号码",
     "ScanPassport": "扫描护照",
     "InputPassport": "输入护照号码",
     "InputForHK": "输入回乡证号码",

@@ -21,24 +21,6 @@
             <InvokeCommandAction Command="{Binding StopReadingCommand}"></InvokeCommandAction>
         </EventTriggerBehavior>
     </Interaction.Behaviors>
-    <UserControl.Styles>
-        <Style Selector="TextBlock.Scan-IDCard-Tip">
-            <Setter Property="FontSize" Value="26"></Setter>
-            <Setter Property="FontWeight" Value="400"></Setter>
-            <Setter Property="Foreground" Value="#0066FF"></Setter>
-        </Style>
-        <Style Selector="TextBlock.Scan-IDCard-Action">
-            <Setter Property="FontSize" Value="24"></Setter>
-            <Setter Property="Foreground">
-                <Setter.Value>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="DarkRed" Offset="0.0" />
-                        <GradientStop Color="Red" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </UserControl.Styles>
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           SubHeaderText="{lang:LocalizationMarkUp AuthScan.SubTitle}"

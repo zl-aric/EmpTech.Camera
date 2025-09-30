@@ -33,12 +33,7 @@ public class FlowData : IScopedService
     /// 认证方式
     /// </summary>
     public AuthType AuthType { get; set; }
-
-    /// <summary>
-    /// 认证主体
-    /// </summary>
-    public IdentityType IdentityType { get; set; }
-
+    
     /// <summary>
     /// 业务类型
     /// </summary>
