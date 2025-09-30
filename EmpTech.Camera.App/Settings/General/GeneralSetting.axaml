@@ -1,0 +1,29 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:general="clr-namespace:EmpTech.Camera.App.Settings.General"
+             xmlns:forms="clr-namespace:EmpTech.Camera.App.Controls.Forms"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="EmpTech.Camera.App.Settings.General.GeneralSetting"
+             x:DataType="general:GeneralSettingModel">
+    <Design.DataContext>
+        <general:GeneralSettingModel />
+    </Design.DataContext>
+    <ScrollViewer>
+        <StackPanel VerticalAlignment="Center" Spacing="10" Margin="20">
+
+            <forms:FormItem Label="运行时">
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding DeviceTypes}"
+                          SelectedItem="{Binding DeviceType, Mode=TwoWay}" />
+            </forms:FormItem>
+
+            <Button Width="100" HorizontalContentAlignment="Center"
+                    Background="#027BF7"
+                    Foreground="#FFFFFF"
+                    Command="{Binding SaveSettingsCommand}"
+                    Content="保存" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

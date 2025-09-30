@@ -3,34 +3,35 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Trace;
 using EmpTech.Camera.App.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.Navigation;
 
 // NavigationService.cs
-public partial class NavigationService : ObservableObject, INavigationService
+public partial class NavigationService(IServiceProvider serviceProvider, ITraceContext traceContext)
+    : ObservableObject, INavigationService
 {
-    private readonly IServiceProvider _rootProvider;
+    private readonly ITraceContext? _traceContext = traceContext;
+    private readonly IServiceProvider? _rootProvider = serviceProvider;
     private IServiceScope? _currentFlowScope;
-    private readonly Stack<ViewModelBase> _navigationStack = new();
+    private readonly Stack<ViewModelBase>? _navigationStack = new();
 
     [ObservableProperty] private ViewModelBase? _currentViewModel;
 
-    public NavigationService(IServiceProvider serviceProvider)
-    {
-        _rootProvider = serviceProvider;
-    }
-
     // 启动新流程
-    public T StartNewFlow<T>()
+    public T StartNewFlow<T>() where T : notnull
     {
+        _traceContext!.EndFlow();
+        _traceContext.StartNewFlow();
+        
         _currentFlowScope?.Dispose(); // 清空上一次流程
-        _currentFlowScope = _rootProvider.CreateScope();
+        _currentFlowScope = _rootProvider!.CreateScope();
         var result = _currentFlowScope.ServiceProvider.GetRequiredService<T>();
         return result;
     }
-    
+
     public void NavigateTo(Type viewModelType)
     {
         if (!typeof(ViewModelBase).IsAssignableFrom(viewModelType))

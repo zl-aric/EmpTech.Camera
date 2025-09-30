@@ -8,7 +8,7 @@ public interface INavigationService
 {
     ViewModelBase? CurrentViewModel { get; }
 
-    T StartNewFlow<T>();
+    T StartNewFlow<T>() where T : notnull;
 
     void NavigateTo(Type viewModelType);
 

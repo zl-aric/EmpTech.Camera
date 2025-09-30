@@ -16,6 +16,7 @@
     <UserControl.Resources>
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
     </UserControl.Resources>
+    
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"

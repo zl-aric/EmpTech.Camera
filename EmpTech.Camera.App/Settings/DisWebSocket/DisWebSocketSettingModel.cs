@@ -13,17 +13,11 @@ public partial class DisWebSocketSettingModel : SettingModelBase<DisWebSocketOpt
 
     public DisWebSocketSettingModel() : base()
     {
-        this.DisAddress = Option.DisAddress;
-        this.BufferSize = Option.BufferSize;
-        this.RetryDelayMs = Option.RetryDelayMs;
-        this.TimeoutMarginMs = Option.TimeoutMarginMs;
+        CopyFromOption();
     }
 
     protected override void OnSaveSettings()
     {
-        Option.DisAddress = this.DisAddress;
-        Option.BufferSize = this.BufferSize;
-        Option.RetryDelayMs = this.RetryDelayMs;
-        Option.TimeoutMarginMs = this.TimeoutMarginMs;
+        CopyToOption();
     }
 }

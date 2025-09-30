@@ -112,9 +112,13 @@
     "SubTitle": "请仔细阅读以下照相须知"
   },
   "Menu": {
-    "WorkTimeSetting": "工作时间段配置",
+    "GeneralSetting": "系统设置",
     "DisWebSocketSetting": "DIS配置",
-    "IdCardSetting": "身份证配置"
+    "WorkTimeSetting": "工作时间段配置",
+    "IdCardSetting": "身份证阅读器配置",
+    "OCRSetting": "OCR阅读器配置",
+    "PrintSetting": "打印机配置",
+    "TakePhotoSetting": "拍照配置"
   },
   "Photograph": {
     "Tip": "照片要求：人像清晰，层次丰富，神态自然，无明显畸变",

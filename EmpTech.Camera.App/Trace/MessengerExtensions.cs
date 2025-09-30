@@ -9,15 +9,15 @@ namespace EmpTech.Camera.App.Trace
     /// <summary>
     /// 带 OpenTelemetry 追踪的消息总线装饰器
     /// </summary>
-    public sealed class TracedMessenger(IMessenger innerMessenger) : IMessenger
+    public sealed class MessengerExtensions(IMessenger innerMessenger) : IMessenger
     {
-        private static readonly ActivitySource ActivitySource = new("Camera.Messaging");
+        private static readonly ActivitySource ActivitySource = new("Camera.Messenger");
         private readonly IMessenger _innerMessenger = innerMessenger;
 
         /// <summary>
-        /// Gets the default <see cref="TracedMessenger"/> instance.
+        /// Gets the default <see cref="MessengerExtensions"/> instance.
         /// </summary>
-        public static TracedMessenger Default { get; } = new(WeakReferenceMessenger.Default);
+        public static MessengerExtensions Default { get; } = new(WeakReferenceMessenger.Default);
 
         public void Cleanup()
         {

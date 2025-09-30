@@ -10,6 +10,7 @@ using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.DisWebSocket;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Settings.IdCard;
 using EmpTech.Camera.App.Settings.WorkTime;
 using EmpTech.Camera.App.ViewModels;
@@ -59,7 +60,7 @@ public partial class SettingViewModel : ViewModelBase
     [RelayCommand]
     public void Close()
     {
-        this.NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
+        this.NavigationService!.NavigateTo<BusinessTypeSelectViewModel>();
     }
 
     private Control? CreatePageControl(SettingMenuItem item)
@@ -90,27 +91,30 @@ public partial class SettingViewModel : ViewModelBase
 
     private void InitMenuItems()
     {
-        var items = new List<SettingMenuItem>
+        // 获取当前程序集，或者你设置页所在的特定程序集
+        var assembly = typeof(SettingViewModel).Assembly;
+
+        // 找到所有以 SettingModel 结尾的类型
+        var settingViewModels = assembly.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false } && t.Name.EndsWith("SettingModel"))
+            .ToList();
+
+        var items = new List<SettingMenuItem>();
+
+        var order = 1;
+        foreach (var vmType in settingViewModels)
         {
-            new SettingMenuItem()
+            // 根据命名约定生成 Title，例如 "WorkTimeSettingModel" -> "Menu.WorkTimeSetting"
+            var key = "Menu." + vmType.Name.Replace("SettingModel", "Setting");
+            var title = GetLocalizedString(key);
+
+            items.Add(new SettingMenuItem()
             {
-                Title = GetLocalizedString("Menu.WorkTimeSetting"),
-                PageViewModel = typeof(WorkTimeSettingModel),
-                Order = 1
-            },
-            new SettingMenuItem()
-            {
-                Title = GetLocalizedString("Menu.DisWebSocketSetting"),
-                PageViewModel = typeof(DisWebSocketSettingModel),
-                Order = 2
-            },
-            new SettingMenuItem()
-            {
-            Title = GetLocalizedString("Menu.IdCardSetting"),
-            PageViewModel = typeof(IdCardSettingModel),
-            Order = 3
+                Title = title,
+                PageViewModel = vmType,
+                Order = order++
+            });
         }
-        };
 
         MenuItems = new ObservableCollection<SettingMenuItem>(
             items.OrderBy(x => x.Order)

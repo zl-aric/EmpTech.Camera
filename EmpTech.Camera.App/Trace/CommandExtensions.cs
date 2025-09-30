@@ -13,7 +13,7 @@ namespace EmpTech.Camera.App.Trace;
 
 public static class CommandExtensions
 {
-    private static readonly ActivitySource ActivitySource = new("Camera.Commands");
+    private static readonly ActivitySource ActivitySource = new("Commands");
 
     // 同步命令的追踪扩展（支持 ICommand 和 IRelayCommand）
     public static ICommand WithTracing(this ICommand command)
