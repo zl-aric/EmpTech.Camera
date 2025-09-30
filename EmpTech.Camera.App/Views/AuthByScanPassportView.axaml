@@ -12,19 +12,12 @@
     <Design.DataContext>
         <vm:AuthByScanPassportViewModel />
     </Design.DataContext>
-    <Interaction.Behaviors>
-        <!-- 当控件附加到可视化树时执行命令 -->
-        <EventTriggerBehavior EventName="AttachedToVisualTree">
-            <InvokeCommandAction Command="{Binding StartReadingCommand}" />
-        </EventTriggerBehavior>
-        <EventTriggerBehavior EventName="DetachedFromVisualTree">
-            <InvokeCommandAction Command="{Binding StopReadingCommand}"></InvokeCommandAction>
-        </EventTriggerBehavior>
-    </Interaction.Behaviors>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        SubHeaderText="{lang:LocalizationMarkUp AuthScan.PassportTitle}"
                        CancelCommand="{Binding CancelCommand}"
                        PreStepCommand="{Binding PrevStepCommand}"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
                        ShowSubHeaderPrefixText="False"
                        ShowNextStep="False"
                        ShowSubHeaderTip="False">

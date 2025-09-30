@@ -9,26 +9,26 @@ public class OCRReader(
     DisWebSocketWrapper disWebSocketWrapper)
     : IOCRReader
 {
-    public async Task<bool> OpenAsync(int? timeout = null)
+    public async Task<bool> OpenAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(OCRConstants.DeviceName,
-            OCRConstants.OpenCmd, timeout);
+            OCRConstants.OpenCmd, timeout, cancellationToken: cancellationToken);
 
         return responseModel.IsSuccess;
     }
 
-    public async Task<JObject> ReadAsync(int? timeout = null)
+    public async Task<JObject?> ReadAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(OCRConstants.DeviceName,
-            OCRConstants.ReadCmd, timeout);
+            OCRConstants.ReadCmd, timeout, cancellationToken: cancellationToken);
 
         return responseModel.Data;
     }
 
-    public async Task<bool> StopAsync(int? timeout = null)
+    public async Task<bool> StopAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(OCRConstants.DeviceName,
-            OCRConstants.StopCmd, timeout);
+            OCRConstants.StopCmd, timeout, cancellationToken: cancellationToken);
 
         return responseModel.IsSuccess;
     }

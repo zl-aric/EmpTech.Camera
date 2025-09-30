@@ -12,21 +12,14 @@
     <Design.DataContext>
         <vm:AuthByScanIdCardViewModel />
     </Design.DataContext>
-    <Interaction.Behaviors>
-        <!-- 当控件附加到可视化树时执行命令 -->
-        <EventTriggerBehavior EventName="AttachedToVisualTree">
-            <InvokeCommandAction Command="{Binding StartReadingCommand}" />
-        </EventTriggerBehavior>
-        <EventTriggerBehavior EventName="DetachedFromVisualTree">
-            <InvokeCommandAction Command="{Binding StopReadingCommand}"></InvokeCommandAction>
-        </EventTriggerBehavior>
-    </Interaction.Behaviors>
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                          SubHeaderText="{lang:LocalizationMarkUp AuthScan.SubTitle}"
-                          CancelCommand="{Binding CancelCommand}"
-                          ShowSubHeaderPrefixText="False"
-                          ShowSubHeaderTip="False">
+                       SubHeaderText="{lang:LocalizationMarkUp AuthScan.SubTitle}"
+                       CancelCommand="{Binding CancelCommand}"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
+                       ShowSubHeaderPrefixText="False"
+                       ShowSubHeaderTip="False">
         <layout:PageLayout.SubBodyContent>
             <StackPanel Orientation="Vertical" Spacing="30">
                 <StackPanel Orientation="Horizontal" Spacing="15" Margin="0,14,0,0"

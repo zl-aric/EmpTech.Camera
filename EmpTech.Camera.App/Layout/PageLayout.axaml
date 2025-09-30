@@ -6,8 +6,8 @@
         xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters">
     <Design.PreviewWith>
         <controls:PageLayout Width="1280" Height="1024"
-                                ShowSubHeaderTip="True"
-                                ShowSubHeaderPrefixText="True" />
+                             ShowSubHeaderTip="True"
+                             ShowSubHeaderPrefixText="True" />
     </Design.PreviewWith>
 
     <Style Selector="controls|PageLayout">

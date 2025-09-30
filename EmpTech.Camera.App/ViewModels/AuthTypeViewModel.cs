@@ -31,7 +31,7 @@ public partial class AuthTypeViewModel : ViewModelBase
 
     [ObservableProperty] private bool _isIdCard;
     
-    protected override void OnNextStep(Type viewModelType)
+    protected override Task OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = viewModelType switch
         {
@@ -39,5 +39,6 @@ public partial class AuthTypeViewModel : ViewModelBase
             not null when viewModelType == typeof(AuthByInputIdCardViewModel) => AuthType.AuthByInputIdCard,
             _ => AuthType.None
         };
+        return Task.CompletedTask;
     }
 }

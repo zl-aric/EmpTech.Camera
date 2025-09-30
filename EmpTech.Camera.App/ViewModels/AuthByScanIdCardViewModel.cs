@@ -7,8 +7,6 @@ using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Exceptions;
-using EmpTech.Camera.App.Exceptions.IdCard;
-using EmpTech.Camera.App.GlobalException;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Settings.TakePhoto;
@@ -33,11 +31,11 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     private readonly IIdCardReader? _idCardReader;
     private readonly ILogger<AuthByScanIdCardViewModel>? _logger;
     private readonly IDialogService? _dialogService;
-    private readonly ResiliencePipeline _compositePipeline;
-    private readonly IOptionsMonitor<IdCardOption> _options;
-    private readonly IOptionsMonitor<DisWebSocketOption> _disWebSocketOption;
-    private readonly IOptionsMonitor<TakePhotoOption> _takePhotoOption;
-    private readonly TakePhotoRecordService _photoRecordService;
+    private readonly ResiliencePipeline? _compositePipeline;
+    private readonly IOptionsMonitor<IdCardOption>? _option;
+    private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
+    private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
+    private readonly TakePhotoRecordService? _photoRecordService;
 
     public AuthByScanIdCardViewModel()
     {
@@ -60,7 +58,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         this._photoRecordService = takePhotoRecordService;
         this._takePhotoOption = takePhotoOption;
         this._disWebSocketOption = disWebSocketOption;
-        this._options = option;
+        this._option = option;
         this._logger = logger;
         this.CanNextStep = true;
         this._dialogService = dialogService;
@@ -68,6 +66,16 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
 
         var key = IdCardConstants.GetServiceKey(option.CurrentValue.Runtime);
         this._idCardReader = serviceProvider.GetRequiredKeyedService<IIdCardReader>(key);
+    }
+
+    protected override async Task OnAttachedToVisualTree()
+    {
+        await StartReading();
+    }
+
+    protected override async Task OnDetachedFromVisualTree()
+    {
+        await StopReading();
     }
 
     private ResiliencePipeline CreateCompositePipeline()
@@ -80,7 +88,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                     .Handle<WebSocketException>()
                     .Handle<EmpTechException>(r => r.RetryEnabled)
                     .Handle<TimeoutRejectedException>(),
-                MaxRetryAttempts = _options.CurrentValue.RetryTimes,
+                MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
                 DelayGenerator = (args) =>
                 {
                     var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
@@ -93,7 +101,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                         case HttpRequestException:
                         case WebSocketException:
                             //重启DIS服务
-                            ProcessHelper.ReStartProcess(_disWebSocketOption.CurrentValue.DisAppName);
+                            ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
                             await Task.Delay(3000);
                             _logger?.LogWarning("身份证读取失败，重启DIS服务");
                             break;
@@ -132,9 +140,9 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 _logger?.LogInformation("读取身份证信息成功");
 
                 //校验是否可以继续拍照
-                if (_takePhotoOption.CurrentValue.RestrictionEnable)
+                if (_takePhotoOption!.CurrentValue.RestrictionEnable)
                 {
-                    var counts = await _photoRecordService.GetLastRecordCountAsync(idCardInfo.No,
+                    var counts = await _photoRecordService!.GetLastRecordCountAsync(idCardInfo.No,
                         _takePhotoOption.CurrentValue.IntervalTime);
                     if (counts >= _takePhotoOption.CurrentValue.TakePhotoTimes)
                     {
@@ -143,13 +151,13 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 }
 
                 var (age, isMan) = EmpTechUnity.Parse(idCardInfo.No);
-                if (age < this._options.CurrentValue.MinAge)
+                if (age < this._option!.CurrentValue.MinAge)
                 {
                     _logger?.LogInformation("身份证年龄限制");
                     throw new IdCardAgeLimitedException();
                 }
 
-                if (_options.CurrentValue.ExpiryDateValidated)
+                if (_option.CurrentValue.ExpiryDateValidated)
                 {
                     if (idCardInfo.BeginExpireData.HasValue && DateTime.Now < idCardInfo.BeginExpireData.Value ||
                         idCardInfo.EndExpireData.HasValue && DateTime.Now > idCardInfo.EndExpireData.Value)
@@ -174,14 +182,13 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
     public async Task StartReading()
     {
         try
         {
-            if (_options.CurrentValue.Retryable)
+            if (_option!.CurrentValue.Retryable)
             {
-                await _compositePipeline.ExecuteAsync(async token => { await ReadIdCardAsync(token); });
+                await _compositePipeline!.ExecuteAsync(async token => { await ReadIdCardAsync(token); });
             }
             else
             {
@@ -190,22 +197,20 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         }
         catch (TaskCanceledException)
         {
-            //do nothing
-            _logger?.LogDebug("指令被取消,请忽略");
+            _logger?.LogDebug("身份证阅读器指令被取消,请忽略");
         }
         catch (EmpTechException ex)
         {
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
-            await this._dialogService?.ShowErrorAsync(message);
+            await this._dialogService!.ShowErrorAsync(message!);
         }
         catch (Exception)
         {
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
-            await this._dialogService?.ShowErrorAsync(message);
+            await this._dialogService!.ShowErrorAsync(message!);
         }
     }
 
-    [RelayCommand]
     public async Task StopReading()
     {
         try
@@ -217,7 +222,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            this._logger?.LogError(e, "停止读取时发生错误,可以忽略");
+            this._logger?.LogError(e, "身份证读取器停止读取时发生错误,可以忽略");
         }
     }
 }

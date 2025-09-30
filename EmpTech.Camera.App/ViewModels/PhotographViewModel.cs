@@ -43,6 +43,7 @@ public partial class PhotographViewModel : ViewModelBase
     private readonly ILogger<PhotographViewModel>? _logger;
     private ClientWebSocket? _videoWSClient;
     private IDialogService? _dialogService;
+    private DispatcherTimer? _timer;
 
     public PhotographViewModel()
     {
@@ -96,11 +97,21 @@ public partial class PhotographViewModel : ViewModelBase
         TipText = GetLocalizedString("Photograph.Tip");
     }
 
-    [RelayCommand]
-    public async Task StartCapture()
+    protected override async Task OnDetachedFromVisualTree()
+    {
+        _timer?.Stop();
+        _timer = null;
+        await this._photoCaptureService!.StopCaptureAsync();
+    }
+    
+    protected override async Task OnAttachedToVisualTree()
     {
         StartCountdown();
+        await StartCapture();
+    }
 
+    public async Task StartCapture()
+    {
         if (this._photoCaptureService != null)
         {
             this.IsHanding = false;
@@ -232,17 +243,14 @@ public partial class PhotographViewModel : ViewModelBase
             await this._photoCaptureService.TakePhotoAsync();
     }
 
-    protected override void OnCancel()
-    {
-        this._photoCaptureService?.StopCaptureAsync().GetAwaiter().GetResult();
-    }
+
 
     /// <summary>
     /// 倒计时结束，自动调用取消指令
     /// </summary>
     private void StartCountdown()
     {
-        var _timer = new DispatcherTimer
+        _timer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(1)
         };

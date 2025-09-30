@@ -9,6 +9,6 @@ public class GeneralOption : BaseOption<GeneralOption>
 
     public GeneralOption()
     {
-        this.DeviceType = IdentityDeviceType.OCRReader;
+        this.DeviceType = IdentityDeviceType.IdCardReader;
     }
 }

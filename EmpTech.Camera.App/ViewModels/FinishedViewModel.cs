@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Audio;
@@ -10,18 +11,31 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class FinishedViewModel : ViewModelBase
 {
+    private DispatcherTimer? _timer;
+    
     public FinishedViewModel()
     {
-        StartCountdown();
     }
-
+    
     public FinishedViewModel(INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
         FlowData flowData) :
         base(navigationService, localizationService, audioService, flowData)
     {
+    }
+
+    protected override Task OnAttachedToVisualTree()
+    {
         StartCountdown();
+        return Task.CompletedTask;
+    }
+
+    protected override Task OnDetachedFromVisualTree()
+    {
+        _timer?.Stop();
+        _timer = null;
+        return Task.CompletedTask;
     }
 
     [ObservableProperty] private string btnContent;

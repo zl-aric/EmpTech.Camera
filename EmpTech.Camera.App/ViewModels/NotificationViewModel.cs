@@ -19,12 +19,12 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class NotificationViewModel : ViewModelBase
 {
+    private DispatcherTimer? _timer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
-    [ObservableProperty] private TipViewModel tip;
+ 
 
     public NotificationViewModel()
     {
-        StartCountdown();
     }
 
     public NotificationViewModel(INavigationService navigationService,
@@ -36,8 +36,6 @@ public partial class NotificationViewModel : ViewModelBase
     {
         this._option = option;
 
-        StartCountdown();
-
         // 根据 FlowData 初始化 Tip
         Tip = new TipViewModel
         {
@@ -46,6 +44,20 @@ public partial class NotificationViewModel : ViewModelBase
         };
     }
 
+    protected override Task OnDetachedFromVisualTree()
+    {
+        _timer?.Stop();
+        _timer = null;
+        return Task.CompletedTask;
+    }
+
+    protected override Task OnAttachedToVisualTree()
+    {
+        StartCountdown();
+        return Task.CompletedTask;
+    }
+    
+    [ObservableProperty] private TipViewModel tip;
     [ObservableProperty] private string buttonReadContent = string.Empty;
 
     protected override void OnLocalizationChanged(object sender, CultureInfo culture)
@@ -65,19 +77,19 @@ public partial class NotificationViewModel : ViewModelBase
         if (this._option != null)
             countdown = this._option.CurrentValue.TipReadTime;
 
-        var timer = new DispatcherTimer
+        _timer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(1)
         };
 
-        timer.Tick += async (sender, e) =>
+        _timer.Tick += async (sender, e) =>
         {
             countdown--;
             var readText = GetLocalizedString("Button.Read");
             ButtonReadContent = $"{readText} ({countdown}s)";
 
             if (countdown > 0) return;
-            timer.Stop();
+            _timer.Stop();
             ButtonReadContent = readText;
             CanNextStep = true;
 
@@ -86,7 +98,7 @@ public partial class NotificationViewModel : ViewModelBase
             NextStepCommand.Execute(typeof(PhotographViewModel));
         };
 
-        timer.Start();
+        _timer.Start();
         var initialText = GetLocalizedString("Button.Read");
         ButtonReadContent = $"{initialText} ({countdown}s)";
     }

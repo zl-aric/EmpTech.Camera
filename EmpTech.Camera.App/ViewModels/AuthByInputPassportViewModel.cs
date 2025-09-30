@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
-using EmpTech.Camera.App.Exceptions.IdCard;
+using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.TakePhoto;
@@ -86,9 +86,10 @@ public partial class AuthByInputPassportViewModel : ViewModelBase
     }
 
 
-    protected override void OnNextStep(Type viewModelType)
+    protected override Task OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = AuthType.AuthByInputPassport;
         this.FlowData!.No = this.No;
+        return Task.CompletedTask;
     }
 }

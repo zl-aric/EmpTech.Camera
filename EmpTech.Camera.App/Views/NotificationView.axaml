@@ -16,6 +16,8 @@
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           CancelCommand="{Binding CancelCommand}"
                           PreStepCommand="{Binding PrevStepCommand}"
+                          AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                          DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
                           SubHeaderText="{lang:LocalizationMarkUp Notification.SubTitle}"
                           SubHeaderTip="{Binding SubHeaderTip}"
                           SubHeaderPrefixText="{Binding SubHeaderPrefixText}"

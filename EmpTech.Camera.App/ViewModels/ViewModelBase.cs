@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
@@ -113,41 +114,68 @@ public partial class ViewModelBase : ObservableObject
         // 子类可重写此方法来处理特定属性的语言变更
     }
 
-    [RelayCommand(CanExecute = nameof(CanPrevStep))]
-    public void PrevStep()
+    protected virtual Task OnPrevStep()
     {
-        OnPrevStep();
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanPrevStep))]
+    public async Task PrevStep()
+    {
+        await OnPrevStep();
         NavigationService?.GoBack();
     }
 
-    protected virtual void OnPrevStep()
+
+    protected virtual Task OnNextStep(Type viewModelType)
     {
+        return Task.CompletedTask;
     }
 
 
     [RelayCommand(CanExecute = nameof(CanNextStep))]
-    public void NextStep(Type viewModelType)
+    public async Task NextStep(Type viewModelType)
     {
-        OnNextStep(viewModelType);
+        await OnNextStep(viewModelType);
         NavigationService?.NavigateTo(viewModelType);
     }
 
-    protected virtual void OnNextStep(Type viewModelType)
+
+    protected virtual Task OnCancel()
     {
+        return Task.CompletedTask;
     }
 
 
     [RelayCommand(CanExecute = nameof(CanCancel))]
-    public void Cancel()
+    public async Task Cancel()
     {
-        OnCancel();
+        await OnCancel();
         NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
     }
 
-    protected virtual void OnCancel()
+
+    protected virtual Task OnAttachedToVisualTree()
     {
+        return Task.CompletedTask;
     }
 
+    [RelayCommand]
+    public async Task AttachedToVisualTree()
+    {
+        await OnAttachedToVisualTree();
+    }
+
+    protected virtual Task OnDetachedFromVisualTree()
+    {
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand]
+    public async Task DetachedFromVisualTree()
+    {
+        await OnDetachedFromVisualTree();
+    }
 
     protected virtual void Dispose(bool disposing)
     {

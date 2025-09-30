@@ -201,11 +201,12 @@ public partial class PhotographSelectViewModel : ViewModelBase
         }
     }
 
-    protected override void OnCancel()
+    protected override Task OnDetachedFromVisualTree()
     {
         StopAutoSelectPhotoTimer();
+        return Task.CompletedTask;
     }
-
+    
     private void StopAutoSelectPhotoTimer()
     {
         if (_autoSelectPhotoTimer == null) return;

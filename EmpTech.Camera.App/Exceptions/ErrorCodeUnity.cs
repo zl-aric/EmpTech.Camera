@@ -1,4 +1,4 @@
-﻿namespace EmpTech.Camera.App.Exceptions.IdCard;
+﻿namespace EmpTech.Camera.App.Exceptions;
 
 public class ErrorCodeUnity
 {
@@ -9,6 +9,12 @@ public class ErrorCodeUnity
     public const string IdCardAgeLimitedError = "IdCard0001";
     public const string IdCardExpiredError = "IdCard0002";
     public const string IdCardNoDataError = "IdCard0003";
+
+    #endregion
+
+    #region OCR
+
+    public const string OCRNoDataError = "OCR0001";
 
     #endregion
 

@@ -11,6 +11,47 @@ namespace EmpTech.Camera.App.Layout;
 
 public class PageLayout : TemplatedControl
 {
+    private DispatcherTimer? _timer;
+
+    #region 视觉树 附件和分离命令
+
+    public static readonly StyledProperty<ICommand?> AttachedToVisualTreeCommandProperty =
+        AvaloniaProperty.Register<PageLayout, ICommand?>(nameof(AttachedToVisualTreeCommand));
+
+    public ICommand? AttachedToVisualTreeCommand
+    {
+        get => GetValue(AttachedToVisualTreeCommandProperty);
+        set => SetValue(AttachedToVisualTreeCommandProperty, value);
+    }
+
+    public static readonly StyledProperty<ICommand?> DetachedFromVisualTreeCommandProperty =
+        AvaloniaProperty.Register<PageLayout, ICommand?>(nameof(DetachedFromVisualTreeCommand));
+
+    public ICommand? DetachedFromVisualTreeCommand
+    {
+        get => GetValue(DetachedFromVisualTreeCommandProperty);
+        set => SetValue(DetachedFromVisualTreeCommandProperty, value);
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (ShowCountdown)
+            StartCountdown();
+        AttachedToVisualTreeCommand?.Execute(null);
+    }
+
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _timer?.Stop();
+        _timer = null;
+        DetachedFromVisualTreeCommand?.Execute(null);
+    }
+
+    #endregion
+
     #region Header部分
 
     public static readonly StyledProperty<object> HeaderContentProperty =
@@ -85,9 +126,6 @@ public class PageLayout : TemplatedControl
     public static readonly StyledProperty<string> CancelTextProperty =
         AvaloniaProperty.Register<PageLayout, string>(nameof(ShowCancel), "取消办理");
 
-    
-    
-    
     #endregion
 
     #region Footer部分
@@ -124,7 +162,7 @@ public class PageLayout : TemplatedControl
     }
 
     #endregion
-    
+
     #region Body-Header部分
 
     public static readonly StyledProperty<object> SubHeaderContentProperty =
@@ -213,7 +251,7 @@ public class PageLayout : TemplatedControl
     /// </summary>
     private void StartCountdown()
     {
-        var _timer = new DispatcherTimer
+        _timer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(1)
         };
@@ -230,14 +268,6 @@ public class PageLayout : TemplatedControl
             }
         };
         _timer.Start();
-    }
-
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        //只有在倒计时可用时才会触发
-        if (ShowCountdown)
-            StartCountdown();
     }
 
     #endregion

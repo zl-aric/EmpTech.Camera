@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Enums;
-using EmpTech.Camera.App.Exceptions.IdCard;
+using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Layout;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
@@ -82,7 +82,7 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
             CanNextStep = false;
         }
     }
-    
+
     [RelayCommand]
     public async Task ValidateTakePhotoLimited()
     {
@@ -90,7 +90,8 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         if (_takePhotoOption is { CurrentValue.RestrictionEnable: true })
         {
             var counts =
-                await _photoRecordService?.GetLastRecordCountAsync(this.IdCardNo, _takePhotoOption.CurrentValue.IntervalTime)!;
+                await _photoRecordService?.GetLastRecordCountAsync(this.IdCardNo,
+                    _takePhotoOption.CurrentValue.IntervalTime)!;
             if (counts >= _takePhotoOption.CurrentValue.TakePhotoTimes)
             {
                 var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.TakePhotoLimitedError);
@@ -107,12 +108,13 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         }
     }
 
-    protected override void OnNextStep(Type viewModelType)
+    protected override Task OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = AuthType.AuthByInputIdCard;
         this.FlowData!.No = this.IdCardNo;
         var (age, isMan) = EmpTechUnity.Parse(this.IdCardNo);
         this.FlowData!.Age = age;
         this.FlowData.Sex = isMan ? SexType.Man : SexType.Women;
+        return Task.CompletedTask;
     }
 }

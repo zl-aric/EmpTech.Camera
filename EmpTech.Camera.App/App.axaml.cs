@@ -10,9 +10,6 @@ using EmpTech.Camera.Data.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
-using System.Threading.Tasks;
-using Avalonia.Threading;
-using EmpTech.Camera.App.GlobalException;
 
 namespace EmpTech.Camera.App;
 
@@ -32,12 +29,7 @@ public partial class App : Application
 
         var serviceProvider = collection.BuildServiceProvider();
         Services = serviceProvider;
-    
-        // // 初始化全局异常处理 - 移到服务提供者创建之后
-        // Dispatcher.UIThread.UnhandledException += GlobalExceptionHandler.HanDispatcherUnhandledException;
-        // AppDomain.CurrentDomain.UnhandledException += GlobalExceptionHandler.HandleUnhandledException;
-        // TaskScheduler.UnobservedTaskException += GlobalExceptionHandler.HandleUnobservedTaskException;
-        //
+        
         if (!Design.IsDesignMode)
             serviceProvider.Mirate();
 

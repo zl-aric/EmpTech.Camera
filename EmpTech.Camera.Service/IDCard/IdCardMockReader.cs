@@ -43,13 +43,10 @@ namespace EmpTech.Camera.Service.IDCard
         public async Task<bool> StopAsync(int? timeout = null, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("StopAsync executed");
-            if (_cts != null)
-            {
-                await _cts.CancelAsync();
-                _cts.Dispose();
-                _cts = null;
-            }
-
+            if (_cts == null) return true;
+            await _cts.CancelAsync();
+            _cts.Dispose();
+            _cts = null;
             return true;
         }
 

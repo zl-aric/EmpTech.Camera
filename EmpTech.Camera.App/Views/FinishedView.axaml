@@ -29,6 +29,8 @@
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           SubHeaderText="{lang:LocalizationMarkUp Finished.SubTitle}"
+                          AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                          DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
                           ShowCancel="False" 
                           ShowSubHeaderTip="False" 
                           ShowSubHeaderPrefixText="False">

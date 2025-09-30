@@ -16,14 +16,10 @@
     <UserControl.Resources>
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
     </UserControl.Resources>
-    <Interaction.Behaviors>
-        <EventTriggerBehavior EventName="AttachedToVisualTree">
-            <InvokeCommandAction Command="{Binding StartCaptureCommand}" />
-        </EventTriggerBehavior>
-    </Interaction.Behaviors>
-
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                          ShowCountdown="False">
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
+                       ShowCountdown="False">
         <layout:PageLayout.BodyContent>
             <Grid>
                 <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="40*,66*,40*"
