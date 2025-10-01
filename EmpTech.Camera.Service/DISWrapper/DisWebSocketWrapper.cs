@@ -192,8 +192,8 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
             DisResponseModel result;
             try
             {
-                // 直接等待消息，不需要 Task.Run
-                result = messageQueue.Take(linkedCts.Token);
+                // Task.Run => 让阻塞操作在后台线程中运行
+                result = await Task.Run(() => messageQueue.Take(linkedCts.Token), linkedCts.Token);
             }
             catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
             {
@@ -215,7 +215,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
     }
 
 
-    public Task<DisResponseModel> GetNextMessageAsync(string seq, CancellationToken cancellationToken = default)
+    public async Task<DisResponseModel> GetNextMessageAsync(string seq, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ValidateSeq(seq);
@@ -235,13 +235,12 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
 
         try
         {
-            var result = messageQueue.Take(linkedCts.Token);
+            var result = await Task.Run(() => messageQueue.Take(linkedCts.Token), linkedCts.Token);
             if (messageQueue.IsCompleted)
             {
                 CleanupRequestResources(seq);
             }
-
-            return Task.FromResult(result);
+            return result;
         }
         catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
         {
