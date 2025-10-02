@@ -122,5 +122,6 @@ public partial class SettingViewModel : ViewModelBase
 
         // 默认选中第一项
         SelectedMenuItem = MenuItems.FirstOrDefault();
+        CurrentSettingPage = CreatePageControl(SelectedMenuItem!);
     }
 }
