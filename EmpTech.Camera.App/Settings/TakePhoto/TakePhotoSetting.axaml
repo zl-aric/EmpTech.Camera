@@ -12,7 +12,7 @@
     </Design.DataContext>
 
     <ScrollViewer>
-        <StackPanel VerticalAlignment="Center" Spacing="10" Margin="20">
+        <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
             <forms:FormItem Label="拍照提示阅读时间(秒)">
                 <NumericUpDown Minimum="1"
                                Maximum="100"

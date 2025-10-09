@@ -79,7 +79,7 @@ public partial class PhotographViewModel : ViewModelBase
     /// </summary>
     [ObservableProperty] private string tipText = string.Empty;
 
-    [ObservableProperty] private int countdown = 180;
+    [ObservableProperty] private int countdown = 300;
 
     /// <summary>
     /// 提示图片
@@ -101,32 +101,31 @@ public partial class PhotographViewModel : ViewModelBase
     {
         _timer?.Stop();
         _timer = null;
-        await this._photoCaptureService!.StopCaptureAsync();
+        // await this._photoCaptureService!.StopCaptureAsync();
     }
 
     protected override async Task OnAttachedToVisualTree()
     {
-         StartCountdown();
-        _logger?.LogDebug("倒计时已经开启");
+        StartCountdown();
+        _logger?.LogInformation("倒计时已经开启");
         await StartCapture();
     }
 
     public async Task StartCapture()
     {
-      
         if (this._photoCaptureService != null)
         {
             this.IsHanding = false;
             CanCancel = false;
             _ = await this._photoCaptureService.InitAsync();
-            _logger?.LogDebug("照相服务初始化完成");
+            _logger?.LogInformation("照相服务初始化完成");
             CanCancel = true;
             var video_url = await this._photoCaptureService.OpenAsync();
-            _logger?.LogDebug("照相服务打开完成,发送拍照指令");
+            _logger?.LogInformation("照相服务打开完成,发送拍照指令");
             var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
             {
                 PhotoType = this.FlowData!.BusinessType.ToString(),
-                Language = "zh"
+                Language = "zh-CN"
             }, 1800000);
             await foreach (var subReponse in results)
             {
@@ -137,33 +136,33 @@ public partial class PhotographViewModel : ViewModelBase
                     switch (responseType)
                     {
                         case "NotifyStartFinished":
-                            _logger?.LogDebug("照相服务响应：NotifyStartFinished");
+                            _logger?.LogInformation("照相服务响应：NotifyStartFinished");
                             //开始执行
                             break;
                         case "NotifyCaptureReady":
-                            _logger?.LogDebug("照相服务响应：NotifyCaptureReady");
+                            _logger?.LogInformation("照相服务响应：NotifyCaptureReady");
                             //照相设备初始化完成,此时可以开始显示视频流
                             // 不阻塞当前方法
                             _ = Task.Run(async () =>
                             {
-                                _logger?.LogDebug("准备开启视频流");
+                                _logger?.LogInformation("准备开启视频流");
                                 await ConnectWebSocketAsync(video_url, content => { VideoUrl = content; });
                             });
                             break;
                         case "NotifyCameraClosed":
                             //相机已关闭,此时隐藏视频流，显示处理中动画
-                            _logger?.LogDebug("照相服务响应：NotifyCameraClosed");
+                            _logger?.LogInformation("照相服务响应：NotifyCameraClosed");
                             _videoWSClient?.Dispose();
                             this.IsHanding = true;
                             break;
                         case "NotifyButtonStatus":
-                            _logger?.LogDebug("照相服务响应：NotifyButtonStatus");
+                            _logger?.LogInformation("照相服务响应：NotifyButtonStatus");
                             //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
                             CanCancel = false;
                             break;
                         case "NotifyMessage":
                             //提示消息,
-                            _logger?.LogDebug("照相服务响应：NotifyMessage");
+                            _logger?.LogInformation("照相服务响应：NotifyMessage");
                             this.TipText = subReponse.Data["msg"].ToString();
                             this.TipImageUrl = subReponse.Data["imgPath"].ToString();
                             break;
@@ -171,7 +170,7 @@ public partial class PhotographViewModel : ViewModelBase
                 }
                 else if (subReponse.IsSuccess)
                 {
-                    _logger?.LogDebug("拍照成功,进入下一步");
+                    _logger?.LogInformation("拍照成功,进入下一步");
                     //拍照成功,进入下一步
                     CanCancel = true;
                     FlowData.Photos = [];
@@ -193,7 +192,7 @@ public partial class PhotographViewModel : ViewModelBase
                     //添加一个拍照成功的记录
                     if (FlowData is { Photos: not null } && FlowData.Photos.Any(r => r.Validated))
                     {
-                        _logger?.LogDebug("拍照成功,添加拍照记录");
+                        _logger?.LogInformation("拍照成功,添加拍照记录");
                         await this._photoRecordService?.AddAsync(FlowData.No)!;
                     }
 
@@ -214,13 +213,13 @@ public partial class PhotographViewModel : ViewModelBase
     /// <param name="onMessageReceived">消息回调</param>
     private async Task ConnectWebSocketAsync(string url, Action<string> onMessageReceived)
     {
-        this._logger?.LogDebug("开启视频流线程:{url}", url);
+        this._logger?.LogInformation("开启视频流线程:{url}", url);
         _videoWSClient = new ClientWebSocket();
         var buffer = new byte[1024 * 1024];
         await _videoWSClient.ConnectAsync(new Uri(url), CancellationToken.None);
         while (_videoWSClient.State == WebSocketState.Open)
         {
-            this._logger?.LogDebug("视频流WS已经链接上");
+            this._logger?.LogInformation("视频流WS已经链接上");
             using var memoryStream = new MemoryStream();
             WebSocketReceiveResult result;
             do

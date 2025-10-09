@@ -64,6 +64,7 @@
         <layout:PageLayout.SubBodyContent>
             <Grid>
                 <gif:GifImage Opacity="0.99"
+                              OpacityMask="#FFFFFF"
                               IsVisible="{Binding IsPrinting}"
                               Source="avares://EmpTech.Camera.App/Assets/printingslip.gif"
                               Width="672"
@@ -76,6 +77,7 @@
                     <Border Margin="0,10,0,40" Width="1050" Height="70" Background="#FFF9DB" CornerRadius="20">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <gif:GifImage Opacity="0.99"
+                                          OpacityMask="#FFFFFF"
                                           Source="avares://EmpTech.Camera.App/Assets/ding.gif"
                                           Width="35"
                                           Height="35"
@@ -90,6 +92,7 @@
                                 VerticalAlignment="Center">
                         <gif:GifImage
                             Opacity="0.99"
+                            OpacityMask="#FFFFFF"
                             Source="avares://EmpTech.Camera.App/Assets/printingslip.gif"
                             Width="588"
                             Height="490"

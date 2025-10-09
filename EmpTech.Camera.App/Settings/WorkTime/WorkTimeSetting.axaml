@@ -13,7 +13,7 @@
     </Design.DataContext>
 
     <ScrollViewer>
-        <StackPanel VerticalAlignment="Center" Spacing="10" Margin="20">
+        <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
             <forms:FormItem ShowLabel="False">
                 <CheckBox IsChecked="{Binding Enabled}"
                           Content="是否开启">

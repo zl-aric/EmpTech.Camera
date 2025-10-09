@@ -44,6 +44,7 @@
             </controls:TakePhotoButton>
             <gif:GifImage Canvas.Bottom="250" Canvas.Left="587" Opacity="0.99"
                           Width="230" Height="230"
+                          OpacityMask="#FFFFFF"
                           Source="avares://EmpTech.Camera.App/Assets/point.gif" Stretch="Uniform" />
             <TextBlock Canvas.Bottom="12" Canvas.Left="512"
                        Foreground="#666666" FontSize="19"

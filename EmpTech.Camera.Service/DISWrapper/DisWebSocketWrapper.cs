@@ -287,8 +287,7 @@ public sealed class DisWebSocketWrapper : ISingletonService, IDisposable
                 true,
                 linkedCts.Token
             );
-            _logger.LogDebug("Sent message: {Message}", message);
-            _logger.LogInformation("Sent message with Seq: {Seq}", requestModel.Seq);
+            _logger.LogInformation("Sent message: {Message}", message);
         }
         catch (Exception ex)
         {

@@ -142,6 +142,7 @@
                             IsVisible="{Binding ShowCountdown, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                         <Grid>
                             <gif:GifImage Width="72" Height="72" Opacity="0.99"
+                                          OpacityMask="#FFFFFF"
                                           Source="avares://EmpTech.Camera.App/Assets/loading.gif" Stretch="Uniform" />
                             <TextBlock Classes="Emp_Countdown"
                                        Text="{Binding Countdown, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">

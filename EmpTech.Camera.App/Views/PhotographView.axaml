@@ -16,7 +16,7 @@
     <UserControl.Resources>
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
     </UserControl.Resources>
-    
+
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
@@ -74,6 +74,7 @@
                           HorizontalAlignment="Right"
                           Margin="0,40,30,0">
                         <gif:GifImage Width="72" Height="72" Opacity="0.99"
+                                      OpacityMask="#FFFFFF"
                                       Source="avares://EmpTech.Camera.App/Assets/loading.gif" Stretch="Uniform" />
                         <TextBlock Classes="Emp_Countdown"
                                    Text="{Binding Countdown}">
@@ -147,6 +148,7 @@
                         <Border Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Margin="0,0,30,0">
                             <Grid>
                                 <gif:GifImage Width="72" Height="72" Opacity="0.99"
+                                              OpacityMask="#FFFFFF"
                                               Source="avares://EmpTech.Camera.App/Assets/loading.gif" Stretch="Uniform" />
                                 <TextBlock Classes="Emp_Countdown"
                                            Text="{Binding Countdown}">
@@ -156,9 +158,10 @@
                     </Grid>
                     <Border Grid.Row="1" Background="#FFFFFF">
                         <Grid RowDefinitions="4*,*">
-                            <gif:GifImage Grid.Row="0" Margin="0,60,0,0" Opacity="0.99"
-                                          Source="avares://EmpTech.Camera.App/Assets/handingphoto.gif"
-                                          Stretch="Uniform" />
+                            <gif:GifImage OpacityMask="#FFFFFF"
+                                Grid.Row="0" Margin="0,60,0,0" Opacity="0.99"
+                                Source="avares://EmpTech.Camera.App/Assets/handingphoto.gif"
+                                Stretch="Uniform" />
                             <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" TextAlignment="Center"
                                        FontSize="40"
                                        Foreground="Red"

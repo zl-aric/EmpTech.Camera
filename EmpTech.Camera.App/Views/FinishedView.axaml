@@ -39,6 +39,7 @@
                 <Border Margin="0,10,0,40" Width="700" Height="70" Background="#FFF9DB" CornerRadius="20">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <gif:GifImage Opacity="0.99"
+                                      OpacityMask="#FFFFFF"
                                       Source="avares://EmpTech.Camera.App/Assets/ding.gif"
                                       Width="35"
                                       Height="35"

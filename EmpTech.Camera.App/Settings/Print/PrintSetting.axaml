@@ -11,8 +11,8 @@
         <print:PrintSettingModel />
     </Design.DataContext>
 
-    <ScrollViewer>
-        <StackPanel VerticalAlignment="Center" Spacing="10" Margin="20">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
             <forms:FormItem ShowLabel="False">
                 <CheckBox HorizontalAlignment="Left"
                           IsChecked="{Binding A4Enabled}"

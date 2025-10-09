@@ -11,7 +11,7 @@
         <ocr:OCRSettingModel />
     </Design.DataContext>
     <ScrollViewer>
-        <StackPanel VerticalAlignment="Center" Spacing="10" Margin="20">
+        <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
             <forms:FormItem Label="运行时">
                 <ComboBox HorizontalAlignment="Stretch"
                           ItemsSource="{Binding Runtimes}"
