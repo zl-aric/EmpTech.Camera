@@ -6,11 +6,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Trace;
 using EmpTech.Camera.App.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.Navigation;
 
 // NavigationService.cs
-public partial class NavigationService(IServiceProvider serviceProvider, ITraceContext traceContext)
+public partial class NavigationService(IServiceProvider serviceProvider, ILogger<NavigationService> logger)
     : ObservableObject, INavigationService
 {
     private IServiceScope? _currentFlowScope;
@@ -21,9 +22,13 @@ public partial class NavigationService(IServiceProvider serviceProvider, ITraceC
     // 启动新流程
     public void StartNewFlow()
     {
-        traceContext.EndFlow();
-        traceContext.StartNewFlow();
+        if (GlobalActivityContext.Current != null)
+        {
+            logger.LogInformation("流程结束");
+        }
 
+        GlobalActivityContext.StartRootActivity();
+        logger.LogInformation("开始一个新的拍照流程");
         _currentFlowScope?.Dispose(); // 清空上一次流程
         _currentFlowScope = serviceProvider!.CreateScope();
     }
@@ -42,6 +47,9 @@ public partial class NavigationService(IServiceProvider serviceProvider, ITraceC
 
     public void NavigateTo<T>() where T : ViewModelBase
     {
+        var type = typeof(T);
+        GlobalActivityContext.StartSubActivity();
+        logger.LogInformation($"进去{type.Name}页面");
         var provider = _currentFlowScope?.ServiceProvider ?? serviceProvider;
         var viewModel = provider.GetRequiredService<T>();
 
