@@ -63,7 +63,8 @@ public partial class FinishedViewModel : ViewModelBase
             if (countdown > 0) return;
             timer.Stop();
             BtnContent = readText;
-            this.NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
+            NavigationService?.StartNewFlow();
+            NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
         };
 
         timer.Start();

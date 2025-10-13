@@ -114,6 +114,7 @@ public partial class LockScreenViewModel : ViewModelBase
     public void Unlock()
     {
         // 简单的解锁逻辑，实际应用中可能需要密码验证
+        NavigationService.StartNewFlow();
         NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
     }
 
@@ -146,6 +147,7 @@ public partial class LockScreenViewModel : ViewModelBase
     [RelayCommand]
     public void Pressed()
     {
+        SyncActivityContext();
         if (_longPressTimer == null)
         {
             _longPressTimer = new DispatcherTimer
@@ -164,6 +166,9 @@ public partial class LockScreenViewModel : ViewModelBase
         _longPressTimer?.Stop();
         var result = await this.DialogService.ShowDialogAsync<AdminConfirmDialogModel>();
         if (result == DialogResult.Ok)
+        {
+            NavigationService.StartNewFlow();
             NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
+        }
     }
 }

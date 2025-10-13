@@ -145,6 +145,7 @@ public partial class ViewModelBase : ObservableObject
     {
         SyncActivityContext();
         await OnCancel();
+        NavigationService?.StartNewFlow();
         NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
     }
 
