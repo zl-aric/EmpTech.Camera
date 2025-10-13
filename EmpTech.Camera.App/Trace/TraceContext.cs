@@ -7,7 +7,7 @@ namespace EmpTech.Camera.App.Trace;
 
 public class TraceContext : ITraceContext
 {
-    private static readonly ActivitySource ActivitySource = new("Camera.Flow");
+    private static readonly ActivitySource ActivitySource = new("Camera.Trace");
     private static readonly AsyncLocal<Activity?> _current = new();
 
     public Activity? CurrentActivity => _current.Value;
@@ -28,7 +28,7 @@ public class TraceContext : ITraceContext
 
         _current.Value = activity;
 
-        Log.Information("Started new flow| TraceId={TraceId}", activity!.TraceId);
+        Log.Information("开启流程");
         return activity;
     }
 
@@ -36,7 +36,7 @@ public class TraceContext : ITraceContext
     {
         if (_current.Value is { } current)
         {
-            Log.Information("End flow | TraceId={TraceId}", current.TraceId);
+            Log.Information("流程结束");
             current.Stop();
         }
 

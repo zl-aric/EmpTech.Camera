@@ -213,13 +213,11 @@ public partial class PhotographViewModel : ViewModelBase
     /// <param name="onMessageReceived">消息回调</param>
     private async Task ConnectWebSocketAsync(string url, Action<string> onMessageReceived)
     {
-        this._logger?.LogInformation("开启视频流线程:{url}", url);
         _videoWSClient = new ClientWebSocket();
         var buffer = new byte[1024 * 1024];
         await _videoWSClient.ConnectAsync(new Uri(url), CancellationToken.None);
         while (_videoWSClient.State == WebSocketState.Open)
         {
-            this._logger?.LogInformation("视频流WS已经链接上");
             using var memoryStream = new MemoryStream();
             WebSocketReceiveResult result;
             do
@@ -238,7 +236,6 @@ public partial class PhotographViewModel : ViewModelBase
             } while (!result.EndOfMessage);
 
             var message = Encoding.UTF8.GetString(memoryStream.ToArray());
-            this._logger?.LogDebug("接收到视频流帧：{message}", message);
             var videoItem = JsonConvert.DeserializeObject<JObject>(message);
             if (videoItem["code"].ToString() == "0")
             {

@@ -28,12 +28,13 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         INavigationService navigationService,
         ILocalizationService localizationService,
         IOptionsMonitor<GeneralOption> option,
+        FlowData flowData,
         IAudioService audioService) :
         base(navigationService, localizationService, audioService)
     {
         _dialogService = dialogService;
         _option = option;
-        _FlowData = navigationService.StartNewFlow<FlowData>();
+        _FlowData = flowData;
     }
 
     [RelayCommand]

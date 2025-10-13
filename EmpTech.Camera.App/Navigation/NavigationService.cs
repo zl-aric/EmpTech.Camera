@@ -13,23 +13,19 @@ namespace EmpTech.Camera.App.Navigation;
 public partial class NavigationService(IServiceProvider serviceProvider, ITraceContext traceContext)
     : ObservableObject, INavigationService
 {
-    private readonly ITraceContext? _traceContext = traceContext;
-    private readonly IServiceProvider? _rootProvider = serviceProvider;
     private IServiceScope? _currentFlowScope;
     private readonly Stack<ViewModelBase>? _navigationStack = new();
 
     [ObservableProperty] private ViewModelBase? _currentViewModel;
 
     // 启动新流程
-    public T StartNewFlow<T>() where T : notnull
+    public void StartNewFlow()
     {
-        _traceContext!.EndFlow();
-        _traceContext.StartNewFlow();
-        
+        traceContext.EndFlow();
+        traceContext.StartNewFlow();
+
         _currentFlowScope?.Dispose(); // 清空上一次流程
-        _currentFlowScope = _rootProvider!.CreateScope();
-        var result = _currentFlowScope.ServiceProvider.GetRequiredService<T>();
-        return result;
+        _currentFlowScope = serviceProvider!.CreateScope();
     }
 
     public void NavigateTo(Type viewModelType)
@@ -46,7 +42,7 @@ public partial class NavigationService(IServiceProvider serviceProvider, ITraceC
 
     public void NavigateTo<T>() where T : ViewModelBase
     {
-        var provider = _currentFlowScope?.ServiceProvider ?? _rootProvider;
+        var provider = _currentFlowScope?.ServiceProvider ?? serviceProvider;
         var viewModel = provider.GetRequiredService<T>();
 
         if (CurrentViewModel is { CacheEnable: true })
