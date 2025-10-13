@@ -9,13 +9,13 @@ using Microsoft.Extensions.Options;
 using EmpTech.Camera.App.Settings.WorkTime;
 using Avalonia.Threading;
 using EmpTech.Camera.App.Dialogs.ViewModels;
+using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class LockScreenViewModel : ViewModelBase
 {
     private readonly IOptionsMonitor<WorkTimeOption> _workTimeOptions;
-    private readonly IDialogService _dialogService;
     private readonly DispatcherTimer _timeTimer;
     private readonly DispatcherTimer _checkUnlockTimer;
     private DispatcherTimer? _longPressTimer;
@@ -46,10 +46,10 @@ public partial class LockScreenViewModel : ViewModelBase
         INavigationService navigationService,
         IDialogService dialogService,
         ILocalizationService localizationService,
-        IOptionsMonitor<WorkTimeOption> workTimeOptions)
-        : base(navigationService, localizationService)
+        IOptionsMonitor<WorkTimeOption> workTimeOptions,
+        ILogger<LockScreenViewModel> logger)
+        : base(navigationService, localizationService, null, null, logger, dialogService)
     {
-        _dialogService = dialogService;
         CacheEnable = false;
         _workTimeOptions = workTimeOptions;
         UpdateWorkTimeMessage();
@@ -162,7 +162,7 @@ public partial class LockScreenViewModel : ViewModelBase
     private async void OnLongPressTimerTick(object? sender, EventArgs e)
     {
         _longPressTimer?.Stop();
-        var result = await this._dialogService.ShowDialogAsync<AdminConfirmDialogModel>();
+        var result = await this.DialogService.ShowDialogAsync<AdminConfirmDialogModel>();
         if (result == DialogResult.Ok)
             NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
     }

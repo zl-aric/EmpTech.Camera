@@ -21,10 +21,8 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class AuthByInputIdCardViewModel : ViewModelBase
 {
-    private readonly ILogger _logger;
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
-    private readonly IDialogService? _dialogService;
 
     [ObservableProperty] private bool? isIdCardValid = null;
 
@@ -48,11 +46,9 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         TakePhotoRecordService takePhotoRecordService,
         IDialogService dialogService,
         ILogger<AuthByInputIdCardViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData)
+        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
-        _logger = logger;
         _takePhotoOption = takePhotoOption;
-        _dialogService = dialogService;
         _photoRecordService = takePhotoRecordService;
         CanNextStep = false;
         SubHeaderText = localizationService.GetString("AuthInput.SubTitle");
@@ -95,7 +91,7 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
             if (counts >= _takePhotoOption.CurrentValue.TakePhotoTimes)
             {
                 var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.TakePhotoLimitedError);
-                await this._dialogService?.ShowErrorAsync(message!)!;
+                await this.DialogService?.ShowErrorAsync(message!)!;
             }
             else
             {

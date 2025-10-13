@@ -18,6 +18,7 @@ using EmpTech.Camera.Service.Printer.EntrySlip;
 using EmpTech.Camera.Service.Printer.Photo;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Path = System.IO.Path;
 
@@ -25,7 +26,6 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotoTemplateSelectViewModel : ViewModelBase
 {
-    private readonly IDialogService? _dialogService;
     private readonly IOptionsMonitor<PrintOption>? _option;
     private readonly IPhotoPrinter? _printer;
     public ObservableCollection<TemplateItem> Templates { get; } = [];
@@ -51,10 +51,10 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
         IServiceProvider serviceProvider,
         IOptionsMonitor<PrintOption> option,
         IAudioService audioService,
-        FlowData flowData)
-        : base(navigationService, localizationService, audioService, flowData)
+        FlowData flowData,
+        ILogger<PhotoTemplateSelectViewModel> logger)
+        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
-        this._dialogService = dialogService;
         _option = option;
 
         var key = PrinterConstants.GetPhotoServiceKey(option.CurrentValue.PhotoRuntime);
@@ -79,23 +79,34 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
     [RelayCommand]
     public async Task GoNextStep()
     {
+        SyncActivityContext();
         //打印是否付费逻辑还需要完善
         if (this._option!.CurrentValue.NeedAdminConfirm)
         {
-            var result = await this._dialogService!.ShowDialogAsync<AdminConfirmDialogModel>();
+            this.Logger?.LogInformation("照片打印需要管理员确认");
+            var result = await this.DialogService!.ShowDialogAsync<AdminConfirmDialogModel>();
+            this.Logger?.LogInformation($"管理员确认结果:{result}", result.ToString());
             if (result != DialogResult.Ok)
                 return;
         }
 
+        this.Logger?.LogInformation("开始照片打印");
         await this._printer?.PrintAsync(this.SelectedTemplate!.PhotoPath, this.SelectedTemplate!.Template)!;
+        this.Logger?.LogInformation("照片打印完成");
         GotToNext();
     }
 
     private void GotToNext()
     {
         if (this._option!.CurrentValue.EntrySlipEnabled)
+        {
+            this.Logger?.LogInformation("凭条打印开启");
             this.NavigationService?.NavigateTo<EntrySlipPrinterViewModel>();
+        }
         else
+        {
+            this.Logger?.LogInformation("凭条打印未开启");
             this.NavigationService?.NavigateTo<FinishedViewModel>();
+        }
     }
 }

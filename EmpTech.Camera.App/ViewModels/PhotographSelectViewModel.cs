@@ -24,8 +24,6 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotographSelectViewModel : ViewModelBase
 {
-    private readonly ILogger? _logger;
-    private readonly IDialogService? _dialogService;
     private DispatcherTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
     private readonly IOptionsMonitor<PrintOption>? _photoPrintOption;
@@ -46,11 +44,9 @@ public partial class PhotographSelectViewModel : ViewModelBase
         IOptionsMonitor<PrintOption> photoPrintOption,
         IDialogService dialogService,
         ILogger<PhotographSelectViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData)
+        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
-        this._logger = logger;
         this._photoPrintOption = photoPrintOption;
-        this._dialogService = dialogService;
         this._option = option;
         this._recordService = recordService;
         this.Init();
@@ -137,6 +133,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
     [RelayCommand]
     public void ReTake()
     {
+        SyncActivityContext();
+        this.Logger?.LogInformation("用户选择重拍");
         StopAutoSelectPhotoTimer();
         this.NavigationService?.NavigateTo(typeof(PhotographViewModel));
     }
@@ -144,20 +142,24 @@ public partial class PhotographSelectViewModel : ViewModelBase
     [RelayCommand]
     public async Task Confirm()
     {
+        SyncActivityContext();
+        this.Logger?.LogInformation("用户已经选择照片");
         if (this.SelectedPhoto == null) return;
         StopAutoSelectPhotoTimer();
         if (this.SelectedPhoto.Validated)
         {
+            this.Logger?.LogInformation("照片检测通过,进入下一步");
             GotoNext();
         }
         else
         {
-            if (_dialogService == null) return;
-            //等管理员确认后才能下一步
-            var result = await _dialogService.ShowPhotoManualAysnc(this.SelectedPhoto.NotValidatedReason);
+            this.Logger?.LogInformation("照片检测未通过,需要管理员处理");
+            var result = await this.DialogService?.ShowPhotoManualAysnc(this.SelectedPhoto.NotValidatedReason);
+            this.Logger?.LogInformation($"管理员处理结果:{result}", result.ToString());
             if (result == DialogResult.Ok)
             {
-                result = await this._dialogService.ShowDialogAsync<AdminConfirmDialogModel>();
+                result = await this.DialogService?.ShowDialogAsync<AdminConfirmDialogModel>();
+                this.Logger?.LogInformation($"管理员身份证验证结果:{result}", result.ToString());
                 if (result == DialogResult.Ok)
                 {
                     GotoNext();
@@ -206,7 +208,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         StopAutoSelectPhotoTimer();
         return Task.CompletedTask;
     }
-    
+
     private void StopAutoSelectPhotoTimer()
     {
         if (_autoSelectPhotoTimer == null) return;

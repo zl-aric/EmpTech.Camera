@@ -4,6 +4,7 @@ using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Settings.Print;
@@ -13,6 +14,7 @@ using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.Utils.Extension;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -33,8 +35,10 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         IServiceProvider serviceProvider,
         IOptionsMonitor<PrintOption> option,
         IAudioService audioService,
-        FlowData flowData)
-        : base(navigationService, localizationService, audioService, flowData)
+        FlowData flowData,
+        IDialogService dialogService,
+        ILogger<EntrySlipPrinterViewModel> logger)
+        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this.CanNextStep = false;
         this._option = option;

@@ -3,25 +3,29 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.Service.WorkFlow;
+using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class FinishedViewModel : ViewModelBase
 {
     private DispatcherTimer? _timer;
-    
+
     public FinishedViewModel()
     {
     }
-    
+
     public FinishedViewModel(INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
-        FlowData flowData) :
-        base(navigationService, localizationService, audioService, flowData)
+        FlowData flowData,
+        IDialogService dialogService,
+        ILogger<FinishedViewModel> logger) :
+        base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
     }
 
@@ -39,7 +43,7 @@ public partial class FinishedViewModel : ViewModelBase
     }
 
     [ObservableProperty] private string btnContent;
-    
+
     private void StartCountdown()
     {
         CanNextStep = false;

@@ -10,23 +10,24 @@ using System;
 using Avalonia.Threading;
 using Microsoft.Extensions.Options;
 using EmpTech.Camera.App.Settings.WorkTime;
+using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
     public INavigationService NavigationService { get; }
-    private readonly IDialogService _dialogService;
     private readonly IOptionsMonitor<WorkTimeOption> _workTimeOptions;
     private readonly DispatcherTimer _workTimeCheckTimer;
 
     public MainWindowViewModel(INavigationService navigationService,
         IDialogService dialogService,
         ILocalizationService localizationService,
-        IOptionsMonitor<WorkTimeOption> workTimeOptions) : base(navigationService, localizationService)
+        ILogger<MainWindowViewModel> logger,
+        IOptionsMonitor<WorkTimeOption> workTimeOptions)
+        : base(navigationService, localizationService, null, null, logger, dialogService)
     {
         NavigationService = navigationService;
-        _dialogService = dialogService;
         _workTimeOptions = workTimeOptions;
 
         // 初始化工作时间检查定时器
@@ -42,7 +43,10 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     public async Task Out()
     {
-        var result = await _dialogService.ShowDialogAsync<AdminConfirmDialogModel>();
+        SyncActivityContext();
+        this.Logger?.LogInformation("正在退出系统");
+        var result = await this.DialogService?.ShowDialogAsync<AdminConfirmDialogModel>();
+        this.Logger?.LogInformation($"密码验证结果:{result}", result.ToString());
         if (result == DialogResult.Ok)
         {
             if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -55,7 +59,10 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     public async Task Setting()
     {
-        var result = await _dialogService.ShowDialogAsync<AdminConfirmDialogModel>();
+        SyncActivityContext();
+        this.Logger?.LogInformation("正在打开配置页面");
+        var result = await this.DialogService?.ShowDialogAsync<AdminConfirmDialogModel>();
+        this.Logger?.LogInformation($"密码验证结果:{result}", result.ToString());
         if (result == DialogResult.Ok)
         {
             NavigationService.NavigateTo<Settings.SettingViewModel>();

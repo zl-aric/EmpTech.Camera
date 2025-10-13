@@ -1,18 +1,27 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Globalization;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Trace;
 using EmpTech.Camera.Service.WorkFlow;
+using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class ViewModelBase : ObservableObject
 {
+    protected Activity? LocalActivity;
     public bool CacheEnable { get; set; } = true;
+
+    protected IDialogService? DialogService { get; private set; }
+
+    protected ILogger? Logger { get; private set; }
 
     protected IAudioService? AudioService { get; private set; }
 
@@ -20,70 +29,43 @@ public partial class ViewModelBase : ObservableObject
     protected ILocalizationService? LocalizationService { get; private set; }
     protected FlowData? FlowData { get; private set; }
 
-    protected ViewModelBase()
+    public void SetActivity(Activity? activity)
     {
+        this.LocalActivity = activity;
     }
 
-    protected ViewModelBase(INavigationService navigationService)
-    {
-        NavigationService = navigationService;
-    }
-
-    protected ViewModelBase(INavigationService navigationService,
-        ILocalizationService localizationService,
-        IAudioService audioService)
-    {
-        NavigationService = navigationService;
-        LocalizationService = localizationService;
-        AudioService = audioService;
-
-        if (LocalizationService != null)
-        {
-            LocalizationService.LanguageChanged += OnLocalizationChanged;
-        }
-    }
-
-    protected ViewModelBase(INavigationService navigationService, FlowData flowData)
-    {
-        NavigationService = navigationService;
-        FlowData = flowData;
-        if (FlowData != null)
-        {
-            SubHeaderPrefixText = FlowData.NameDescription;
-            SubHeaderTip = FlowData.NoDescription;
-        }
-    }
-
-    protected ViewModelBase(INavigationService navigationService, ILocalizationService localizationService)
-    {
-        NavigationService = navigationService;
-        LocalizationService = localizationService;
-
-        if (LocalizationService != null)
-        {
-            LocalizationService.LanguageChanged += OnLocalizationChanged;
-        }
-    }
-
-    protected ViewModelBase(INavigationService navigationService,
-        ILocalizationService localizationService,
-        IAudioService audioService,
-        FlowData flowData)
+    protected ViewModelBase(
+        INavigationService? navigationService = null,
+        ILocalizationService? localizationService = null,
+        IAudioService? audioService = null,
+        FlowData? flowData = null,
+        ILogger? logger = null,
+        IDialogService? dialogService = null)
     {
         NavigationService = navigationService;
         LocalizationService = localizationService;
         AudioService = audioService;
         FlowData = flowData;
-        if (FlowData != null)
-        {
-            SubHeaderPrefixText = FlowData.NameDescription;
-            SubHeaderTip = FlowData.NoDescription;
-        }
+        Logger = logger;
+        DialogService = dialogService;
 
+        InitializeLocalization();
+        InitializeFlowData();
+    }
+
+    private void InitializeLocalization()
+    {
         if (LocalizationService != null)
         {
             LocalizationService.LanguageChanged += OnLocalizationChanged;
         }
+    }
+
+    private void InitializeFlowData()
+    {
+        if (FlowData == null) return;
+        SubHeaderPrefixText = FlowData.NameDescription;
+        SubHeaderTip = FlowData.NoDescription;
     }
 
     [ObservableProperty] private bool showSpecicalButtons = true;
@@ -98,6 +80,15 @@ public partial class ViewModelBase : ObservableObject
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
     private bool canCancel = true;
+
+    /// <summary>
+    /// 同步线程上下文
+    /// </summary>
+    protected void SyncActivityContext()
+    {
+        if (this.LocalActivity != null && Activity.Current != this.LocalActivity)
+            Activity.Current = this.LocalActivity;
+    }
 
     protected string GetLocalizedString(string key)
     {
@@ -122,6 +113,7 @@ public partial class ViewModelBase : ObservableObject
     [RelayCommand(CanExecute = nameof(CanPrevStep))]
     public async Task PrevStep()
     {
+        SyncActivityContext();
         await OnPrevStep();
         NavigationService?.GoBack();
     }
@@ -136,6 +128,7 @@ public partial class ViewModelBase : ObservableObject
     [RelayCommand(CanExecute = nameof(CanNextStep))]
     public async Task NextStep(Type viewModelType)
     {
+        SyncActivityContext();
         await OnNextStep(viewModelType);
         NavigationService?.NavigateTo(viewModelType);
     }
@@ -150,6 +143,7 @@ public partial class ViewModelBase : ObservableObject
     [RelayCommand(CanExecute = nameof(CanCancel))]
     public async Task Cancel()
     {
+        SyncActivityContext();
         await OnCancel();
         NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
     }
@@ -163,6 +157,7 @@ public partial class ViewModelBase : ObservableObject
     [RelayCommand]
     public async Task AttachedToVisualTree()
     {
+        SyncActivityContext();
         await OnAttachedToVisualTree();
     }
 
@@ -174,6 +169,7 @@ public partial class ViewModelBase : ObservableObject
     [RelayCommand]
     public async Task DetachedFromVisualTree()
     {
+        SyncActivityContext();
         await OnDetachedFromVisualTree();
     }
 

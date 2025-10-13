@@ -28,12 +28,10 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class AuthByScanPassportViewModel : ViewModelBase
 {
     private readonly IOCRReader? _ocrReader;
-    private readonly ILogger<AuthByScanIdCardViewModel>? _logger;
     private readonly IOptionsMonitor<OCROption>? _option;
     private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
     private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
     private readonly TakePhotoRecordService? _photoRecordService;
-    private readonly IDialogService? _dialogService;
     private readonly ResiliencePipeline? _compositePipeline;
 
     public AuthByScanPassportViewModel()
@@ -54,15 +52,13 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
         TakePhotoRecordService takePhotoRecordService,
         IDialogService dialogService)
-        : base(navigationService, localizationService, audioService, flowData)
+        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._photoRecordService = takePhotoRecordService;
         this._takePhotoOption = takePhotoOption;
         this._disWebSocketOption = disWebSocketOption;
         this._option = option;
-        this._logger = logger;
         this.CanNextStep = true;
-        this._dialogService = dialogService;
         this._compositePipeline = CreateCompositePipeline();
 
         var key = OCRConstants.MockKey;
@@ -78,19 +74,19 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
     {
         await StopReading();
     }
-    
+
     private async Task ReadPassportAsync(CancellationToken token = default)
     {
         if (this._ocrReader != null)
         {
-            _logger?.LogInformation("开始执行OCR读取流程");
+            this.Logger?.LogInformation("开始执行OCR读取流程");
             _ = await this._ocrReader.OpenAsync(null, token);
 
-            _logger?.LogInformation("打开OCR阅读器成功，开始读取数据");
+            this.Logger?.LogInformation("打开OCR阅读器成功，开始读取数据");
             var documentInfo = await this._ocrReader.ReadAsync(null, token);
             if (documentInfo != null)
             {
-                _logger?.LogInformation("读取证件证信息成功");
+                this.Logger?.LogInformation("读取证件证信息成功");
                 var documentNo = documentInfo["zjhm"].ToString();
                 //校验是否可以继续拍照
                 if (_takePhotoOption!.CurrentValue.RestrictionEnable)
@@ -103,14 +99,14 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                     }
                 }
 
-              
+
                 this.FlowData!.AuthType = AuthType.AuthByScanPassport;
                 this.FlowData!.No = documentNo;
                 this.NavigationService?.NavigateTo<NotificationViewModel>();
             }
             else
             {
-                _logger?.LogInformation("没有读取到证件信息");
+                this.Logger?.LogInformation("没有读取到证件信息");
                 throw new OCRNoDataException();
             }
         }
@@ -131,17 +127,17 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         }
         catch (TaskCanceledException)
         {
-            _logger?.LogDebug("OCR阅读器指令被取消,请忽略");
+            this.Logger?.LogDebug("OCR阅读器指令被取消,请忽略");
         }
         catch (EmpTechException ex)
         {
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
-            await this._dialogService!.ShowErrorAsync(message!);
+            await this.DialogService!.ShowErrorAsync(message!);
         }
         catch (Exception)
         {
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
-            await this._dialogService!.ShowErrorAsync(message!);
+            await this.DialogService!.ShowErrorAsync(message!);
         }
     }
 
@@ -156,7 +152,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            this._logger?.LogError(e, "OCR阅读器停止读取时发生错误,可以忽略");
+            this.Logger?.LogError(e, "OCR阅读器停止读取时发生错误,可以忽略");
         }
     }
 
@@ -185,13 +181,13 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                             //重启DIS服务
                             ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
                             await Task.Delay(3000);
-                            _logger?.LogWarning("OCR阅读器读取失败，重启DIS服务");
+                            this.Logger?.LogWarning("OCR阅读器读取失败，重启DIS服务");
                             break;
                         default:
                             break;
                     }
 
-                    _logger?.LogWarning("OCR阅读器读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
+                    this.Logger?.LogWarning("OCR阅读器读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
                     await ValueTask.CompletedTask;
                 }
             })
@@ -200,7 +196,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                 Timeout = TimeSpan.FromSeconds(30),
                 OnTimeout = (args) =>
                 {
-                    _logger?.LogWarning("OCR阅读器读取失败，执行超时");
+                    this.Logger?.LogWarning("OCR阅读器读取失败，执行超时");
                     return ValueTask.CompletedTask;
                 }
             })

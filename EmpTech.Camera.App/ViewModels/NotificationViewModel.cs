@@ -13,6 +13,7 @@ using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -21,7 +22,7 @@ public partial class NotificationViewModel : ViewModelBase
 {
     private DispatcherTimer? _timer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
- 
+
 
     public NotificationViewModel()
     {
@@ -31,8 +32,9 @@ public partial class NotificationViewModel : ViewModelBase
         ILocalizationService localizationService,
         IAudioService audioService,
         IOptionsMonitor<TakePhotoOption> option,
-        FlowData flowData)
-        : base(navigationService, localizationService, audioService, flowData)
+        FlowData flowData,
+        ILogger<NotificationViewModel> logger)
+        : base(navigationService, localizationService, audioService, flowData, logger)
     {
         this._option = option;
 
@@ -56,7 +58,7 @@ public partial class NotificationViewModel : ViewModelBase
         StartCountdown();
         return Task.CompletedTask;
     }
-    
+
     [ObservableProperty] private TipViewModel tip;
     [ObservableProperty] private string buttonReadContent = string.Empty;
 

@@ -29,8 +29,6 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class AuthByScanIdCardViewModel : ViewModelBase
 {
     private readonly IIdCardReader? _idCardReader;
-    private readonly ILogger<AuthByScanIdCardViewModel>? _logger;
-    private readonly IDialogService? _dialogService;
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IOptionsMonitor<IdCardOption>? _option;
     private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
@@ -53,15 +51,13 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
         TakePhotoRecordService takePhotoRecordService,
         IDialogService dialogService)
-        : base(navigationService, localizationService, audioService, flowData)
+        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._photoRecordService = takePhotoRecordService;
         this._takePhotoOption = takePhotoOption;
         this._disWebSocketOption = disWebSocketOption;
         this._option = option;
-        this._logger = logger;
         this.CanNextStep = true;
-        this._dialogService = dialogService;
         this._compositePipeline = CreateCompositePipeline();
 
         var key = IdCardConstants.GetServiceKey(option.CurrentValue.Runtime);
@@ -103,13 +99,13 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                             //重启DIS服务
                             ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
                             await Task.Delay(3000);
-                            _logger?.LogWarning("身份证读取失败，重启DIS服务");
+                            this.Logger?.LogWarning("身份证读取失败，重启DIS服务");
                             break;
                         default:
                             break;
                     }
 
-                    _logger?.LogWarning("身份证读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
+                    this.Logger?.LogWarning("身份证读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
                     await ValueTask.CompletedTask;
                 }
             })
@@ -118,7 +114,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 Timeout = TimeSpan.FromSeconds(30),
                 OnTimeout = (args) =>
                 {
-                    _logger?.LogWarning("身份证读取失败，执行超时");
+                    this.Logger?.LogWarning("身份证读取失败，执行超时");
                     return ValueTask.CompletedTask;
                 }
             })
@@ -129,15 +125,15 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     {
         if (this._idCardReader != null)
         {
-            _logger?.LogInformation("开始执行身份证读取流程");
+            this.Logger?.LogInformation("开始执行身份证读取流程");
             _ = await this._idCardReader.OpenAsync(null, token);
 
-            _logger?.LogInformation("打开身份证阅读器成功，开始读取数据");
+            this.Logger?.LogInformation("打开身份证阅读器成功，开始读取数据");
             var idCardInfo = await this._idCardReader.ReadAsync(null, token);
             await _idCardReader.CloseAsync(null, token);
             if (idCardInfo != null)
             {
-                _logger?.LogInformation("读取身份证信息成功");
+                this.Logger?.LogInformation("读取身份证信息成功");
 
                 //校验是否可以继续拍照
                 if (_takePhotoOption!.CurrentValue.RestrictionEnable)
@@ -153,7 +149,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 var (age, isMan) = EmpTechUnity.Parse(idCardInfo.No);
                 if (age < this._option!.CurrentValue.MinAge)
                 {
-                    _logger?.LogInformation("身份证年龄限制");
+                    this.Logger?.LogInformation("身份证年龄限制");
                     throw new IdCardAgeLimitedException();
                 }
 
@@ -162,7 +158,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                     if (idCardInfo.BeginExpireData.HasValue && DateTime.Now < idCardInfo.BeginExpireData.Value ||
                         idCardInfo.EndExpireData.HasValue && DateTime.Now > idCardInfo.EndExpireData.Value)
                     {
-                        _logger?.LogInformation("身份证有效期检查过期");
+                        this.Logger?.LogInformation("身份证有效期检查过期");
                         throw new IdCardExpiredException();
                     }
                 }
@@ -176,7 +172,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
             }
             else
             {
-                _logger?.LogInformation("没有读取到身份证信息");
+                this.Logger?.LogInformation("没有读取到身份证信息");
                 throw new IdCardNoDataException();
             }
         }
@@ -197,17 +193,17 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         }
         catch (TaskCanceledException)
         {
-            _logger?.LogDebug("身份证阅读器指令被取消,请忽略");
+            this.Logger?.LogDebug("身份证阅读器指令被取消,请忽略");
         }
         catch (EmpTechException ex)
         {
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
-            await this._dialogService!.ShowErrorAsync(message!);
+            await this.DialogService!.ShowErrorAsync(message!);
         }
         catch (Exception)
         {
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
-            await this._dialogService!.ShowErrorAsync(message!);
+            await this.DialogService!.ShowErrorAsync(message!);
         }
     }
 
@@ -222,7 +218,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            this._logger?.LogError(e, "身份证读取器停止读取时发生错误,可以忽略");
+            this.Logger?.LogError(e, "身份证读取器停止读取时发生错误,可以忽略");
         }
     }
 }
