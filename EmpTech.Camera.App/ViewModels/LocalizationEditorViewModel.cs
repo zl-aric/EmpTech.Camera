@@ -10,6 +10,9 @@ using EmpTech.Camera.App.Navigation;
 
 namespace EmpTech.Camera.App.ViewModels;
 
+/// <summary>
+/// 该页面暂不需要，但保留代码在此处，生产环境一般没有键盘输入
+/// </summary>
 public partial class LocalizationEditorViewModel : ViewModelBase
 {
     private readonly ILocalizationService _localizationService;

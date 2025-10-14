@@ -26,6 +26,13 @@
     "BtnCancel": "取消",
     "BtnConfirm": "确认"
   },
+  "SysOutDialog": {
+    "Title": "请输入管理员密码",
+    "BtnCancel": "取消",
+    "BtnConfirm": "确认",
+    "BtnSysClose": "关机",
+    "BtnSysReboot": "重启"
+  },
   "AuthType": {
     "SubTitle": "请选择认证方式",
     "MainlandResidents": "中国大陆居民认证",
@@ -70,7 +77,7 @@
   "BusinessType": {
     "SubTitle": "请选择您需要办理的业务",
     "EntryAndExit": "出入境",
-    "EntryAndExitDescription": "签证，港澳\\台通行证， 回乡证、台胞证",
+    "EntryAndExitDescription": "护照，签证，港澳台通行证，回乡证，台胞证",
     "IdCard": "身份证",
     "IdCardDescription": "大陆居民二代身份证",
     "DrivingLicence": "驾驶证",
@@ -110,6 +117,10 @@
   },
   "Notification": {
     "SubTitle": "请仔细阅读以下照相须知"
+  },
+  "LockScreen": {
+    "MessageTip": "当前非工作时间，系统已锁定",
+    "ActionTip": "长按屏幕3秒强制解锁"
   },
   "Menu": {
     "GeneralSetting": "系统设置",

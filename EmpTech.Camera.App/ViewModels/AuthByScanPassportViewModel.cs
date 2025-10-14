@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.WebSockets;
 using System.Threading;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Exceptions;
@@ -34,11 +35,14 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly ResiliencePipeline? _compositePipeline;
 
+    [ObservableProperty] private bool otherAuthTypeEnable;
+
     public AuthByScanPassportViewModel()
     {
         this.CanNextStep = true;
         this.CanCancel = true;
         this.CanPrevStep = true;
+        this.OtherAuthTypeEnable = true;
     }
 
     public AuthByScanPassportViewModel(IServiceProvider serviceProvider,
@@ -60,6 +64,9 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         this._option = option;
         this.CanNextStep = true;
         this._compositePipeline = CreateCompositePipeline();
+
+        if (flowData.BusinessType == BusinessType.ExitAndEntry)
+            this.OtherAuthTypeEnable = false;
 
         var key = OCRConstants.MockKey;
         this._ocrReader = serviceProvider.GetRequiredKeyedService<IOCRReader>(key);
@@ -132,12 +139,14 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         catch (EmpTechException ex)
         {
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
-            await this.DialogService!.ShowErrorAsync(message!);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService!.ShowErrorAsync(message!);
         }
         catch (Exception)
         {
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
-            await this.DialogService!.ShowErrorAsync(message!);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService!.ShowErrorAsync(message!);
         }
     }
 

@@ -174,6 +174,10 @@
         <DependentUpon>PhotoManualDialog.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Dialogs\Views\SysOutDialog.axaml.cs">
+        <DependentUpon>SysOutDialog.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

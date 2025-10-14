@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.WebSockets;
 using System.Threading;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
@@ -35,9 +36,12 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
     private readonly TakePhotoRecordService? _photoRecordService;
 
+    [ObservableProperty] private bool otherAuthTypeEnable;
+
     public AuthByScanIdCardViewModel()
     {
         this.CanNextStep = true;
+        this.OtherAuthTypeEnable = true;
     }
 
     public AuthByScanIdCardViewModel(IServiceProvider serviceProvider,
@@ -59,6 +63,10 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         this._option = option;
         this.CanNextStep = true;
         this._compositePipeline = CreateCompositePipeline();
+
+        //只有出入境业务时才能使用其他认证方式
+        if (flowData.BusinessType == BusinessType.ExitAndEntry)
+            this.OtherAuthTypeEnable = true;
 
         var key = IdCardConstants.GetServiceKey(option.CurrentValue.Runtime);
         this._idCardReader = serviceProvider.GetRequiredKeyedService<IIdCardReader>(key);
@@ -184,7 +192,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         {
             if (_option!.CurrentValue.Retryable)
             {
-                await _compositePipeline!.ExecuteAsync(async token => { await ReadIdCardAsync(token); });
+                await _compositePipeline.ExecuteAsync(async token => { await ReadIdCardAsync(token); });
             }
             else
             {
@@ -198,12 +206,14 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         catch (EmpTechException ex)
         {
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
-            await this.DialogService!.ShowErrorAsync(message!);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService?.ShowErrorAsync(message);
         }
         catch (Exception)
         {
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
-            await this.DialogService!.ShowErrorAsync(message!);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService?.ShowErrorAsync(message);
         }
     }
 

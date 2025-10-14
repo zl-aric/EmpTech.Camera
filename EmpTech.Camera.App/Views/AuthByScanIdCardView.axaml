@@ -65,6 +65,7 @@
                 </Button>
 
                 <Button Classes="Btn-Danger"
+                        IsVisible="{Binding OtherAuthTypeEnable}"
                         DockPanel.Dock="Right"
                         Foreground="#FFFFFF"
                         MaxWidth="350"
@@ -76,10 +77,12 @@
                         Content="{lang:LocalizationMarkUp AuthScan.ChangeAuthButtonText}">
                 </Button>
                 <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29"
+                              IsVisible="{Binding OtherAuthTypeEnable}"
                               OpacityMask="#FFFFFF"
                               Opacity="0.99"
                               Source="avares://EmpTech.Camera.App/Assets/arrows.gif" Stretch="Uniform" />
                 <TextBlock DockPanel.Dock="Right"
+                           IsVisible="{Binding OtherAuthTypeEnable}"
                            TextAlignment="Right"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Right"

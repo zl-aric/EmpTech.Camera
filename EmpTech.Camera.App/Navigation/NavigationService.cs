@@ -85,6 +85,8 @@ public partial class NavigationService(IServiceProvider serviceProvider, ILogger
 
         var prePageType = _navigationStack.Pop().GetType();
         logger.LogInformation($"返回到{prePageType.Name}页面");
-        NavigateTo(prePageType);
+        var provider = _currentFlowScope?.ServiceProvider ?? serviceProvider;
+        var viewModel = (ViewModelBase)provider.GetRequiredService(prePageType);
+        CurrentViewModel = viewModel;
     }
 }

@@ -21,11 +21,7 @@ public partial class LockScreenViewModel : ViewModelBase
     private DispatcherTimer? _longPressTimer;
 
     [ObservableProperty] private string _currentTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-
-    [ObservableProperty] private string _lockMessage = "系统已锁定";
-
-    [ObservableProperty] private string _workTimeMessage = "";
-
+    
     public LockScreenViewModel()
     {
         CacheEnable = false;
@@ -52,7 +48,6 @@ public partial class LockScreenViewModel : ViewModelBase
     {
         CacheEnable = false;
         _workTimeOptions = workTimeOptions;
-        UpdateWorkTimeMessage();
 
         // 启动定时器更新时间显示
         _timeTimer = new DispatcherTimer();
@@ -74,30 +69,6 @@ public partial class LockScreenViewModel : ViewModelBase
         _checkUnlockTimer?.Stop();
     }
 
-    private void UpdateWorkTimeMessage()
-    {
-        var workTimeOption = _workTimeOptions.CurrentValue;
-        if (!workTimeOption.Enable)
-        {
-            WorkTimeMessage = "工作时间限制已禁用";
-            return;
-        }
-
-        var now = DateTime.Now;
-        var currentTime = now.TimeOfDay;
-
-        foreach (var period in workTimeOption.Periods)
-        {
-            if (currentTime >= period.StartTime && currentTime <= period.EndTime)
-            {
-                WorkTimeMessage = $"工作时间: {period.StartTime:hh\\:mm} - {period.EndTime:hh\\:mm}";
-                return;
-            }
-        }
-
-        WorkTimeMessage = "当前为非工作时间";
-    }
-
     // 检查是否可以解锁（在工作时间内）
     private void CheckUnlock()
     {
@@ -105,16 +76,12 @@ public partial class LockScreenViewModel : ViewModelBase
         {
             Unlock();
         }
-        else
-        {
-            UpdateWorkTimeMessage();
-        }
     }
 
     public void Unlock()
     {
         // 简单的解锁逻辑，实际应用中可能需要密码验证
-        NavigationService.StartNewFlow();
+        NavigationService!.StartNewFlow();
         NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
     }
 

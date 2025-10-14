@@ -45,7 +45,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         SyncActivityContext();
         this.Logger?.LogInformation("正在退出系统");
-        var result = await this.DialogService?.ShowDialogAsync<AdminConfirmDialogModel>();
+        var result = await this.DialogService?.ShowDialogAsync<SysOutDialogModel>();
         this.Logger?.LogInformation($"密码验证结果:{result}", result.ToString());
         if (result == DialogResult.Ok)
         {

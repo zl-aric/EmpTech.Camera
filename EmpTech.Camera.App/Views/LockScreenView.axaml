@@ -3,7 +3,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
-             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="1024"
              x:Class="EmpTech.Camera.App.Views.LockScreenView"
              x:DataType="vm:LockScreenViewModel">
     <Design.DataContext>
@@ -17,32 +18,46 @@
             <InvokeCommandAction Command="{Binding ReleasedCommand}" />
         </EventTriggerBehavior>
     </Interaction.Behaviors>
-    
-    <Grid Background="#2C3E50">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="30">
-            <TextBlock Text="🔒" FontSize="72" Foreground="Red" HorizontalAlignment="Center" />
-            
-            <TextBlock Text="{Binding LockMessage}" 
-                      FontSize="24" 
-                      HorizontalAlignment="Center" 
-                      Foreground="White"
-                      FontWeight="Bold" />
-            
-            <TextBlock Text="{Binding CurrentTime}" 
-                      FontSize="18" 
-                      HorizontalAlignment="Center" 
-                      Foreground="#ECF0F1" />
-            
-            <TextBlock Text="{Binding WorkTimeMessage}" 
-                      FontSize="16" 
-                      HorizontalAlignment="Center" 
-                      Foreground="#BDC3C7" />
-            
-            <TextBlock Text="长按屏幕3秒强制解锁" 
-                      FontSize="14" 
-                      HorizontalAlignment="Center" 
-                      Foreground="#BDC3C7"
-                      Margin="0,20,0,0" />
+
+    <Grid>
+        <Grid.Background>
+            <ImageBrush Source="avares://EmpTech.Camera.App/Assets/lockscreen.png" Stretch="Fill" />
+        </Grid.Background>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="30,30,0,0"
+                    HorizontalAlignment="Left" VerticalAlignment="Top">
+            <TextBlock FontSize="33" Foreground="#FFFFFF"
+                       FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                       Text="&#xe665;" VerticalAlignment="Center">
+            </TextBlock>
+
+            <TextBlock Text="{Binding CurrentTime}"
+                       FontSize="30"
+                       VerticalAlignment="Center"
+                       Foreground="#FFFFFF" />
+        </StackPanel>
+
+        <StackPanel Margin="0,324,0,0" Spacing="74" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock Text="{lang:LocalizationMarkUp LockScreen.MessageTip}"
+                       FontSize="70"
+                       HorizontalAlignment="Center"
+                       Foreground="#FFFFFF"
+                       FontWeight="Bold" />
+
+            <Border Width="828" Height="130" VerticalAlignment="Center">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,100%" Opacity="0.22">
+                        <GradientStop Color="#00FFFFFF" Offset="0.0" />  <!-- 透明白 -->
+                        <GradientStop Color="#FFFFFFFF" Offset="0.5" />  <!-- 中间纯白 -->
+                        <GradientStop Color="#00FFFFFF" Offset="1.0" />  <!-- 透明白 -->
+                    </LinearGradientBrush>
+                </Border.Background>
+                <TextBlock Text="{lang:LocalizationMarkUp LockScreen.ActionTip}"
+                           FontSize="50" LineHeight="130"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center"
+                           Foreground="#FFED63" />
+            </Border>
         </StackPanel>
     </Grid>
 </UserControl>
