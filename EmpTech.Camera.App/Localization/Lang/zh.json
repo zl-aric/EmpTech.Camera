@@ -64,6 +64,7 @@
     "Pre": "返回",
     "Next": "下一步",
     "Cancel": "取消",
+    "CancelApplication": "取消办理",
     "Read": "我已阅读并理解须知",
     "BackHome": "返回首页",
     "ReTake": "重拍",
@@ -72,7 +73,8 @@
     "BeginTakePhoto": "开始拍照",
     "Confirm": "确认",
     "ClearAll": "清空",
-    "GetSlip": "我已获取凭证"
+    "GetSlip": "我已获取凭证",
+    "Print": "打印"
   },
   "BusinessType": {
     "SubTitle": "请选择您需要办理的业务",

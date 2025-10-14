@@ -19,21 +19,20 @@ public partial class App : Application
     
     public override void Initialize()
     {
-        AvaloniaXamlLoader.Load(this);
-    }
-
-    public override void OnFrameworkInitializationCompleted()
-    {
         var collection = new ServiceCollection();
         collection.AddEmpServices();
 
         var serviceProvider = collection.BuildServiceProvider();
         Services = serviceProvider;
-        
         if (!Design.IsDesignMode)
             serviceProvider.Mirate();
+        
+        AvaloniaXamlLoader.Load(this);
+    }
 
-        var vm = serviceProvider.GetRequiredService<MainWindowViewModel>();
+    public override void OnFrameworkInitializationCompleted()
+    {
+        var vm = Services!.GetRequiredService<MainWindowViewModel>();
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             // Avoid duplicate validations from both Avalonia and the CommunityToolkit.

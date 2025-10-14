@@ -66,6 +66,9 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+        
+
+        
         <!-- Set HeaderContent -->
         <Setter Property="HeaderContent">
             <Template>
@@ -169,7 +172,7 @@
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                             <!-- 文本 -->
-                            <TextBlock Text="{localization:LocalizationMarkUp Button.Pre}"
+                            <TextBlock Text="{Binding PreStepText, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                         </StackPanel>
@@ -186,7 +189,7 @@
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                             <!-- 文本 -->
-                            <TextBlock Text="{localization:LocalizationMarkUp Button.Confirm}"
+                            <TextBlock Text="{Binding NextStepText, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                         </StackPanel>
@@ -203,13 +206,14 @@
                 </TextBlock>
             </Template>
         </Setter>
-
         <!-- 背景图 -->
         <Setter Property="Background">
             <ImageBrush Source="avares://EmpTech.Camera.App/Assets/main-background.png" Stretch="Fill" />
         </Setter>
-
         <Setter Property="Logo" Value="avares://EmpTech.Camera.App/Assets/logo.png" />
         <Setter Property="Title" Value="{localization:LocalizationMarkUp AppName}"></Setter>
+        <Setter Property="CancelText" Value="{localization:LocalizationMarkUp Button.CancelApplication}"></Setter>
+        <Setter Property="PreStepText" Value="{localization:LocalizationMarkUp Button.Pre}"></Setter>
+        <Setter Property="NextStepText" Value="{localization:LocalizationMarkUp Button.Next}"></Setter>
     </Style>
 </Styles>

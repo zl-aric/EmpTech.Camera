@@ -31,6 +31,7 @@
                           SubHeaderText="{lang:LocalizationMarkUp Finished.SubTitle}"
                           AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                           DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
+                          ShowCountdown="False"
                           ShowCancel="False" 
                           ShowSubHeaderTip="False" 
                           ShowSubHeaderPrefixText="False">

@@ -108,27 +108,35 @@ public partial class NotificationViewModel : ViewModelBase
 
 public class TipViewModel
 {
-    public int Age { get; set; }
-    public SexType Sex { get; set; }
+    public int? Age { get; set; }
+    public SexType? Sex { get; set; }
 }
 
 public class TipDataTemplateSelector : IDataTemplate
 {
     public Control? Build(object? param)
     {
-        if (param is TipViewModel tip)
+        if (param is not TipViewModel tip)
+            return new WomenTipControl { Width = 860 };
+        
+        if (tip.Age.HasValue)
         {
+            // 年龄小于10岁返回儿童控件
             if (tip.Age < 10)
             {
                 return new ChildTipControl { Width = 860 };
             }
 
-            return tip.Sex == SexType.Man
-                ? new ManTipControl { Width = 860 }
-                : new WomenTipControl { Width = 860 };
+            // 年龄≥10岁，根据性别判断
+            if (tip.Sex == SexType.Man)
+            {
+                return new ManTipControl { Width = 860 };
+            }
         }
 
-        return new ManTipControl { Width = 860 };
+        // 默认情况下都返回 WomenTipControl
+        // 包括：Age为空、Age≥10岁且Sex不是Man、Sex为Women等情况
+        return new WomenTipControl { Width = 860 };
     }
 
     public bool Match(object? data) => data is TipViewModel;

@@ -100,8 +100,8 @@
                           SubHeaderText="{lang:LocalizationMarkUp PhotoTemplate.SubTitle}"
                           SubHeaderTip="{Binding SubHeaderTip}"
                           SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
-                          ShowSubHeaderPrefixText="True"
-                          ShowSubHeaderTip="True">
+                          ShowSubHeaderPrefixText="True"  ShowSubHeaderTip="True" 
+                          NextStepText="{lang:LocalizationMarkUp Button.Print}">
         <layout:PageLayout.SubBodyContent>
             <ListBox Background="#FFFFFF"
                      ItemsSource="{Binding Templates}"

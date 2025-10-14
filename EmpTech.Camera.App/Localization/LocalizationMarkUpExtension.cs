@@ -4,6 +4,7 @@ using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Markup.Xaml;
 using EmpTech.Camera.App.Localization;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.Localization;
 
@@ -28,7 +29,7 @@ public class LocalizationMarkUpExtension : MarkupExtension
         try
         {
             // 获取语言服务
-            var languageService = App.Services?.GetService(typeof(ILocalizationService)) as ILocalizationService;
+            var languageService = App.Services?.GetService<ILocalizationService>();
             if (languageService == null)
                 return Key;
 

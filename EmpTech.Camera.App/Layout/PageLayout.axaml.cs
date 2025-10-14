@@ -124,7 +124,7 @@ public class PageLayout : TemplatedControl
     }
 
     public static readonly StyledProperty<string> CancelTextProperty =
-        AvaloniaProperty.Register<PageLayout, string>(nameof(ShowCancel), "取消办理");
+        AvaloniaProperty.Register<PageLayout, string>(nameof(CancelText), "取消按钮");
 
     #endregion
 
@@ -364,6 +364,25 @@ public class PageLayout : TemplatedControl
         get => GetValue(NextStepCommandProperty);
         set => SetValue(NextStepCommandProperty, value);
     }
+
+
+    public string PreStepText
+    {
+        get => GetValue(PreStepTextProperty);
+        set => SetValue(PreStepTextProperty, value);
+    }
+
+    public static readonly StyledProperty<string> PreStepTextProperty =
+        AvaloniaProperty.Register<PageLayout, string>(nameof(PreStepText), "上一步按钮");
+
+    public string NextStepText
+    {
+        get => GetValue(NextStepTextProperty);
+        set => SetValue(NextStepTextProperty, value);
+    }
+
+    public static readonly StyledProperty<string> NextStepTextProperty =
+        AvaloniaProperty.Register<PageLayout, string>(nameof(NextStepText), "下一步按钮");
 
     #endregion
 }

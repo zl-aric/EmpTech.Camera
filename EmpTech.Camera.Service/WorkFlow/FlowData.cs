@@ -88,12 +88,12 @@ public class FlowData : IScopedService
     /// <summary>
     /// 性别
     /// </summary>
-    public SexType Sex { get; set; }
+    public SexType? Sex { get; set; }
 
     /// <summary>
     /// 年龄
     /// </summary>
-    public int Age { get; set; }
+    public int? Age { get; set; }
 
     /// <summary>
     /// 重拍次数
