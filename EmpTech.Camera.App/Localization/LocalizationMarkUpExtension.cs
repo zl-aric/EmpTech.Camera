@@ -3,7 +3,6 @@ using System.ComponentModel;
 using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Markup.Xaml;
-using EmpTech.Camera.App.Localization;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.Localization;
