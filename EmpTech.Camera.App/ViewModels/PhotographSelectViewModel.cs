@@ -12,7 +12,6 @@ using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
-using EmpTech.Camera.App.Settings.Print;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.Printer;

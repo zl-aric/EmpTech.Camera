@@ -5,6 +5,7 @@
   "WelcomeDetailsTip": "欢迎使用智能自助拍照系统",
   "BtnStartTip": "点击拍照",
   "FooterTip": "深圳市雄帝科技股份有限公司",
+  "CancelTip": "您确认要取消吗？",
   "AuthScan": {
     "SubTitle": "中国大陆身份人员请扫描身份证",
     "InputIdCardTip": "未带身份证，请点击",

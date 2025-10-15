@@ -127,7 +127,7 @@
                                        FontSize="20"
                                        Foreground="#E10011"
                                        Text="{Binding  NotValidatedReason}"
-                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
                                        TextWrapping="Wrap"
                                        IsVisible="{Binding !Validated}" />
                         </Grid>

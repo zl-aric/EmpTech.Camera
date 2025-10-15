@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;

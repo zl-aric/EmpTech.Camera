@@ -12,8 +12,28 @@
         <ContentControl Content="{Binding NavigationService.CurrentViewModel}" />
 
         <WrapPanel ItemSpacing="20" IsVisible="{Binding NavigationService.CurrentViewModel.ShowSpecicalButtons}">
-            <Button Height="110" MinWidth="120" Opacity="0" Content="退出" Command="{Binding OutCommand}"></Button>
-            <Button Height="110" MinWidth="300" Content="设置" Opacity="0" Command="{Binding SettingCommand}"></Button>
+            <TextBlock Height="110" MinWidth="120" Opacity="0" Text="退出" FontSize="20" LineHeight="110"
+                       Background="White">
+                <Interaction.Behaviors>
+                    <EventTriggerBehavior EventName="PointerPressed">
+                        <InvokeCommandAction Command="{Binding OutPressedCommand}" />
+                    </EventTriggerBehavior>
+                    <EventTriggerBehavior EventName="PointerReleased">
+                        <InvokeCommandAction Command="{Binding ReleasedCommand}" />
+                    </EventTriggerBehavior>
+                </Interaction.Behaviors>
+            </TextBlock>
+
+            <TextBlock Height="110" MinWidth="300" Opacity="0" Text="设置" FontSize="20" LineHeight="110" Background="White">
+                <Interaction.Behaviors>
+                    <EventTriggerBehavior EventName="PointerPressed">
+                        <InvokeCommandAction Command="{Binding SettingPressedCommand}" />
+                    </EventTriggerBehavior>
+                    <EventTriggerBehavior EventName="PointerReleased">
+                        <InvokeCommandAction Command="{Binding ReleasedCommand}" />
+                    </EventTriggerBehavior>
+                </Interaction.Behaviors>
+            </TextBlock>
         </WrapPanel>
 
         <!-- 弹窗 Overlay -->

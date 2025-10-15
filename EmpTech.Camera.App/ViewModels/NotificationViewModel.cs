@@ -8,6 +8,9 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Controls;
+using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Dialogs.ViewModels;
+using EmpTech.Camera.App.Dialogs.Views;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Settings.TakePhoto;
@@ -29,12 +32,13 @@ public partial class NotificationViewModel : ViewModelBase
     }
 
     public NotificationViewModel(INavigationService navigationService,
+        IDialogService dialogService,
         ILocalizationService localizationService,
         IAudioService audioService,
         IOptionsMonitor<TakePhotoOption> option,
         FlowData flowData,
         ILogger<NotificationViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData, logger)
+        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._option = option;
 
@@ -118,7 +122,7 @@ public class TipDataTemplateSelector : IDataTemplate
     {
         if (param is not TipViewModel tip)
             return new WomenTipControl { Width = 860 };
-        
+
         if (tip.Age.HasValue)
         {
             // 年龄小于10岁返回儿童控件

@@ -19,6 +19,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public INavigationService NavigationService { get; }
     private readonly IOptionsMonitor<WorkTimeOption> _workTimeOptions;
     private readonly DispatcherTimer _workTimeCheckTimer;
+    private DispatcherTimer? _longPressedTimer;
 
     public MainWindowViewModel(INavigationService navigationService,
         IDialogService dialogService,
@@ -40,34 +41,69 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public async Task Out()
+    public void OutPressed()
     {
         SyncActivityContext();
-        this.Logger?.LogInformation("正在退出系统");
-        var result = await this.DialogService?.ShowDialogAsync<SysOutDialogModel>();
-        this.Logger?.LogInformation($"密码验证结果:{result}", result.ToString());
-        if (result == DialogResult.Ok)
+        if (_longPressedTimer == null)
         {
-            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            _longPressedTimer = new DispatcherTimer
             {
-                desktop.Shutdown();
-            }
+                Interval = TimeSpan.FromSeconds(1)
+            };
+            _longPressedTimer.Tick += async (sender, args) =>
+            {
+                _longPressedTimer.Stop();
+                this.Logger?.LogInformation("正在退出系统");
+                var result = await this.DialogService?.ShowDialogAsync<SysOutDialogModel>();
+                this.Logger?.LogInformation($"密码验证结果:{result}", result.ToString());
+                if (result == DialogResult.Ok)
+                {
+                    if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+                    {
+                        desktop.Shutdown();
+                    }
+                }
+            };
         }
+
+        _longPressedTimer?.Stop();
+        _longPressedTimer?.Start();
     }
 
     [RelayCommand]
-    public async Task Setting()
+    public void Released()
     {
-        SyncActivityContext();
-        this.Logger?.LogInformation("正在打开配置页面");
-        var result = await this.DialogService?.ShowDialogAsync<AdminConfirmDialogModel>();
-        this.Logger?.LogInformation($"密码验证结果:{result}", result.ToString());
-        if (result == DialogResult.Ok)
-        {
-            NavigationService.NavigateTo<Settings.SettingViewModel>();
-        }
+        _longPressedTimer?.Stop();
+        _longPressedTimer = null;
     }
 
+    [RelayCommand]
+    public void SettingPressed()
+    {
+        SyncActivityContext();
+        if (_longPressedTimer == null)
+        {
+            _longPressedTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(1)
+            };
+            _longPressedTimer.Tick += async (sender, args) =>
+            {
+                _longPressedTimer.Stop();
+                this.Logger?.LogInformation("正在打开配置页面");
+                var result = await this.DialogService?.ShowDialogAsync<AdminConfirmDialogModel>();
+                this.Logger?.LogInformation($"密码验证结果:{result}", result.ToString());
+                if (result == DialogResult.Ok)
+                {
+                    NavigationService.NavigateTo<Settings.SettingViewModel>();
+                }
+            };
+        }
+
+        _longPressedTimer?.Stop();
+        _longPressedTimer?.Start();
+    }
+    
     // 工作时间检查定时器回调
     private void OnWorkTimeCheckTimerTick(object? sender, EventArgs e)
     {

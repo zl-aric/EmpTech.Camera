@@ -5,6 +5,7 @@
   "WelcomeDetailsTip": "Welcome to Intelligent Self-Service Photo System",
   "BtnStartTip": "Take Photo",
   "FooterTip": "Shenzhen Emperor Technology Co., Ltd",
+  "CancelTip": "Are you sure you want to cancel?",
   "AuthScan": {
     "SubTitle": "Mainland China residents: please scan ID card",
     "InputIdCardTip": "No ID card? Click",
