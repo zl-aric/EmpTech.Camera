@@ -3,15 +3,16 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="550"
-             x:Class="EmpTech.Camera.App.Controls.LookCameraControl">
+             x:Class="EmpTech.Camera.App.Controls.LookCameraControl"
+             x:Name="Root">
     <Grid>
         <!-- 背景图 -->
         <Image Width="257" Height="450"
                Source="avares://EmpTech.Camera.App/Assets/Hint/lookcamera.png" />
 
         <!-- 文字背景 -->
-        <Border CornerRadius="25" Width="231" 
-                ClipToBounds="True" 
+        <Border CornerRadius="25" Width="231"
+                ClipToBounds="True"
                 Background="#108E17"
                 VerticalAlignment="Bottom" Margin="0,0,0,390">
             <TextBlock TextAlignment="Center"
@@ -20,7 +21,7 @@
                        LineHeight="40"
                        Foreground="#FFFFFF"
                        FontSize="25"
-                       Text="目光直视镜子中心" />
+                       Text="{Binding #Root.Text }" />
         </Border>
     </Grid>
 

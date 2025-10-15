@@ -10,4 +10,13 @@ public partial class LookCameraControl : UserControl
     {
         InitializeComponent();
     }
+    
+    public static readonly StyledProperty<string> TextProperty =
+        AvaloniaProperty.Register<LookCameraControl, string>(nameof(Text));
+
+    public string Text
+    {
+        get => GetValue(TextProperty);
+        set => SetValue(TextProperty, value);
+    }
 }

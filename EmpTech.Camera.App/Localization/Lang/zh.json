@@ -118,7 +118,8 @@
     "Tip8": "端正坐姿"
   },
   "Notification": {
-    "SubTitle": "请仔细阅读以下照相须知"
+    "SubTitle": "请仔细阅读以下照相须知",
+    "LookCameraTip": "目光直视镜子中心"
   },
   "LockScreen": {
     "MessageTip": "当前非工作时间，系统已锁定",

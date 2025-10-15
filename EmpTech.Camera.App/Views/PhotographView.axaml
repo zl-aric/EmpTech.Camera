@@ -20,7 +20,8 @@
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
-                       ShowCountdown="False">
+                       ShowCountdown="False"
+                       ShowCancel="False">
         <layout:PageLayout.BodyContent>
             <Grid>
                 <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="40*,66*,40*"
@@ -86,7 +87,7 @@
                         <Button Classes="Btn-Danger"
                                 DockPanel.Dock="Right"
                                 Content="{lang:LocalizationMarkUp Button.TakePhoto}"
-                                Width="196" Height="80"
+                                MinWidth="196" Height="80"
                                 Margin="0,0,20,20"
                                 Command="{Binding TakePhotoCommand}"
                                 IsVisible="{Binding !CanCancel}">
@@ -94,7 +95,7 @@
 
                         <Button DockPanel.Dock="Left" Classes="Btn-Default"
                                 Content="{lang:LocalizationMarkUp Button.StopTake}"
-                                Width="196" Height="80"
+                                MinWidth="196" Height="80"
                                 Margin="20,0,0,20"
                                 Command="{Binding CancelCommand}"
                                 IsVisible="{Binding CanCancel}">
@@ -172,7 +173,7 @@
                     <DockPanel Grid.Row="2" LastChildFill="False" Margin="20">
                         <Button DockPanel.Dock="Left" Classes="Btn-Default"
                                 Content="{lang:LocalizationMarkUp Button.StopTake}"
-                                Width="196" Height="80"
+                                MinWidth="196" Height="80"
                                 Margin="20,0,0,20"
                                 Command="{Binding CancelCommand}"
                                 IsVisible="{Binding CanCancel}">

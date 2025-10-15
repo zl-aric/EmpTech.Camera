@@ -9,7 +9,7 @@
     "SubTitle": "Mainland China residents: please scan ID card",
     "InputIdCardTip": "No ID card? Click",
     "InputIdCardButtonText": "Enter ID Number",
-    "ChangeAuthButtonTip": "Foreigners, overseas Chinese, HK/Macao/TW residents entry",
+    "ChangeAuthButtonTip": "International Entry",
     "PassportTitle": "Please scan your passport",
     "PassportTip": "No passport? Click",
     "InputPassportButtonText": "Enter Passport Number",
@@ -35,16 +35,16 @@
   },
   "AuthType": {
     "SubTitle": "Select verification method",
-    "MainlandResidents": "Mainland China Residents",
-    "Foreigner": "Foreigners / Overseas Chinese",
-    "MacaoAndHongKong": "HK / Macao Residents",
-    "Taiwan": "Taiwan Residents",
+    "MainlandResidents": "Mainland",
+    "Foreigner": "Foreigners",
+    "MacaoAndHongKong": "HK/Macao",
+    "Taiwan": "Taiwan",
     "ChineseCitizen": "Chinese Citizen",
     "InputIdCard": "Enter ID Number",
     "ScanPassport": "Scan Passport",
-    "InputPassport": "Enter Passport Number",
-    "InputForHK": "Enter Home Return Permit",
-    "InputForTW": "Enter Taiwan Compatriot Permit"
+    "InputPassport": "Passport Number",
+    "InputForHK": "Return Permit",
+    "InputForTW": "TW Permit"
   },
   "AuthInput": {
     "SubTitle": "Enter 18-digit ID number",
@@ -72,7 +72,7 @@
     "TakePhoto": "Assisted Photo",
     "BeginTakePhoto": "Start",
     "Confirm": "Confirm",
-    "ClearAll": "Clear All",
+    "ClearAll": "Clear",
     "GetSlip": "I have received the slip",
     "Print": "Print"
   },
@@ -118,7 +118,8 @@
     "Tip8": "Sit/stand straight"
   },
   "Notification": {
-    "SubTitle": "Please read the photo guidelines carefully"
+    "SubTitle": "Please read the photo guidelines carefully",
+    "LookCameraTip": "Look straight at the mirror center"
   },
   "LockScreen": {
     "MessageTip": "System locked - non-working hours",

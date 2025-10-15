@@ -118,10 +118,14 @@ public partial class PhotographViewModel : ViewModelBase
             CanCancel = true;
             var video_url = await this._photoCaptureService.OpenAsync();
             this.Logger?.LogInformation("照相服务打开完成,发送拍照指令");
+
+            var lang = "zh-CN";
+            if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
+                lang = "en";
             var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
             {
                 PhotoType = this.FlowData!.BusinessType.ToString(),
-                Language = "zh-CN"
+                Language = lang
             }, 1800000);
             await foreach (var subReponse in results)
             {

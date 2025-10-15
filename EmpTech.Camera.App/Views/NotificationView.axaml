@@ -14,15 +14,15 @@
     </Design.DataContext>
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                          CancelCommand="{Binding CancelCommand}"
-                          PreStepCommand="{Binding PrevStepCommand}"
-                          AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
-                          DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
-                          SubHeaderText="{lang:LocalizationMarkUp Notification.SubTitle}"
-                          SubHeaderTip="{Binding SubHeaderTip}"
-                          SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
-                          ShowSubHeaderPrefixText="True"
-                          ShowSubHeaderTip="True">
+                       CancelCommand="{Binding CancelCommand}"
+                       PreStepCommand="{Binding PrevStepCommand}"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
+                       SubHeaderText="{lang:LocalizationMarkUp Notification.SubTitle}"
+                       SubHeaderTip="{Binding SubHeaderTip}"
+                       SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                       ShowSubHeaderPrefixText="True"
+                       ShowSubHeaderTip="True">
         <layout:PageLayout.SubBodyContent>
             <Border CornerRadius="10" BoxShadow="0 0 20 0 #1E5B7AAC"
                     Background="#FFFFFF" Width="1180" Height="583"
@@ -35,7 +35,9 @@
                         </ContentControl.ContentTemplate>
                     </ContentControl>
                     <!-- <controls:ManTipControl Grid.Column="0" Width="860"></controls:ManTipControl> -->
-                    <controls:LookCameraControl Grid.Column="1"></controls:LookCameraControl>
+                    <controls:LookCameraControl Grid.Column="1"
+                                                Text="{lang:LocalizationMarkUp Notification.LookCameraTip}">
+                    </controls:LookCameraControl>
                 </Grid>
             </Border>
         </layout:PageLayout.SubBodyContent>
