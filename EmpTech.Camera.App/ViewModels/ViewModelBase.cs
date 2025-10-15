@@ -118,6 +118,11 @@ public partial class ViewModelBase : ObservableObject
         NavigationService?.GoBack();
     }
 
+    public void GoHome()
+    {
+        NavigationService?.StartNewFlow();
+        NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
+    }
 
     protected virtual Task OnNextStep(Type viewModelType)
     {
@@ -145,8 +150,7 @@ public partial class ViewModelBase : ObservableObject
     {
         SyncActivityContext();
         await OnCancel();
-        NavigationService?.StartNewFlow();
-        NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
+        GoHome();
     }
 
 

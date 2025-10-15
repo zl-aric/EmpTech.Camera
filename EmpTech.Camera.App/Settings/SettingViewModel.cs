@@ -60,7 +60,7 @@ public partial class SettingViewModel : ViewModelBase
     [RelayCommand]
     public void Close()
     {
-        this.NavigationService!.NavigateTo<BusinessTypeSelectViewModel>();
+        GoHome();
     }
 
     private Control? CreatePageControl(SettingMenuItem item)

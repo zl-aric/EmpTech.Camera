@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Navigation;
@@ -42,6 +43,13 @@ public partial class FinishedViewModel : ViewModelBase
         return Task.CompletedTask;
     }
 
+    [RelayCommand]
+    protected void BackHome()
+    {
+        SyncActivityContext();
+        GoHome();
+    }
+
     [ObservableProperty] private string btnContent;
 
     private void StartCountdown()
@@ -49,25 +57,24 @@ public partial class FinishedViewModel : ViewModelBase
         CanNextStep = false;
         var countdown = 5;
 
-        var timer = new DispatcherTimer
+        _timer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(1)
         };
 
-        timer.Tick += (sender, e) =>
+        _timer.Tick += (sender, e) =>
         {
             countdown--;
             var readText = GetLocalizedString("Button.BackHome");
             BtnContent = $"{readText} ({countdown}s)";
 
             if (countdown > 0) return;
-            timer.Stop();
+            _timer.Stop();
             BtnContent = readText;
-            NavigationService?.StartNewFlow();
-            NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
+            GoHome();
         };
 
-        timer.Start();
+        _timer.Start();
         var initialText = GetLocalizedString("Button.BackHome");
         BtnContent = $"{initialText} ({countdown}s)";
     }

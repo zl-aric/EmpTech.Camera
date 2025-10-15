@@ -21,7 +21,7 @@ public partial class LockScreenViewModel : ViewModelBase
     private DispatcherTimer? _longPressTimer;
 
     [ObservableProperty] private string _currentTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-    
+
     public LockScreenViewModel()
     {
         CacheEnable = false;
@@ -80,9 +80,7 @@ public partial class LockScreenViewModel : ViewModelBase
 
     public void Unlock()
     {
-        // 简单的解锁逻辑，实际应用中可能需要密码验证
-        NavigationService!.StartNewFlow();
-        NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
+       GoHome();
     }
 
     private bool IsInWorkTime()
@@ -134,8 +132,7 @@ public partial class LockScreenViewModel : ViewModelBase
         var result = await this.DialogService.ShowDialogAsync<AdminConfirmDialogModel>();
         if (result == DialogResult.Ok)
         {
-            NavigationService.StartNewFlow();
-            NavigationService.NavigateTo<BusinessTypeSelectViewModel>();
+            GoHome();
         }
     }
 }

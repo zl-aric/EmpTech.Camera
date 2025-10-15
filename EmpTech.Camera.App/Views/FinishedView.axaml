@@ -62,6 +62,7 @@
                     VerticalAlignment="Center"
                     Margin="0,20"
                     Content="{Binding BtnContent}"
+                    Command="{Binding BackHomeCommand}"
                     Classes="Btn-Primary"
                     Foreground="#0068FE"
                     Background="#FFFFFF">
