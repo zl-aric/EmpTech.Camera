@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Settings;
@@ -101,7 +102,6 @@ public static class SettingServiceCollectionExtensions
         var tokenSourceType = typeof(FileChangeTokenSource<>).MakeGenericType(optionType);
         var tokenSourceInstance = Activator.CreateInstance(tokenSourceType, configFilePath)
                                   ?? throw new InvalidOperationException($"无法创建 {tokenSourceType.FullName} 实例");
-
         services.AddSingleton(typeof(IOptionsChangeTokenSource<>).MakeGenericType(optionType), tokenSourceInstance);
     }
 

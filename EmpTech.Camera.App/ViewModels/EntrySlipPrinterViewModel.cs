@@ -91,7 +91,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     [RelayCommand]
     public async Task StartPrinting()
     {
-        this.SubTitle = this.LocalizationService!.GetString("EntrySlipPrinter.PrintingTitle");
+        this.SubTitle = this.LocalizationService?.GetString("EntrySlipPrinter.PrintingTitle");
         this.IsPrinting = true;
         if (this._printer != null)
         {
@@ -101,7 +101,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         }
 
         this.CanNextStep = true;
-        this.SubTitle = this.LocalizationService!.GetString("EntrySlipPrinter.PrintedTitle");
+        this.SubTitle = this.LocalizationService?.GetString("EntrySlipPrinter.PrintedTitle");
         this.IsPrinting = false;
     }
 }

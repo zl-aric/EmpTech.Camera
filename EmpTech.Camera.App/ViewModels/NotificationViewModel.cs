@@ -41,7 +41,6 @@ public partial class NotificationViewModel : ViewModelBase
         : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._option = option;
-
         // 根据 FlowData 初始化 Tip
         Tip = new TipViewModel
         {
