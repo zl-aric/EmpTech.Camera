@@ -6,7 +6,6 @@ using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Exceptions;
-using EmpTech.Camera.App.Layout;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Settings.TakePhoto;
