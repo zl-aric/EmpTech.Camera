@@ -109,7 +109,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
             else
             {
                 this.FlowData!.ReTakeTimes = 1;
-                this.CanRetake = true;
+                this.CanRetake = false;
                 this.TipText = GetLocalizedString("PhotographSelect.NoLimitedTipText");
             }
 
@@ -117,7 +117,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         }
         else
         {
-            this.CanRetake = this._option!.CurrentValue.ShowReTakeButton;
+            this.CanRetake = true;
             this.TipText = GetLocalizedString("PhotographSelect.NoLimitedTipText");
             this.SubHeaderTextState = SubHeaderTextState.Failed;
         }

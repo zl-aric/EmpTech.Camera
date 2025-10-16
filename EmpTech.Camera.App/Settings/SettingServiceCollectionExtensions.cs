@@ -13,23 +13,6 @@ namespace EmpTech.Camera.App.Settings;
 
 public static class SettingServiceCollectionExtensions
 {
-    // public static void AddAppSettings(this IServiceCollection services)
-    // {
-    //     // 注册 WorkTimeOption
-    //     services.Configure<WorkTimeOption>(options =>
-    //     {
-    //         var option = WorkTimeOption.LoadFromFile();
-    //         options.Enable = option.Enable;
-    //         options.Periods = option.Periods;
-    //     });
-    //
-   
-
-    //     services.AddSingleton<IOptionsChangeTokenSource<WorkTimeOption>>(provider =>
-    //         new FileChangeTokenSource<WorkTimeOption>(
-    //             WorkTimeOption.LoadFromFile().ConfigFilePath));
-    // }
-
     public static void AddAppSettings(this IServiceCollection services)
     {
         // 扫描所有 EmpTech.* 程序集
@@ -37,7 +20,7 @@ public static class SettingServiceCollectionExtensions
             .Where(a => a.FullName?.StartsWith("EmpTech.") == true)
             .ToList();
 
-        // 获取所有继承自 BaseOption<T> 的类型
+        // 获取所有继承 BaseOption<T> 的类型
         var optionTypes = assemblies
             .SelectMany(a => a.GetTypes())
             .Where(t =>
@@ -53,40 +36,34 @@ public static class SettingServiceCollectionExtensions
 
     private static void RegisterOption(IServiceCollection services, Type optionType)
     {
-        // 1. 获取 BaseOption<ThisOption> 并拿到 LoadFromFile
         var genericBase = typeof(BaseOption<>).MakeGenericType(optionType);
         var loadMethod = genericBase.GetMethod("LoadFromFile", BindingFlags.Public | BindingFlags.Static)
                          ?? throw new InvalidOperationException($"找不到 LoadFromFile 方法: {genericBase.FullName}");
 
-        // 调用 LoadFromFile() 获取实例（用于读取 ConfigFilePath）
+        // 获取初始配置实例
         var optionInstance = loadMethod.Invoke(null, null)
                              ?? throw new InvalidOperationException($"LoadFromFile 返回 null: {genericBase.FullName}");
 
-        // 2. 从泛型基类上读取 ConfigFilePath 属性
         var configFileProp = genericBase.GetProperty("ConfigFilePath", BindingFlags.Public | BindingFlags.Instance)
                              ?? throw new InvalidOperationException($"找不到 ConfigFilePath 属性: {genericBase.FullName}");
         var configFilePath = configFileProp.GetValue(optionInstance) as string ?? string.Empty;
 
-        // 3. 找到正确的 Configure<T>(IServiceCollection, Action<T>) 重载并闭合泛型
+        // 配置 Configure<T>(services, opt => CopyProperties)
         var configureMethodDef = typeof(OptionsServiceCollectionExtensions)
                                      .GetMethods(BindingFlags.Public | BindingFlags.Static)
                                      .FirstOrDefault(m =>
-                                         m is { Name: "Configure", IsGenericMethodDefinition: true }
-                                         && m.GetParameters().Length == 2
-                                         && m.GetParameters()[0].ParameterType == typeof(IServiceCollection)
-                                         && m.GetParameters()[1].ParameterType.IsGenericType
-                                         && m.GetParameters()[1].ParameterType.GetGenericTypeDefinition() ==
-                                         typeof(Action<>))
-                                 ?? throw new InvalidOperationException(
-                                     "未找到 Configure<T>(IServiceCollection, Action<T>) 方法。");
-
+                                         m.Name == "Configure" &&
+                                         m.IsGenericMethodDefinition &&
+                                         m.GetParameters().Length == 2 &&
+                                         m.GetParameters()[0].ParameterType == typeof(IServiceCollection) &&
+                                         m.GetParameters()[1].ParameterType.GetGenericTypeDefinition() == typeof(Action<>))
+                                 ?? throw new InvalidOperationException("未找到 Configure<T>(IServiceCollection, Action<T>) 方法");
 
         var configureClosed = configureMethodDef.MakeGenericMethod(optionType);
 
-        // 4. 用 Expression 创建 Action<T>： opt => CopyProperties<T>(opt, BaseOption<T>.LoadFromFile())
         var actionType = typeof(Action<>).MakeGenericType(optionType);
         var optParam = Expression.Parameter(optionType, "opt");
-        var loadedExpr = Expression.Call(loadMethod); // 调用 BaseOption<T>.LoadFromFile()
+        var loadedExpr = Expression.Call(loadMethod);
         var copyMethodGeneric = typeof(SettingServiceCollectionExtensions)
                                     .GetMethod(nameof(CopyProperties), BindingFlags.NonPublic | BindingFlags.Static)
                                     ?.MakeGenericMethod(optionType)
@@ -95,21 +72,19 @@ public static class SettingServiceCollectionExtensions
         var body = Expression.Call(null, copyMethodGeneric, optParam, loadedExpr);
         var lambda = Expression.Lambda(actionType, body, optParam).Compile();
 
-        // 5. 调用 Configure<T>(services, action)
-        configureClosed.Invoke(null, [services, lambda]);
+        configureClosed.Invoke(null, new object[] { services, lambda });
 
-        // 6. 注册 IOptionsChangeTokenSource<T>
+        // 注册 IOptionsChangeTokenSource<T>
         var tokenSourceType = typeof(FileChangeTokenSource<>).MakeGenericType(optionType);
         var tokenSourceInstance = Activator.CreateInstance(tokenSourceType, configFilePath)
                                   ?? throw new InvalidOperationException($"无法创建 {tokenSourceType.FullName} 实例");
         services.AddSingleton(typeof(IOptionsChangeTokenSource<>).MakeGenericType(optionType), tokenSourceInstance);
     }
 
-    // 复制属性的通用方法
     private static void CopyProperties<T>(T target, T source)
     {
         if (target == null) throw new ArgumentNullException(nameof(target));
-        if (source == null) return; // 没有加载到配置则不复制
+        if (source == null) return;
 
         foreach (var prop in typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
@@ -120,52 +95,68 @@ public static class SettingServiceCollectionExtensions
     }
 }
 
-// 文件更改令牌源实现
-public class FileChangeTokenSource<T>(string filePath) : IOptionsChangeTokenSource<T>
+// 文件更改令牌源
+public class FileChangeTokenSource<T> : IOptionsChangeTokenSource<T>
     where T : BaseOption<T>, new()
 {
     public string Name => Options.DefaultName;
+    private readonly string _filePath;
 
-    public IChangeToken GetChangeToken()
-    {
-        return new ConfigurationReloadToken(filePath);
-    }
+    public FileChangeTokenSource(string filePath) => _filePath = filePath;
+
+    public IChangeToken GetChangeToken() => new ConfigurationReloadToken(_filePath);
 }
 
 // 配置重载令牌实现
 public class ConfigurationReloadToken : IChangeToken
 {
     private readonly FileSystemWatcher? _watcher;
-    private bool _hasChanged;
     private event Action? _changeCallback;
+
+    private DateTime _lastChange = DateTime.MinValue;
+    private const int DebounceMilliseconds = 200;
 
     public ConfigurationReloadToken(string filePath)
     {
-        _hasChanged = false;
-
         if (!File.Exists(filePath)) return;
+
         var directory = Path.GetDirectoryName(filePath);
         var fileName = Path.GetFileName(filePath);
 
         if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory)) return;
-        _watcher = new FileSystemWatcher(directory, fileName);
+
+        _watcher = new FileSystemWatcher(directory, fileName)
+        {
+            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size,
+            EnableRaisingEvents = true
+        };
+
         _watcher.Changed += OnFileChanged;
-        _watcher.EnableRaisingEvents = true;
-    }
-
-    public bool HasChanged => _hasChanged;
-
-    public bool ActiveChangeCallbacks => true;
-
-    public IDisposable RegisterChangeCallback(Action<object?> callback, object? state)
-    {
-        _changeCallback += () => callback(state);
-        return null;
     }
 
     private void OnFileChanged(object sender, FileSystemEventArgs e)
     {
-        _hasChanged = true;
+        var now = DateTime.Now;
+        if ((now - _lastChange).TotalMilliseconds < DebounceMilliseconds) return;
+        _lastChange = now;
+
         _changeCallback?.Invoke();
+    }
+
+    public bool HasChanged => false; // IOptionsMonitor 不依赖
+    public bool ActiveChangeCallbacks => true;
+
+    public IDisposable RegisterChangeCallback(Action<object?> callback, object? state)
+    {
+        void wrapped() => callback(state);
+        _changeCallback += wrapped;
+        return new DisposableAction(() => _changeCallback -= wrapped);
+    }
+
+    private class DisposableAction : IDisposable
+    {
+        private readonly Action _action;
+        public DisposableAction(Action action) => _action = action;
+        public void Dispose() => _action();
     }
 }
