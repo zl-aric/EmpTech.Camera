@@ -100,6 +100,8 @@
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                           SubHeaderText="{lang:LocalizationMarkUp BusinessType.SubTitle}"
                           ShowSubHeaderPrefixText="False"
+                          AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                          DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
                           ShowSubHeaderTip="False"
                           ShowCountdown="False"
                           ShowCancel="False">

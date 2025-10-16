@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using EmpTech.Camera.App.Localization;
 using ManagedBass;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -17,7 +17,9 @@ public class AudioService(
     IOptionsMonitor<LocalizationSetting> setting)
     : IAudioService
 {
-    public void Play(string key)
+    private int _currentStream; // 保存当前播放的音频流
+
+    public async Task PlayAsync(string key, int delayTime = 500)
     {
         try
         {
@@ -27,7 +29,7 @@ public class AudioService(
         {
             logger.LogWarning("音频播放器释放异常：{LastError}", Bass.LastError);
         }
-       
+
         if (!Bass.Init())
         {
             logger.LogWarning("音频播放器初始化失败：{LastError}", Bass.LastError);
@@ -52,23 +54,46 @@ public class AudioService(
         }
 
         // 异步加载音频流
-        var stream = Bass.CreateStream(path, 0, 0, BassFlags.Default | BassFlags.Prescan);
-        if (stream == 0)
+        var _currentStream = Bass.CreateStream(path, 0, 0, BassFlags.Default | BassFlags.Prescan);
+        if (_currentStream == 0)
         {
             logger.LogWarning("加载音频失败：{LastError}", Bass.LastError);
             return;
         }
 
         // 注册播放结束事件
-        Bass.ChannelSetSync(stream, SyncFlags.End, 0, (handle, channel, data, user) =>
+        Bass.ChannelSetSync(_currentStream, SyncFlags.End, 0, (handle, channel, data, user) =>
         {
-            Bass.ChannelStop(stream);
-            Bass.StreamFree(stream);
+            Bass.ChannelStop(_currentStream);
+            Bass.StreamFree(_currentStream);
             Bass.Free();
         });
 
         // 播放音频
-        Bass.ChannelPlay(stream);
+        if (delayTime > 0)
+            await Task.Delay(delayTime);
+        Bass.ChannelPlay(_currentStream);
+    }
+
+    public Task StopAsync()
+    {
+        try
+        {
+            if (_currentStream != 0)
+            {
+                Bass.ChannelStop(_currentStream);
+                Bass.StreamFree(_currentStream);
+                _currentStream = 0;
+            }
+
+            Bass.Free();
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "停止音频播放时发生错误。");
+        }
+        
+        return Task.CompletedTask;
     }
 
     private List<string> GetLanguageFolderCandidates(CultureInfo culture)

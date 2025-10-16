@@ -34,7 +34,7 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     {
         _option = option;
     }
-
+    
     [RelayCommand]
     private void SelectBusinessType(BusinessType type)
     {

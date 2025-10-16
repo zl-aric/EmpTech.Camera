@@ -75,11 +75,14 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
 
     protected override async Task OnAttachedToVisualTree()
     {
+        AudioService?.PlayAsync("刷身份证提示");
         await StartReading();
     }
 
     protected override async Task OnDetachedFromVisualTree()
     {
+        if (AudioService != null)
+            await AudioService.StopAsync();
         await StopReading();
     }
 
@@ -107,7 +110,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                         case WebSocketException:
                             //重启DIS服务
                             ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
-                            await Task.Delay(3000);
+                            await Task.Delay(5000);
                             this.Logger?.LogWarning("身份证读取失败，重启DIS服务");
                             break;
                         default:

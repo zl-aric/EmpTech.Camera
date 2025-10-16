@@ -49,15 +49,17 @@ public partial class NotificationViewModel : ViewModelBase
         };
     }
 
-    protected override Task OnDetachedFromVisualTree()
+    protected override async Task OnDetachedFromVisualTree()
     {
+        if (AudioService != null)
+            await AudioService.StopAsync();
         _timer?.Stop();
         _timer = null;
-        return Task.CompletedTask;
     }
 
     protected override Task OnAttachedToVisualTree()
     {
+        AudioService?.PlayAsync("请您仔细阅读照相须知");
         StartCountdown();
         return Task.CompletedTask;
     }

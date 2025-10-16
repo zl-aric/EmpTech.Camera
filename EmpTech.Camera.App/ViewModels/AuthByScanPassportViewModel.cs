@@ -74,11 +74,14 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
 
     protected override async Task OnAttachedToVisualTree()
     {
+        AudioService?.PlayAsync("刷护照提示");
         await StartReading();
     }
 
     protected override async Task OnDetachedFromVisualTree()
     {
+        if (AudioService != null)
+            await AudioService.StopAsync();
         await StopReading();
     }
 

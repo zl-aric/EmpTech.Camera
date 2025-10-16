@@ -35,6 +35,18 @@ public partial class AuthTypeViewModel : ViewModelBase
 
     [ObservableProperty] private bool _isIdCard;
 
+    protected override Task OnAttachedToVisualTree()
+    {
+        AudioService?.PlayAsync("选择身份认证方式提示");
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnDetachedFromVisualTree()
+    {
+        if (AudioService != null)
+            await AudioService.StopAsync();
+    }
+    
     protected override Task OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = viewModelType switch

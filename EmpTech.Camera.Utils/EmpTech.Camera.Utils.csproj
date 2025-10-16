@@ -20,6 +20,9 @@
       <Reference Include="Microsoft.Extensions.Configuration.Abstractions">
         <HintPath>..\..\..\..\packages\microsoft.extensions.configuration.abstractions\9.0.8\lib\net8.0\Microsoft.Extensions.Configuration.Abstractions.dll</HintPath>
       </Reference>
+      <Reference Include="Serilog">
+        <HintPath>..\..\..\..\packages\serilog\4.3.0\lib\net8.0\Serilog.dll</HintPath>
+      </Reference>
     </ItemGroup>
 
 </Project>

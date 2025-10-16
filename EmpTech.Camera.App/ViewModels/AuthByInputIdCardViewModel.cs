@@ -54,6 +54,18 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         SubHeaderText = localizationService.GetString("AuthInput.SubTitle");
     }
 
+    protected override Task OnAttachedToVisualTree()
+    {
+        AudioService?.PlayAsync("输入身份证提示");
+        return Task.CompletedTask;
+    }
+    
+    protected override async Task OnDetachedFromVisualTree()
+    {
+        if (AudioService != null)
+            await AudioService.StopAsync();
+    }
+
     partial void OnIsIdCardValidChanged(bool? value)
     {
         if (value.HasValue)

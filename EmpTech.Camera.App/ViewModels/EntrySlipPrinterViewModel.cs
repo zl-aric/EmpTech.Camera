@@ -58,7 +58,18 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     [ObservableProperty] private Bitmap barcode;
     [ObservableProperty] private string photoTime;
 
+    protected override Task OnAttachedToVisualTree()
+    {
+        AudioService?.PlayAsync("回执单领取提示");
+        return Task.CompletedTask;
+    }
 
+    protected override async Task OnDetachedFromVisualTree()
+    {
+        if (AudioService != null)
+            await AudioService.StopAsync();
+    }
+    
     private EntrySlipPrinterDto BuildEntrySlipPrinterDto(FlowData flowData)
     {
         var name = _option!.CurrentValue.NameEncrypted

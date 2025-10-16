@@ -97,6 +97,8 @@
                           CancelCommand="{Binding CancelCommand}"
                           PreStepCommand="{Binding PrevStepCommand}"
                           NextStepCommand="{Binding GoNextStepCommand}"
+                          AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                          DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                           SubHeaderText="{lang:LocalizationMarkUp PhotoTemplate.SubTitle}"
                           SubHeaderTip="{Binding SubHeaderTip}"
                           SubHeaderPrefixText="{Binding SubHeaderPrefixText}"

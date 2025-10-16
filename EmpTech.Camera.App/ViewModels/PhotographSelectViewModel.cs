@@ -123,6 +123,14 @@ public partial class PhotographSelectViewModel : ViewModelBase
         }
     }
 
+    protected override Task OnAttachedToVisualTree()
+    {
+        AudioService?.PlayAsync(this.SelectedPhoto != null ? "选择照片提示" : "需要重拍提示");
+        return Task.CompletedTask;
+    }
+
+
+    
     [ObservableProperty] private bool canRetake;
     [ObservableProperty] private PhotoItem? selectedPhoto;
     [ObservableProperty] private string subTitleContent = string.Empty;
@@ -202,10 +210,11 @@ public partial class PhotographSelectViewModel : ViewModelBase
         }
     }
 
-    protected override Task OnDetachedFromVisualTree()
+    protected override async Task OnDetachedFromVisualTree()
     {
+        if (AudioService != null)
+            await AudioService.StopAsync();
         StopAutoSelectPhotoTimer();
-        return Task.CompletedTask;
     }
 
     private void StopAutoSelectPhotoTimer()

@@ -26,12 +26,6 @@
         <None Update="Localization\Lang\default.json">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Update="Audio\zh\请您仔细阅读照相须知.wav">
-          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </None>
-        <None Update="Audio\zh\请选择办理人类型.wav">
-          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </None>
         <None Update="bass.dll">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
@@ -43,6 +37,54 @@
         </None>
         <AvaloniaResource Remove="logs\**" />
         <None Remove="logs\**" />
+        <None Update="Audio\zh\刷身份证提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\刷护照提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\en\输入身份证提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\en\刷身份证提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\en\刷护照提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\回执单领取提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\完成拍照提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\照片打印提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\请您仔细阅读照相须知.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\输入台胞证提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\输入回乡证提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\输入护照提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\选择照片提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\选择身份认证方式提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\需要重拍提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\输入身份证提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
     </ItemGroup>
 
     <ItemGroup>
@@ -182,10 +224,6 @@
 
     <ItemGroup>
       <None Remove="Shaders\grayscale.ps" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Audio\en\" />
     </ItemGroup>
 
     <ItemGroup>

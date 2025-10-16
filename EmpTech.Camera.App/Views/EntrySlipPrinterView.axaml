@@ -59,6 +59,8 @@
                           SubHeaderText="{Binding SubTitle}"
                           SubHeaderTip="{Binding SubHeaderTip}"
                           SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                          AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                          DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                           ShowCancel="False"
                           ShowSubHeaderPrefixText="True"
                           ShowSubHeaderTip="True">

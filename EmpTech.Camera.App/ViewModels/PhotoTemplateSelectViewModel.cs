@@ -74,6 +74,18 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
         this.SelectedTemplate = this.Templates.FirstOrDefault(r => r.Template == PhotoTemplateType.SmallTemplate);
     }
 
+    protected override Task OnAttachedToVisualTree()
+    {
+        AudioService?.PlayAsync("照片打印提示");
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnDetachedFromVisualTree()
+    {
+        if (AudioService != null)
+            await AudioService.StopAsync();
+    }
+
     [ObservableProperty] private TemplateItem? selectedTemplate;
 
     [RelayCommand]

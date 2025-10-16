@@ -45,6 +45,18 @@ public partial class AuthByInputPassportViewModel : ViewModelBase
         CanNextStep = false;
     }
 
+    protected override Task OnAttachedToVisualTree()
+    {
+        AudioService?.PlayAsync("输入护照提示");
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnDetachedFromVisualTree()
+    {
+        if (AudioService != null)
+            await AudioService.StopAsync();
+    }
+    
     partial void OnIsValidChanged(bool? value)
     {
         if (value.HasValue)

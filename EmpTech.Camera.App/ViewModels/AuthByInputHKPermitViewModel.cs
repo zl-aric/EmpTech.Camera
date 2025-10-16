@@ -52,6 +52,18 @@ public partial class AuthByInputHKPermitViewModel : ViewModelBase
         SubHeaderText = localizationService.GetString("AuthInput.HKPermitSubTitle");
     }
 
+    protected override Task OnAttachedToVisualTree()
+    {
+        AudioService?.PlayAsync("输入回乡证提示");
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnDetachedFromVisualTree()
+    {
+        if (AudioService != null)
+            await AudioService.StopAsync();
+    }
+
     partial void OnIsValidChanged(bool? value)
     {
         if (value.HasValue)

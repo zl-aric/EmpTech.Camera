@@ -95,10 +95,11 @@ public partial class PhotographViewModel : ViewModelBase
         TipText = GetLocalizedString("Photograph.Tip");
     }
 
-    protected override async Task OnDetachedFromVisualTree()
+    protected override Task OnDetachedFromVisualTree()
     {
         _timer?.Stop();
         _timer = null;
+        return Task.CompletedTask;
     }
 
     protected override async Task OnAttachedToVisualTree()

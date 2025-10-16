@@ -32,15 +32,17 @@ public partial class FinishedViewModel : ViewModelBase
 
     protected override Task OnAttachedToVisualTree()
     {
+        AudioService?.PlayAsync("完成拍照提示");
         StartCountdown();
         return Task.CompletedTask;
     }
 
-    protected override Task OnDetachedFromVisualTree()
+    protected override async Task OnDetachedFromVisualTree()
     {
+        if (AudioService != null)
+            await AudioService.StopAsync();
         _timer?.Stop();
         _timer = null;
-        return Task.CompletedTask;
     }
 
     [RelayCommand]

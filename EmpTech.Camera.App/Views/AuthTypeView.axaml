@@ -59,6 +59,8 @@
                        CancelCommand="{Binding CancelCommand}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        SubHeaderText="{lang:LocalizationMarkUp AuthType.SubTitle}"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        ShowNextStep="False"
                        ShowSubHeaderPrefixText="False"
                        ShowSubHeaderTip="False">
