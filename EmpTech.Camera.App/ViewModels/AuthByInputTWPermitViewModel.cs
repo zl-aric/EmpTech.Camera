@@ -22,7 +22,7 @@ public partial class AuthByInputTWPermitViewModel : ViewModelBase
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
 
-    [ObservableProperty] private bool? isValid = null;
+    [ObservableProperty] private bool? isValid;
 
     [ObservableProperty] private string no = string.Empty;
 
@@ -68,7 +68,7 @@ public partial class AuthByInputTWPermitViewModel : ViewModelBase
     {
         if (value.HasValue)
         {
-            if (value.Value == true)
+            if (value.Value)
             {
                 SubHeaderTextState = SubHeaderTextState.Successful;
                 SubHeaderText = this.LocalizationService!.GetString("AuthInput.TWPermitSuccessfulSubTitle");
@@ -91,7 +91,7 @@ public partial class AuthByInputTWPermitViewModel : ViewModelBase
 
     [ObservableProperty] 
     [NotifyCanExecuteChangedFor(nameof(ValidateTakePhotoLimitedCommand))]
-    private bool canGoToNext = false;
+    private bool canGoToNext;
     
     [RelayCommand(CanExecute = nameof(CanGoToNext))]
     public async Task ValidateTakePhotoLimited()
