@@ -12,6 +12,7 @@
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        SubHeaderText="{lang:LocalizationMarkUp PhotoPrinter.SubTitle}"
                        SubHeaderTip="{Binding SubHeaderTip}"
+                       CancelCommand="{Binding CancelCommand}"
                        SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"

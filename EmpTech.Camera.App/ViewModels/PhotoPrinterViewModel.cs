@@ -104,7 +104,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         }
         
         //不管打印成功与否都需要可以进入下一步,不影响主流程
-        CanNextStep = true;
+        CanGoToNext = true;
     }
 
     protected override async Task OnDetachedFromVisualTree()

@@ -195,18 +195,20 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         {
             await _compositePipeline!.ExecuteAsync(async token => { await ReadIdCardAsync(token); });
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException)
         {
-            this.Logger?.LogDebug("身份证阅读器指令被取消,请忽略");
+            this.Logger?.LogDebug("离开页面，身份证阅读器指令被取消,请忽略");
         }
         catch (EmpTechException ex)
         {
+            this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
