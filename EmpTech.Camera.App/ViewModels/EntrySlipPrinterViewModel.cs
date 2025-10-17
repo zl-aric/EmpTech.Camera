@@ -1,15 +1,17 @@
 ﻿using System;
+using System.Diagnostics;
+using System.Linq;
 using System.Net.Http;
 using System.Net.WebSockets;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
-using EmpTech.Camera.App.Settings.Print;
 using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Printer;
 using EmpTech.Camera.Service.Printer.EntrySlip;
@@ -34,6 +36,9 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
 
+    //凭条打印机可以被人工处理的异常码
+    private string[] enableManualErrors = ["14299602", "14299603", "14299604", "14299606"];
+
     public EntrySlipPrinterViewModel()
     {
         this.CanNextStep = false;
@@ -53,11 +58,11 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         this._disWebSocketOption = disWebSocketOption;
         this.CanNextStep = false;
         this._option = option;
+        this._compositePipeline = CreateCompositePipeline();
         var key = PrinterConstants.GetEntrySlipServiceKey(option.CurrentValue.Runtime);
         this._printer = serviceProvider.GetRequiredKeyedService<IEntrySlipPrinter>(key);
     }
-
-
+    
     [ObservableProperty] private string deviceId;
     [ObservableProperty] private string organization;
     [ObservableProperty] private string photoTypeName;
@@ -66,66 +71,67 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     [ObservableProperty] private string name;
     [ObservableProperty] private Bitmap barcode;
     [ObservableProperty] private string photoTime;
-
-
+    
     private ResiliencePipeline CreateCompositePipeline()
     {
-        return new ResiliencePipelineBuilder()
-            .AddRetry(new RetryStrategyOptions //重试2次
+        var builder = new ResiliencePipelineBuilder();
+        if (_option!.CurrentValue.RetryTimes <= 0) return builder.Build();
+        builder.AddRetry(new RetryStrategyOptions //重试2次
+        {
+            ShouldHandle = new PredicateBuilder()
+                .Handle<HttpRequestException>()
+                .Handle<WebSocketException>()
+                .Handle<EmpTechException>(r => r.RetryEnabled
+                                               || enableManualErrors.Contains(r.ErrorCode))
+                .Handle<TimeoutRejectedException>(),
+            MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
+            DelayGenerator = (args) =>
             {
-                ShouldHandle = new PredicateBuilder()
-                    .Handle<HttpRequestException>()
-                    .Handle<WebSocketException>()
-                    .Handle<EmpTechException>(r => r.RetryEnabled)
-                    .Handle<TimeoutRejectedException>(),
-                MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
-                DelayGenerator = (args) =>
+                var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
+                return ValueTask.FromResult<TimeSpan?>(delay);
+            },
+            OnRetry = async (args) =>
+            {
+                switch (args.Outcome.Exception)
                 {
-                    var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
-                    return ValueTask.FromResult<TimeSpan?>(delay);
-                },
-                OnRetry = async (args) =>
-                {
-                    switch (args.Outcome.Exception)
-                    {
-                        case HttpRequestException:
-                        case WebSocketException:
-                            //重启DIS服务
-                            ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
-                            if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
-                                await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
-                            this.Logger?.LogWarning("凭条打印失败,原因是DIS链接异常,已经重启DIS服务,将再次尝试");
-                            break;
-                        default:
-                            break;
-                    }
+                    case HttpRequestException:
+                    case WebSocketException:
+                        //重启DIS服务
+                        ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
+                        if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
+                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
+                        this.Logger?.LogWarning("凭条打印失败，原因是DIS服务链接异常,已经重启DIS服务,将再次尝试");
+                        break;
+                    case EmpTechException exception:
+                        if (enableManualErrors.Contains(exception.ErrorCode))
+                        {
+                            var message = LocalizationService?.GetErrorString(exception.ErrorCode) ?? exception.Message;
+                            var result = await DialogService?.ShowRetryAsync(message, MessageDialogType.Error);
+                            if (result != DialogResult.Ok) //跳过凭条打印
+                                throw new SkipException();
+                        }
 
-                    this.Logger?.LogWarning("凭条打印失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
-                    await ValueTask.CompletedTask;
+                        break;
                 }
-            })
-            .AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为30秒
-            {
-                Timeout = TimeSpan.FromSeconds(30),
-                OnTimeout = (args) =>
-                {
-                    this.Logger?.LogWarning("凭条打印失败，执行超时");
-                    return ValueTask.CompletedTask;
-                }
-            })
-            .Build();
+
+                this.Logger?.LogWarning("凭条打印失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
+                await ValueTask.CompletedTask;
+            }
+        });
+
+        return builder.Build();
     }
 
     protected override async Task OnAttachedToVisualTree()
     {
         AudioService?.PlayAsync("回执单领取提示");
-        var dto = BuildEntrySlipPrinterDto(this.FlowData!);
-        UpdateUiFromDto(dto);
-
-        //前置检查
-
-        //打印凭条
-        await StartPrinting(dto);
+        if (this.FlowData != null)
+        {
+            var dto = BuildEntrySlipPrinterDto(this.FlowData);
+            UpdateUiFromDto(dto);
+            //打印凭条
+            await StartPrinting(dto);
+        }
     }
 
     protected override async Task OnDetachedFromVisualTree()
@@ -167,19 +173,33 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     {
         try
         {
-            if (this._printer != null)
+            if (this._printer != null && _compositePipeline != null)
             {
-                await this._printer.OpenAsync();
-                await this._printer.PrintAsync(dto);
+                // 复制到局部变量，避免闭包和空引用警告
+                await _compositePipeline.ExecuteAsync(async token => await this._printer!.PrintAsync(dto));
             }
+
+            if (_option!.CurrentValue.PrintTime > 0)
+                await Task.Delay(_option!.CurrentValue.PrintTime * 1000);
+        }
+        catch (SkipException)
+        {
+            //do nothing
+            this.Logger?.LogInformation("打印失败,跳过打印,继续下一步");
         }
         catch (EmpTechException exception)
         {
             var message = this.LocalizationService?.GetErrorString(exception.ErrorCode);
+            if (!string.IsNullOrEmpty(message) && this.DialogService != null)
+                await this.DialogService.ShowErrorAsync(message);
+        }
+        catch (Exception)
+        {
+            var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }
-
+        //不管打印成功与否都需要可以进入下一步,不影响主流程
         this.CanNextStep = true;
     }
 }

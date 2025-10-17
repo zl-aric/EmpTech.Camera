@@ -4,10 +4,8 @@ using System.Net.WebSockets;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
-using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
@@ -88,50 +86,50 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
 
     private ResiliencePipeline CreateCompositePipeline()
     {
-        return new ResiliencePipelineBuilder()
-            .AddRetry(new RetryStrategyOptions //重试2次
+        var builder = new ResiliencePipelineBuilder();
+        if (_option!.CurrentValue.RetryTimes <= 0) return builder.Build();
+        builder.AddRetry(new RetryStrategyOptions //重试2次
+        {
+            ShouldHandle = new PredicateBuilder()
+                .Handle<HttpRequestException>()
+                .Handle<WebSocketException>()
+                .Handle<EmpTechException>(r => r.RetryEnabled)
+                .Handle<TimeoutRejectedException>(),
+            MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
+            DelayGenerator = (args) =>
             {
-                ShouldHandle = new PredicateBuilder()
-                    .Handle<HttpRequestException>()
-                    .Handle<WebSocketException>()
-                    .Handle<EmpTechException>(r => r.RetryEnabled)
-                    .Handle<TimeoutRejectedException>(),
-                MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
-                DelayGenerator = (args) =>
+                var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
+                return ValueTask.FromResult<TimeSpan?>(delay);
+            },
+            OnRetry = async (args) =>
+            {
+                switch (args.Outcome.Exception)
                 {
-                    var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
-                    return ValueTask.FromResult<TimeSpan?>(delay);
-                },
-                OnRetry = async (args) =>
-                {
-                    switch (args.Outcome.Exception)
-                    {
-                        case HttpRequestException:
-                        case WebSocketException:
-                            //重启DIS服务
-                            ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
-                            if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
-                                await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
-                            this.Logger?.LogWarning("身份证读取失败，重启DIS服务");
-                            break;
-                        default:
-                            break;
-                    }
+                    case HttpRequestException:
+                    case WebSocketException:
+                        //重启DIS服务
+                        ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
+                        if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
+                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
+                        this.Logger?.LogWarning("身份证读取失败，原因是DIS服务链接异常,已经重启DIS服务,将再次尝试");
+                        break;
+                }
 
-                    this.Logger?.LogWarning("身份证读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
-                    await ValueTask.CompletedTask;
-                }
-            })
-            .AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为30秒
+                this.Logger?.LogWarning("身份证读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
+                await ValueTask.CompletedTask;
+            }
+        });
+
+        builder.AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为30秒
+        {
+            Timeout = TimeSpan.FromSeconds(30),
+            OnTimeout = (args) =>
             {
-                Timeout = TimeSpan.FromSeconds(30),
-                OnTimeout = (args) =>
-                {
-                    this.Logger?.LogWarning("身份证读取失败，执行超时");
-                    return ValueTask.CompletedTask;
-                }
-            })
-            .Build();
+                this.Logger?.LogWarning("身份证读取失败，执行超时");
+                return ValueTask.CompletedTask;
+            }
+        });
+        return builder.Build();
     }
 
     private async Task ReadIdCardAsync(CancellationToken token = default)
@@ -195,14 +193,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     {
         try
         {
-            if (_option!.CurrentValue.Retryable)
-            {
-                await _compositePipeline.ExecuteAsync(async token => { await ReadIdCardAsync(token); });
-            }
-            else
-            {
-                await ReadIdCardAsync();
-            }
+            await _compositePipeline!.ExecuteAsync(async token => { await ReadIdCardAsync(token); });
         }
         catch (TaskCanceledException)
         {

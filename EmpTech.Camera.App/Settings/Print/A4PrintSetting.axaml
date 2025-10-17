@@ -26,7 +26,7 @@
                           SelectedItem="{Binding Runtime, Mode=TwoWay}" />
             </forms:FormItem>
 
-            <forms:FormItem Label="打印机工位号" Tip="一版由系统自动配置,非专业人员不要修改">
+            <forms:FormItem Label="打印机工位号" Tip="一搬由系统自动配置,非专业人员不要修改">
                 <TextBox Text="{Binding Station}">
                 </TextBox>
             </forms:FormItem>
@@ -38,42 +38,16 @@
                                Value="{Binding RetryTimes}" />
             </forms:FormItem>
 
-            <!-- <forms:FormItem ShowLabel="False"> -->
-            <!--     <CheckBox HorizontalAlignment="Left" -->
-            <!--               IsChecked="{Binding PhotoPrintEnabled}" -->
-            <!--               Content="是否开启照片打印？"> -->
-            <!--     </CheckBox> -->
-            <!-- </forms:FormItem> -->
-            <!-- -->
-            <!-- <forms:FormItem Label="照片打印机运行时"> -->
-            <!--     <ComboBox HorizontalAlignment="Stretch" -->
-            <!--               ItemsSource="{Binding Runtimes}" -->
-            <!--               SelectedItem="{Binding PhotoRuntime, Mode=TwoWay}" /> -->
-            <!-- </forms:FormItem> -->
-            <!-- -->
-            <!-- <forms:FormItem Label="凭条打印机工位号"> -->
-            <!--     <TextBox Text="{Binding PhotoStation}"> -->
-            <!--     </TextBox> -->
-            <!-- </forms:FormItem> -->
-            <!-- -->
-            <!-- <forms:FormItem ShowLabel="False"> -->
-            <!--     <CheckBox HorizontalAlignment="Left" -->
-            <!--               IsChecked="{Binding ChargeOrNot}" -->
-            <!--               Content="打印照片时是否需要付费？"> -->
-            <!--     </CheckBox> -->
-            <!-- </forms:FormItem> -->
-            <!-- -->
-            <!-- <forms:FormItem ShowLabel="False"> -->
-            <!--     <CheckBox HorizontalAlignment="Left" -->
-            <!--               IsChecked="{Binding NeedAdminConfirm}" -->
-            <!--               Content="打印照片不付费时,是否需要管理员确认才可打印？"> -->
-            <!--     </CheckBox> -->
-            <!-- </forms:FormItem> -->
+            <forms:FormItem Label="打印耗时(秒)" Tip="等待设备打印完成所需时间，0表示不等待">
+                <NumericUpDown Minimum="0"
+                               Maximum="100"
+                               Increment="1"
+                               Value="{Binding PrintTime}" />
+            </forms:FormItem>
 
-            <Button Width="100" Grid.Row="7" HorizontalContentAlignment="Center"
+            <Button Width="100" HorizontalContentAlignment="Center"
                     Background="#027BF7"
                     Foreground="#FFFFFF"
-                    Grid.Column="1"
                     Command="{Binding SaveSettingsCommand}"
                     Content="保存" />
         </StackPanel>

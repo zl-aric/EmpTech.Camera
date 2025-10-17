@@ -30,6 +30,11 @@ public class EntrySlipOption : BaseOption<EntrySlipOption>
     /// 凭条打印机姓名是否脱敏打印
     /// </summary>
     public bool NameEncrypted { get; set; }
+    
+    /// <summary>
+    /// 打印所需要的时间
+    /// </summary>
+    public int PrintTime { get; set; }
 
     public EntrySlipOption()
     {
@@ -38,5 +43,6 @@ public class EntrySlipOption : BaseOption<EntrySlipOption>
         Runtime = PeripheralDeviceRuntime.Mock;
         Station = "00";
         RetryTimes = 2;
+        PrintTime = 6;
     }
 }

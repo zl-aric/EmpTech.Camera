@@ -34,6 +34,11 @@ public partial class EntrySlipSettingModel : SettingModelBase<EntrySlipOption>
     /// </summary>
     [ObservableProperty] private bool _nameEncrypted;
 
+    /// <summary>
+    /// 打印所需要的时间
+    /// </summary>
+    [ObservableProperty] private int _printTime;
+    
     public EntrySlipSettingModel()
     {
         CopyFromOption();

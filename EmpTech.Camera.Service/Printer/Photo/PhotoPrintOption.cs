@@ -36,13 +36,19 @@ public class PhotoPrintOption : BaseOption<PhotoPrintOption>
     /// </summary>
     public bool NeedAdminConfirm { get; set; }
 
+    /// <summary>
+    /// 打印所需要的时间
+    /// </summary>
+    public int PrintTime { get; set; }
+
     public PhotoPrintOption()
     {
         Enabled = true;
         Runtime = PeripheralDeviceRuntime.Mock;
-        Station = "00";
+        Station = "01";
         RetryTimes = 2;
         ChargeOrNot = false;
         NeedAdminConfirm = false;
+        PrintTime = 10;
     }
 }

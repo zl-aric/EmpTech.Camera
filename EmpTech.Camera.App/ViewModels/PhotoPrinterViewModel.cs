@@ -1,22 +1,41 @@
 ﻿using System;
+using System.Linq;
+using System.Net.Http;
+using System.Net.WebSockets;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Printer;
 using EmpTech.Camera.Service.Printer.Photo;
 using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.Camera.Utils;
+using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Polly;
+using Polly.Retry;
+using Polly.Timeout;
 
 namespace EmpTech.Camera.App.ViewModels;
 
-public class PhotoPrinterViewModel : ViewModelBase
+public partial class PhotoPrinterViewModel : ViewModelBase
 {
     private readonly IOptionsMonitor<PhotoPrintOption>? _option;
     private readonly IPhotoPrinter? _printer;
+    private readonly ResiliencePipeline? _compositePipeline;
+
+    private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
+
+    //照片打印机中可以被人工处理的异常
+    private string[] enableManualErrors = [];
 
     public PhotoPrinterViewModel()
     {
@@ -27,28 +46,65 @@ public class PhotoPrinterViewModel : ViewModelBase
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
         IOptionsMonitor<PhotoPrintOption> option,
+        IOptionsMonitor<DisWebSocketOption> disWebSocketOption,
         IAudioService audioService,
         FlowData flowData,
         ILogger<PhotoTemplateSelectViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         _option = option;
-
+        _disWebSocketOption = disWebSocketOption;
+        _compositePipeline = CreateCompositePipeline();
         var key = PrinterConstants.GetPhotoServiceKey(option.CurrentValue.Runtime);
         this._printer = serviceProvider.GetRequiredKeyedService<IPhotoPrinter>(key);
     }
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(GotToNextCommand))]
+    private bool canGoToNext = false;
+    
     protected override async Task OnAttachedToVisualTree()
     {
         AudioService?.PlayAsync("照片领取提示");
-        if (this._printer != null)
+        await StartPrinting();
+    }
+
+    public async Task StartPrinting()
+    {
+        try
         {
             this.Logger?.LogInformation("开始照片打印");
-            await this._printer.PrintAsync(this.FlowData!.SelectedPhoto.PhotoPath, this.FlowData.TemplateType!.Value);
-            await Task.Delay(10000);
-            this.Logger?.LogInformation("照片打印完成");
+            if (this._printer != null && _compositePipeline != null)
+            {
+                await _compositePipeline.ExecuteAsync(async token =>
+                {
+                    await this._printer.PrintAsync(this.FlowData!.SelectedPhoto.PhotoPath,
+                        this.FlowData.TemplateType!.Value);
+                });
+                if (_option!.CurrentValue.PrintTime > 0)
+                    await Task.Delay(_option!.CurrentValue.PrintTime * 1000);
+            }
         }
-        GotToNext();
+        catch (SkipException)
+        {
+            //do nothing
+            this.Logger?.LogInformation("打印失败,用户选择跳过打印,继续下一步");
+        }
+        catch (EmpTechException exception)
+        {
+            var message = this.LocalizationService?.GetErrorString(exception.ErrorCode);
+            if (!string.IsNullOrEmpty(message) && this.DialogService != null)
+                await this.DialogService.ShowErrorAsync(message);
+        }
+        catch (Exception)
+        {
+            var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService?.ShowErrorAsync(message);
+        }
+        
+        //不管打印成功与否都需要可以进入下一步,不影响主流程
+        CanNextStep = true;
     }
 
     protected override async Task OnDetachedFromVisualTree()
@@ -57,7 +113,58 @@ public class PhotoPrinterViewModel : ViewModelBase
             await AudioService.StopAsync();
     }
 
-    private void GotToNext()
+    private ResiliencePipeline CreateCompositePipeline()
+    {
+        var builder = new ResiliencePipelineBuilder();
+        if (_option!.CurrentValue.RetryTimes <= 0) return builder.Build();
+        builder.AddRetry(new RetryStrategyOptions //重试2次
+        {
+            ShouldHandle = new PredicateBuilder()
+                .Handle<HttpRequestException>()
+                .Handle<WebSocketException>()
+                .Handle<EmpTechException>()
+                .Handle<TimeoutRejectedException>(),
+            MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
+            DelayGenerator = (args) =>
+            {
+                var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
+                return ValueTask.FromResult<TimeSpan?>(delay);
+            },
+            OnRetry = async (args) =>
+            {
+                switch (args.Outcome.Exception)
+                {
+                    case HttpRequestException:
+                    case WebSocketException:
+                        //重启DIS服务
+                        ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
+                        if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
+                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
+                        this.Logger?.LogWarning("照片打印失败，原因是DIS服务链接异常,已经重启DIS服务,将再次尝试");
+                        break;
+                    case EmpTechException exception:
+                        if (enableManualErrors.Contains(exception.ErrorCode))
+                        {
+                            var message = LocalizationService?.GetErrorString(exception.ErrorCode) ?? exception.Message;
+                            var result = await DialogService?.ShowRetryAsync(message, MessageDialogType.Error);
+                            if (result != DialogResult.Ok) //跳过凭条打印
+                                throw new SkipException();
+                        }
+
+                        break;
+                }
+
+                this.Logger?.LogWarning("照片打印失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
+                await ValueTask.CompletedTask;
+            }
+        });
+
+        return builder.Build();
+    }
+
+
+    [RelayCommand(CanExecute = nameof(CanGoToNext))]
+    public void GotToNext()
     {
         if (this._option!.CurrentValue.Enabled)
         {

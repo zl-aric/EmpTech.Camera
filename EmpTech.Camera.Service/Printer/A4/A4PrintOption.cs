@@ -24,6 +24,11 @@ public class A4PrintOption : BaseOption<A4PrintOption>
     /// A4打印机重试次数 0表示不能重试
     /// </summary>
     public int RetryTimes { get; set; }
+    
+    /// <summary>
+    /// 打印所需要的时间
+    /// </summary>
+    public int PrintTime { get; set; }
 
     public A4PrintOption()
     {
@@ -31,5 +36,6 @@ public class A4PrintOption : BaseOption<A4PrintOption>
         Runtime = PeripheralDeviceRuntime.Mock;
         Station = "00";
         RetryTimes = 2;
+        PrintTime = 15;
     }
 }

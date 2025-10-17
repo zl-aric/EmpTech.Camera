@@ -16,7 +16,6 @@
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        ShowCancel="False"
-                       ShowBodyAction="False"
                        ShowSubHeaderPrefixText="True"
                        ShowSubHeaderTip="True">
         <layout:PageLayout.SubBodyContent>
@@ -29,5 +28,26 @@
                               Stretch="Uniform" />
             </Grid>
         </layout:PageLayout.SubBodyContent>
+        <layout:PageLayout.BodyActionContent>
+            <DockPanel Height="110"
+                       LastChildFill="False">
+
+                <Button DockPanel.Dock="Right"
+                        Classes="Btn-Success"
+                        Command="{Binding GotToNextCommand}"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c2;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Text="{lang:LocalizationMarkUp Button.GetPhoto}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+        </layout:PageLayout.BodyActionContent>
     </layout:PageLayout>
 </UserControl>

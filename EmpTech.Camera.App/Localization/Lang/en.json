@@ -17,6 +17,12 @@
     "PassportChangeAuthButtonTip": "Mainland residents, overseas Chinese, HK/Macao/TW entry",
     "ChangeAuthButtonText": "Other Verification"
   },
+  "MessageDialog": {
+    "NoText": "Cancel",
+    "YesText": "Confirm",
+    "SkipText": "Skip",
+    "RetryText": "Retry"
+  },
   "LangChangedDialog": {
     "Title": "请选择语言",
     "BtnCancel": "取消",
@@ -30,9 +36,9 @@
   "SysOutDialog": {
     "Title": "Enter admin password",
     "BtnCancel": "Cancel",
-    "BtnConfirm": "Confirm",
+    "BtnConfirm": "Exit",
     "BtnSysClose": "Shutdown",
-    "BtnSysReboot": "Restart"
+    "BtnSysReboot": "Restart Computer"
   },
   "AuthType": {
     "SubTitle": "Select verification method",
@@ -75,6 +81,7 @@
     "Confirm": "Confirm",
     "ClearAll": "Clear",
     "GetSlip": "I have received the slip",
+    "GetPhoto": "I have received the photo",
     "Print": "Print"
   },
   "BusinessType": {
@@ -135,7 +142,9 @@
     "WorkTimeSetting": "Working Hours",
     "IdCardSetting": "ID Reader Config",
     "OCRSetting": "OCR Config",
-    "PrintSetting": "Printer Config",
+    "A4PrintSetting": "A4 Print Config",
+    "EntrySlipSetting": "Slip Print Config",
+    "PhotoPrintSetting": "Photo Print Config",
     "TakePhotoSetting": "Camera Config"
   },
   "Photograph": {
@@ -169,6 +178,24 @@
     "IdCard0002": "ID expired, cannot proceed",
     "IdCard0003": "Failed to read ID, retry",
     "OCR0001": "Failed to read document, retry",
-    "TakePhoto0001": "Too frequent, wait and retry"
+    "TakePhoto0001": "Too frequent, wait and retry",
+    "EntrySlipPrinter": "The following are error codes for the slip printer. This error is not actually used.",
+    "14203001": "System error, please contact administrator: Device not opened",
+    "14203002": "System error, please contact administrator",
+    "14203003": "System error, please contact administrator",
+    "14203004": "System error, please contact administrator",
+    "14203005": "System error, please contact administrator",
+    "14203006": "System error, please contact administrator: Failed to retrieve printer status",
+    "14203007": "System error, please contact administrator",
+    "14203008": "System error, please contact administrator",
+    "14203009": "System error, please contact administrator: Printer status abnormal",
+    "14299601": "System error, please contact administrator: Printer offline",
+    "14299602": "Printing failed, paper jam in printer. Please contact administrator for resolution and retry",
+    "14299603": "Printing failed, printer out of paper. Please contact administrator for resolution and retry",
+    "14299604": "Printing failed, paper low. Please contact administrator for resolution and retry",
+    "14299605": "System error, please contact administrator: Unknown error",
+    "14299606": "Printing failed, printer cover open. Please contact administrator for resolution and retry",
+    "14299607": "System error, please contact administrator: Printer overheated",
+    "14299608": "System error, please contact administrator: Cutter error"
   }
 }

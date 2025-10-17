@@ -79,8 +79,12 @@
                     Margin="0,25"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
-                    <Button Command="{Binding CancelCommand}" Classes="Btn-Default" Content="取消" IsVisible="{Binding ShowNoButton}"></Button>
-                    <Button Command="{Binding OkCommand}" Classes="Btn-Normal" Content="确认" IsVisible="{Binding ShowYesButton}"></Button>
+                    <Button Command="{Binding CancelCommand}" Classes="Btn-Default" Content="{Binding NoButtonText}"
+                            IsVisible="{Binding ShowNoButton}">
+                    </Button>
+                    <Button Command="{Binding OkCommand}" Classes="Btn-Normal" Content="{Binding YesButtonText }"
+                            IsVisible="{Binding ShowYesButton}">
+                    </Button>
                 </StackPanel>
             </Border>
         </Grid>

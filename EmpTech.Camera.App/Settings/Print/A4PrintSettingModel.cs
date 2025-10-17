@@ -28,6 +28,11 @@ public partial class A4PrintSettingModel : SettingModelBase<A4PrintOption>
     /// 打印机重试次数 0表示不能重试
     /// </summary>
     [ObservableProperty] private int _retryTimes;
+
+    /// <summary>
+    /// 打印所需要的时间
+    /// </summary>
+    [ObservableProperty] private int _printTime;
     
     public A4PrintSettingModel()
     {

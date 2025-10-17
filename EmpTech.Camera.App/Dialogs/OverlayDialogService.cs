@@ -4,13 +4,13 @@ using Avalonia.Controls;
 using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Dialogs.Views;
 using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.App.Localization;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.Dialogs
 {
     public class OverlayDialogService(IServiceProvider rootProvider) : IDialogService
     {
-        private readonly IServiceProvider _rootProvider = rootProvider;
         private Window _owner = null!;
 
         public async Task<DialogResult> ShowDialogAsync<T>() where T : DialogModelBase
@@ -18,7 +18,7 @@ namespace EmpTech.Camera.App.Dialogs
             if (_owner == null)
                 throw new InvalidOperationException("Owner window is not set.");
 
-            var viewModel = _rootProvider.GetRequiredService<T>();
+            var viewModel = rootProvider.GetRequiredService<T>();
             var name = typeof(T).FullName!
                 .Replace("ViewModel", "View", StringComparison.Ordinal)
                 .Replace("DialogModel", "Dialog", StringComparison.Ordinal);
@@ -133,99 +133,35 @@ namespace EmpTech.Camera.App.Dialogs
             _owner = window ?? throw new ArgumentNullException(nameof(window));
         }
 
-        public async Task ShowSuccessAsync(string message)
+        public async Task ShowSuccessAsync(string message, string YesButtonText = "")
         {
-            if (_owner == null)
-                throw new InvalidOperationException("Owner window is not set.");
-
-            var viewModel = _rootProvider.GetRequiredService<MessageDialogModel>();
-            viewModel.Message = message;
-            viewModel.DialogType = MessageDialogType.Successful;
-            viewModel.ButtonType = MessageDialogButtonType.Yes;
-            var control = (Control)Activator.CreateInstance(typeof(MessageDialog))!;
-            control.DataContext = viewModel;
-            var overlay = _owner.FindControl<Grid>("Overlay");
-            var overlayContent = _owner.FindControl<ContentControl>("OverlayContent");
-
-            if (overlay == null || overlayContent == null)
-                throw new InvalidOperationException(
-                    "Overlay or OverlayContent not found. Please ensure that the main window has added Overlay.");
-
-            overlayContent.Content = control;
-            overlay.IsVisible = true;
-
-            if (viewModel is IDialogResultProvider provider)
-                await provider.Result;
-
-            overlayContent.Content = null;
-            overlay.IsVisible = false;
+            _ = await ShowConfirmAsync(message, MessageDialogType.Successful, YesButtonText);
         }
 
-        public async Task ShowWaringAsync(string message)
+        public async Task ShowWaringAsync(string message, string YesButtonText = "")
         {
-            if (_owner == null)
-                throw new InvalidOperationException("Owner window is not set.");
-
-            var viewModel = _rootProvider.GetRequiredService<MessageDialogModel>();
-            viewModel.Message = message;
-            viewModel.DialogType = MessageDialogType.Warning;
-            viewModel.ButtonType = MessageDialogButtonType.Yes;
-            var control = (Control)Activator.CreateInstance(typeof(MessageDialog))!;
-            control.DataContext = viewModel;
-            var overlay = _owner.FindControl<Grid>("Overlay");
-            var overlayContent = _owner.FindControl<ContentControl>("OverlayContent");
-
-            if (overlay == null || overlayContent == null)
-                throw new InvalidOperationException(
-                    "Overlay or OverlayContent not found. Please ensure that the main window has added Overlay.");
-
-            overlayContent.Content = control;
-            overlay.IsVisible = true;
-
-            if (viewModel is IDialogResultProvider provider)
-                await provider.Result;
-
-            overlayContent.Content = null;
-            overlay.IsVisible = false;
+            _ = await ShowConfirmAsync(message, MessageDialogType.Warning, YesButtonText);
         }
 
-        public async Task ShowErrorAsync(string message)
+        public async Task ShowErrorAsync(string message, string YesButtonText = "")
         {
-            if (_owner == null)
-                throw new InvalidOperationException("Owner window is not set.");
-
-            var viewModel = _rootProvider.GetRequiredService<MessageDialogModel>();
-            viewModel.Message = message;
-            viewModel.DialogType = MessageDialogType.Error;
-            viewModel.ButtonType = MessageDialogButtonType.Yes;
-            var control = (Control)Activator.CreateInstance(typeof(MessageDialog))!;
-            control.DataContext = viewModel;
-            var overlay = _owner.FindControl<Grid>("Overlay");
-            var overlayContent = _owner.FindControl<ContentControl>("OverlayContent");
-
-            if (overlay == null || overlayContent == null)
-                throw new InvalidOperationException(
-                    "Overlay or OverlayContent not found. Please ensure that the main window has added Overlay.");
-
-            overlayContent.Content = control;
-            overlay.IsVisible = true;
-
-            if (viewModel is IDialogResultProvider provider)
-                await provider.Result;
-
-            overlayContent.Content = null;
-            overlay.IsVisible = false;
+            _ = await ShowConfirmAsync(message, MessageDialogType.Error, YesButtonText);
         }
 
-        public async Task<DialogResult> ShowConfirmAsync(string message, MessageDialogType type)
+        public async Task<DialogResult> ShowConfirmAsync(string message, MessageDialogType type,
+            string YesButtonText = "", string NoButtonText = "")
         {
             if (_owner == null)
                 throw new InvalidOperationException("Owner window is not set.");
 
-            var viewModel = _rootProvider.GetRequiredService<MessageDialogModel>();
+            var viewModel = rootProvider.GetRequiredService<MessageDialogModel>();
             viewModel.Message = message;
             viewModel.DialogType = type;
             viewModel.ButtonType = MessageDialogButtonType.YesOrNo;
+            if (!string.IsNullOrEmpty(YesButtonText))
+                viewModel.YesButtonText = YesButtonText;
+            if (!string.IsNullOrEmpty(NoButtonText))
+                viewModel.NoButtonText = NoButtonText;
             var control = (Control)Activator.CreateInstance(typeof(MessageDialog))!;
             control.DataContext = viewModel;
             var overlay = _owner.FindControl<Grid>("Overlay");
@@ -247,12 +183,24 @@ namespace EmpTech.Camera.App.Dialogs
             return result;
         }
 
+        public async Task<DialogResult> ShowRetryAsync(string message, MessageDialogType type,
+            string YesButtonText = "",
+            string NoButtonText = "")
+        {
+            var localService = rootProvider.GetRequiredService<LocalizationService>();
+            if (string.IsNullOrEmpty(YesButtonText))
+                YesButtonText = localService.GetString("MessageDialog.RetryText");
+            if (string.IsNullOrEmpty(NoButtonText))
+                NoButtonText = localService.GetString("MessageDialog.SkipText");
+            return await ShowConfirmAsync(message, type, YesButtonText, NoButtonText);
+        }
+
         public async Task<DialogResult> ShowPhotoManualAysnc(string message)
         {
             if (_owner == null)
                 throw new InvalidOperationException("Owner window is not set.");
 
-            var viewModel = _rootProvider.GetRequiredService<PhotoManualDialogModel>();
+            var viewModel = rootProvider.GetRequiredService<PhotoManualDialogModel>();
             viewModel.Message = message;
             var control = (Control)Activator.CreateInstance(typeof(PhotoManualDialog))!;
             control.DataContext = viewModel;

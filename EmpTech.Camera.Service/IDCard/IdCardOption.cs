@@ -9,7 +9,6 @@ public class IdCardOption : BaseOption<IdCardOption>
     {
         this.Runtime = PeripheralDeviceRuntime.Mock;
         this.MockTime = 10;
-        this.Retryable = true;
         this.RetryTimes = 2;
         this.ExpiryDateValidated = true;
         this.MinAge = 0;
@@ -25,12 +24,7 @@ public class IdCardOption : BaseOption<IdCardOption>
     /// 运行时为模拟时才生效 秒
     /// </summary>
     public int MockTime { get; set; }
-
-    /// <summary>
-    /// 失败时是否重试
-    /// </summary>
-    public bool Retryable { get; set; }
-
+    
     /// <summary>
     /// 最多重试次数
     /// </summary>

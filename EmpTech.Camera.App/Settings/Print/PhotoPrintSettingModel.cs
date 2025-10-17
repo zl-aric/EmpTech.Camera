@@ -39,6 +39,10 @@ public partial class PhotoPrintSettingModel : SettingModelBase<PhotoPrintOption>
     /// </summary>
     [ObservableProperty] private bool _needAdminConfirm;
 
+    /// <summary>
+    /// 打印所需要的时间
+    /// </summary>
+    [ObservableProperty] private int _printTime;
 
     public PhotoPrintSettingModel()
     {

@@ -17,24 +17,31 @@ public interface IDialogService
     /// 显示成功的消息，只有确认按钮
     /// </summary>
     /// <param name="message"></param>
+    /// <param name="YesButtonText"></param>
     /// <returns></returns>
-    Task ShowSuccessAsync(string message);
+    Task ShowSuccessAsync(string message, string YesButtonText = "");
 
     /// <summary>
     /// 显示警告的消息，只有确认按钮
     /// </summary>
     /// <param name="message"></param>
+    /// <param name="YesButtonText"></param>
     /// <returns></returns>
-    Task ShowWaringAsync(string message);
+    Task ShowWaringAsync(string message, string YesButtonText = "");
 
     /// <summary>
     /// 显示错误的消息，只有确认按钮
     /// </summary>
     /// <param name="message"></param>
+    /// <param name="YesButtonText"></param>
     /// <returns></returns>
-    Task ShowErrorAsync(string message);
+    Task ShowErrorAsync(string message, string YesButtonText = "");
 
-    Task<DialogResult> ShowConfirmAsync(string message, MessageDialogType type);
+    Task<DialogResult> ShowConfirmAsync(string message, MessageDialogType type, string YesButtonText = "",
+        string NoButtonText = "");
+
+    Task<DialogResult> ShowRetryAsync(string message, MessageDialogType type, string YesButtonText = "",
+        string NoButtonText = "");
 
     Task<DialogResult> ShowPhotoManualAysnc(string message);
 }
