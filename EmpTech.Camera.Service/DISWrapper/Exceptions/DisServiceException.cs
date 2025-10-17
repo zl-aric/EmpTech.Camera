@@ -8,6 +8,6 @@ namespace EmpTech.Camera.Service.DISWrapper.Exceptions;
 /// <param name="disErrorCode"></param>
 /// <param name="disErrorMessage"></param>
 public class DisServiceException(string disErrorCode, string? disErrorMessage = null) :
-    EmpTechException(disErrorCode, true, disErrorMessage)
+    EmpTechException(disErrorCode, false, disErrorMessage)
 {
 }

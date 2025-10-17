@@ -33,7 +33,7 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
 
     public AuthByInputIdCardViewModel()
     {
-        CanNextStep = false;
+        CanGoToNext = false;
         SubHeaderText = "请输入18位数身份证号码";
     }
 
@@ -49,7 +49,7 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
     {
         _takePhotoOption = takePhotoOption;
         _photoRecordService = takePhotoRecordService;
-        CanNextStep = false;
+        CanGoToNext = false;
         SubHeaderText = localizationService.GetString("AuthInput.SubTitle");
     }
 
@@ -73,24 +73,28 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
             {
                 SubHeaderTextState = SubHeaderTextState.Successful;
                 SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubSuccessfulTitle");
-                CanNextStep = true;
+                CanGoToNext = true;
             }
             else
             {
                 SubHeaderTextState = SubHeaderTextState.Failed;
                 SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubFailedTitle");
-                CanNextStep = false;
+                CanGoToNext = false;
             }
         }
         else
         {
             SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubTitle");
             SubHeaderTextState = SubHeaderTextState.Default;
-            CanNextStep = false;
+            CanGoToNext = false;
         }
     }
 
-    [RelayCommand]
+    [ObservableProperty] 
+    [NotifyCanExecuteChangedFor(nameof(ValidateTakePhotoLimitedCommand))]
+    private bool canGoToNext = false;
+    
+    [RelayCommand(CanExecute = nameof(CanGoToNext))]
     public async Task ValidateTakePhotoLimited()
     {
         //校验是否可以继续拍照

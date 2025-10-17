@@ -90,14 +90,16 @@ public partial class PhotoPrinterViewModel : ViewModelBase
             //do nothing
             this.Logger?.LogInformation("打印失败,用户选择跳过打印,继续下一步");
         }
-        catch (EmpTechException exception)
+        catch (EmpTechException ex)
         {
-            var message = this.LocalizationService?.GetErrorString(exception.ErrorCode);
+            this.Logger?.LogError(ex.ToString());
+            var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
             if (!string.IsNullOrEmpty(message) && this.DialogService != null)
                 await this.DialogService.ShowErrorAsync(message);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);

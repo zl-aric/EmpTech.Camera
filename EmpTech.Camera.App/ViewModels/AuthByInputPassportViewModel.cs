@@ -27,7 +27,7 @@ public partial class AuthByInputPassportViewModel : ViewModelBase
 
     public AuthByInputPassportViewModel()
     {
-        CanNextStep = false;
+        CanGoToNext = false;
     }
 
     public AuthByInputPassportViewModel(INavigationService navigationService,
@@ -42,7 +42,7 @@ public partial class AuthByInputPassportViewModel : ViewModelBase
     {
         _takePhotoOption = takePhotoOption;
         _photoRecordService = takePhotoRecordService;
-        CanNextStep = false;
+        CanGoToNext = false;
     }
 
     protected override Task OnAttachedToVisualTree()
@@ -61,15 +61,19 @@ public partial class AuthByInputPassportViewModel : ViewModelBase
     {
         if (value.HasValue)
         {
-            CanNextStep = value.Value == true;
+            CanGoToNext = value.Value == true;
         }
         else
         {
-            CanNextStep = false;
+            CanGoToNext = false;
         }
     }
 
-    [RelayCommand]
+    [ObservableProperty] 
+    [NotifyCanExecuteChangedFor(nameof(ValidateTakePhotoLimitedCommand))]
+    private bool canGoToNext = false;
+    
+    [RelayCommand(CanExecute = nameof(CanGoToNext))]
     public async Task ValidateTakePhotoLimited()
     {
         //校验是否可以继续拍照

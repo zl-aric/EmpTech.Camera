@@ -4,10 +4,8 @@ using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Markup.Xaml;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Enums;
-using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Controls
 {

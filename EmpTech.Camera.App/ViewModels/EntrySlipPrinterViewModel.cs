@@ -37,7 +37,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
 
     //凭条打印机可以被人工处理的异常码
-    private string[] enableManualErrors = ["14299602", "14299603", "14299604", "14299606"];
+    private string[] enableManualErrors = ["14299601", "14299602", "14299603", "14299604", "14299606"];
 
     public EntrySlipPrinterViewModel()
     {
@@ -62,7 +62,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         var key = PrinterConstants.GetEntrySlipServiceKey(option.CurrentValue.Runtime);
         this._printer = serviceProvider.GetRequiredKeyedService<IEntrySlipPrinter>(key);
     }
-    
+
     [ObservableProperty] private string deviceId;
     [ObservableProperty] private string organization;
     [ObservableProperty] private string photoTypeName;
@@ -71,7 +71,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     [ObservableProperty] private string name;
     [ObservableProperty] private Bitmap barcode;
     [ObservableProperty] private string photoTime;
-    
+
     private ResiliencePipeline CreateCompositePipeline()
     {
         var builder = new ResiliencePipelineBuilder();
@@ -187,18 +187,21 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             //do nothing
             this.Logger?.LogInformation("打印失败,跳过打印,继续下一步");
         }
-        catch (EmpTechException exception)
+        catch (EmpTechException ex)
         {
-            var message = this.LocalizationService?.GetErrorString(exception.ErrorCode);
+            this.Logger?.LogError(ex.ToString());
+            var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
             if (!string.IsNullOrEmpty(message) && this.DialogService != null)
                 await this.DialogService.ShowErrorAsync(message);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }
+
         //不管打印成功与否都需要可以进入下一步,不影响主流程
         this.CanNextStep = true;
     }

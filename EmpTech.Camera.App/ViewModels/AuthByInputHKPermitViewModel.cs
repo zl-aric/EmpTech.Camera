@@ -32,7 +32,7 @@ public partial class AuthByInputHKPermitViewModel : ViewModelBase
 
     public AuthByInputHKPermitViewModel()
     {
-        CanNextStep = false;
+        CanGoToNext = false;
         SubHeaderText = "请输入回乡证号码";
     }
 
@@ -48,7 +48,7 @@ public partial class AuthByInputHKPermitViewModel : ViewModelBase
     {
         _takePhotoOption = takePhotoOption;
         _photoRecordService = takePhotoRecordService;
-        CanNextStep = false;
+        CanGoToNext = false;
         SubHeaderText = localizationService.GetString("AuthInput.HKPermitSubTitle");
     }
 
@@ -72,24 +72,28 @@ public partial class AuthByInputHKPermitViewModel : ViewModelBase
             {
                 SubHeaderTextState = SubHeaderTextState.Successful;
                 SubHeaderText = this.LocalizationService!.GetString("AuthInput.HKPermitSuccessfulSubTitle");
-                CanNextStep = true;
+                CanGoToNext = true;
             }
             else
             {
                 SubHeaderTextState = SubHeaderTextState.Failed;
                 SubHeaderText = this.LocalizationService!.GetString("AuthInput.HKPermitFailedSubTitle");
-                CanNextStep = false;
+                CanGoToNext = false;
             }
         }
         else
         {
             SubHeaderText = this.LocalizationService!.GetString("AuthInput.HKPermitSubTitle");
             SubHeaderTextState = SubHeaderTextState.Default;
-            CanNextStep = false;
+            CanGoToNext = false;
         }
     }
 
-    [RelayCommand]
+    [ObservableProperty] 
+    [NotifyCanExecuteChangedFor(nameof(ValidateTakePhotoLimitedCommand))]
+    private bool canGoToNext = false;
+    
+    [RelayCommand(CanExecute = nameof(CanGoToNext))]
     public async Task ValidateTakePhotoLimited()
     {
         //校验是否可以继续拍照
