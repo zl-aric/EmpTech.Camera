@@ -16,6 +16,11 @@ public class DisWebSocketOption : BaseOption<DisWebSocketOption>
     public string DisAddress { get; set; }
 
     /// <summary>
+    /// 重启DIS的延迟(毫秒)
+    /// </summary>
+    public int RestartDelayMs { get; set; }
+
+    /// <summary>
     /// 缓冲区大小
     /// </summary>
     public int BufferSize { get; set; }
@@ -40,5 +45,6 @@ public class DisWebSocketOption : BaseOption<DisWebSocketOption>
         this.BufferSize = 1;
         this.RetryDelayMs = 1000;
         this.TimeoutMarginMs = 1000;
+        this.RestartDelayMs = 5000;
     }
 }

@@ -118,6 +118,9 @@
     "Tip7": "No face stickers",
     "Tip8": "Sit/stand straight"
   },
+  "PhotoPrinter": {
+    "SubTitle": "Printing in progress with an estimated time of 10s"
+  },
   "Notification": {
     "SubTitle": "Please read the photo guidelines carefully",
     "LookCameraTip": "Look straight at the mirror center"

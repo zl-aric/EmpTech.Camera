@@ -2,11 +2,11 @@
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 
-namespace EmpTech.Camera.App.Settings.Print;
+namespace EmpTech.Camera.App.Views;
 
-public partial class PrintSetting : UserControl
+public partial class PhotoPrinterView : UserControl
 {
-    public PrintSetting()
+    public PhotoPrinterView()
     {
         InitializeComponent();
     }

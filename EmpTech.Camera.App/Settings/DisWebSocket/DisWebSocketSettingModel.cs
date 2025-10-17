@@ -6,7 +6,9 @@ namespace EmpTech.Camera.App.Settings.DisWebSocket;
 
 public partial class DisWebSocketSettingModel : SettingModelBase<DisWebSocketOption>
 {
+    [ObservableProperty] private string _DisAppName;
     [ObservableProperty] private string _disAddress;
+    [ObservableProperty] private int _restartDelayMs;
     [ObservableProperty] private int _bufferSize;
     [ObservableProperty] private int _retryDelayMs;
     [ObservableProperty] private int _timeoutMarginMs;

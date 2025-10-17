@@ -26,8 +26,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotoTemplateSelectViewModel : ViewModelBase
 {
-    private readonly IOptionsMonitor<PrintOption>? _option;
-    private readonly IPhotoPrinter? _printer;
+    private readonly IOptionsMonitor<PhotoPrintOption>? _option;
     public ObservableCollection<TemplateItem> Templates { get; } = [];
 
     public PhotoTemplateSelectViewModel()
@@ -49,7 +48,7 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
         IDialogService dialogService,
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
-        IOptionsMonitor<PrintOption> option,
+        IOptionsMonitor<PhotoPrintOption> option,
         IAudioService audioService,
         FlowData flowData,
         ILogger<PhotoTemplateSelectViewModel> logger)
@@ -57,9 +56,7 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
     {
         _option = option;
 
-        var key = PrinterConstants.GetPhotoServiceKey(option.CurrentValue.PhotoRuntime);
-        this._printer = serviceProvider.GetRequiredKeyedService<IPhotoPrinter>(key);
-        ;
+        var key = PrinterConstants.GetPhotoServiceKey(option.CurrentValue.Runtime);
 
         this.Templates.Add(new TemplateItem()
         {
@@ -102,23 +99,12 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
                 return;
         }
 
-        this.Logger?.LogInformation("开始照片打印");
-        await this._printer?.PrintAsync(this.SelectedTemplate!.PhotoPath, this.SelectedTemplate!.Template)!;
-        this.Logger?.LogInformation("照片打印完成");
         GotToNext();
     }
 
     private void GotToNext()
     {
-        if (this._option!.CurrentValue.EntrySlipEnabled)
-        {
-            this.Logger?.LogInformation("凭条打印开启");
-            this.NavigationService?.NavigateTo<EntrySlipPrinterViewModel>();
-        }
-        else
-        {
-            this.Logger?.LogInformation("凭条打印未开启");
-            this.NavigationService?.NavigateTo<FinishedViewModel>();
-        }
+        this.FlowData!.TemplateType = this.SelectedTemplate!.Template;
+        this.NavigationService?.NavigateTo<PhotoPrinterViewModel>();
     }
 }

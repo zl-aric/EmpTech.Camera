@@ -15,6 +15,8 @@ using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.Printer;
+using EmpTech.Camera.Service.Printer.EntrySlip;
+using EmpTech.Camera.Service.Printer.Photo;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -25,7 +27,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
 {
     private DispatcherTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
-    private readonly IOptionsMonitor<PrintOption>? _photoPrintOption;
+    private readonly IOptionsMonitor<PhotoPrintOption>? _photoPrintOption;
+    private readonly IOptionsMonitor<EntrySlipOption> _entrySlipOption;
     private readonly TakePhotoRecordService? _recordService;
     public ObservableCollection<PhotoItem> Photos { get; } = [];
 
@@ -40,11 +43,13 @@ public partial class PhotographSelectViewModel : ViewModelBase
         TakePhotoRecordService recordService,
         FlowData flowData,
         IOptionsMonitor<TakePhotoOption> option,
-        IOptionsMonitor<PrintOption> photoPrintOption,
+        IOptionsMonitor<PhotoPrintOption> photoPrintOption,
+        IOptionsMonitor<EntrySlipOption> entrySlipOption,
         IDialogService dialogService,
         ILogger<PhotographSelectViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
+        this._entrySlipOption = entrySlipOption;
         this._photoPrintOption = photoPrintOption;
         this._option = option;
         this._recordService = recordService;
@@ -130,7 +135,6 @@ public partial class PhotographSelectViewModel : ViewModelBase
     }
 
 
-    
     [ObservableProperty] private bool canRetake;
     [ObservableProperty] private PhotoItem? selectedPhoto;
     [ObservableProperty] private string subTitleContent = string.Empty;
@@ -177,13 +181,13 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
     private void GotoNext()
     {
-        if (_photoPrintOption!.CurrentValue.PhotoPrintEnabled)
+        if (_photoPrintOption!.CurrentValue.Enabled)
         {
             NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel));
         }
         else
         {
-            NextStepCommand.Execute(_photoPrintOption!.CurrentValue.EntrySlipEnabled
+            NextStepCommand.Execute(_entrySlipOption!.CurrentValue.Enabled
                 ? typeof(EntrySlipPrinterViewModel)
                 : typeof(FinishedViewModel));
         }

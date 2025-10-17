@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Net.Http;
+using System.Net.WebSockets;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -8,47 +10,54 @@ using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Settings.Print;
+using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Printer;
 using EmpTech.Camera.Service.Printer.EntrySlip;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
+using EmpTech.Camera.Utils.Exceptions;
 using EmpTech.Camera.Utils.Extension;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Polly;
+using Polly.Retry;
+using Polly.Timeout;
+using PredicateBuilder = Polly.PredicateBuilder;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class EntrySlipPrinterViewModel : ViewModelBase
 {
     private readonly IEntrySlipPrinter? _printer;
-    private readonly IOptionsMonitor<PrintOption>? _option;
+    private readonly IOptionsMonitor<EntrySlipOption>? _option;
+    private readonly ResiliencePipeline? _compositePipeline;
+    private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
 
     public EntrySlipPrinterViewModel()
     {
-        this.SubTitle = "请领取回执";
         this.CanNextStep = false;
     }
 
     public EntrySlipPrinterViewModel(INavigationService navigationService,
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
-        IOptionsMonitor<PrintOption> option,
+        IOptionsMonitor<EntrySlipOption> option,
+        IOptionsMonitor<DisWebSocketOption> disWebSocketOption,
         IAudioService audioService,
         FlowData flowData,
         IDialogService dialogService,
         ILogger<EntrySlipPrinterViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
+        this._disWebSocketOption = disWebSocketOption;
         this.CanNextStep = false;
         this._option = option;
-        var key = PrinterConstants.GetEntrySlipServiceKey(option.CurrentValue.EntrySlipRuntime);
+        var key = PrinterConstants.GetEntrySlipServiceKey(option.CurrentValue.Runtime);
         this._printer = serviceProvider.GetRequiredKeyedService<IEntrySlipPrinter>(key);
-        this.SubTitle = this.LocalizationService!.GetString("EntrySlipPrinter.PrintingTitle");
     }
 
-    [ObservableProperty] private bool isPrinting = true;
-    [ObservableProperty] private string subTitle;
+
     [ObservableProperty] private string deviceId;
     [ObservableProperty] private string organization;
     [ObservableProperty] private string photoTypeName;
@@ -58,10 +67,65 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     [ObservableProperty] private Bitmap barcode;
     [ObservableProperty] private string photoTime;
 
-    protected override Task OnAttachedToVisualTree()
+
+    private ResiliencePipeline CreateCompositePipeline()
+    {
+        return new ResiliencePipelineBuilder()
+            .AddRetry(new RetryStrategyOptions //重试2次
+            {
+                ShouldHandle = new PredicateBuilder()
+                    .Handle<HttpRequestException>()
+                    .Handle<WebSocketException>()
+                    .Handle<EmpTechException>(r => r.RetryEnabled)
+                    .Handle<TimeoutRejectedException>(),
+                MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
+                DelayGenerator = (args) =>
+                {
+                    var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
+                    return ValueTask.FromResult<TimeSpan?>(delay);
+                },
+                OnRetry = async (args) =>
+                {
+                    switch (args.Outcome.Exception)
+                    {
+                        case HttpRequestException:
+                        case WebSocketException:
+                            //重启DIS服务
+                            ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
+                            if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
+                                await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
+                            this.Logger?.LogWarning("凭条打印失败,原因是DIS链接异常,已经重启DIS服务,将再次尝试");
+                            break;
+                        default:
+                            break;
+                    }
+
+                    this.Logger?.LogWarning("凭条打印失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
+                    await ValueTask.CompletedTask;
+                }
+            })
+            .AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为30秒
+            {
+                Timeout = TimeSpan.FromSeconds(30),
+                OnTimeout = (args) =>
+                {
+                    this.Logger?.LogWarning("凭条打印失败，执行超时");
+                    return ValueTask.CompletedTask;
+                }
+            })
+            .Build();
+    }
+
+    protected override async Task OnAttachedToVisualTree()
     {
         AudioService?.PlayAsync("回执单领取提示");
-        return Task.CompletedTask;
+        var dto = BuildEntrySlipPrinterDto(this.FlowData!);
+        UpdateUiFromDto(dto);
+
+        //前置检查
+
+        //打印凭条
+        await StartPrinting(dto);
     }
 
     protected override async Task OnDetachedFromVisualTree()
@@ -69,17 +133,17 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         if (AudioService != null)
             await AudioService.StopAsync();
     }
-    
+
     private EntrySlipPrinterDto BuildEntrySlipPrinterDto(FlowData flowData)
     {
-        var name = _option!.CurrentValue.NameEncrypted
+        var tempName = _option?.CurrentValue.NameEncrypted ?? false
             ? flowData.NameDescription
             : flowData.Name;
 
         return new EntrySlipPrinterDto
         {
             DeviceID = flowData.DeviceNo,
-            Name4Print = string.IsNullOrWhiteSpace(name) ? "佚名" : name,
+            Name4Print = string.IsNullOrWhiteSpace(tempName) ? "佚名" : tempName,
             Organization = flowData.Organization,
             PhotoTypeName = flowData.BusinessType.GetDescription(),
             PhotoSerialNumber = flowData.BusinessNo,
@@ -99,20 +163,23 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         PhotoTime = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
     }
 
-    [RelayCommand]
-    public async Task StartPrinting()
+    public async Task StartPrinting(EntrySlipPrinterDto dto)
     {
-        this.SubTitle = this.LocalizationService?.GetString("EntrySlipPrinter.PrintingTitle");
-        this.IsPrinting = true;
-        if (this._printer != null)
+        try
         {
-            var dto = BuildEntrySlipPrinterDto(this.FlowData!);
-            UpdateUiFromDto(dto);
-            await this._printer!.PrintAsync(dto);
+            if (this._printer != null)
+            {
+                await this._printer.OpenAsync();
+                await this._printer.PrintAsync(dto);
+            }
+        }
+        catch (EmpTechException exception)
+        {
+            var message = this.LocalizationService?.GetErrorString(exception.ErrorCode);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService?.ShowErrorAsync(message);
         }
 
         this.CanNextStep = true;
-        this.SubTitle = this.LocalizationService?.GetString("EntrySlipPrinter.PrintedTitle");
-        this.IsPrinting = false;
     }
 }

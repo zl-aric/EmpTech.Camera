@@ -1,0 +1,33 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:EmpTech.Camera.App.ViewModels"
+             xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="EmpTech.Camera.App.Views.PhotoPrinterView"
+             x:DataType="vm:PhotoPrinterViewModel">
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       SubHeaderText="{lang:LocalizationMarkUp PhotoPrinter.SubTitle}"
+                       SubHeaderTip="{Binding SubHeaderTip}"
+                       SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
+                       ShowCancel="False"
+                       ShowBodyAction="False"
+                       ShowSubHeaderPrefixText="True"
+                       ShowSubHeaderTip="True">
+        <layout:PageLayout.SubBodyContent>
+            <Grid>
+                <gif:GifImage Opacity="0.99"
+                              OpacityMask="#FFFFFF"
+                              Source="avares://EmpTech.Camera.App/Assets/photoprint.gif"
+                              Width="672"
+                              Height="560"
+                              Stretch="Uniform" />
+            </Grid>
+        </layout:PageLayout.SubBodyContent>
+    </layout:PageLayout>
+</UserControl>

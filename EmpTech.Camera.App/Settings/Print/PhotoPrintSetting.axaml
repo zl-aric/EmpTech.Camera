@@ -1,0 +1,64 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:print="clr-namespace:EmpTech.Camera.App.Settings.Print"
+             xmlns:forms="clr-namespace:EmpTech.Camera.App.Controls.Forms"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="EmpTech.Camera.App.Settings.Print.PhotoPrintSetting"
+             x:DataType="print:PhotoPrintSettingModel">
+    <Design.DataContext>
+        <print:PhotoPrintSettingModel />
+    </Design.DataContext>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
+            <forms:FormItem ShowLabel="False">
+                <CheckBox HorizontalAlignment="Left"
+                          IsChecked="{Binding Enabled}"
+                          Content="是否开启？">
+                </CheckBox>
+            </forms:FormItem>
+
+            <forms:FormItem Label="打印机运行时" Tip="Real代表使用真实的设备,Mock代表使用模拟设备">
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Runtimes}"
+                          SelectedItem="{Binding Runtime, Mode=TwoWay}" />
+            </forms:FormItem>
+
+            <forms:FormItem Label="打印机工位号" Tip="一版由系统自动配置,非专业人员不要修改">
+                <TextBox Text="{Binding Station}">
+                </TextBox>
+            </forms:FormItem>
+
+            <forms:FormItem Label="打印失败时的重试次数" Tip="0表示不会进行重试">
+                <NumericUpDown Minimum="0"
+                               Maximum="10"
+                               Increment="1"
+                               Value="{Binding RetryTimes}" />
+            </forms:FormItem>
+
+            <forms:FormItem ShowLabel="False">
+                <CheckBox HorizontalAlignment="Left"
+                          IsChecked="{Binding ChargeOrNot}"
+                          Content="打印照片时是否需要付费？">
+                </CheckBox>
+            </forms:FormItem>
+            
+            <forms:FormItem ShowLabel="False">
+                <CheckBox HorizontalAlignment="Left"
+                          IsChecked="{Binding NeedAdminConfirm}"
+                          Content="打印照片不付费时,是否需要管理员确认才可打印？">
+                </CheckBox>
+            </forms:FormItem>
+            
+            <Button Width="100" Grid.Row="7" HorizontalContentAlignment="Center"
+                    Background="#027BF7"
+                    Foreground="#FFFFFF"
+                    Grid.Column="1"
+                    Command="{Binding SaveSettingsCommand}"
+                    Content="保存" />
+        </StackPanel>
+
+    </ScrollViewer>
+</UserControl>

@@ -113,13 +113,13 @@ public class LocalizationService : ILocalizationService
 
     public string GetErrorString(string key)
     {
-        var newKey = $"Error:{key}";
+        var newKey = $"Error.{key}";
         return GetString(newKey);
     }
 
     public string GetErrorString(string key, params object[] args)
     {
-        var newKey = $"Error:{key}";
+        var newKey = $"Error.{key}";
         return GetString(newKey, args);
     }
 

@@ -110,7 +110,8 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                         case WebSocketException:
                             //重启DIS服务
                             ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
-                            await Task.Delay(5000);
+                            if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
+                                await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
                             this.Logger?.LogWarning("身份证读取失败，重启DIS服务");
                             break;
                         default:
@@ -232,7 +233,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            this.Logger?.LogError(e, "身份证读取器停止读取时发生错误,可以忽略");
+            this.Logger?.LogWarning(e, "身份证读取器停止读取时发生错误,可以忽略");
         }
     }
 }

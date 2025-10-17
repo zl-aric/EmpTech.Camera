@@ -109,4 +109,9 @@ public class FlowData : IScopedService
     /// 用户最终选择的照片
     /// </summary>
     public PhotoItem SelectedPhoto { get; set; }
+    
+    /// <summary>
+    /// 用户最终选择的打印尺寸
+    /// </summary>
+    public PhotoTemplateType? TemplateType { get; set; }
 }

@@ -37,9 +37,6 @@
         </None>
         <AvaloniaResource Remove="logs\**" />
         <None Remove="logs\**" />
-        <None Update="Audio\zh\刷身份证提示.wav">
-          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        </None>
         <None Update="Audio\zh\刷护照提示.wav">
           <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
@@ -113,6 +110,21 @@
           <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
         <None Update="Audio\en\回执单领取提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\刷身份证提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\照片处理中提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\照片领取提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\en\照片处理中提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\en\照片领取提示.wav">
           <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
     </ItemGroup>
@@ -248,6 +260,14 @@
       </Compile>
       <Compile Update="Dialogs\Views\SysOutDialog.axaml.cs">
         <DependentUpon>SysOutDialog.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Settings\Print\A4PrintSetting.axaml.cs">
+        <DependentUpon>A4PrintSetting.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Settings\Print\PhotoPrintSetting.axaml.cs">
+        <DependentUpon>PhotoPrintSetting.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
     </ItemGroup>

@@ -14,9 +14,22 @@
 
     <ScrollViewer>
         <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
+            <forms:FormItem Label="DIS程序路径">
+                <TextBox Text="{Binding DisAppName}">
+                </TextBox>
+            </forms:FormItem>
+
             <forms:FormItem Label="DIS服务地址">
                 <TextBox Text="{Binding DisAddress}">
                 </TextBox>
+            </forms:FormItem>
+
+
+            <forms:FormItem Label="连接重试延迟时间（毫秒）">
+                <NumericUpDown Minimum="0"
+                               Maximum="10000"
+                               Increment="1000"
+                               Value="{Binding RestartDelayMs, Mode=TwoWay}" />
             </forms:FormItem>
 
             <forms:FormItem Label="缓冲区大小">

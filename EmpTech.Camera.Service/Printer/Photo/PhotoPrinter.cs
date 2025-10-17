@@ -7,7 +7,7 @@ namespace EmpTech.Camera.Service.Printer.Photo;
 
 public class PhotoPrinter(
     ILogger<PhotoPrinter> logger,
-    IOptionsMonitor<PrintOption> printerOptions,
+    IOptionsMonitor<PhotoPrintOption> printerOptions,
     DisWebSocketWrapper disWebSocketWrapper) : IPhotoPrinter
 {
     private const string Photo1InchECLPath = "Printer/Photo/photo1inch.ecl";
@@ -16,14 +16,14 @@ public class PhotoPrinter(
     public async Task<bool> OpenAsync(int? timeout = null)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(PrinterConstants.PhotoDeviceName,
-            PrinterConstants.OpenCmd, timeout, printerOptions.CurrentValue.PhotoStation);
+            PrinterConstants.OpenCmd, timeout, printerOptions.CurrentValue.Station);
         return responseModel.IsSuccess;
     }
 
     public async Task<bool> StopAsync(int? timeout = null)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(PrinterConstants.PhotoDeviceName,
-            PrinterConstants.StopCmd, timeout, printerOptions.CurrentValue.PhotoStation);
+            PrinterConstants.StopCmd, timeout, printerOptions.CurrentValue.Station);
         return responseModel.IsSuccess;
     }
 
@@ -41,7 +41,7 @@ public class PhotoPrinter(
             }
         };
         var responseModel = await disWebSocketWrapper.RequestWithParamAsync(PrinterConstants.PhotoDeviceName,
-            PrinterConstants.LayoutPrintCmd, printerDto, timeout, printerOptions.CurrentValue.PhotoStation);
+            PrinterConstants.LayoutPrintCmd, printerDto, timeout, printerOptions.CurrentValue.Station);
         return responseModel.IsSuccess;
     }
 }
