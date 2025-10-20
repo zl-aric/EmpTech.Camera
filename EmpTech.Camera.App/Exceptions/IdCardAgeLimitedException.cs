@@ -1,4 +1,4 @@
-﻿using EmpTech.Camera.Utils.Exceptions;
+﻿using EmpTech.Core.Exceptions;
 
 namespace EmpTech.Camera.App.Exceptions;
 

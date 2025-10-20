@@ -1,6 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Utils;
+using EmpTech.Core;
 
 namespace EmpTech.Camera.Service.Printer.Photo;
 

@@ -1,5 +1,4 @@
 ﻿using EmpTech.Camera.Data.Enities;
-using NETCore.Encrypt;
 
 namespace EmpTech.Camera.Data
 {

@@ -1,5 +1,6 @@
 ﻿using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Utils;
+using EmpTech.Core;
 
 namespace EmpTech.Camera.App.Settings.TakePhoto;
 
@@ -17,7 +18,7 @@ public class TakePhotoOption : BaseOption<TakePhotoOption>
     /// </summary>
     public bool AutoSkipEnabled { get; set; }
 
-    #endregion
+    #endregion 拍照须知页面限制
 
     #region 拍照相关限制
 
@@ -25,7 +26,7 @@ public class TakePhotoOption : BaseOption<TakePhotoOption>
     /// 照相服务运行时
     /// </summary>
     public PeripheralDeviceRuntime Runtime { get; set; }
-    
+
     /// <summary>
     /// 是否开启拍照限制
     /// </summary>
@@ -50,14 +51,13 @@ public class TakePhotoOption : BaseOption<TakePhotoOption>
     /// 是否可以强制通过，当照片都不合格时
     /// </summary>
     public bool ForcepassEnable { get; set; }
-    
+
     /// <summary>
     /// 自动选择照片的时间
     /// </summary>
     public int AutoSelectPhotoTime { get; set; }
 
-    #endregion
-
+    #endregion 拍照相关限制
 
     public TakePhotoOption()
     {
@@ -69,6 +69,5 @@ public class TakePhotoOption : BaseOption<TakePhotoOption>
         this.ShowReTakeButton = true;
         this.ForcepassEnable = true;
         this.AutoSelectPhotoTime = 15;
-       
     }
 }

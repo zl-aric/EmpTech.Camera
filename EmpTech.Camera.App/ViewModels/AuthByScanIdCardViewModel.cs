@@ -1,14 +1,9 @@
-﻿using System;
-using System.Net.Http;
-using System.Net.WebSockets;
-using System.Threading;
-using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Exceptions;
-using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Enums;
@@ -16,13 +11,18 @@ using EmpTech.Camera.Service.IDCard;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
-using EmpTech.Camera.Utils.Exceptions;
+using EmpTech.Core.Exceptions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Polly;
 using Polly.Retry;
 using Polly.Timeout;
+using System;
+using System.Net.Http;
+using System.Net.WebSockets;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EmpTech.Camera.App.ViewModels;
 

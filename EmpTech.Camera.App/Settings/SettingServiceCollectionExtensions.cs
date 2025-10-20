@@ -8,6 +8,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.Utils;
+using EmpTech.Core;
 
 namespace EmpTech.Camera.App.Settings;
 

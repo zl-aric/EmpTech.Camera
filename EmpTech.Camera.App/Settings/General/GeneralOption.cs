@@ -1,5 +1,5 @@
 ﻿using EmpTech.Camera.App.Enums;
-using EmpTech.Camera.Utils;
+using EmpTech.Core;
 
 namespace EmpTech.Camera.App.Settings.General;
 

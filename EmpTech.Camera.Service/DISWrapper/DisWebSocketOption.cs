@@ -1,5 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 using EmpTech.Camera.Utils;
+using EmpTech.Core;
 
 namespace EmpTech.Camera.Service.DISWrapper;
 

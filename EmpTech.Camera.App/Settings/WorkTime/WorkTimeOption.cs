@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EmpTech.Camera.Utils;
+using EmpTech.Core;
 
 namespace EmpTech.Camera.App.Settings.WorkTime;
 

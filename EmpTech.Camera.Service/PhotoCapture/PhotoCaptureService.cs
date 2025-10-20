@@ -1,7 +1,6 @@
 ﻿using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
-using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.Service.PhotoCapture;

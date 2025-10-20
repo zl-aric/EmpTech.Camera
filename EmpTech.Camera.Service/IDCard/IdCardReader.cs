@@ -1,10 +1,6 @@
 ﻿using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Enums;
-using EmpTech.Camera.Service.Lifetime;
-using EmpTech.Camera.Utils;
-using EmpTech.Camera.Utils.Exceptions;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json.Linq;
 
 namespace EmpTech.Camera.Service.IDCard;
 
@@ -42,7 +38,7 @@ public class IdCardReader(
         IdCardEntity entity = new()
         {
             Address = responseModel.Data["Address"]!.ToString().Trim(),
-            No = responseModel.Data["zjhm"]!.ToString().Trim(),
+            No = responseModel.Data["sfzh"]!.ToString().Trim(),
             ExpiryDate = responseModel.Data["ExpiryDate"]!.ToString().Trim(),
             Name = responseModel.Data["xm"]!.ToString().Trim(),
             Sex = responseModel.Data["xb"]!.ToString().Trim() == "男"
