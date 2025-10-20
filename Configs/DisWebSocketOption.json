@@ -1,0 +1,8 @@
+{
+  "DisAppName": "D:\\EmpDIS_ToZhangLong\\bin\\EmpDIS.exe",
+  "DisAddress": "ws://127.0.0.1:16001/dis/perso",
+  "RestartDelayMs": 5000,
+  "BufferSize": 1,
+  "RetryDelayMs": 1000,
+  "TimeoutMarginMs": 1000
+}
