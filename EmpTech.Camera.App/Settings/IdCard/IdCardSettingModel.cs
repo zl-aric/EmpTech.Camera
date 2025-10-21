@@ -1,7 +1,7 @@
-﻿using System;
-using CommunityToolkit.Mvvm.ComponentModel;
-using EmpTech.Camera.Service.Enums;
-using EmpTech.Camera.Service.IDCard;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Core.Enums;
+using EmpTech.DisIDCardReader;
+using System;
 
 namespace EmpTech.Camera.App.Settings.IdCard;
 

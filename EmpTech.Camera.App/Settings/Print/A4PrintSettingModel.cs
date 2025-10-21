@@ -1,11 +1,11 @@
-﻿using System;
-using CommunityToolkit.Mvvm.ComponentModel;
-using EmpTech.Camera.Service.Enums;
-using EmpTech.Camera.Service.Printer.A4;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Core.Enums;
+using EmpTech.Printer.DisA4Print;
+using System;
 
 namespace EmpTech.Camera.App.Settings.Print;
 
-public partial class A4PrintSettingModel : SettingModelBase<A4PrintOption>
+public partial class A4PrintSettingModel : SettingModelBase<A4PrinterOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));
 

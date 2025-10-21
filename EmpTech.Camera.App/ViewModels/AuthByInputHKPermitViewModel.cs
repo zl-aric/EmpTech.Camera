@@ -1,6 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
@@ -14,6 +12,8 @@ using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System;
+using System.Threading.Tasks;
 
 namespace EmpTech.Camera.App.ViewModels;
 

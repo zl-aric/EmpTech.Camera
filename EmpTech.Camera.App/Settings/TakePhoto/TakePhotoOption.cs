@@ -1,6 +1,5 @@
-﻿using EmpTech.Camera.Service.Enums;
-using EmpTech.Camera.Utils;
-using EmpTech.Core;
+﻿using EmpTech.Core.Enums;
+using EmpTech.Core.Option;
 
 namespace EmpTech.Camera.App.Settings.TakePhoto;
 

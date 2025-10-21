@@ -1,32 +1,27 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Threading.Tasks;
-using Avalonia.Controls.Shapes;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
+using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Localization;
-using EmpTech.Camera.App.Settings.Print;
-using EmpTech.Camera.Service.Enums;
-using EmpTech.Camera.Service.Printer;
-using EmpTech.Camera.Service.Printer.EntrySlip;
-using EmpTech.Camera.Service.Printer.Photo;
 using EmpTech.Camera.Service.WorkFlow;
-using Microsoft.Extensions.DependencyInjection;
+using EmpTech.Core.Enums;
+using EmpTech.Printer.DisPhotoPrint;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Threading.Tasks;
 using Path = System.IO.Path;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotoTemplateSelectViewModel : ViewModelBase
 {
-    private readonly IOptionsMonitor<PhotoPrintOption>? _option;
+    private readonly IOptionsMonitor<PhotoPrinterOption>? _option;
     public ObservableCollection<TemplateItem> Templates { get; } = [];
 
     public PhotoTemplateSelectViewModel()
@@ -48,7 +43,7 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
         IDialogService dialogService,
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
-        IOptionsMonitor<PhotoPrintOption> option,
+        IOptionsMonitor<PhotoPrinterOption> option,
         IAudioService audioService,
         FlowData flowData,
         ILogger<PhotoTemplateSelectViewModel> logger)
@@ -56,7 +51,7 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
     {
         _option = option;
 
-        var key = PrinterConstants.GetPhotoServiceKey(option.CurrentValue.Runtime);
+        var key = PhotoPrinterConstants.GetPhotoServiceKey(option.CurrentValue.Runtime);
 
         this.Templates.Add(new TemplateItem()
         {

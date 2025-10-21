@@ -1,20 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Globalization;
-using System.Linq;
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Settings.DisWebSocket;
-using EmpTech.Camera.App.Settings.General;
-using EmpTech.Camera.App.Settings.IdCard;
-using EmpTech.Camera.App.Settings.WorkTime;
 using EmpTech.Camera.App.ViewModels;
-using EmpTech.Camera.Service.IDCard;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Linq;
 
 namespace EmpTech.Camera.App.Settings;
 

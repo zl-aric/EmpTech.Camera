@@ -103,7 +103,7 @@ namespace EmpTech.HXWebService
             else
             {
                 //设置缓存
-                _cache.Set(CacheKey_SessionId, result, TimeSpan.FromSeconds(_option.CurrentValue.SessionIdTimeout));
+                var test = _cache.Set(CacheKey_SessionId, result, TimeSpan.FromSeconds(_option.CurrentValue.SessionIdTimeout));
                 return result!;
             }
         }

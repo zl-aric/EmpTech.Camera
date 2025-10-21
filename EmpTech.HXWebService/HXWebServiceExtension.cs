@@ -1,6 +1,27 @@
-﻿namespace EmpTech.HXWebService;
+﻿using EmpTech.Core.Option;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
-public class HXWebServiceExtension
+namespace EmpTech.HXWebService;
+
+public static class HXWebServiceExtension
 {
-    
+    public static void AddHXWebService(this IServiceCollection collection)
+    {
+        // === 核心配置加载逻辑 ===
+        var option = HXWebServiceOption.LoadFromFile();
+
+        collection.Configure<HXWebServiceOption>(opt =>
+        {
+            OptionExtension.CopyProperties(option, opt);
+        });
+
+        // === 配置热更新监听 ===
+        var tokenSource = new FileChangeTokenSource<HXWebServiceOption>(option.ConfigFilePath);
+        collection.AddSingleton<IOptionsChangeTokenSource<HXWebServiceOption>>(tokenSource);
+        
+        collection.AddMemoryCache();
+        collection.AddHttpClient();
+        collection.AddSingleton<HXWebServiceWrapper>();
+    }
 }

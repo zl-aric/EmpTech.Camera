@@ -6,12 +6,13 @@ using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.Service.DISWrapper;
-using EmpTech.Camera.Service.Printer;
 using EmpTech.Camera.Service.Printer.Photo;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;
+using EmpTech.DisService;
+using EmpTech.Printer.Abstractions;
+using EmpTech.Printer.DisPhotoPrint;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -28,8 +29,8 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotoPrinterViewModel : ViewModelBase
 {
-    private readonly IOptionsMonitor<PhotoPrintOption>? _option;
-    private readonly IPhotoPrinter? _printer;
+    private readonly IOptionsMonitor<PhotoPrinterOption>? _option;
+    private readonly IPrinter? _printer;
     private readonly ResiliencePipeline? _compositePipeline;
 
     private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
@@ -45,7 +46,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         IDialogService dialogService,
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
-        IOptionsMonitor<PhotoPrintOption> option,
+        IOptionsMonitor<PhotoPrinterOption> option,
         IOptionsMonitor<DisWebSocketOption> disWebSocketOption,
         IAudioService audioService,
         FlowData flowData,
@@ -55,14 +56,14 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         _option = option;
         _disWebSocketOption = disWebSocketOption;
         _compositePipeline = CreateCompositePipeline();
-        var key = PrinterConstants.GetPhotoServiceKey(option.CurrentValue.Runtime);
-        this._printer = serviceProvider.GetRequiredKeyedService<IPhotoPrinter>(key);
+        var key = PhotoPrinterConstants.GetPhotoServiceKey(option.CurrentValue.Runtime);
+        this._printer = serviceProvider.GetRequiredKeyedService<IPrinter>(key);
     }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(GotToNextCommand))]
     private bool canGoToNext = false;
-    
+
     protected override async Task OnAttachedToVisualTree()
     {
         AudioService?.PlayAsync("照片领取提示");
@@ -78,8 +79,10 @@ public partial class PhotoPrinterViewModel : ViewModelBase
             {
                 await _compositePipeline.ExecuteAsync(async token =>
                 {
-                    await this._printer.PrintAsync(this.FlowData!.SelectedPhoto.PhotoPath,
-                        this.FlowData.TemplateType!.Value);
+                    PhotoPrinterModel model = new PhotoPrinterModel();
+                    model.PicPath = this.FlowData!.SelectedPhoto.PhotoPath;
+                    model.PhotoTemplateType = this.FlowData.TemplateType!.Value;
+                    await this._printer.PrintAsync(model);
                 });
                 if (_option!.CurrentValue.PrintTime > 0)
                     await Task.Delay(_option!.CurrentValue.PrintTime * 1000);
@@ -104,7 +107,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }
-        
+
         //不管打印成功与否都需要可以进入下一步,不影响主流程
         CanGoToNext = true;
     }
@@ -144,6 +147,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
                             await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
                         this.Logger?.LogWarning("照片打印失败，原因是DIS服务链接异常,已经重启DIS服务,将再次尝试");
                         break;
+
                     case EmpTechException exception:
                         if (enableManualErrors.Contains(exception.ErrorCode))
                         {
@@ -163,7 +167,6 @@ public partial class PhotoPrinterViewModel : ViewModelBase
 
         return builder.Build();
     }
-
 
     [RelayCommand(CanExecute = nameof(CanGoToNext))]
     public void GotToNext()

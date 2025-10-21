@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace EmpTech.Core;
+namespace EmpTech.Core.Option;
 
 /// <summary>
 /// 配置选项基类，提供从JSON文件加载和保存的通用功能

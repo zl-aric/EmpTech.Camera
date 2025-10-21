@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Settings.WorkTime;
 using EmpTech.Camera.Utils;
 using EmpTech.Core;
+using EmpTech.Core.Option;
 
 namespace EmpTech.Camera.App.Settings;
 

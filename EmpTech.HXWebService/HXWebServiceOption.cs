@@ -1,4 +1,5 @@
 ﻿using EmpTech.Core;
+using EmpTech.Core.Option;
 
 namespace EmpTech.HXWebService
 {

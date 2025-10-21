@@ -17,19 +17,11 @@
       <ProjectReference Include="..\EmpTech.Camera.Data\EmpTech.Camera.Data.csproj" />
       <ProjectReference Include="..\EmpTech.Camera.Utils\EmpTech.Camera.Utils.csproj" />
       <ProjectReference Include="..\EmpTech.Core\EmpTech.Core.csproj" />
+      <ProjectReference Include="..\EmpTech.DisService\EmpTech.DisService.csproj" />
     </ItemGroup>
 
     <ItemGroup>
       <None Update="ReceiptPrinter\ReceiptPrinter.ecl">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
-      <None Update="Printer\EntrySlip\EntrySlipPrinter.ecl">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
-      <None Update="Printer\Photo\photo2inch.ecl">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
-      <None Update="Printer\Photo\photo1inch.ecl">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </None>
     </ItemGroup>

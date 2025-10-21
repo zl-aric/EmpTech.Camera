@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EmpTech.Core\EmpTech.Core.csproj" />
+    <ProjectReference Include="..\EmpTech.DisService\EmpTech.DisService.csproj" />
+    <ProjectReference Include="..\EmpTech.Printer.Abstractions\EmpTech.Printer.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="photo1inch.ecl">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="photo2inch.ecl">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

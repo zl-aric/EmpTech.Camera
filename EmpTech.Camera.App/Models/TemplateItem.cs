@@ -1,4 +1,4 @@
-﻿using EmpTech.Camera.Service.Enums;
+﻿using EmpTech.Core.Enums;
 
 namespace EmpTech.Camera.App.Models;
 

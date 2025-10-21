@@ -6,13 +6,14 @@ using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.Service.DISWrapper;
-using EmpTech.Camera.Service.Printer;
 using EmpTech.Camera.Service.Printer.EntrySlip;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;
 using EmpTech.Core.Extension;
+using EmpTech.DisService;
+using EmpTech.Printer.Abstractions;
+using EmpTech.Printer.DisEntrySlipPrint;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -30,7 +31,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class EntrySlipPrinterViewModel : ViewModelBase
 {
-    private readonly IEntrySlipPrinter? _printer;
+    private readonly IPrinter? _printer;
     private readonly IOptionsMonitor<EntrySlipOption>? _option;
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
@@ -58,8 +59,8 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         this.CanNextStep = false;
         this._option = option;
         this._compositePipeline = CreateCompositePipeline();
-        var key = PrinterConstants.GetEntrySlipServiceKey(option.CurrentValue.Runtime);
-        this._printer = serviceProvider.GetRequiredKeyedService<IEntrySlipPrinter>(key);
+        var key = EntrySlipPrinterConstants.GetEntrySlipServiceKey(option.CurrentValue.Runtime);
+        this._printer = serviceProvider.GetRequiredKeyedService<IPrinter>(key);
     }
 
     [ObservableProperty] private string deviceId;
@@ -139,13 +140,13 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             await AudioService.StopAsync();
     }
 
-    private EntrySlipPrinterDto BuildEntrySlipPrinterDto(FlowData flowData)
+    private EntrySlipPrinterModel BuildEntrySlipPrinterDto(FlowData flowData)
     {
         var tempName = _option?.CurrentValue.NameEncrypted ?? false
             ? flowData.NameDescription
             : flowData.Name;
 
-        return new EntrySlipPrinterDto
+        return new EntrySlipPrinterModel
         {
             DeviceID = flowData.DeviceNo,
             Name4Print = string.IsNullOrWhiteSpace(tempName) ? "佚名" : tempName,
@@ -156,7 +157,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         };
     }
 
-    private void UpdateUiFromDto(EntrySlipPrinterDto dto)
+    private void UpdateUiFromDto(EntrySlipPrinterModel dto)
     {
         DeviceId = dto.DeviceID;
         Name = dto.Name4Print;
@@ -168,7 +169,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         PhotoTime = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
     }
 
-    public async Task StartPrinting(EntrySlipPrinterDto dto)
+    public async Task StartPrinting(EntrySlipPrinterModel dto)
     {
         try
         {

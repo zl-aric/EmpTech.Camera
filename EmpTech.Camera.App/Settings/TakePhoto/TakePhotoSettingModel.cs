@@ -1,6 +1,6 @@
-﻿using System;
-using CommunityToolkit.Mvvm.ComponentModel;
-using EmpTech.Camera.Service.Enums;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Core.Enums;
+using System;
 
 namespace EmpTech.Camera.App.Settings.TakePhoto;
 

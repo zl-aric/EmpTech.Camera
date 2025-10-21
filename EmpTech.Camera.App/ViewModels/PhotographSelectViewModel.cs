@@ -1,25 +1,24 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using Avalonia.Threading;
+﻿using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Enums;
-using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
-using EmpTech.Camera.Service.Printer;
-using EmpTech.Camera.Service.Printer.EntrySlip;
-using EmpTech.Camera.Service.Printer.Photo;
 using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.Printer.DisEntrySlipPrint;
+using EmpTech.Printer.DisPhotoPrint;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -27,7 +26,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
 {
     private DispatcherTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
-    private readonly IOptionsMonitor<PhotoPrintOption>? _photoPrintOption;
+    private readonly IOptionsMonitor<PhotoPrinterOption>? _photoPrintOption;
     private readonly IOptionsMonitor<EntrySlipOption> _entrySlipOption;
     private readonly TakePhotoRecordService? _recordService;
     public ObservableCollection<PhotoItem> Photos { get; } = [];
@@ -43,7 +42,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         TakePhotoRecordService recordService,
         FlowData flowData,
         IOptionsMonitor<TakePhotoOption> option,
-        IOptionsMonitor<PhotoPrintOption> photoPrintOption,
+        IOptionsMonitor<PhotoPrinterOption> photoPrintOption,
         IOptionsMonitor<EntrySlipOption> entrySlipOption,
         IDialogService dialogService,
         ILogger<PhotographSelectViewModel> logger)

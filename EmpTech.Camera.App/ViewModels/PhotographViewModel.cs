@@ -7,8 +7,8 @@ using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
-using EmpTech.Camera.Service.PhotoCapture;
 using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.DisPhotoCapture;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -124,11 +124,11 @@ public partial class PhotographViewModel : ViewModelBase
                     var responseType = subReponse.Data["type"].ToString();
                     switch (responseType)
                     {
-                        case "NotifyStartFinished":
+                        case PhotoCaptureConstants.NotifyStartFinished:
                             this.Logger?.LogInformation("照相服务响应：NotifyStartFinished");
                             //开始执行
                             break;
-                        case "NotifyCaptureReady":
+                        case PhotoCaptureConstants.NotifyCaptureReady:
                             this.Logger?.LogInformation("照相服务响应：NotifyCaptureReady");
                             //照相设备初始化完成,此时可以开始显示视频流
                             // 不阻塞当前方法
@@ -138,18 +138,18 @@ public partial class PhotographViewModel : ViewModelBase
                                 await ConnectWebSocketAsync(video_url, content => { VideoUrl = content; });
                             });
                             break;
-                        case "NotifyCameraClosed":
+                        case PhotoCaptureConstants.NotifyCameraClosed:
                             //相机已关闭,此时隐藏视频流，显示处理中动画
                             this.Logger?.LogInformation("照相服务响应：NotifyCameraClosed");
                             _videoWSClient?.Dispose();
                             this.IsHanding = true;
                             break;
-                        case "NotifyButtonStatus":
+                        case PhotoCaptureConstants.NotifyButtonStatus:
                             this.Logger?.LogInformation("照相服务响应：NotifyButtonStatus");
                             //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
                             CanCancel = false;
                             break;
-                        case "NotifyMessage":
+                        case PhotoCaptureConstants.NotifyMessage:
                             //提示消息,
                             this.Logger?.LogInformation("照相服务响应：NotifyMessage");
                             this.TipText = subReponse.Data["msg"].ToString();

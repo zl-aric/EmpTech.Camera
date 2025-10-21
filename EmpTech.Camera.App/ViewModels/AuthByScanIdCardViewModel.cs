@@ -5,13 +5,14 @@ using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.TakePhoto;
-using EmpTech.Camera.Service.DISWrapper;
 using EmpTech.Camera.Service.Enums;
-using EmpTech.Camera.Service.IDCard;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
+using EmpTech.Core.Enums;
 using EmpTech.Core.Exceptions;
+using EmpTech.DisIDCardReader;
+using EmpTech.DisService;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -166,8 +167,8 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
 
                 if (_option.CurrentValue.ExpiryDateValidated)
                 {
-                    if (idCardInfo.BeginExpireData.HasValue && DateTime.Now < idCardInfo.BeginExpireData.Value ||
-                        idCardInfo.EndExpireData.HasValue && DateTime.Now > idCardInfo.EndExpireData.Value)
+                    if (DateTime.Now < idCardInfo.IssueDate ||
+                        DateTime.Now > idCardInfo.ExpiryDate)
                     {
                         this.Logger?.LogInformation("身份证有效期检查过期");
                         throw new IdCardExpiredException();

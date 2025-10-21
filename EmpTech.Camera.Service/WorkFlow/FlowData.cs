@@ -1,6 +1,7 @@
 ﻿using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
+using EmpTech.Core.Enums;
 
 namespace EmpTech.Camera.Service.WorkFlow;
 

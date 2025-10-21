@@ -12,8 +12,7 @@ using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Settings;
-using EmpTech.Camera.App.Trace;
+using EmpTech.Core.Option;
 
 namespace EmpTech.Camera.App.Extensions
 {
@@ -54,10 +53,8 @@ namespace EmpTech.Camera.App.Extensions
                 collection.AddSingleton<IConfiguration>(configuration);
             }
 
-            
-            
             //注册配置文件
-            collection.AddAppSettings();
+            collection.AddAtuoOptions();
             
             collection.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
 
