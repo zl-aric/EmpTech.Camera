@@ -6,6 +6,7 @@ using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Settings.DisWebSocket;
 using EmpTech.Camera.Service.Printer.EntrySlip;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
@@ -34,7 +35,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     private readonly IPrinter? _printer;
     private readonly IOptionsMonitor<EntrySlipOption>? _option;
     private readonly ResiliencePipeline? _compositePipeline;
-    private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
+    private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
 
     //凭条打印机可以被人工处理的异常码
     private string[] enableManualErrors = ["14299601", "14299602", "14299603", "14299604", "14299606"];
@@ -48,7 +49,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
         IOptionsMonitor<EntrySlipOption> option,
-        IOptionsMonitor<DisWebSocketOption> disWebSocketOption,
+        IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         IAudioService audioService,
         FlowData flowData,
         IDialogService dialogService,

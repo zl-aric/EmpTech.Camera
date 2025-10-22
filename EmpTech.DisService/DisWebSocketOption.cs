@@ -5,19 +5,9 @@ namespace EmpTech.DisService;
 public class DisWebSocketOption : BaseOption<DisWebSocketOption>
 {
     /// <summary>
-    /// DIS服务名称
-    /// </summary>
-    public string DisAppName { get; set; }
-
-    /// <summary>
     /// Dis地址
     /// </summary>
     public string DisAddress { get; set; }
-
-    /// <summary>
-    /// 重启DIS的延迟(毫秒)
-    /// </summary>
-    public int RestartDelayMs { get; set; }
 
     /// <summary>
     /// 缓冲区大小
@@ -36,14 +26,9 @@ public class DisWebSocketOption : BaseOption<DisWebSocketOption>
 
     public DisWebSocketOption()
     {
-        this.DisAppName = RuntimeInformation.IsOSPlatform(OSPlatform.Linux)
-            ? @"/opt/Emperor/bin/EmpDIS/start.local"
-            : @"D:\EmpDIS_ToZhangLong\bin\EmpDIS.exe";
-
         this.DisAddress = @"ws://127.0.0.1:16001/dis/perso";
         this.BufferSize = 1;
         this.RetryDelayMs = 1000;
         this.TimeoutMarginMs = 1000;
-        this.RestartDelayMs = 5000;
     }
 }

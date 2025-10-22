@@ -4,7 +4,6 @@ using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Settings.DisWebSocket;
 using EmpTech.Camera.App.ViewModels;
 using EmpTech.Camera.Data.Extensions;
 using EmpTech.Camera.Service.Extensions;
@@ -62,7 +61,6 @@ namespace EmpTech.Camera.App.Extensions
                 collection.AddSingleton<IConfiguration>(configuration);
             }
 
-            
             collection.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
 
             //添加导航服务
@@ -86,7 +84,7 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddLocalization();
             //添加语音播报服务
             collection.AddAudio();
-            
+
             // 注册数据层服务
             collection.AddDatabaseModule();
 
@@ -97,7 +95,7 @@ namespace EmpTech.Camera.App.Extensions
             collection.Scan(scan => scan
                 .FromAssembliesOf(typeof(ViewModelBase))
                 .AddClasses(classes => classes.AssignableTo<ViewModelBase>()).AsSelf().WithTransientLifetime());
-            
+
             collection.Scan(scan => scan
                 .FromAssembliesOf(typeof(DialogModelBase))
                 .AddClasses(classes => classes.AssignableTo<DialogModelBase>()).AsSelf().WithTransientLifetime());

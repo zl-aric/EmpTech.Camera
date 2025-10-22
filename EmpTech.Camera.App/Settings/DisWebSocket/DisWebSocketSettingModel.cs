@@ -3,11 +3,11 @@ using EmpTech.DisService;
 
 namespace EmpTech.Camera.App.Settings.DisWebSocket;
 
-public partial class DisWebSocketSettingModel : SettingModelBase<DisWebSocketOption>
+public partial class DisWebSocketSettingModel : SettingModelBase<DisWebSocketOption, DisWebSocketExtenOption>
 {
     [ObservableProperty] private string _DisAppName;
-    [ObservableProperty] private string _disAddress;
     [ObservableProperty] private int _restartDelayMs;
+    [ObservableProperty] private string _disAddress;
     [ObservableProperty] private int _bufferSize;
     [ObservableProperty] private int _retryDelayMs;
     [ObservableProperty] private int _timeoutMarginMs;

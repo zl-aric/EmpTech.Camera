@@ -4,6 +4,7 @@ using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Settings.DisWebSocket;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.Logic;
@@ -11,7 +12,6 @@ using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;
 using EmpTech.DisOCRReader;
-using EmpTech.DisService;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -30,7 +30,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
 {
     private readonly IOCRReader? _ocrReader;
     private readonly IOptionsMonitor<OCROption>? _option;
-    private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
+    private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
     private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly ResiliencePipeline? _compositePipeline;
@@ -52,7 +52,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         FlowData flowData,
         ILogger<AuthByScanIdCardViewModel> logger,
         IOptionsMonitor<OCROption> option,
-        IOptionsMonitor<DisWebSocketOption> disWebSocketOption,
+        IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
         TakePhotoRecordService takePhotoRecordService,
         IDialogService dialogService)

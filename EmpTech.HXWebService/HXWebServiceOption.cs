@@ -1,5 +1,4 @@
-﻿using EmpTech.Core;
-using EmpTech.Core.Option;
+﻿using EmpTech.Core.Option;
 
 namespace EmpTech.HXWebService
 {
@@ -24,9 +23,9 @@ namespace EmpTech.HXWebService
         public HXGetSessionType SessionType { get; set; } = HXGetSessionType.ByCert;
 
         /// <summary>
-        /// Session 超时时间（秒）航信默认时间为20分钟，为了保险起见这里设置为15分钟
+        /// Session 超时时间（分钟）航信默认时间为20分钟，为了保险起见这里设置为15分钟
         /// </summary>
-        public int SessionIdTimeout { get; set; } = 15 * 60;
+        public int SessionIdTimeout { get; set; } = 15;
 
         /// <summary>
         /// // 当SessionType 为ByCert 时有效，获取证书的URL

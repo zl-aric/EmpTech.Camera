@@ -6,6 +6,7 @@ using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Settings.DisWebSocket;
 using EmpTech.Camera.Service.Printer.Photo;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
@@ -33,7 +34,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
     private readonly IPrinter? _printer;
     private readonly ResiliencePipeline? _compositePipeline;
 
-    private readonly IOptionsMonitor<DisWebSocketOption>? _disWebSocketOption;
+    private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
 
     //照片打印机中可以被人工处理的异常
     private string[] enableManualErrors = [];
@@ -47,7 +48,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
         IOptionsMonitor<PhotoPrinterOption> option,
-        IOptionsMonitor<DisWebSocketOption> disWebSocketOption,
+        IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         IAudioService audioService,
         FlowData flowData,
         ILogger<PhotoTemplateSelectViewModel> logger)
