@@ -18,13 +18,6 @@
                           SelectedItem="{Binding Runtime, Mode=TwoWay}" />
             </forms:FormItem>
 
-            <forms:FormItem Label="模拟时间(秒)">
-                <NumericUpDown Minimum="0"
-                               Maximum="1000"
-                               Increment="1"
-                               Value="{Binding MockTime}" />
-            </forms:FormItem>
-
             <forms:FormItem ShowLabel="False">
                 <CheckBox HorizontalAlignment="Left"
                           IsChecked="{Binding Retryable}"

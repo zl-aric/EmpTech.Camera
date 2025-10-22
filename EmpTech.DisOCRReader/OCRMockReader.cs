@@ -1,10 +1,9 @@
 ﻿using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Newtonsoft.Json.Linq;
 
 namespace EmpTech.DisOCRReader;
 
-public class OCRMockReader(ILogger<OCRMockReader> logger, IOptionsMonitor<OCROption> options) : IOCRReader
+public class OCRMockReader(ILogger<OCRMockReader> logger) : IOCRReader
 {
     private CancellationTokenSource? _cts;
 
@@ -25,7 +24,7 @@ public class OCRMockReader(ILogger<OCRMockReader> logger, IOptionsMonitor<OCROpt
             cancellationToken,
             _cts?.Token ?? CancellationToken.None);
 
-        await Task.Delay(options.CurrentValue.MockTime * 1000, linkedCts.Token);
+        await Task.Delay(10 * 1000, linkedCts.Token);
         var entity = new JObject() { ["zjhm"] = "EP0031231" };
         return entity;
     }

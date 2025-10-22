@@ -1,6 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Core.Enums;
-using EmpTech.DisOCRReader;
 using System;
 
 namespace EmpTech.Camera.App.Settings.OCR;
