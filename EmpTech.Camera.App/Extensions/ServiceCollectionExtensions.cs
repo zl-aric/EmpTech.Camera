@@ -1,18 +1,27 @@
 ﻿using Avalonia.Controls;
-using EmpTech.Camera.App.ViewModels;
+using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Settings.DisWebSocket;
+using EmpTech.Camera.App.ViewModels;
 using EmpTech.Camera.Data.Extensions;
 using EmpTech.Camera.Service.Extensions;
+using EmpTech.Camera.Service.OCR;
+using EmpTech.Camera.Service.Printer.EntrySlip;
+using EmpTech.Core.Option;
+using EmpTech.DisIDCardReader;
+using EmpTech.DisPhotoCapture;
+using EmpTech.DisService;
+using EmpTech.HXWebService;
+using EmpTech.Printer.DisA4Print;
+using EmpTech.Printer.DisPhotoPrint;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using System;
 using System.IO;
-using EmpTech.Camera.App.Audio;
-using EmpTech.Camera.App.Dialogs;
-using EmpTech.Camera.App.Dialogs.ViewModels;
-using EmpTech.Camera.App.Navigation;
-using EmpTech.Core.Option;
 
 namespace EmpTech.Camera.App.Extensions
 {
@@ -53,8 +62,6 @@ namespace EmpTech.Camera.App.Extensions
                 collection.AddSingleton<IConfiguration>(configuration);
             }
 
-            //注册配置文件
-            collection.AddAtuoOptions();
             
             collection.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
 
@@ -62,6 +69,18 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddSingleton<INavigationService, NavigationService>();
 
             collection.AddSingleton<IDialogService, OverlayDialogService>();
+
+            //注册配置文件
+            collection.AddAtuoOptions();
+            //添加外设服务
+            collection.AddDisService();
+            collection.AddDisIdCardReader();
+            collection.AddDisOCRReader();
+            collection.AddPhotoCapture();
+            collection.AddHXWebService();
+            collection.AddA4Printer();
+            collection.AddEntrySlipPrinter();
+            collection.AddPhotoPrinter();
 
             //添加多语言服务
             collection.AddLocalization();

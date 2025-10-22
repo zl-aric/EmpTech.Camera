@@ -65,7 +65,7 @@ public static class OptionExtension
         var optParam = Expression.Parameter(optionType, "opt");
         var loadedExpr = Expression.Call(loadMethod);
         var copyMethodGeneric = typeof(OptionExtension)
-                                    .GetMethod(nameof(CopyProperties), BindingFlags.NonPublic | BindingFlags.Static)
+                                    .GetMethod(nameof(CopyProperties), BindingFlags.Public | BindingFlags.Static)
                                     ?.MakeGenericMethod(optionType)
                                 ?? throw new InvalidOperationException("找不到 CopyProperties 方法");
 
