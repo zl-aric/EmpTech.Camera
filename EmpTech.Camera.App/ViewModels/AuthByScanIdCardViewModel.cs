@@ -14,7 +14,6 @@ using EmpTech.Camera.Utils;
 using EmpTech.Core.Enums;
 using EmpTech.Core.Exceptions;
 using EmpTech.DisIDCardReader;
-using EmpTech.DisService;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;

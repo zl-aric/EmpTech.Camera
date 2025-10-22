@@ -1,9 +1,0 @@
-{
-  "Enable": true,
-  "Periods": [
-    {
-      "StartTime": "09:00:00",
-      "EndTime": "10:00:00"
-    }
-  ]
-}
