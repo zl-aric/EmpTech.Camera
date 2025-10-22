@@ -1,18 +1,17 @@
 ﻿using EmpTech.Core.Enums;
 using EmpTech.Core.Option;
 
-namespace EmpTech.DisIDCardReader;
+namespace EmpTech.Camera.App.Settings.IdCard;
 
 public class IdCardOption : BaseOption<IdCardOption>
 {
     public IdCardOption()
     {
-        this.Runtime = PeripheralDeviceRuntime.Mock;
-        this.MockTime = 10;
-        this.RetryTimes = 2;
-        this.ExpiryDateValidated = true;
-        this.MinAge = 0;
-        this.EnableInputName = false;
+        Runtime = PeripheralDeviceRuntime.Mock;
+        RetryTimes = 2;
+        ExpiryDateValidated = true;
+        MinAge = 0;
+        EnableInputName = false;
     }
 
     /// <summary>
@@ -20,11 +19,6 @@ public class IdCardOption : BaseOption<IdCardOption>
     /// </summary>
     public PeripheralDeviceRuntime Runtime { get; set; }
 
-    /// <summary>
-    /// 运行时为模拟时才生效 秒
-    /// </summary>
-    public int MockTime { get; set; }
-    
     /// <summary>
     /// 最多重试次数
     /// </summary>

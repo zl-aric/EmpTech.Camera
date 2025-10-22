@@ -19,13 +19,6 @@
                           SelectedItem="{Binding Runtime, Mode=TwoWay}" />
             </forms:FormItem>
 
-            <forms:FormItem Label="模拟时间(秒)">
-                <NumericUpDown Minimum="0"
-                               Maximum="1000"
-                               Increment="1"
-                               Value="{Binding MockTime}" />
-            </forms:FormItem>
-
             <forms:FormItem Label="失败时的重试次数" Tip="0表示不会进行重试">
                 <NumericUpDown Minimum="1"
                                Maximum="5"

@@ -1,7 +1,7 @@
 ﻿using EmpTech.Core.Enums;
 using EmpTech.Core.Option;
 
-namespace EmpTech.Printer.DisPhotoPrint;
+namespace EmpTech.Camera.App.Settings.PhotoPrint;
 
 public class PhotoPrinterExtenOption : BaseOption<PhotoPrinterExtenOption>
 {

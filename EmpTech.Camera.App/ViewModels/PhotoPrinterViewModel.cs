@@ -8,6 +8,7 @@ using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Print;
 using EmpTech.Camera.App.Settings.DisWebSocket;
+using EmpTech.Camera.App.Settings.PhotoPrint;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;

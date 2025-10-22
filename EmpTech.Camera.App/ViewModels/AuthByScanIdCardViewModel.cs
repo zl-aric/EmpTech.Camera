@@ -5,6 +5,7 @@ using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.DisWebSocket;
+using EmpTech.Camera.App.Settings.IdCard;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.Logic;

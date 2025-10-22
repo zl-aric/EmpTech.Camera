@@ -1,7 +1,7 @@
 ﻿using EmpTech.Core.Enums;
 using EmpTech.Core.Option;
 
-namespace EmpTech.Printer.DisEntrySlipPrint;
+namespace EmpTech.Camera.App.Settings.SlipPrint;
 
 public class EntrySlipExtenOption : BaseOption<EntrySlipExtenOption>
 {

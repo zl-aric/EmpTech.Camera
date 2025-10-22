@@ -1,10 +1,9 @@
 ﻿using EmpTech.Core.Enums;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace EmpTech.DisIDCardReader
 {
-    public class IdCardMockReader(ILogger<IdCardMockReader> logger, IOptionsMonitor<IdCardOption> options)
+    public class IdCardMockReader(ILogger<IdCardMockReader> logger)
         : IIdCardReader
     {
         private CancellationTokenSource? _cts;
@@ -27,7 +26,7 @@ namespace EmpTech.DisIDCardReader
                 _cts?.Token ?? CancellationToken.None);
 
             //10秒后返回一个身份证号码
-            await Task.Delay(options.CurrentValue.MockTime * 1000, linkedCts.Token);
+            await Task.Delay(10, linkedCts.Token);
             IdCardEntity entity = new()
             {
                 Department = "测试机关",

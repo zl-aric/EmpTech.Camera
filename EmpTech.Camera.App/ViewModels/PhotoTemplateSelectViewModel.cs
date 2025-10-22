@@ -6,6 +6,7 @@ using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Settings.PhotoPrint;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Core.Enums;
 using EmpTech.Printer.DisPhotoPrint;
