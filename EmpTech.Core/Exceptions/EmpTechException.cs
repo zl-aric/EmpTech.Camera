@@ -18,7 +18,7 @@
         /// <summary>
         /// 默认错误码（未知错误）
         /// </summary>
-        public const string DefaultErrorCode = "E0000";
+        public const string DefaultErrorCode = "SystemError";
 
         /// <summary>
         /// 创建一个带自定义消息、错误码和内层异常的异常
@@ -37,7 +37,6 @@
             ErrorCode = errorCode;
             RetryEnabled = retryEnabled;
         }
-
 
         /// <summary>
         /// 重写ToString()包含错误码信息

@@ -1,8 +1,6 @@
-﻿using System;
+﻿using Serilog;
 using System.Diagnostics;
-using System.IO;
 using System.Runtime.InteropServices;
-using Serilog;
 
 namespace EmpTech.Camera.Utils
 {
@@ -71,7 +69,7 @@ namespace EmpTech.Camera.Utils
             }
         }
 
-        #endregion
+        #endregion Windows 实现
 
         #region Linux 实现
 
@@ -129,6 +127,6 @@ namespace EmpTech.Camera.Utils
             }
         }
 
-        #endregion
+        #endregion Linux 实现
     }
 }

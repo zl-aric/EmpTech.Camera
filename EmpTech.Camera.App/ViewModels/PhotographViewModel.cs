@@ -3,21 +3,29 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Settings.DisWebSocket;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.Camera.Utils;
+using EmpTech.Core.Exceptions;
 using EmpTech.DisPhotoCapture;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Polly;
+using Polly.Retry;
+using Polly.Timeout;
 using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
@@ -28,10 +36,12 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class PhotographViewModel : ViewModelBase
 {
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
+    private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IPhotoCaptureService? _photoCaptureService;
     private ClientWebSocket? _videoWSClient;
     private DispatcherTimer? _timer;
+    private readonly ResiliencePipeline? _compositePipeline;
 
     public PhotographViewModel()
     {
@@ -41,6 +51,7 @@ public partial class PhotographViewModel : ViewModelBase
 
     public PhotographViewModel(IServiceProvider serviceProvider,
         IOptionsMonitor<TakePhotoOption> option,
+        IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
@@ -51,11 +62,14 @@ public partial class PhotographViewModel : ViewModelBase
         : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._option = option;
+        this._disWebSocketOption = disWebSocketOption;
         this._photoRecordService = takePhotoRecordService;
         var key = PhotoCaptureConstants.GetServiceKey(option.CurrentValue.Runtime);
         this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);
         this.CanNextStep = false;
         this.IsHanding = false;
+
+        this._compositePipeline = CreateCompositePipeline();
     }
 
     [ObservableProperty] private string videoUrl = "avares://EmpTech.Camera.App/Assets/face_placehoder.png";
@@ -76,6 +90,44 @@ public partial class PhotographViewModel : ViewModelBase
     /// 处理中
     /// </summary>
     [ObservableProperty] private bool isHanding = false;
+
+    private ResiliencePipeline CreateCompositePipeline()
+    {
+        var builder = new ResiliencePipelineBuilder();
+        builder.AddRetry(new RetryStrategyOptions
+        {
+            ShouldHandle = new PredicateBuilder()
+                .Handle<HttpRequestException>()
+                .Handle<WebSocketException>()
+                .Handle<EmpTechException>()
+                .Handle<TimeoutRejectedException>(),
+            MaxRetryAttempts = 1,//重试2次
+            DelayGenerator = (args) =>
+            {
+                var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
+                return ValueTask.FromResult<TimeSpan?>(delay);
+            },
+            OnRetry = async (args) =>
+            {
+                switch (args.Outcome.Exception)
+                {
+                    case HttpRequestException:
+                    case WebSocketException:
+                    case EmpTechException:
+                        //重启DIS服务
+                        ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
+                        if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
+                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
+                        this.Logger?.LogWarning("拍照失败,已经重启DIS服务,将再次尝试");
+                        break;
+                }
+
+                this.Logger?.LogWarning("拍照失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
+                await ValueTask.CompletedTask;
+            }
+        });
+        return builder.Build();
+    }
 
     protected override void OnLocalizationChanged(object sender, CultureInfo culture)
     {
@@ -98,100 +150,128 @@ public partial class PhotographViewModel : ViewModelBase
 
     public async Task StartCapture()
     {
-        if (this._photoCaptureService != null)
+        try
         {
-            this.IsHanding = false;
-            CanCancel = false;
-            _ = await this._photoCaptureService.InitAsync();
-            this.Logger?.LogInformation("照相服务初始化完成");
-            CanCancel = true;
-            var video_url = await this._photoCaptureService.OpenAsync();
-            this.Logger?.LogInformation("照相服务打开完成,发送拍照指令");
-
-            var lang = "zh-CN";
-            if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
-                lang = "en";
-            var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
+            await _compositePipeline!.ExecuteAsync(async token =>
             {
-                PhotoType = this.FlowData!.BusinessType.ToString(),
-                Language = lang
-            }, 1800000);
-            await foreach (var subReponse in results)
-            {
-                if (!subReponse.IsFinished)
+                if (this._photoCaptureService != null)
                 {
-                    //trace 消息处理
-                    var responseType = subReponse.Data["type"].ToString();
-                    switch (responseType)
-                    {
-                        case PhotoCaptureConstants.NotifyStartFinished:
-                            this.Logger?.LogInformation("照相服务响应：NotifyStartFinished");
-                            //开始执行
-                            break;
-                        case PhotoCaptureConstants.NotifyCaptureReady:
-                            this.Logger?.LogInformation("照相服务响应：NotifyCaptureReady");
-                            //照相设备初始化完成,此时可以开始显示视频流
-                            // 不阻塞当前方法
-                            _ = Task.Run(async () =>
-                            {
-                                this.Logger?.LogInformation("准备开启视频流");
-                                await ConnectWebSocketAsync(video_url, content => { VideoUrl = content; });
-                            });
-                            break;
-                        case PhotoCaptureConstants.NotifyCameraClosed:
-                            //相机已关闭,此时隐藏视频流，显示处理中动画
-                            this.Logger?.LogInformation("照相服务响应：NotifyCameraClosed");
-                            _videoWSClient?.Dispose();
-                            this.IsHanding = true;
-                            break;
-                        case PhotoCaptureConstants.NotifyButtonStatus:
-                            this.Logger?.LogInformation("照相服务响应：NotifyButtonStatus");
-                            //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
-                            CanCancel = false;
-                            break;
-                        case PhotoCaptureConstants.NotifyMessage:
-                            //提示消息,
-                            this.Logger?.LogInformation("照相服务响应：NotifyMessage");
-                            this.TipText = subReponse.Data["msg"].ToString();
-                            this.TipImageUrl = subReponse.Data["imgPath"].ToString();
-                            break;
-                    }
-                }
-                else if (subReponse.IsSuccess)
-                {
-                    this.Logger?.LogInformation("拍照成功,进入下一步");
-                    //拍照成功,进入下一步
+                    this.IsHanding = false;
+                    CanCancel = false;
+                    _ = await this._photoCaptureService.InitAsync();
+                    this.Logger?.LogInformation("照相服务初始化完成");
                     CanCancel = true;
-                    FlowData.Photos = [];
-                    if (subReponse.Data["photos"] is JArray photos)
+                    var video_url = await this._photoCaptureService.OpenAsync();
+                    this.Logger?.LogInformation("照相服务打开完成,发送拍照指令");
+
+                    var lang = "zh-CN";
+                    if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
+                        lang = "en";
+                    var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
                     {
-                        foreach (var photo in photos)
+                        PhotoType = this.FlowData!.BusinessType.ToString(),
+                        Language = lang
+                    }, 1800000);
+                    await foreach (var subReponse in results)
+                    {
+                        if (!subReponse.IsFinished)
                         {
-                            var photoItem = new PhotoItem
+                            //trace 消息处理
+                            var responseType = subReponse.Data["type"].ToString();
+                            switch (responseType)
                             {
-                                NotValidatedReason = photo["nopassReason"].ToString(),
-                                OriginalPath = photo["photoPath_Org"].ToString(),
-                                PhotoPath = photo["photoPath"].ToString(),
-                                Validated = bool.Parse(photo["passed"].ToString())
-                            };
-                            FlowData.Photos.Add(photoItem);
+                                case PhotoCaptureConstants.NotifyStartFinished:
+                                    this.Logger?.LogInformation("照相服务响应：NotifyStartFinished");
+                                    //开始执行
+                                    break;
+
+                                case PhotoCaptureConstants.NotifyCaptureReady:
+                                    this.Logger?.LogInformation("照相服务响应：NotifyCaptureReady");
+                                    //照相设备初始化完成,此时可以开始显示视频流
+                                    // 不阻塞当前方法
+                                    _ = Task.Run(async () =>
+                                    {
+                                        this.Logger?.LogInformation("准备开启视频流");
+                                        await ConnectWebSocketAsync(video_url, content => { VideoUrl = content; });
+                                    });
+                                    break;
+
+                                case PhotoCaptureConstants.NotifyCameraClosed:
+                                    //相机已关闭,此时隐藏视频流，显示处理中动画
+                                    this.Logger?.LogInformation("照相服务响应：NotifyCameraClosed");
+                                    _videoWSClient?.Dispose();
+                                    this.IsHanding = true;
+                                    break;
+
+                                case PhotoCaptureConstants.NotifyButtonStatus:
+                                    this.Logger?.LogInformation("照相服务响应：NotifyButtonStatus");
+                                    //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
+                                    CanCancel = false;
+                                    break;
+
+                                case PhotoCaptureConstants.NotifyMessage:
+                                    //提示消息,
+                                    this.Logger?.LogInformation("照相服务响应：NotifyMessage");
+                                    this.TipText = subReponse.Data["msg"].ToString();
+                                    this.TipImageUrl = subReponse.Data["imgPath"].ToString();
+                                    break;
+                            }
+                        }
+                        else if (subReponse.IsSuccess)
+                        {
+                            this.Logger?.LogInformation("拍照成功,进入下一步");
+                            //拍照成功,进入下一步
+                            CanCancel = true;
+                            FlowData.Photos = [];
+                            if (subReponse.Data["photos"] is JArray photos)
+                            {
+                                foreach (var photo in photos)
+                                {
+                                    var photoItem = new PhotoItem
+                                    {
+                                        NotValidatedReason = photo["nopassReason"].ToString(),
+                                        OriginalPath = photo["photoPath_Org"].ToString(),
+                                        PhotoPath = photo["photoPath"].ToString(),
+                                        Validated = bool.Parse(photo["passed"].ToString())
+                                    };
+                                    FlowData.Photos.Add(photoItem);
+                                }
+                            }
+
+                            //添加一个拍照成功的记录
+                            if (FlowData is { Photos: not null } && FlowData.Photos.Any(r => r.Validated))
+                            {
+                                this.Logger?.LogInformation("拍照成功,添加拍照记录");
+                                await this._photoRecordService?.AddAsync(FlowData.No)!;
+                            }
+
+                            this.NavigationService!.NavigateTo<PhotographSelectViewModel>();
+                        }
+                        else
+                        {
+                            await this.DialogService?.ShowErrorAsync("系统异常,请联系管理员");
                         }
                     }
-
-                    //添加一个拍照成功的记录
-                    if (FlowData is { Photos: not null } && FlowData.Photos.Any(r => r.Validated))
-                    {
-                        this.Logger?.LogInformation("拍照成功,添加拍照记录");
-                        await this._photoRecordService?.AddAsync(FlowData.No)!;
-                    }
-
-                    this.NavigationService!.NavigateTo<PhotographSelectViewModel>();
                 }
-                else
-                {
-                    await this.DialogService?.ShowErrorAsync("系统异常,请联系管理员");
-                }
-            }
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            this.Logger?.LogDebug("离开页面，拍照被取消,请忽略");
+        }
+        catch (EmpTechException ex)
+        {
+            this.Logger?.LogError(ex.ToString());
+            var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService?.ShowErrorAsync(message);
+        }
+        catch (Exception ex)
+        {
+            this.Logger?.LogError(ex.ToString());
+            var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService?.ShowErrorAsync(message);
         }
     }
 
@@ -241,7 +321,6 @@ public partial class PhotographViewModel : ViewModelBase
         if (this._photoCaptureService != null)
             await this._photoCaptureService.TakePhotoAsync();
     }
-
 
     /// <summary>
     /// 倒计时结束，自动调用取消指令
