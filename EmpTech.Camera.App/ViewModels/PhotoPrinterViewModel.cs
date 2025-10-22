@@ -29,7 +29,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotoPrinterViewModel : ViewModelBase
 {
-    private readonly IOptionsMonitor<PhotoPrinterOption>? _option;
+    private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _option;
     private readonly IPrinter? _printer;
     private readonly ResiliencePipeline? _compositePipeline;
 
@@ -46,7 +46,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         IDialogService dialogService,
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
-        IOptionsMonitor<PhotoPrinterOption> option,
+        IOptionsMonitor<PhotoPrinterExtenOption> option,
         IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         IAudioService audioService,
         FlowData flowData,

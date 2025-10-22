@@ -2,17 +2,19 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:print="clr-namespace:EmpTech.Camera.App.Settings.Print"
+             xmlns:print="clr-namespace:EmpTech.Camera.App.Settings.SlipPrint"
              xmlns:forms="clr-namespace:EmpTech.Camera.App.Controls.Forms"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="EmpTech.Camera.App.Settings.Print.A4PrintSetting"
-             x:DataType="print:A4PrintSettingModel">
+             x:Class="EmpTech.Camera.App.Settings.SlipPrint.EntrySlipSetting"
+             x:DataType="print:EntrySlipSettingModel">
     <Design.DataContext>
-        <print:A4PrintSettingModel />
+        <print:EntrySlipSettingModel />
     </Design.DataContext>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
+          
+
             <forms:FormItem ShowLabel="False">
                 <CheckBox HorizontalAlignment="Left"
                           IsChecked="{Binding Enabled}"
@@ -26,7 +28,7 @@
                           SelectedItem="{Binding Runtime, Mode=TwoWay}" />
             </forms:FormItem>
 
-            <forms:FormItem Label="打印机工位号" Tip="一搬由系统自动配置,非专业人员不要修改">
+            <forms:FormItem Label="打印机工位号" Tip="一般由系统自动配置,非专业人员不要修改">
                 <TextBox Text="{Binding Station}">
                 </TextBox>
             </forms:FormItem>
@@ -38,6 +40,13 @@
                                Value="{Binding RetryTimes}" />
             </forms:FormItem>
 
+            <forms:FormItem ShowLabel="False">
+                <CheckBox HorizontalAlignment="Left"
+                          IsChecked="{Binding NameEncrypted}"
+                          Content="凭条打印时姓名是否脱敏？">
+                </CheckBox>
+            </forms:FormItem>
+
             <forms:FormItem Label="打印耗时(秒)" Tip="等待设备打印完成所需时间，0表示不等待">
                 <NumericUpDown Minimum="0"
                                Maximum="100"
@@ -45,7 +54,7 @@
                                Value="{Binding PrintTime}" />
             </forms:FormItem>
 
-            <Button Width="100" HorizontalContentAlignment="Center"
+            <Button Width="100" Grid.Row="7" HorizontalContentAlignment="Center"
                     Background="#027BF7"
                     Foreground="#FFFFFF"
                     Command="{Binding SaveSettingsCommand}"

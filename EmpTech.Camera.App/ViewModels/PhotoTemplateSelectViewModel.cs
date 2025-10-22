@@ -21,7 +21,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotoTemplateSelectViewModel : ViewModelBase
 {
-    private readonly IOptionsMonitor<PhotoPrinterOption>? _option;
+    private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _option;
     public ObservableCollection<TemplateItem> Templates { get; } = [];
 
     public PhotoTemplateSelectViewModel()
@@ -43,7 +43,7 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
         IDialogService dialogService,
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
-        IOptionsMonitor<PhotoPrinterOption> option,
+        IOptionsMonitor<PhotoPrinterExtenOption> option,
         IAudioService audioService,
         FlowData flowData,
         ILogger<PhotoTemplateSelectViewModel> logger)

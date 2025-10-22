@@ -33,7 +33,7 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class EntrySlipPrinterViewModel : ViewModelBase
 {
     private readonly IPrinter? _printer;
-    private readonly IOptionsMonitor<EntrySlipOption>? _option;
+    private readonly IOptionsMonitor<EntrySlipExtenOption>? _option;
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
 
@@ -48,7 +48,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     public EntrySlipPrinterViewModel(INavigationService navigationService,
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
-        IOptionsMonitor<EntrySlipOption> option,
+        IOptionsMonitor<EntrySlipExtenOption> option,
         IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         IAudioService audioService,
         FlowData flowData,

@@ -26,8 +26,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
 {
     private DispatcherTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
-    private readonly IOptionsMonitor<PhotoPrinterOption>? _photoPrintOption;
-    private readonly IOptionsMonitor<EntrySlipOption> _entrySlipOption;
+    private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
+    private readonly IOptionsMonitor<EntrySlipExtenOption> _entrySlipOption;
     private readonly TakePhotoRecordService? _recordService;
     public ObservableCollection<PhotoItem> Photos { get; } = [];
 
@@ -42,8 +42,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
         TakePhotoRecordService recordService,
         FlowData flowData,
         IOptionsMonitor<TakePhotoOption> option,
-        IOptionsMonitor<PhotoPrinterOption> photoPrintOption,
-        IOptionsMonitor<EntrySlipOption> entrySlipOption,
+        IOptionsMonitor<PhotoPrinterExtenOption> photoPrintOption,
+        IOptionsMonitor<EntrySlipExtenOption> entrySlipOption,
         IDialogService dialogService,
         ILogger<PhotographSelectViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData, logger, dialogService)

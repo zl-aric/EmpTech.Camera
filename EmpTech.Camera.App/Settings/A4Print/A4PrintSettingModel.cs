@@ -1,11 +1,12 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Settings.A4Print;
 using EmpTech.Core.Enums;
-using EmpTech.Printer.DisPhotoPrint;
+using EmpTech.Printer.DisA4Print;
 using System;
 
-namespace EmpTech.Camera.App.Settings.Print;
+namespace EmpTech.Camera.App.Settings.A4Print;
 
-public partial class PhotoPrintSettingModel : SettingModelBase<PhotoPrinterOption>
+public partial class A4PrintSettingModel : SettingModelBase<A4PrinterOption, A4PrinterExtenOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));
 
@@ -28,23 +29,13 @@ public partial class PhotoPrintSettingModel : SettingModelBase<PhotoPrinterOptio
     /// 打印机重试次数 0表示不能重试
     /// </summary>
     [ObservableProperty] private int _retryTimes;
-    
-    /// <summary>
-    /// 是否需要收费
-    /// </summary>
-    [ObservableProperty] private bool _chargeOrNot;
-
-    /// <summary>
-    /// 不收费时,是否需要管理员确认,那么需要提供跳过按钮
-    /// </summary>
-    [ObservableProperty] private bool _needAdminConfirm;
 
     /// <summary>
     /// 打印所需要的时间
     /// </summary>
     [ObservableProperty] private int _printTime;
 
-    public PhotoPrintSettingModel()
+    public A4PrintSettingModel()
     {
         CopyFromOption();
     }

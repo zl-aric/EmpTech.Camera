@@ -3,9 +3,9 @@ using EmpTech.Core.Enums;
 using EmpTech.Printer.DisEntrySlipPrint;
 using System;
 
-namespace EmpTech.Camera.App.Settings.Print;
+namespace EmpTech.Camera.App.Settings.SlipPrint;
 
-public partial class EntrySlipSettingModel : SettingModelBase<EntrySlipOption>
+public partial class EntrySlipSettingModel : SettingModelBase<EntrySlipOption, EntrySlipExtenOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));
 
@@ -38,7 +38,7 @@ public partial class EntrySlipSettingModel : SettingModelBase<EntrySlipOption>
     /// 打印所需要的时间
     /// </summary>
     [ObservableProperty] private int _printTime;
-    
+
     public EntrySlipSettingModel()
     {
         CopyFromOption();

@@ -282,11 +282,11 @@
         <DependentUpon>SysOutDialog.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
-      <Compile Update="Settings\Print\A4PrintSetting.axaml.cs">
+      <Compile Update="Settings\A4Print\A4PrintSetting.axaml.cs">
         <DependentUpon>A4PrintSetting.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
-      <Compile Update="Settings\Print\PhotoPrintSetting.axaml.cs">
+      <Compile Update="Settings\PhotoPrint\PhotoPrintSetting.axaml.cs">
         <DependentUpon>PhotoPrintSetting.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>

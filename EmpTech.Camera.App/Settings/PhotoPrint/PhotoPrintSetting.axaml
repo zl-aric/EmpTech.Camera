@@ -2,19 +2,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:print="clr-namespace:EmpTech.Camera.App.Settings.Print"
+             xmlns:print="clr-namespace:EmpTech.Camera.App.Settings.PhotoPrint"
              xmlns:forms="clr-namespace:EmpTech.Camera.App.Controls.Forms"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="EmpTech.Camera.App.Settings.Print.EntrySlipSetting"
-             x:DataType="print:EntrySlipSettingModel">
+             x:Class="EmpTech.Camera.App.Settings.PhotoPrint.PhotoPrintSetting"
+             x:DataType="print:PhotoPrintSettingModel">
     <Design.DataContext>
-        <print:EntrySlipSettingModel />
+        <print:PhotoPrintSettingModel />
     </Design.DataContext>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
-          
-
             <forms:FormItem ShowLabel="False">
                 <CheckBox HorizontalAlignment="Left"
                           IsChecked="{Binding Enabled}"
@@ -42,19 +40,26 @@
 
             <forms:FormItem ShowLabel="False">
                 <CheckBox HorizontalAlignment="Left"
-                          IsChecked="{Binding NameEncrypted}"
-                          Content="凭条打印时姓名是否脱敏？">
+                          IsChecked="{Binding ChargeOrNot}"
+                          Content="打印照片时是否需要付费？">
                 </CheckBox>
             </forms:FormItem>
-
+            
+            <forms:FormItem ShowLabel="False">
+                <CheckBox HorizontalAlignment="Left"
+                          IsChecked="{Binding NeedAdminConfirm}"
+                          Content="打印照片不付费时,是否需要管理员确认才可打印？">
+                </CheckBox>
+            </forms:FormItem>
+            
             <forms:FormItem Label="打印耗时(秒)" Tip="等待设备打印完成所需时间，0表示不等待">
                 <NumericUpDown Minimum="0"
                                Maximum="100"
                                Increment="1"
                                Value="{Binding PrintTime}" />
             </forms:FormItem>
-
-            <Button Width="100" Grid.Row="7" HorizontalContentAlignment="Center"
+            
+            <Button Width="100" HorizontalContentAlignment="Center"
                     Background="#027BF7"
                     Foreground="#FFFFFF"
                     Command="{Binding SaveSettingsCommand}"
