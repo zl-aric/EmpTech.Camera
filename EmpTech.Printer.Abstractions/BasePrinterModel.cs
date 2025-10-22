@@ -1,10 +1,13 @@
 ﻿namespace EmpTech.Printer.Abstractions
 {
-    public abstract class BasePrinterModel
+    /// <summary>
+    /// 所有ECL打印的基础模型
+    /// </summary>
+    public abstract class ECLPrinterModel
     {
         /// <summary>
         /// ecl模板路径
         /// </summary>
-        public string CfgName { get; set; }
+        public virtual string CfgName { get; set; }
     }
 }

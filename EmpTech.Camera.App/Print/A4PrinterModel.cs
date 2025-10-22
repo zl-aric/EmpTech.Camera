@@ -1,12 +1,12 @@
 ﻿using EmpTech.Printer.Abstractions;
 using Newtonsoft.Json;
 
-namespace EmpTech.Printer.DisA4Print;
+namespace EmpTech.Camera.App.Print;
 
 /// <summary>
 /// A4打印模板业务模型
 /// </summary>
-public class A4PrinterModel : BasePrinterModel
+public class A4PrinterModel : ECLPrinterModel
 {
     /// <summary>
     /// 照片编号
@@ -69,4 +69,6 @@ public class A4PrinterModel : BasePrinterModel
 
     [JsonProperty("sfzhm18")]
     public string IdCardNoR => !string.IsNullOrEmpty(IdCardNo) ? IdCardNo[17..] : string.Empty;
+
+    public override string CfgName => "/Print/A4Printer.ecl";
 }

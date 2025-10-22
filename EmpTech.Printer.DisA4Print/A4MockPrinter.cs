@@ -9,7 +9,7 @@ public class A4MockPrinter : IPrinter
         return await Task.FromResult(true);
     }
 
-    public async Task<bool> PrintAsync(BasePrinterModel model, int? timeout = null)
+    public async Task<bool> PrintByEclAsync(ECLPrinterModel model, int? timeout = null)
     {
         return await Task.FromResult(true);
     }

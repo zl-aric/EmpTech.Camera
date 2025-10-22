@@ -19,7 +19,7 @@ public class PhotoPrinterOption : BaseOption<PhotoPrinterOption>
     /// 照片打印机工位号
     /// </summary>
     public string Station { get; set; }
-    
+
     /// <summary>
     /// 照片打印机重试次数
     /// </summary>

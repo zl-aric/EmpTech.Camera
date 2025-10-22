@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel;
 
 namespace EmpTech.HXWebService
 {
@@ -11,10 +7,13 @@ namespace EmpTech.HXWebService
         /// <summary>
         /// 通过证书获取session
         /// </summary>
+        [Description("通过证书")]
         ByCert = 0,
+
         /// <summary>
         /// 通过用户名密码获取session
         /// </summary>
+        [Description("通过账密")]
         ByUserAndPwd = 1
     }
 }

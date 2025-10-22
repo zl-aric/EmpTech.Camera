@@ -11,8 +11,6 @@ public static class EntrySlipPrinterExtension
 {
     public static void AddEntrySlipPrinter(this IServiceCollection services)
     {
-
-
         // === 核心配置加载逻辑 ===
         var option = EntrySlipOption.LoadFromFile();
 

@@ -12,10 +12,4 @@
     <ProjectReference Include="..\EmpTech.Printer.Abstractions\EmpTech.Printer.Abstractions.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <None Update="EntrySlipPrinter.ecl">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
 </Project>

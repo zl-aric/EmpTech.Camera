@@ -1,11 +1,11 @@
 ﻿using EmpTech.Printer.Abstractions;
 
-namespace EmpTech.Camera.Service.Printer.EntrySlip;
+namespace EmpTech.Camera.App.Print;
 
 /// <summary>
 /// 打印模型
 /// </summary>
-public class EntrySlipPrinterModel : BasePrinterModel
+public class EntrySlipPrinterModel : ECLPrinterModel
 {
     /// <summary>
     /// 照片编号
@@ -36,4 +36,7 @@ public class EntrySlipPrinterModel : BasePrinterModel
     /// 拍照机构
     /// </summary>
     public string Organization { get; set; }
+
+
+    public override string CfgName => "/Print/EntrySlipPrinter.ecl";
 }

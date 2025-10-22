@@ -6,8 +6,8 @@ using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Print;
 using EmpTech.Camera.App.Settings.DisWebSocket;
-using EmpTech.Camera.Service.Printer.EntrySlip;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;
@@ -177,7 +177,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             if (this._printer != null && _compositePipeline != null)
             {
                 // 复制到局部变量，避免闭包和空引用警告
-                await _compositePipeline.ExecuteAsync(async token => await this._printer!.PrintAsync(dto));
+                await _compositePipeline.ExecuteAsync(async token => await this._printer!.PrintByEclAsync(dto));
             }
 
             if (_option!.CurrentValue.PrintTime > 0)

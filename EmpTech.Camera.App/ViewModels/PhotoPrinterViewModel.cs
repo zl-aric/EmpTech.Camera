@@ -6,12 +6,11 @@ using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Print;
 using EmpTech.Camera.App.Settings.DisWebSocket;
-using EmpTech.Camera.Service.Printer.Photo;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;
-using EmpTech.DisService;
 using EmpTech.Printer.Abstractions;
 using EmpTech.Printer.DisPhotoPrint;
 using Microsoft.Extensions.DependencyInjection;
@@ -82,8 +81,8 @@ public partial class PhotoPrinterViewModel : ViewModelBase
                 {
                     PhotoPrinterModel model = new PhotoPrinterModel();
                     model.PicPath = this.FlowData!.SelectedPhoto.PhotoPath;
-                    model.PhotoTemplateType = this.FlowData.TemplateType!.Value;
-                    await this._printer.PrintAsync(model);
+                    model.SetPhotoTemplate(this.FlowData.TemplateType!.Value);
+                    await this._printer.PrintByEclAsync(model);
                 });
                 if (_option!.CurrentValue.PrintTime > 0)
                     await Task.Delay(_option!.CurrentValue.PrintTime * 1000);

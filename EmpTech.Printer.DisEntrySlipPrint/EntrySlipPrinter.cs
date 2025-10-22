@@ -12,8 +12,6 @@ public class EntrySlipPrinter(
     DisWebSocketWrapper disWebSocketWrapper)
     : IPrinter
 {
-    private const string ECLPath = "EntrySlipPrinter.ecl";
-
     public async Task<bool> OpenAsync(int? timeout = null)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(EntrySlipPrinterConstants.DeviceName,
@@ -22,9 +20,8 @@ public class EntrySlipPrinter(
         return responseModel.IsSuccess;
     }
 
-    public async Task<bool> PrintAsync(BasePrinterModel model, int? timeout = null)
+    public async Task<bool> PrintByEclAsync(ECLPrinterModel model, int? timeout = null)
     {
-        model.CfgName = $"{AppContext.BaseDirectory}{ECLPath}";
         var responseModel = await disWebSocketWrapper.RequestWithParamAsync(EntrySlipPrinterConstants.DeviceName,
             EntrySlipPrinterConstants.LayoutPrintCmd, model, timeout, printerOptions.CurrentValue.Station);
         return responseModel.IsSuccess;

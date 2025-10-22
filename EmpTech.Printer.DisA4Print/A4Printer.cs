@@ -10,8 +10,6 @@ public class A4Printer(
     IOptionsMonitor<A4PrinterOption> printerOptions,
     DisWebSocketWrapper disWebSocketWrapper) : IPrinter
 {
-    private const string ECLPath = "A4Printer.ecl";
-
     public async Task<bool> OpenAsync(int? timeout = null)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(A4PrinterConstants.DeviceName,
@@ -19,9 +17,8 @@ public class A4Printer(
         return responseModel.IsSuccess;
     }
 
-    public async Task<bool> PrintAsync(BasePrinterModel printerDto, int? timeout = null)
+    public async Task<bool> PrintByEclAsync(ECLPrinterModel printerDto, int? timeout = null)
     {
-        printerDto.CfgName = $"{AppContext.BaseDirectory}{ECLPath}";
         var responseModel = await disWebSocketWrapper.RequestWithParamAsync(A4PrinterConstants.DeviceName,
             A4PrinterConstants.LayoutPrintCmd, printerDto, timeout, printerOptions.CurrentValue.Station);
         return responseModel.IsSuccess;
