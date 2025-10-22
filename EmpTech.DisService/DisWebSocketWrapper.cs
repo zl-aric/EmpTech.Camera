@@ -14,7 +14,6 @@ public sealed class DisWebSocketWrapper :  IDisposable
 {
     private readonly IOptionsMonitor<DisWebSocketOption> _disWebSocketOption;
     private readonly ILogger<DisWebSocketWrapper> _logger;
-    private readonly string _url;
     private ClientWebSocket _clientWebSocket = new();
     private readonly SemaphoreSlim _sendLock = new(1, 1);
     private readonly ConcurrentDictionary<string, BlockingCollection<DisResponseModel>> _receivedMessages = [];
@@ -28,7 +27,6 @@ public sealed class DisWebSocketWrapper :  IDisposable
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this._disWebSocketOption = disWebSocketOption;
-        _url = disWebSocketOption.CurrentValue.DisAddress;
     }
 
     #region 基础请求封装
@@ -79,8 +77,8 @@ public sealed class DisWebSocketWrapper :  IDisposable
                 _clientWebSocket = new ClientWebSocket();
             }
 
-            await _clientWebSocket.ConnectAsync(new Uri(_url), _cts.Token);
-            _logger.LogInformation("Connected to {Url}", _url);
+            await _clientWebSocket.ConnectAsync(new Uri(_disWebSocketOption.CurrentValue.DisAddress), _cts.Token);
+            _logger.LogInformation("Connected to {Url}", _disWebSocketOption.CurrentValue.DisAddress);
 
             if (!_isReceiving)
             {
