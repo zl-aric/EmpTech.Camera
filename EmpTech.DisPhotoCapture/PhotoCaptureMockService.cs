@@ -35,11 +35,15 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         return $"{PhotoCaptureConstants.DeviceName}_{cmd}_{DateTime.Now.Ticks}";
     }
 
+    public bool HasInit { get; set; }
+
     public async Task<bool> InitAsync(int? timeout = null)
     {
+        if (this.HasInit) return true;
         ObjectDisposedException.ThrowIf(_disposed, this);
         _logger.LogDebug("InitAsync executed");
         await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        this.HasInit = true;
         return true;
     }
 

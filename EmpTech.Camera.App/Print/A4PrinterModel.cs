@@ -1,5 +1,7 @@
 ﻿using EmpTech.Printer.Abstractions;
 using Newtonsoft.Json;
+using System;
+using System.IO;
 
 namespace EmpTech.Camera.App.Print;
 
@@ -70,5 +72,5 @@ public class A4PrinterModel : ECLPrinterModel
     [JsonProperty("sfzhm18")]
     public string IdCardNoR => !string.IsNullOrEmpty(IdCardNo) ? IdCardNo[17..] : string.Empty;
 
-    public override string CfgName => "/Print/A4Printer.ecl";
+    public override string CfgName => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Print", "A4Printer.ecl");
 }

@@ -1,6 +1,7 @@
 ﻿using EmpTech.Core.Enums;
 using EmpTech.Printer.Abstractions;
-using System.Text.Json.Serialization;
+using System;
+using System.IO;
 
 namespace EmpTech.Camera.App.Print;
 
@@ -20,11 +21,11 @@ public class PhotoPrinterModel : ECLPrinterModel
         switch (type)
         {
             case PhotoTemplateType.LargeTemplate:
-                this.CfgName = "/Print/photo2inch.ecl";
+                this.CfgName = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Print", "photo2inch.ecl");
                 break;
 
             case PhotoTemplateType.SmallTemplate:
-                this.CfgName = "/Print/photo1inch.ecl";
+                this.CfgName = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Print", "photo1inch.ecl");
                 break;
         }
     }

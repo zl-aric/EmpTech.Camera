@@ -114,7 +114,7 @@ public partial class SettingModelBase<T1, T2> : ObservableObject
             var optionProp = optionProps1.FirstOrDefault(p => p.Name == prop.Name && p.PropertyType == prop.PropertyType);
             optionProp?.SetValue(Option1, prop.GetValue(this));
             optionProp = optionProps2.FirstOrDefault(p => p.Name == prop.Name && p.PropertyType == prop.PropertyType);
-            optionProp?.SetValue(Option1, prop.GetValue(this));
+            optionProp?.SetValue(Option2, prop.GetValue(this));
         }
     }
 }

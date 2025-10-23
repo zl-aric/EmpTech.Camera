@@ -5,6 +5,11 @@ namespace EmpTech.DisPhotoCapture;
 public interface IPhotoCaptureService
 {
     /// <summary>
+    /// 是否已经初始化过了
+    /// </summary>
+    public bool HasInit { get; set; }
+
+    /// <summary>
     /// 相机初始化
     /// </summary>
     /// <returns></returns>

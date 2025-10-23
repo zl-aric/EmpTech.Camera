@@ -1,4 +1,6 @@
 ﻿using EmpTech.Printer.Abstractions;
+using System;
+using System.IO;
 
 namespace EmpTech.Camera.App.Print;
 
@@ -38,5 +40,5 @@ public class EntrySlipPrinterModel : ECLPrinterModel
     public string Organization { get; set; }
 
 
-    public override string CfgName => "/Print/EntrySlipPrinter.ecl";
+    public override string CfgName => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Print", "EntrySlipPrinter.ecl");
 }

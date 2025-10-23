@@ -7,11 +7,14 @@ public class PhotoCaptureService(
     ILogger<PhotoCaptureService> logger,
     DisWebSocketWrapper disWebSocketWrapper) : IPhotoCaptureService
 {
+    public bool HasInit { get; set; }
+
     public async Task<bool> InitAsync(int? timeout = null)
     {
+        if (this.HasInit) return true;
         var responseModel = await disWebSocketWrapper.RequestAsync(PhotoCaptureConstants.DeviceName,
             PhotoCaptureConstants.InitCmd, timeout);
-
+        this.HasInit = responseModel.IsSuccess;
         return responseModel.IsSuccess;
     }
 
