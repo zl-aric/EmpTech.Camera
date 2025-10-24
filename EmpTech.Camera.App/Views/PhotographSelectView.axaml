@@ -19,6 +19,7 @@
     </UserControl.Resources>
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       Countdown="120"
                        CancelCommand="{Binding CancelCommand}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"

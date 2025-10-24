@@ -160,7 +160,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 }
 
                 var (age, isMan) = EmpTechUnity.Parse(idCardInfo.No);
-                if (age < this._option!.CurrentValue.MinAge)
+                if (this._option!.CurrentValue.MinAge > 0 && age < this._option!.CurrentValue.MinAge)
                 {
                     this.Logger?.LogInformation("身份证年龄限制");
                     throw new IdCardAgeLimitedException();

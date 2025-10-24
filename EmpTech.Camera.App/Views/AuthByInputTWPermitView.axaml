@@ -13,13 +13,14 @@
         <vm:AuthByInputTWPermitViewModel />
     </Design.DataContext>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                          SubHeaderText="{Binding SubHeaderText,Mode=TwoWay}"
-                          SubHeaderTextState="{Binding SubHeaderTextState,Mode=TwoWay }"
-                          CancelCommand="{Binding CancelCommand}"
-                          AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
-                          DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
-                          ShowSubHeaderPrefixText="False"
-                          ShowSubHeaderTip="False">
+                       Countdown="120"
+                       SubHeaderText="{Binding SubHeaderText,Mode=TwoWay}"
+                       SubHeaderTextState="{Binding SubHeaderTextState,Mode=TwoWay }"
+                       CancelCommand="{Binding CancelCommand}"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
+                       ShowSubHeaderPrefixText="False"
+                       ShowSubHeaderTip="False">
         <layout:PageLayout.SubBodyContent>
             <controls:OtherInputControl
                 InputType="TWPermit"

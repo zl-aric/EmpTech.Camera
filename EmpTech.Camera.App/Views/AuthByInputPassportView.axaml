@@ -13,12 +13,13 @@
         <vm:AuthByInputPassportViewModel />
     </Design.DataContext>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                          SubHeaderText="{lang:LocalizationMarkUp AuthInput.PassportSubTitle}"
-                          CancelCommand="{Binding CancelCommand}"
-                          AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
-                          DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
-                          ShowSubHeaderPrefixText="False"
-                          ShowSubHeaderTip="False">
+                       Countdown="120"
+                       SubHeaderText="{lang:LocalizationMarkUp AuthInput.PassportSubTitle}"
+                       CancelCommand="{Binding CancelCommand}"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
+                       ShowSubHeaderPrefixText="False"
+                       ShowSubHeaderTip="False">
         <layout:PageLayout.SubBodyContent>
             <controls:OtherInputControl
                 InputType="Passport"

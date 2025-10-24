@@ -28,13 +28,14 @@
     </UserControl.Styles>
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                          SubHeaderText="{lang:LocalizationMarkUp Finished.SubTitle}"
-                          AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
-                          DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
-                          ShowCountdown="False"
-                          ShowCancel="False" 
-                          ShowSubHeaderTip="False" 
-                          ShowSubHeaderPrefixText="False">
+                       Countdown="60"
+                       SubHeaderText="{lang:LocalizationMarkUp Finished.SubTitle}"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
+                       ShowCountdown="False"
+                       ShowCancel="False"
+                       ShowSubHeaderTip="False"
+                       ShowSubHeaderPrefixText="False">
         <layout:PageLayout.SubBodyContent>
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border Margin="0,10,0,40" Width="700" Height="70" Background="#FFF9DB" CornerRadius="20">

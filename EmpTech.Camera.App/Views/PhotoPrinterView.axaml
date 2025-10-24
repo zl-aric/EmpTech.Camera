@@ -10,6 +10,7 @@
              x:Class="EmpTech.Camera.App.Views.PhotoPrinterView"
              x:DataType="vm:PhotoPrinterViewModel">
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       Countdown="120"
                        SubHeaderText="{lang:LocalizationMarkUp PhotoPrinter.SubTitle}"
                        SubHeaderTip="{Binding SubHeaderTip}"
                        CancelCommand="{Binding CancelCommand}"

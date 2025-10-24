@@ -48,16 +48,17 @@
         </Style>
     </UserControl.Styles>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                          CancelCommand="{Binding CancelCommand}"
-                          PreStepCommand="{Binding PrevStepCommand}"
-                          SubHeaderText="{lang:LocalizationMarkUp EntrySlipPrinter.PrintingTitle}"
-                          SubHeaderTip="{Binding SubHeaderTip}"
-                          SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
-                          AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
-                          DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
-                          ShowCancel="False"
-                          ShowSubHeaderPrefixText="True"
-                          ShowSubHeaderTip="True">
+                       Countdown="120"
+                       CancelCommand="{Binding CancelCommand}"
+                       PreStepCommand="{Binding PrevStepCommand}"
+                       SubHeaderText="{lang:LocalizationMarkUp EntrySlipPrinter.PrintingTitle}"
+                       SubHeaderTip="{Binding SubHeaderTip}"
+                       SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
+                       ShowCancel="False"
+                       ShowSubHeaderPrefixText="True"
+                       ShowSubHeaderTip="True">
         <layout:PageLayout.SubBodyContent>
             <Grid>
                 <StackPanel Orientation="Vertical"
@@ -128,7 +129,7 @@
         <layout:PageLayout.BodyActionContent>
             <DockPanel Height="110"
                        LastChildFill="False">
-                
+
                 <Button DockPanel.Dock="Right"
                         Classes="Btn-Success"
                         Command="{Binding NextStepCommand}"

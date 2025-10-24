@@ -56,6 +56,7 @@
         </Style>
     </UserControl.Styles>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       Countdown="120"
                        CancelCommand="{Binding CancelCommand}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        SubHeaderText="{lang:LocalizationMarkUp AuthType.SubTitle}"
