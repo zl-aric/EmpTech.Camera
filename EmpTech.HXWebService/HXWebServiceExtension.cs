@@ -13,7 +13,7 @@ public static class HXWebServiceExtension
 
         collection.Configure<HXWebServiceOption>(opt =>
         {
-            OptionExtension.CopyProperties(option, opt);
+            OptionExtension.CopyProperties(opt, option);
         });
 
         // === 配置热更新监听 ===

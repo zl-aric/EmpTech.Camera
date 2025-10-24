@@ -13,7 +13,7 @@ namespace EmpTech.DisService
 
             collection.Configure<DisWebSocketOption>(opt =>
             {
-                OptionExtension.CopyProperties(option, opt);
+                OptionExtension.CopyProperties(opt, option);
             });
 
             // === 配置热更新监听 ===
