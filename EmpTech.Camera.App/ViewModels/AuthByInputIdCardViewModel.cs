@@ -16,6 +16,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.IdCard;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -23,7 +24,8 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
 {
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
-
+    private readonly IOptionsMonitor<IdCardOption>? _option;
+    
     [ObservableProperty] private bool? isIdCardValid = null;
 
     [ObservableProperty] private string idCardNo = string.Empty;
@@ -45,9 +47,11 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
         TakePhotoRecordService takePhotoRecordService,
         IDialogService dialogService,
+        IOptionsMonitor<IdCardOption> option,
         ILogger<AuthByInputIdCardViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
+        _option = option;
         _takePhotoOption = takePhotoOption;
         _photoRecordService = takePhotoRecordService;
         CanGoToNext = false;
@@ -97,7 +101,16 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
     
     [RelayCommand(CanExecute = nameof(CanGoToNext))]
     public async Task ValidateTakePhotoLimited()
-    {
+    {  
+        var (age, isMan) = EmpTechUnity.Parse(this.IdCardNo);
+        if (this._option!.CurrentValue.MinAge > 0 && age < this._option!.CurrentValue.MinAge)
+        {
+            this.Logger?.LogInformation("身份证年龄限制");
+            var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.IdCardAgeLimitedError);
+            await this.DialogService?.ShowErrorAsync(message!)!;
+            return;
+        }
+        
         //校验是否可以继续拍照
         if (_takePhotoOption is { CurrentValue.RestrictionEnable: true })
         {
