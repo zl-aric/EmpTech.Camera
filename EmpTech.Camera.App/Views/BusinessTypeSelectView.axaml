@@ -108,6 +108,7 @@
         <layout:PageLayout.SubBodyContent>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="60">
                 <controls:BusinessTypeSelectButton
+                    IsVisible="{Binding ShowExitAndEntry}"
                     Text="{lang:LocalizationMarkUp BusinessType.EntryAndExit}"
                     Description="{lang:LocalizationMarkUp BusinessType.EntryAndExitDescription}"
                     Command="{Binding SelectBusinessTypeCommand}"
@@ -119,6 +120,7 @@
                     </controls:BusinessTypeSelectButton.Background>
                 </controls:BusinessTypeSelectButton>
                 <controls:BusinessTypeSelectButton
+                    IsVisible="{Binding ShowIDCard}"
                     Text="{lang:LocalizationMarkUp BusinessType.IdCard}"
                     Description="{lang:LocalizationMarkUp BusinessType.IdCardDescription}"
                     Command="{Binding SelectBusinessTypeCommand}"
@@ -130,6 +132,7 @@
                     </controls:BusinessTypeSelectButton.Background>
                 </controls:BusinessTypeSelectButton>
                 <controls:BusinessTypeSelectButton
+                    IsVisible="{Binding ShowDrivingLicence}"
                     Text="{lang:LocalizationMarkUp BusinessType.DrivingLicence}"
                     Description="{lang:LocalizationMarkUp BusinessType.DrivingLicenceDescription}"
                     Command="{Binding SelectBusinessTypeCommand}"

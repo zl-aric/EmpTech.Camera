@@ -4,19 +4,46 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:general="clr-namespace:EmpTech.Camera.App.Settings.General"
              xmlns:forms="clr-namespace:EmpTech.Camera.App.Controls.Forms"
+             xmlns:enums="clr-namespace:EmpTech.Camera.Service.Enums;assembly=EmpTech.Camera.Service"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="EmpTech.Camera.App.Settings.General.GeneralSetting"
              x:DataType="general:GeneralSettingModel">
+    <UserControl.Resources>
+        <converters:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
+    </UserControl.Resources>
     <Design.DataContext>
         <general:GeneralSettingModel />
     </Design.DataContext>
     <ScrollViewer>
         <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
 
-            <forms:FormItem Label="运行时">
+            <forms:FormItem Label="设备编号" Tip="一般由系统自动配置,非专业人员不要修改">
+                <TextBox Text="{Binding DeviceNo}">
+                </TextBox>
+            </forms:FormItem>
+            
+            <forms:FormItem Label="身份认证设备类型">
                 <ComboBox HorizontalAlignment="Stretch"
                           ItemsSource="{Binding DeviceTypes}"
-                          SelectedItem="{Binding DeviceType, Mode=TwoWay}" />
+                          SelectedItem="{Binding DeviceType, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </forms:FormItem>
+
+            <forms:FormItem Label="可选业务类型">
+                <ItemsControl ItemsSource="{Binding BusinessTypeOptions}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Content="{Binding DisplayName}"
+                                      IsChecked="{Binding IsChecked}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </forms:FormItem>
 
             <Button Width="100" HorizontalContentAlignment="Center"

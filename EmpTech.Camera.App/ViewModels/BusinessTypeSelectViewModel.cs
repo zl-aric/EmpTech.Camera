@@ -20,16 +20,17 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class BusinessTypeSelectViewModel : ViewModelBase
 {
-    private readonly IPhotoCaptureService? _photoCaptureService;
     private readonly IOptionsMonitor<GeneralOption>? _option;
 
     public BusinessTypeSelectViewModel()
     {
+        ShowExitAndEntry = true;
+        ShowIDCard = true;
+        ShowSocialInsuranceCard = true;
+        ShowDrivingLicence = true;
     }
 
     public BusinessTypeSelectViewModel(
-        IServiceProvider serviceProvider,
-        IOptionsMonitor<TakePhotoOption> photoOption,
         IDialogService dialogService,
         INavigationService navigationService,
         ILocalizationService localizationService,
@@ -40,14 +41,27 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         _option = option;
-        var key = PhotoCaptureConstants.GetServiceKey(photoOption.CurrentValue.Runtime);
-        this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);
+        ChangeBusinessType();
     }
 
-    protected override async Task OnAttachedToVisualTree()
+    private void ChangeBusinessType()
     {
-        await this._photoCaptureService?.InitAsync();
+        if (_option == null) return;
+        if (_option.CurrentValue.BusinessType.HasFlag(BusinessType.ExitAndEntry))
+            ShowExitAndEntry = true;
+        if (_option.CurrentValue.BusinessType.HasFlag(BusinessType.DrivingLicence))
+            ShowDrivingLicence = true;
+        if (_option.CurrentValue.BusinessType.HasFlag(BusinessType.IDCard))
+            ShowIDCard = true;
+        if (_option.CurrentValue.BusinessType.HasFlag(BusinessType.SocialInsuranceCard))
+            ShowSocialInsuranceCard = true;
     }
+
+    public bool ShowExitAndEntry { get; set; }
+    public bool ShowIDCard { get; set; }
+    public bool ShowSocialInsuranceCard { get; set; }
+
+    public bool ShowDrivingLicence { get; set; }
 
     [RelayCommand]
     private void SelectBusinessType(BusinessType type)
