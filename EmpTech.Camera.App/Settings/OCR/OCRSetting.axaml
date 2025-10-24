@@ -4,18 +4,28 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:ocr="clr-namespace:EmpTech.Camera.App.Settings.OCR"
              xmlns:forms="clr-namespace:EmpTech.Camera.App.Controls.Forms"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="EmpTech.Camera.App.Settings.OCR.OCRSetting"
              x:DataType="ocr:OCRSettingModel">
     <Design.DataContext>
         <ocr:OCRSettingModel />
     </Design.DataContext>
+    <UserControl.Resources>
+        <converters:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
+    </UserControl.Resources>
     <ScrollViewer>
         <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
             <forms:FormItem Label="运行时">
                 <ComboBox HorizontalAlignment="Stretch"
                           ItemsSource="{Binding Runtimes}"
-                          SelectedItem="{Binding Runtime, Mode=TwoWay}" />
+                          SelectedItem="{Binding Runtime, Mode=TwoWay}" >
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
             </forms:FormItem>
 
             <forms:FormItem ShowLabel="False">

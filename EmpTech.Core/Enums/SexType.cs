@@ -1,11 +1,13 @@
-﻿namespace EmpTech.Core.Enums;
+﻿using System.ComponentModel;
+
+namespace EmpTech.Core.Enums;
 
 /// <summary>
 /// 性别
 /// </summary>
 public enum SexType
 {
-    Man = 1,
-    Women = 2,
-    Unknown = 9
+    [Description("男")] Man = 1,
+    [Description("女")] Women = 2,
+    [Description("其他")] Unknown = 9
 }

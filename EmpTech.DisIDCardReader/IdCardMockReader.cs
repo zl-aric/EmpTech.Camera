@@ -26,7 +26,7 @@ namespace EmpTech.DisIDCardReader
                 _cts?.Token ?? CancellationToken.None);
 
             //10秒后返回一个身份证号码
-            await Task.Delay(10, linkedCts.Token);
+            await Task.Delay(10000, linkedCts.Token);
             IdCardEntity entity = new()
             {
                 Department = "测试机关",

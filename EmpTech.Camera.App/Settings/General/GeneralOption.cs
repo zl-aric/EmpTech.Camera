@@ -11,6 +11,8 @@ public class GeneralOption : BaseOption<GeneralOption>
     public IdentityDeviceType DeviceType { get; set; }
 
     public BusinessType BusinessType { get; set; }
+    
+    public BusinessNoType  BusinessNoType { get; set; }
 
     public string DeviceNo { get; set; }
     
@@ -19,5 +21,6 @@ public class GeneralOption : BaseOption<GeneralOption>
         this.DeviceType = IdentityDeviceType.IdCardReader;
         this.BusinessType = BusinessType.ExitAndEntry | BusinessType.IDCard | BusinessType.DrivingLicence;
         this.DeviceNo = "EMP2931A-0001";
+        this.BusinessNoType = BusinessNoType.Custom;
     }
 }

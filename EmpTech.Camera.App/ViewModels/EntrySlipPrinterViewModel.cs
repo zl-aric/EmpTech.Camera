@@ -27,6 +27,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Net.WebSockets;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.General;
 using PredicateBuilder = Polly.PredicateBuilder;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -35,6 +36,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
 {
     private readonly IPrinter? _printer;
     private readonly IOptionsMonitor<EntrySlipExtenOption>? _option;
+    private readonly IOptionsMonitor<GeneralOption>? _generalOption;
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
 
@@ -50,6 +52,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
         IOptionsMonitor<EntrySlipExtenOption> option,
+        IOptionsMonitor<GeneralOption> generalOption,
         IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         IAudioService audioService,
         FlowData flowData,
@@ -60,6 +63,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         this._disWebSocketOption = disWebSocketOption;
         this.CanNextStep = false;
         this._option = option;
+        this._generalOption = generalOption;
         this._compositePipeline = CreateCompositePipeline();
         var key = EntrySlipPrinterConstants.GetEntrySlipServiceKey(option.CurrentValue.Runtime);
         this._printer = serviceProvider.GetRequiredKeyedService<IPrinter>(key);
@@ -150,7 +154,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
 
         return new EntrySlipPrinterModel
         {
-            DeviceID = flowData.DeviceNo,
+            DeviceID = _generalOption!.CurrentValue.DeviceNo,
             Name4Print = string.IsNullOrWhiteSpace(tempName) ? "佚名" : tempName,
             Organization = flowData.Organization,
             PhotoTypeName = flowData.BusinessType.GetDescription(),

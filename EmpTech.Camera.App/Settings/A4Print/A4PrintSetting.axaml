@@ -4,13 +4,16 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:print="clr-namespace:EmpTech.Camera.App.Settings.A4Print"
              xmlns:forms="clr-namespace:EmpTech.Camera.App.Controls.Forms"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="EmpTech.Camera.App.Settings.A4Print.A4PrintSetting"
              x:DataType="print:A4PrintSettingModel">
     <Design.DataContext>
         <print:A4PrintSettingModel />
     </Design.DataContext>
-
+    <UserControl.Resources>
+        <converters:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
             <forms:FormItem ShowLabel="False">
@@ -20,10 +23,16 @@
                 </CheckBox>
             </forms:FormItem>
 
-            <forms:FormItem Label="打印机运行时" Tip="Real代表使用真实的设备,Mock代表使用模拟设备">
+            <forms:FormItem Label="打印机运行时">
                 <ComboBox HorizontalAlignment="Stretch"
                           ItemsSource="{Binding Runtimes}"
-                          SelectedItem="{Binding Runtime, Mode=TwoWay}" />
+                          SelectedItem="{Binding Runtime, Mode=TwoWay}" >
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
             </forms:FormItem>
 
             <forms:FormItem Label="打印机工位号" Tip="一搬由系统自动配置,非专业人员不要修改">

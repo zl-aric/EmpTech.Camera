@@ -12,7 +12,10 @@ public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
 {
     public Array DeviceTypes { get; } = Enum.GetValues(typeof(IdentityDeviceType));
     public Array BusinessTypes { get; } = Enum.GetValues(typeof(BusinessType));
+    
+    public Array BusinessNoTypes { get; } = Enum.GetValues(typeof(BusinessNoType));
 
+    [ObservableProperty] private BusinessNoType _businessNoType;
     [ObservableProperty] private string _deviceNo;
     [ObservableProperty] private IdentityDeviceType _deviceType;
     public ObservableCollection<BusinessType> SelectedBusinessTypes { get; } = [];

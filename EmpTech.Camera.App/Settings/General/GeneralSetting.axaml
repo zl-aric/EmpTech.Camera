@@ -46,6 +46,18 @@
                 </ItemsControl>
             </forms:FormItem>
 
+            <forms:FormItem Label="业务编码生成规则">
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding BusinessNoTypes}"
+                          SelectedItem="{Binding BusinessNoType, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </forms:FormItem>
+            
             <Button Width="100" HorizontalContentAlignment="Center"
                     Background="#027BF7"
                     Foreground="#FFFFFF"
