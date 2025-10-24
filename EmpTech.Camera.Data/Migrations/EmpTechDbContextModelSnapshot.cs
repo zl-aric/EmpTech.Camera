@@ -15,7 +15,38 @@ namespace EmpTech.Camera.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.8");
+            modelBuilder.HasAnnotation("ProductVersion", "9.0.10");
+
+            modelBuilder.Entity("EmpTech.Camera.Data.Enities.BusinessNoRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasComment("系统设置表唯一识别ID");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT")
+                        .HasComment("创建时间");
+
+                    b.Property<bool>("InvalidState")
+                        .HasColumnType("INTEGER")
+                        .HasComment("失效状态，ture：已失效，false 未失效");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT")
+                        .HasComment("关键字,可以是日期yyyyMMdd格式或者是证件号码");
+
+                    b.Property<int>("Value")
+                        .HasMaxLength(50)
+                        .HasColumnType("INTEGER")
+                        .HasComment("自增序列号");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BusinessNoRecords");
+                });
 
             modelBuilder.Entity("EmpTech.Camera.Data.Enities.TakePhotoRecord", b =>
                 {

@@ -13,6 +13,8 @@ namespace EmpTech.Camera.Data
     {
         public DbSet<TakePhotoRecord> TakePhotoRecords { get; set; }
 
+        public DbSet<BusinessNoRecord> BusinessNoRecords { get; set; }
+
         /// <inheritdoc/>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -26,7 +28,9 @@ namespace EmpTech.Camera.Data
             var assembly = Assembly.GetAssembly(typeof(BaseEntityTypeConfiguration<>));
             var types = assembly!.GetTypes().Where(r => r.Namespace == "EmpTech.Camera.Data.Configurations" // 命名空间过滤
                                                         && !r.IsGenericType && r.BaseType!.IsGenericType // 其基类是泛型的
-                                                        && r.BaseType.GetGenericTypeDefinition() == typeof(BaseEntityTypeConfiguration<>)) // 其基类的泛型是  typeof(BaseEntityTypeConfiguration<>)
+                                                        && r.BaseType.GetGenericTypeDefinition() ==
+                                                        typeof(BaseEntityTypeConfiguration
+                                                            <>)) // 其基类的泛型是  typeof(BaseEntityTypeConfiguration<>)
                 .ToList();
 
             foreach (var configurationInstance in types.Select(type => Activator.CreateInstance(type)!))
