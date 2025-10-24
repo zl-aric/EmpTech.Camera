@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Reflection;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -26,6 +27,16 @@ public class PageLayout : TemplatedControl
 
     public static readonly StyledProperty<ICommand?> DetachedFromVisualTreeCommandProperty =
         AvaloniaProperty.Register<PageLayout, ICommand?>(nameof(DetachedFromVisualTreeCommand));
+
+    public string SDKVersion
+    {
+        get
+        {
+            var assembly = Assembly.GetEntryAssembly() ?? Application.Current?.GetType().Assembly;
+            var version = assembly?.GetName().Version ?? new Version(1, 0, 0);
+            return $"(V:{version.ToString()})";
+        }
+    }
 
     public ICommand? DetachedFromVisualTreeCommand
     {

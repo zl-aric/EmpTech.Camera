@@ -157,9 +157,10 @@ public partial class PhotographViewModel : ViewModelBase
                 if (this._photoCaptureService != null)
                 {
                     this.IsHanding = false;
-                    CanCancel = false;
-                    _ = await this._photoCaptureService.InitAsync();
-                    this.Logger?.LogInformation("照相服务初始化完成");
+                    // 初始化比较耗时，以已经移动到主页
+                    // CanCancel = false;
+                    // _ = await this._photoCaptureService.InitAsync();
+                    // this.Logger?.LogInformation("照相服务初始化完成");
                     CanCancel = true;
                     var video_url = await this._photoCaptureService.OpenAsync();
                     this.Logger?.LogInformation("照相服务打开完成,发送拍照指令");

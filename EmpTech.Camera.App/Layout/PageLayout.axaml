@@ -66,9 +66,8 @@
                 </Border>
             </ControlTemplate>
         </Setter>
-        
 
-        
+
         <!-- Set HeaderContent -->
         <Setter Property="HeaderContent">
             <Template>
@@ -172,9 +171,10 @@
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                             <!-- 文本 -->
-                            <TextBlock Text="{Binding PreStepText, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Center" />
+                            <TextBlock
+                                Text="{Binding PreStepText, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button Classes="Btn-Success"
@@ -189,9 +189,10 @@
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center" />
                             <!-- 文本 -->
-                            <TextBlock Text="{Binding NextStepText, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Center" />
+                            <TextBlock
+                                Text="{Binding NextStepText, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </DockPanel>
@@ -201,9 +202,14 @@
         <!-- FooterContent内容 -->
         <Setter Property="FooterContent">
             <Template>
-                <TextBlock Classes="Footer-Text"
-                           Text="{localization:LocalizationMarkUp FooterTip}">
-                </TextBlock>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Classes="Footer-Text"
+                               Text="{localization:LocalizationMarkUp FooterTip}">
+                    </TextBlock>
+                    <TextBlock Classes="Footer-Text"
+                               Text="{Binding SDKVersion, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
+                    </TextBlock>
+                </StackPanel>
             </Template>
         </Setter>
         <!-- 背景图 -->

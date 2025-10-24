@@ -6,6 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
         x:Class="EmpTech.Camera.App.Views.MianWindowView"
         x:DataType="vm:MainWindowViewModel"
+        Topmost="False"
         SystemDecorations="None"
         WindowState="FullScreen">
     <Grid>

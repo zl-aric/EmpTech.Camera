@@ -1,5 +1,7 @@
 ﻿using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.Service.Enums;
 using EmpTech.Core;
+using EmpTech.Core.Extension;
 using EmpTech.Core.Option;
 
 namespace EmpTech.Camera.App.Settings.General;
@@ -8,8 +10,11 @@ public class GeneralOption : BaseOption<GeneralOption>
 {
     public IdentityDeviceType DeviceType { get; set; }
 
+    public BusinessType BusinessType { get; set; }
+
     public GeneralOption()
     {
         this.DeviceType = IdentityDeviceType.IdCardReader;
+        this.BusinessType = BusinessType.ExitAndEntry | BusinessType.IDCard | BusinessType.DrivingLicence;
     }
 }
