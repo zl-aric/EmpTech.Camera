@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Linq;
+using System.Net.NetworkInformation;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
@@ -13,7 +15,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.TakePhoto;
+using EmpTech.Camera.Service.Logic;
 using EmpTech.DisPhotoCapture;
+using EmpTech.HXWebService;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -21,6 +25,8 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class BusinessTypeSelectViewModel : ViewModelBase
 {
     private readonly IOptionsMonitor<GeneralOption>? _option;
+    private readonly BusinessNoRecordService? _noRecordService;
+    private readonly HXWebServiceWrapper? _hxWebServiceWrapper;
 
     public BusinessTypeSelectViewModel()
     {
@@ -35,11 +41,15 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         INavigationService navigationService,
         ILocalizationService localizationService,
         IOptionsMonitor<GeneralOption> option,
+        BusinessNoRecordService businessNoRecordService,
         ILogger<BusinessTypeSelectViewModel> logger,
+        HXWebServiceWrapper hxWebServiceWrapper,
         FlowData flowData,
         IAudioService audioService) :
         base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
+        _hxWebServiceWrapper = hxWebServiceWrapper;
+        _noRecordService = businessNoRecordService;
         _option = option;
         ChangeBusinessType();
     }
@@ -64,15 +74,42 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     public bool ShowDrivingLicence { get; set; }
 
     [RelayCommand]
-    private void SelectBusinessType(BusinessType type)
+    private async Task SelectBusinessType(BusinessType type)
     {
         SyncActivityContext();
+
         this.Logger?.LogInformation("用户选择: {S}", type.ToString());
         this.FlowData!.BusinessType = type;
+        //生成唯一的业务编号
+        var (successed, businessNo) = await GenBusinessNo();
+        this.FlowData!.SetBusinessNo(successed, businessNo);
         CanNextStep = true;
         this.NavigationService!.NavigateTo(this._option!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
             ? typeof(AuthByScanIdCardViewModel)
             : typeof(AuthByScanPassportViewModel));
+    }
+
+    private async Task<(bool successed, string businessNo)> GenBusinessNo()
+    {
+        var businessNo = Guid.NewGuid().ToString().Split('-').Last();
+        if (_option == null) return (false, businessNo);
+        switch (_option.CurrentValue.BusinessNoType)
+        {
+            case BusinessNoType.Custom:
+                var key = DateTime.Now.ToString("yyyyMMdd");
+                businessNo = $"X{_option.CurrentValue.DeviceNo[^4]}{key}{_noRecordService!.GetNewNo(key):D4}";
+                return (true, businessNo);
+            case BusinessNoType.DocumentNo:
+                //通过输入的证件号码替换业务编号
+                return (false, businessNo);
+            case BusinessNoType.GetByHx:
+                //调用航信接口
+                businessNo = await _hxWebServiceWrapper!.GetBusinessNoAsync(_option.CurrentValue.Prefix,
+                    _option.CurrentValue.AreaCode);
+                return (true, businessNo);
+        }
+
+        return (false, businessNo);
     }
 
     [RelayCommand]

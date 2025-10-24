@@ -35,7 +35,7 @@ namespace EmpTech.HXWebService
             _option = option;
             _option.OnChange((newOptions =>
             {
-                _logger.LogInformation("配置已变更: Url={Url}, Timeout={Timeout}", 
+                _logger.LogInformation("配置已变更: Url={Url}, Timeout={Timeout}",
                     newOptions.Url, newOptions.Timeout);
             }));
         }
@@ -108,7 +108,8 @@ namespace EmpTech.HXWebService
             else
             {
                 //设置缓存
-                var test = _cache.Set(CacheKey_SessionId, result, TimeSpan.FromSeconds(_option.CurrentValue.SessionIdTimeout));
+                var test = _cache.Set(CacheKey_SessionId, result,
+                    TimeSpan.FromSeconds(_option.CurrentValue.SessionIdTimeout));
                 return result!;
             }
         }
@@ -122,7 +123,8 @@ namespace EmpTech.HXWebService
 
             var user = _option.CurrentValue.UserName;
             var password = _option.CurrentValue.Password;
-            var result = await InvokeAsync("login", new XElement("loginName", user), new XElement("password", password));
+            var result = await InvokeAsync("login", new XElement("loginName", user),
+                new XElement("password", password));
             if (string.IsNullOrEmpty(result) || result.StartsWith("!"))
             {
                 _logger.LogError(action + "调用失败，返回结果：{Result}", result);
@@ -134,6 +136,34 @@ namespace EmpTech.HXWebService
                 _cache.Set(CacheKey_SessionId, result, TimeSpan.FromMinutes(_option.CurrentValue.SessionIdTimeout));
                 return result!;
             }
+        }
+
+        /// <summary>
+        /// 获取业务编号
+        /// </summary>
+        /// <param name="prefix"></param>
+        /// <param name="areaCode"></param>
+        /// <returns></returns>
+        public async Task<string> GetBusinessNoAsync(string prefix, string areaCode)
+        {
+            _logger.LogInformation("开始从航信获取页面编号");
+            var funccode = "sq_makeBarcode";
+            var pars = new JObject
+            {
+                ["prefix"] = prefix,
+                ["areacode"] = areaCode
+            };
+            var json = pars.ToString();
+            var result = await UnimethodAsync(funccode, json);
+            var jobj = (JObject)JsonConvert.DeserializeObject(result);
+            if ("CRJ0000" == jobj["state"].ToString() || jobj["success"].ToString() == "1")
+            {
+                _logger.LogInformation("获取业务编号成功");
+                return jobj["data"]["barcode"].ToString();
+            }
+
+            _logger.LogInformation($"获取业务编号失败：{result}");
+            throw new HXRequestException(funccode, $"获取业务编号失败，返回结果：{result}");
         }
 
         /// <summary>
@@ -179,9 +209,9 @@ namespace EmpTech.HXWebService
             }
 
             return await InvokeAsync("unimethod",
-                  new XElement("sessionId", sessionId),
-                  new XElement("funccode", funccode),
-                  new XElement("args", args));
+                new XElement("sessionId", sessionId),
+                new XElement("funccode", funccode),
+                new XElement("args", args));
         }
 
         // ==================== 通用 SOAP 调用入口 ====================

@@ -14,6 +14,10 @@ public class GeneralOption : BaseOption<GeneralOption>
     
     public BusinessNoType  BusinessNoType { get; set; }
 
+    public string Prefix { get; set; }
+    
+    public string AreaCode { get; set; }
+    
     public string DeviceNo { get; set; }
     
     public GeneralOption()
@@ -22,5 +26,7 @@ public class GeneralOption : BaseOption<GeneralOption>
         this.BusinessType = BusinessType.ExitAndEntry | BusinessType.IDCard | BusinessType.DrivingLicence;
         this.DeviceNo = "EMP2931A-0001";
         this.BusinessNoType = BusinessNoType.Custom;
+        this.AreaCode = "123456";
+        this.Prefix = "test";
     }
 }

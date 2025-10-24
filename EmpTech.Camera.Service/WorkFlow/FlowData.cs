@@ -2,6 +2,7 @@
 using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Enums;
+using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.Service.WorkFlow;
 
@@ -10,9 +11,15 @@ namespace EmpTech.Camera.Service.WorkFlow;
 /// </summary>
 public class FlowData : IScopedService
 {
-    public FlowData()
+    /// <summary>
+    /// 业务编号是否也证件号码的标识 false 是。true 不是
+    /// </summary>
+    public bool Flag { get; private set; }
+
+    public void SetBusinessNo(bool flag, string businessNo)
     {
-        this.BusinessNo = Guid.NewGuid().ToString().Split('-').Last();
+        this.BusinessNo = businessNo;
+        this.Flag = flag;
     }
 
     /// <summary>
@@ -29,7 +36,7 @@ public class FlowData : IScopedService
     /// 认证方式
     /// </summary>
     public AuthType AuthType { get; set; }
-    
+
     /// <summary>
     /// 业务类型
     /// </summary>
@@ -56,10 +63,21 @@ public class FlowData : IScopedService
         }
     }
 
+    private string _no;
+
     /// <summary>
     /// 证件号码
     /// </summary>
-    public string No { get; set; }
+    public string No
+    {
+        get { return _no; }
+        set
+        {
+            _no = value;
+            if (!this.Flag)
+                this.BusinessNo = value;
+        }
+    }
 
     /// <summary>
     /// 证件号码脱敏
@@ -105,7 +123,7 @@ public class FlowData : IScopedService
     /// 用户最终选择的照片
     /// </summary>
     public PhotoItem SelectedPhoto { get; set; }
-    
+
     /// <summary>
     /// 用户最终选择的打印尺寸
     /// </summary>

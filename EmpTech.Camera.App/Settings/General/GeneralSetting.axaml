@@ -58,6 +58,16 @@
                 </ComboBox>
             </forms:FormItem>
             
+            <forms:FormItem Label="前缀" Tip="业务编码生成规则为'通过航信接口生成'时使用">
+                <TextBox Text="{Binding Prefix}">
+                </TextBox>
+            </forms:FormItem>
+            
+            <forms:FormItem Label="行政区划代码" Tip="业务编码生成规则为'通过航信接口生成'时使用">
+                <TextBox Text="{Binding AreaCode}">
+                </TextBox>
+            </forms:FormItem>
+            
             <Button Width="100" HorizontalContentAlignment="Center"
                     Background="#027BF7"
                     Foreground="#FFFFFF"
