@@ -150,7 +150,8 @@
   "Photograph": {
     "Tip": "照片要求：人像清晰，层次丰富，神态自然，无明显畸变",
     "SubTitle": "照片正在处理中，预计耗时10s",
-    "PhotoHanding": "照片正在处理中,请稍后..."
+    "PhotoHanding": "正在剪裁照片",
+    "PhotoHandingDone": "照片处理完成"
   },
   "PhotographSelect": {
     "SubTitle": "请在{0}秒内选择一张满意的照片",

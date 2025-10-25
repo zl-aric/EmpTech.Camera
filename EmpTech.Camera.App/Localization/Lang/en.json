@@ -149,8 +149,9 @@
   },
   "Photograph": {
     "Tip": "Requirements: clear, natural, no distortion",
-    "SubTitle": "Processing photo... (~10s)",
-    "PhotoHanding": "Processing photo, please wait..."
+    "SubTitle": "Processing photo... (~10s)",   
+    "PhotoHanding": "Cropping photo",
+    "PhotoHandingDone": "Photo processing completed"
   },
   "PhotographSelect": {
     "SubTitle": "Select a photo within {0}s",

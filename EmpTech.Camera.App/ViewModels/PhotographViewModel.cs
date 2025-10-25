@@ -46,7 +46,7 @@ public partial class PhotographViewModel : ViewModelBase
     public PhotographViewModel()
     {
         this.CanNextStep = false;
-        this.IsHanding = false;
+        this.IsHanding = true;
     }
 
     public PhotographViewModel(IServiceProvider serviceProvider,
@@ -91,6 +91,8 @@ public partial class PhotographViewModel : ViewModelBase
     /// </summary>
     [ObservableProperty] private bool isHanding = false;
 
+    [ObservableProperty] private string handingText = string.Empty;
+
     private ResiliencePipeline CreateCompositePipeline()
     {
         var builder = new ResiliencePipelineBuilder();
@@ -101,7 +103,7 @@ public partial class PhotographViewModel : ViewModelBase
                 .Handle<WebSocketException>()
                 .Handle<EmpTechException>()
                 .Handle<TimeoutRejectedException>(),
-            MaxRetryAttempts = 1,//重试2次
+            MaxRetryAttempts = 1, //重试2次
             DelayGenerator = (args) =>
             {
                 var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
@@ -201,7 +203,7 @@ public partial class PhotographViewModel : ViewModelBase
                                     //相机已关闭,此时隐藏视频流，显示处理中动画
                                     this.Logger?.LogInformation("照相服务响应：NotifyCameraClosed");
                                     _videoWSClient?.Dispose();
-                                    this.IsHanding = true;
+                                    MockPhotoHangding();
                                     break;
 
                                 case PhotoCaptureConstants.NotifyButtonStatus:
@@ -274,6 +276,22 @@ public partial class PhotographViewModel : ViewModelBase
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }
+    }
+
+    private async Task MockPhotoHangding()
+    {
+        this.IsHanding = true;
+        var text = LocalizationService?.GetString("Photograph.PhotoHanding");
+        // 假设你绑定了 UI 上的进度百分比属性
+        var progress = 0;
+        while (progress <= 100)
+        {
+            // 更新进度文本，比如绑定到前端 TextBlock
+            this.HandingText = $"{text}    {progress}%";
+            progress += 1;
+            await Task.Delay(100); // 控制速度 (约 5 秒完成)
+        }
+        this.HandingText = LocalizationService?.GetString("Photograph.PhotoHandingDone");
     }
 
     /// <summary>

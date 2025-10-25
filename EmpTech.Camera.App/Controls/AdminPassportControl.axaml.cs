@@ -17,9 +17,8 @@ public partial class AdminPassportControl : UserControl, IDisposable
     private readonly char[] _buffer = ArrayPool<char>.Shared.Rent(MaxLength);
     private int _position;
     private bool _disposed;
-    private const int MaxLength = 16;
+    private const int MaxLength = 8;
     private const string Prefix = "EMP@";
-    private const int ValidMinutes = 5;
 
     private TextBox? _partNo;
 
@@ -105,16 +104,17 @@ public partial class AdminPassportControl : UserControl, IDisposable
             return false;
 
         var timePart = password.Substring(Prefix.Length); // 后 12 位
-        if (!DateTime.TryParseExact(timePart, "yyyyMMddHHmm",
+        if (!DateTime.TryParseExact(timePart, "MMdd",
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.None,
-                out var parsedTime))
+                out var parsedDate))
         {
             return false;
         }
 
-        var diff = Math.Abs((DateTime.Now - parsedTime).TotalMinutes);
-        return diff <= ValidMinutes;
+        var today = DateTime.Now;
+        // 验证当前日期的 月日 是否匹配
+        return parsedDate.Month == today.Month && parsedDate.Day == today.Day;
     }
 
     [RelayCommand]

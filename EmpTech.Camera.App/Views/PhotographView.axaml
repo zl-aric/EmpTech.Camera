@@ -103,7 +103,6 @@
                     </DockPanel>
                 </Grid>
 
-
                 <Grid RowDefinitions="Auto,*,Auto"
                       IsVisible="{Binding IsHanding}">
                     <Grid Grid.Row="0" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
@@ -160,13 +159,22 @@
                     <Border Grid.Row="1" Background="#FFFFFF">
                         <Grid RowDefinitions="4*,*">
                             <gif:GifImage OpacityMask="#FFFFFF"
-                                Grid.Row="0" Margin="0,60,0,0" Opacity="0.99"
-                                Source="avares://EmpTech.Camera.App/Assets/handingphoto.gif"
-                                Stretch="Uniform" />
+                                          Grid.Row="0" Margin="0,60,0,0" Opacity="0.99"
+                                          Source="avares://EmpTech.Camera.App/Assets/handingphoto.gif"
+                                          Stretch="Uniform" />
                             <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" TextAlignment="Center"
                                        FontSize="40"
-                                       Foreground="Red"
-                                       Grid.Row="1" Text="{lang:LocalizationMarkUp Photograph.PhotoHanding}">
+                                       Width="599" Height="88"
+                                       LineHeight="88"
+                                       Foreground="#FF0068FE"
+                                       Grid.Row="1" Text="{Binding HandingText}">
+                                <TextBlock.Background>
+                                    <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                                        <GradientStop Color="#000068FE" Offset="0.0" />  <!-- 透明 -->
+                                        <GradientStop Color="#800068FE" Offset="0.5" />  <!-- 半透明 -->
+                                        <GradientStop Color="#000068FE" Offset="1.0" />  <!-- 不透明 -->
+                                    </LinearGradientBrush>
+                                </TextBlock.Background>
                             </TextBlock>
                         </Grid>
                     </Border>
