@@ -1,0 +1,8 @@
+{
+  "Enabled": true,
+  "Runtime": 0,
+  "RetryTimes": 2,
+  "ChargeOrNot": false,
+  "NeedAdminConfirm": false,
+  "PrintTime": 10
+}
