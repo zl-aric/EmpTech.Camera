@@ -43,7 +43,7 @@
                 </ComboBox>
             </forms:FormItem>
 
-            <forms:FormItem Label="照片背景颜色">
+            <forms:FormItem Label="照片背景颜色" Tip="只在出入境场景下生效,其他场景默认都是白色">
                 <StackPanel Orientation="Horizontal" Spacing="20">
                     <RadioButton Content="蓝色"
                                  IsChecked="{Binding PhotoBackgroundIsBlue, Mode=TwoWay}" />
