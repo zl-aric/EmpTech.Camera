@@ -166,7 +166,15 @@
   "EntrySlipPrinter": {
     "PrintingTitle": "正在打印回执单，预计耗时3s",
     "PrintedTitle": "请领取回执单",
-    "Tip": "若回执单打印失败，请用手机拍摄下方电子回执单"
+    "Tip": "若回执单打印失败，请用手机拍摄下方电子回执单",
+    "SlipTitle": "免费数码照片回执单",
+    "SlipQrCode": "二维码",
+    "SlipPhoto": "照片",
+    "SlipPhotoNo": "照片编号",
+    "SlipDeviceNo": "设备编号",
+    "SlipPhotoType": "照片类型",
+    "SlipTakeUser": "拍照人",
+    "SlipTakeTime": "拍照时间"
   },
   "Finished": {
     "SubTitle": "拍照成功！请到前台继续办理业务",

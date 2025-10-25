@@ -12,7 +12,7 @@ public class BusinessNoRecordService(IDbContextFactory<EmpTechDbContext> context
     /// </summary>
     /// <param name="key">应该是日期格式</param>
     /// <returns></returns>
-    public async Task<int> GetNewNo(string key)
+    public async Task<int> GetNewNoAsync(string key)
     {
         await using var context = await contextFactory.CreateDbContextAsync();
         var index = 1;

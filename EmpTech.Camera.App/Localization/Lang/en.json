@@ -166,7 +166,15 @@
   "EntrySlipPrinter": {
     "PrintingTitle": "Printing slip... (~3s)",
     "PrintedTitle": "Please take your slip",
-    "Tip": "If print fails, photograph the e-slip below"
+    "Tip": "If print fails, photograph the e-slip below",
+    "SlipTitle": "Free Digital Photo Receipt",
+    "SlipQrCode": "QRCode",
+    "SlipPhoto": "Photo",
+    "SlipPhotoNo": "Photo No",
+    "SlipDeviceNo": "Device No",
+    "SlipPhotoType": "Photo Type",
+    "SlipTakeUser": "Take User",
+    "SlipTakeTime": "Take Time"
   },
   "Finished": {
     "SubTitle": "Success! Proceed to counter",

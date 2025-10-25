@@ -152,13 +152,14 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             ? flowData.NameDescription
             : flowData.Name;
 
+
         return new EntrySlipPrinterModel
         {
             DeviceID = _generalOption!.CurrentValue.DeviceNo,
             Name4Print = string.IsNullOrWhiteSpace(tempName) ? "佚名" : tempName,
             Organization = flowData.Organization,
             PhotoTypeName = flowData.BusinessType.GetDescription(),
-            PhotoSerialNumber = flowData.BusinessNo,
+            PhotoSerialNumber = flowData.Flag ? flowData.BusinessNo : flowData.NoDescription,
             PicPath = flowData.SelectedPhoto.PhotoPath
         };
     }
@@ -171,7 +172,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         PhotoTypeName = dto.PhotoTypeName;
         PhotoSerialNumber = dto.PhotoSerialNumber;
         PicPath = dto.PicPath;
-        Barcode = EmpTechUnity.GenerateBarcode(PhotoSerialNumber, 220, 50);
+        Barcode = EmpTechUnity.GenerateQRCode(PhotoSerialNumber, 150, 150);
         PhotoTime = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
     }
 

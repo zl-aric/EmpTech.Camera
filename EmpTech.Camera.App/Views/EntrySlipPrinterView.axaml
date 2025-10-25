@@ -17,6 +17,9 @@
         <vm:EntrySlipPrinterViewModel />
     </Design.DataContext>
     <UserControl.Styles>
+        <Style Selector="Image">
+            <Setter Property="Margin" Value="10"></Setter>
+        </Style>
         <Style Selector="Border.slipborder">
             <Setter Property="CornerRadius" Value="10"></Setter>
             <Setter Property="BoxShadow" Value="0 0 20 0 #1E5B7AAC"></Setter>
@@ -88,36 +91,57 @@
                             Height="490"
                             Stretch="Uniform" />
                         <Border Classes="slipborder">
-                            <Grid RowDefinitions="*,*,*,*,*,*,*,*,*,*" ColumnDefinitions="Auto,*"
+                            <Grid RowDefinitions="*,*,*,*,*,*,*" ColumnDefinitions="Auto,*"
                                   HorizontalAlignment="Stretch"
                                   VerticalAlignment="Center">
                                 <TextBlock Classes="text-title" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
-                                           Text="免费数码照片回执单">
+                                           Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipTitle}">
                                 </TextBlock>
-                                <TextBlock Classes="text-header" Grid.Row="1" Grid.Column="0" Text="照片编号"></TextBlock>
-                                <Image Grid.Row="1" Grid.Column="1" Width="220" Height="50" Stretch="Fill"
-                                       HorizontalAlignment="Left"
-                                       Source="{Binding Barcode}">
-                                </Image>
-                                <TextBlock Classes="text-header" Grid.Row="2" Grid.Column="0" Text="照片编号"></TextBlock>
+                                <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="150*,117*"
+                                      RowDefinitions="*,*">
+                                    <TextBlock Classes="text-header" Grid.Row="0" Grid.Column="0"
+                                               Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipQrCode}"
+                                               TextAlignment="Center">
+                                    </TextBlock>
+                                    <TextBlock Classes="text-header" Grid.Row="0" Grid.Column="1"
+                                               Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipPhoto}"
+                                               TextAlignment="Center">
+                                    </TextBlock>
+                                    <Image Grid.Row="1" Grid.Column="0" Width="150" Height="150" Stretch="Fill"
+                                           HorizontalAlignment="Left"
+                                           Source="{Binding Barcode}">
+                                    </Image>
+                                    <Image Grid.Row="1" Grid.Column="1" Width="117" Height="150"
+                                           HorizontalAlignment="Left"
+                                           Source="{Binding PicPath,Converter={StaticResource StringToBitmapConverter}}">
+                                    </Image>
+                                </Grid>
+                                <TextBlock Classes="text-header" Grid.Row="2" Grid.Column="0"
+                                           Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipPhotoNo}">
+                                </TextBlock>
                                 <TextBlock Classes="text-content" Grid.Row="2" Grid.Column="1"
                                            Text="{Binding PhotoSerialNumber}">
                                 </TextBlock>
-                                <Image Grid.Row="3" Grid.Column="1" Width="126" Height="161" HorizontalAlignment="Left"
-                                       Source="{Binding PicPath,Converter={StaticResource StringToBitmapConverter}}">
-                                </Image>
-                                <TextBlock Classes="text-header" Grid.Row="4" Grid.Column="0" Text="设备编号"></TextBlock>
-                                <TextBlock Classes="text-content" Grid.Row="4" Grid.Column="1"
+                                <TextBlock Classes="text-header" Grid.Row="3" Grid.Column="0"
+                                           Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipDeviceNo}">
+                                </TextBlock>
+                                <TextBlock Classes="text-content" Grid.Row="3" Grid.Column="1"
                                            Text="{Binding DeviceId}">
                                 </TextBlock>
-                                <TextBlock Classes="text-header" Grid.Row="5" Grid.Column="0" Text="照片类型"></TextBlock>
-                                <TextBlock Classes="text-content" Grid.Row="5" Grid.Column="1"
+                                <TextBlock Classes="text-header" Grid.Row="4" Grid.Column="0"
+                                           Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipPhotoType}">
+                                </TextBlock>
+                                <TextBlock Classes="text-content" Grid.Row="4" Grid.Column="1"
                                            Text="{Binding PhotoTypeName}">
                                 </TextBlock>
-                                <TextBlock Classes="text-header" Grid.Row="6" Grid.Column="0" Text="拍照人"></TextBlock>
-                                <TextBlock Classes="text-content" Grid.Row="6" Grid.Column="1" Text="{Binding Name}"></TextBlock>
-                                <TextBlock Classes="text-header" Grid.Row="7" Grid.Column="0" Text="拍照时间"></TextBlock>
-                                <TextBlock Classes="text-content" Grid.Row="7" Grid.Column="1"
+                                <TextBlock Classes="text-header" Grid.Row="5" Grid.Column="0"
+                                           Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipTakeUser}">
+                                </TextBlock>
+                                <TextBlock Classes="text-content" Grid.Row="5" Grid.Column="1" Text="{Binding Name}"></TextBlock>
+                                <TextBlock Classes="text-header" Grid.Row="6" Grid.Column="0"
+                                           Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipTakeTime}">
+                                </TextBlock>
+                                <TextBlock Classes="text-content" Grid.Row="6" Grid.Column="1"
                                            Text="{Binding PhotoTime}">
                                 </TextBlock>
                             </Grid>

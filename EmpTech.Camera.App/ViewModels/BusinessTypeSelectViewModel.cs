@@ -97,7 +97,7 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         {
             case BusinessNoType.Custom:
                 var key = DateTime.Now.ToString("yyyyMMdd");
-                businessNo = $"X{_option.CurrentValue.DeviceNo[^4]}{key}{_noRecordService!.GetNewNo(key):D4}";
+                businessNo = $"X{_option.CurrentValue.DeviceNo[^4..]}{key}{await _noRecordService!.GetNewNoAsync(key):D4}";
                 return (true, businessNo);
             case BusinessNoType.DocumentNo:
                 //通过输入的证件号码替换业务编号

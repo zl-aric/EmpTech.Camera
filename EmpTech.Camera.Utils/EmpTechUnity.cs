@@ -210,6 +210,32 @@ namespace EmpTech.Camera.Utils
             }
         }
 
+        public static Bitmap GenerateQRCode(string content, int width = 300, int height = 300)
+        {
+            var writer = new BarcodeWriter<SKBitmap>
+            {
+                Format = BarcodeFormat.QR_CODE,
+                Options = new ZXing.Common.EncodingOptions
+                {
+                    Width = width,
+                    Height = height,
+                    Margin = 0,
+                    PureBarcode = true
+                },
+                Renderer = new SKBitmapRenderer()
+            };
+
+            var skBitmap = writer.Write(content);
+            skBitmap = CropWhiteEdges(skBitmap);
+            
+            using var image = SKImage.FromBitmap(skBitmap);
+            using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+
+            using var ms = new MemoryStream(data.ToArray());
+            return new Bitmap(ms);
+        }
+
+        
         public static Bitmap GenerateBarcode(string content, int width = 300, int height = 100)
         {
             var writer = new BarcodeWriter<SKBitmap>
