@@ -13,6 +13,7 @@
     </Design.DataContext>
     <UserControl.Resources>
         <converters:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
+        <converters:InverseBooleanConverter x:Key="InverseBooleanConverter" />
     </UserControl.Resources>
     <ScrollViewer>
         <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
@@ -42,6 +43,15 @@
                 </ComboBox>
             </forms:FormItem>
 
+            <forms:FormItem Label="照片背景颜色">
+                <StackPanel Orientation="Horizontal" Spacing="20">
+                    <RadioButton Content="蓝色"
+                                 IsChecked="{Binding PhotoBackgroundIsBlue, Mode=TwoWay}" />
+                    <RadioButton Content="白色"
+                                 IsChecked="{Binding PhotoBackgroundIsBlue, Converter={StaticResource InverseBooleanConverter}, Mode=TwoWay}" />
+                </StackPanel>
+            </forms:FormItem>
+            
             <forms:FormItem ShowLabel="False">
                 <CheckBox HorizontalAlignment="Left"
                           IsChecked="{Binding RestrictionEnable}"

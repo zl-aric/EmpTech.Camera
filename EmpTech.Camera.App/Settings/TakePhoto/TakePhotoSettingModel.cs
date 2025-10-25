@@ -8,6 +8,8 @@ public partial class TakePhotoSettingModel : SettingModelBase<TakePhotoOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));
 
+    [ObservableProperty] private bool _photoBackgroundIsBlue;
+    
     [ObservableProperty] private int _tipReadTime;
 
     [ObservableProperty] private bool _autoSkipEnabled;

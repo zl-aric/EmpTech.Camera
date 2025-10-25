@@ -24,7 +24,7 @@ public class GeneralOption : BaseOption<GeneralOption>
     public string DeviceNo { get; set; }
 
     public string Organization { get; set; }
-
+    
     public GeneralOption()
     {
         this.DeviceType = IdentityDeviceType.IdCardReader;

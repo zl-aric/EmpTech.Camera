@@ -30,6 +30,7 @@ using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using EmpTech.Camera.Service.Enums;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -171,9 +172,15 @@ public partial class PhotographViewModel : ViewModelBase
                     var lang = "zh-CN";
                     if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
                         lang = "en";
+                    var photoType = this.FlowData!.BusinessType.ToString();
+                    if (this.FlowData.BusinessType == BusinessType.ExitAndEntry && _option.CurrentValue.PhotoBackgroundIsBlue)
+                    {
+                        photoType = "ExitAndEntryBlue";
+                    }
+
                     var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
                     {
-                        PhotoType = this.FlowData!.BusinessType.ToString(),
+                        PhotoType = photoType,
                         Language = lang
                     }, 1800000);
                     await foreach (var subReponse in results)

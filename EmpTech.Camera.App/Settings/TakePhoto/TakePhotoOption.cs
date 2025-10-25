@@ -22,6 +22,11 @@ public class TakePhotoOption : BaseOption<TakePhotoOption>
     #region 拍照相关限制
 
     /// <summary>
+    /// 拍照背景颜色是否为蓝色
+    /// </summary>
+    public bool PhotoBackgroundIsBlue { get; set; }
+
+    /// <summary>
     /// 照相服务运行时
     /// </summary>
     public PeripheralDeviceRuntime Runtime { get; set; }
@@ -60,6 +65,7 @@ public class TakePhotoOption : BaseOption<TakePhotoOption>
 
     public TakePhotoOption()
     {
+        this.PhotoBackgroundIsBlue = false;
         this.TipReadTime = 5;
         this.AutoSkipEnabled = true;
         this.RestrictionEnable = true;
