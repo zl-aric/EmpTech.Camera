@@ -157,7 +157,7 @@
                         </Border>
                     </Grid>
                     <Border Grid.Row="1" Background="#FFFFFF">
-                        <Grid RowDefinitions="4*,*">
+                        <Grid RowDefinitions="4*,*,*">
                             <gif:GifImage OpacityMask="#FFFFFF"
                                           Grid.Row="0" Margin="0,60,0,0" Opacity="0.99"
                                           Source="avares://EmpTech.Camera.App/Assets/handingphoto.gif"
@@ -176,6 +176,15 @@
                                     </LinearGradientBrush>
                                 </TextBlock.Background>
                             </TextBlock>
+                            <TextBlock Grid.Row="2" 
+                                       VerticalAlignment="Top" 
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       FontSize="30"
+                                       Width="599" Height="70"
+                                       LineHeight="70"
+                                       Foreground="#999999"
+                                       Text="{Binding HandingSubText}"></TextBlock>
                         </Grid>
                     </Border>
                     <DockPanel Grid.Row="2" LastChildFill="False" Margin="20">

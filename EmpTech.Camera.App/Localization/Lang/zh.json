@@ -151,7 +151,12 @@
     "Tip": "照片要求：人像清晰，层次丰富，神态自然，无明显畸变",
     "SubTitle": "照片正在处理中，预计耗时10s",
     "PhotoHanding": "正在剪裁照片",
-    "PhotoHandingDone": "照片处理完成"
+    "PhotoHandingDone": "照片处理完成",
+    "PhotoHandingTip1": "正在分析照片…",
+    "PhotoHandingTip2": "优化人像效果…",
+    "PhotoHandingTip3": "调整亮度与颜色…",
+    "PhotoHandingTip4": "清理背景杂色…",
+    "PhotoHandingTip5": "保存照片中…"
   },
   "PhotographSelect": {
     "SubTitle": "请在{0}秒内选择一张满意的照片",

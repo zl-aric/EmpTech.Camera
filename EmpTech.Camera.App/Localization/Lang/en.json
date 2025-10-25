@@ -151,7 +151,12 @@
     "Tip": "Requirements: clear, natural, no distortion",
     "SubTitle": "Processing photo... (~10s)",   
     "PhotoHanding": "Cropping photo",
-    "PhotoHandingDone": "Photo processing completed"
+    "PhotoHandingDone": "Photo processing completed",
+    "PhotoHandingTip1": "Analyzing photo...",
+    "PhotoHandingTip2": "Enhancing portrait...",
+    "PhotoHandingTip3": "Adjusting colors...",
+    "PhotoHandingTip4": "Cleaning background...",
+    "PhotoHandingTip5": "Saving photo..."
   },
   "PhotographSelect": {
     "SubTitle": "Select a photo within {0}s",

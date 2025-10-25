@@ -92,6 +92,7 @@ public partial class PhotographViewModel : ViewModelBase
     [ObservableProperty] private bool isHanding = false;
 
     [ObservableProperty] private string handingText = string.Empty;
+    [ObservableProperty] private string handingSubText = string.Empty;
 
     private ResiliencePipeline CreateCompositePipeline()
     {
@@ -282,15 +283,26 @@ public partial class PhotographViewModel : ViewModelBase
     {
         this.IsHanding = true;
         var text = LocalizationService?.GetString("Photograph.PhotoHanding");
+        var stageTips = new[]
+        {
+            LocalizationService?.GetString("Photograph.PhotoHandingTip1"),
+            LocalizationService?.GetString("Photograph.PhotoHandingTip2"),
+            LocalizationService?.GetString("Photograph.PhotoHandingTip3"),
+            LocalizationService?.GetString("Photograph.PhotoHandingTip4"),
+            LocalizationService?.GetString("Photograph.PhotoHandingTip5")
+        };
         // 假设你绑定了 UI 上的进度百分比属性
         var progress = 0;
         while (progress <= 100)
         {
-            // 更新进度文本，比如绑定到前端 TextBlock
+            int stageIndex = Math.Min(progress / 20, stageTips.Length - 1);
+            var stageText = stageTips[stageIndex];
             this.HandingText = $"{text}    {progress}%";
+            this.HandingSubText = stageText;
             progress += 1;
-            await Task.Delay(100); // 控制速度 (约 5 秒完成)
+            await Task.Delay(100); // 控制速度 (约 10秒完成)
         }
+
         this.HandingText = LocalizationService?.GetString("Photograph.PhotoHandingDone");
     }
 
