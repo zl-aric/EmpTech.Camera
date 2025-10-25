@@ -19,7 +19,9 @@ public class GeneralOption : BaseOption<GeneralOption>
     public string AreaCode { get; set; }
     
     public string DeviceNo { get; set; }
-    
+
+    public string Organization { get; set; }
+
     public GeneralOption()
     {
         this.DeviceType = IdentityDeviceType.IdCardReader;
@@ -28,5 +30,6 @@ public class GeneralOption : BaseOption<GeneralOption>
         this.BusinessNoType = BusinessNoType.Custom;
         this.AreaCode = "123456";
         this.Prefix = "test";
+        this.Organization = "东新分局出入境";
     }
 }

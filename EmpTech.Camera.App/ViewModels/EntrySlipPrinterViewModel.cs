@@ -151,13 +151,12 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         var tempName = _option?.CurrentValue.NameEncrypted ?? false
             ? flowData.NameDescription
             : flowData.Name;
-
-
+        
         return new EntrySlipPrinterModel
         {
             DeviceID = _generalOption!.CurrentValue.DeviceNo,
             Name4Print = string.IsNullOrWhiteSpace(tempName) ? "佚名" : tempName,
-            Organization = flowData.Organization,
+            Organization = _generalOption.CurrentValue.Organization,
             PhotoTypeName = flowData.BusinessType.GetDescription(),
             PhotoSerialNumber = flowData.Flag ? flowData.BusinessNo : flowData.NoDescription,
             PicPath = flowData.SelectedPhoto.PhotoPath

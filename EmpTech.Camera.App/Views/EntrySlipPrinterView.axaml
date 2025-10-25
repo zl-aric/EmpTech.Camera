@@ -91,7 +91,7 @@
                             Height="490"
                             Stretch="Uniform" />
                         <Border Classes="slipborder">
-                            <Grid RowDefinitions="*,*,*,*,*,*,*" ColumnDefinitions="Auto,*"
+                            <Grid RowDefinitions="*,*,*,*,*,*,*,*" ColumnDefinitions="Auto,*"
                                   HorizontalAlignment="Stretch"
                                   VerticalAlignment="Center">
                                 <TextBlock Classes="text-title" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
@@ -143,6 +143,9 @@
                                 </TextBlock>
                                 <TextBlock Classes="text-content" Grid.Row="6" Grid.Column="1"
                                            Text="{Binding PhotoTime}">
+                                </TextBlock>
+                                <TextBlock Classes="text-content" Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2"
+                                           Text="{Binding Organization}" TextAlignment="Center">
                                 </TextBlock>
                             </Grid>
                         </Border>

@@ -20,6 +20,8 @@ public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
     [ObservableProperty] private IdentityDeviceType _deviceType;
     [ObservableProperty] private string _areaCode;
     [ObservableProperty] private string _prefix;
+    [ObservableProperty] private string _organization;
+    
     public ObservableCollection<BusinessType> SelectedBusinessTypes { get; } = [];
     
     public ObservableCollection<BusinessTypeOption> BusinessTypeOptions { get; } = [];

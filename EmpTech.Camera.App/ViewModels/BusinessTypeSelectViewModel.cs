@@ -38,7 +38,8 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     }
 
     public BusinessTypeSelectViewModel(
-        IPhotoCaptureService photoCaptureService,
+        IServiceProvider serviceProvider,
+        IOptionsMonitor<TakePhotoOption> photoOption,
         IDialogService dialogService,
         INavigationService navigationService,
         ILocalizationService localizationService,
@@ -50,11 +51,12 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         IAudioService audioService) :
         base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
-        _photoCaptureService = photoCaptureService;
         _hxWebServiceWrapper = hxWebServiceWrapper;
         _noRecordService = businessNoRecordService;
         _option = option;
         ChangeBusinessType();
+        var key = PhotoCaptureConstants.GetServiceKey(photoOption.CurrentValue.Runtime);
+        this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);
     }
 
     private void ChangeBusinessType()

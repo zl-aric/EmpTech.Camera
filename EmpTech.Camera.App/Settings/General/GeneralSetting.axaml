@@ -17,10 +17,12 @@
     </Design.DataContext>
     <ScrollViewer>
         <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
-
             <forms:FormItem Label="设备编号" Tip="一般由系统自动配置,非专业人员不要修改">
-                <TextBox Text="{Binding DeviceNo}">
-                </TextBox>
+                <TextBox Text="{Binding DeviceNo}" />
+            </forms:FormItem>
+            
+            <forms:FormItem Label="组织机构" >
+                <TextBox Text="{Binding Organization}" />
             </forms:FormItem>
             
             <forms:FormItem Label="身份认证设备类型">

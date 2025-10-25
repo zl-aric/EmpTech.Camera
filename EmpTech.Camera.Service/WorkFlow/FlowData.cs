@@ -21,12 +21,7 @@ public class FlowData : IScopedService
         this.BusinessNo = businessNo;
         this.Flag = flag;
     }
-
-    /// <summary>
-    /// 组织机构
-    /// </summary>
-    public string Organization { get; set; } = "测试地址";
-
+    
     /// <summary>
     /// 业务编号
     /// </summary>
