@@ -200,6 +200,7 @@
       <ProjectReference Include="..\EmpTech.Camera.Utils\EmpTech.Camera.Utils.csproj" />
       <ProjectReference Include="..\EmpTech.Core\EmpTech.Core.csproj" />
       <ProjectReference Include="..\EmpTech.DisIDCardReader\EmpTech.DisIDCardReader.csproj" />
+      <ProjectReference Include="..\EmpTech.DisIOControl\EmpTech.DisIOControl.csproj" />
       <ProjectReference Include="..\EmpTech.DisOCRReader\EmpTech.DisOCRReader.csproj" />
       <ProjectReference Include="..\EmpTech.DisPhotoCapture\EmpTech.DisPhotoCapture.csproj" />
       <ProjectReference Include="..\EmpTech.HXWebService\EmpTech.HXWebService.csproj" />

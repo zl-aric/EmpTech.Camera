@@ -25,6 +25,8 @@ using System.Net.Http;
 using System.Net.WebSockets;
 using System.Threading;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.General;
+using EmpTech.DisIOControl;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -36,6 +38,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
     private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
     private readonly TakePhotoRecordService? _photoRecordService;
+    private readonly IIOControl? _ioControl;
 
     [ObservableProperty] private bool otherAuthTypeEnable;
 
@@ -51,6 +54,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         IAudioService audioService,
         FlowData flowData,
         ILogger<AuthByScanIdCardViewModel> logger,
+        IOptionsMonitor<GeneralOption> generalOption,
         IOptionsMonitor<IdCardOption> option,
         IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
@@ -69,6 +73,9 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         if (flowData.BusinessType == BusinessType.ExitAndEntry)
             this.OtherAuthTypeEnable = true;
 
+        var ioKey = IOControlConstants.GetServiceKey(generalOption.CurrentValue.IOControlRuntime);
+        this._ioControl = serviceProvider.GetRequiredKeyedService<IIOControl>(ioKey);
+
         var key = IdCardConstants.GetServiceKey(option.CurrentValue.Runtime);
         this._idCardReader = serviceProvider.GetRequiredKeyedService<IIdCardReader>(key);
     }
@@ -76,7 +83,19 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     protected override async Task OnAttachedToVisualTree()
     {
         AudioService?.PlayAsync("刷身份证提示");
+        await LedOperationAsync(true);
         await StartReading();
+    }
+
+    public async Task LedOperationAsync(bool on)
+    {
+        var ledIndex = _option?.CurrentValue.LedIndex;
+        if (ledIndex == null) return;
+        if (_ioControl == null) return;
+        if (on)
+            await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+        else
+            await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
     }
 
     protected override async Task OnDetachedFromVisualTree()
@@ -84,6 +103,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         if (AudioService != null)
             await AudioService.StopAsync();
         await StopReading();
+        await LedOperationAsync(false);
     }
 
     private ResiliencePipeline CreateCompositePipeline()

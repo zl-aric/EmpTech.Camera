@@ -38,6 +38,8 @@ public partial class EntrySlipSettingModel : SettingModelBase<EntrySlipOption, E
     /// 打印所需要的时间
     /// </summary>
     [ObservableProperty] private int _printTime;
+    
+    [ObservableProperty] private int _ledIndex;
 
     public EntrySlipSettingModel()
     {

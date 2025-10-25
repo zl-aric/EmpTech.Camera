@@ -11,6 +11,7 @@ using EmpTech.Camera.Service.OCR;
 using EmpTech.Camera.Service.Printer.EntrySlip;
 using EmpTech.Core.Option;
 using EmpTech.DisIDCardReader;
+using EmpTech.DisIOControl;
 using EmpTech.DisPhotoCapture;
 using EmpTech.DisService;
 using EmpTech.HXWebService;
@@ -72,6 +73,7 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddAtuoOptions();
             //添加外设服务
             collection.AddDisService();
+            collection.AddDisIOControl();
             collection.AddDisIdCardReader();
             collection.AddDisOCRReader();
             collection.AddPhotoCapture();

@@ -5,11 +5,13 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.Service.Enums;
+using EmpTech.Core.Enums;
 
 namespace EmpTech.Camera.App.Settings.General;
 
 public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
 {
+    public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));
     public Array DeviceTypes { get; } = Enum.GetValues(typeof(IdentityDeviceType));
     public Array BusinessTypes { get; } = Enum.GetValues(typeof(BusinessType));
     
@@ -21,6 +23,10 @@ public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
     [ObservableProperty] private string _areaCode;
     [ObservableProperty] private string _prefix;
     [ObservableProperty] private string _organization;
+    /// <summary>
+    /// OC控制板运行时
+    /// </summary>
+    [ObservableProperty] private PeripheralDeviceRuntime _iOControlRuntime;
     
     public ObservableCollection<BusinessType> SelectedBusinessTypes { get; } = [];
     

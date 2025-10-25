@@ -18,6 +18,8 @@ public partial class IdCardSettingModel : SettingModelBase<IdCardOption>
 
     [ObservableProperty] private bool _enableInputName;
 
+    [ObservableProperty] private int _ledIndex;
+
     public IdCardSettingModel() : base()
     {
         CopyFromOption();

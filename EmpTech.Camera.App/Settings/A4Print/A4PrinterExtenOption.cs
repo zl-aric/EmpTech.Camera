@@ -25,11 +25,17 @@ public class A4PrinterExtenOption : BaseOption<A4PrinterExtenOption>
     /// </summary>
     public int PrintTime { get; set; }
 
+    /// <summary>
+    /// LED灯位
+    /// </summary>
+    public int LedIndex { get; set; }
+
     public A4PrinterExtenOption()
     {
         Enabled = false;
         Runtime = PeripheralDeviceRuntime.Mock;
         RetryTimes = 2;
         PrintTime = 15;
+        LedIndex = 7;
     }
 }

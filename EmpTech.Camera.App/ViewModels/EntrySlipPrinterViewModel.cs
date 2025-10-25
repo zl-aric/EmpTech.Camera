@@ -28,6 +28,7 @@ using System.Net.Http;
 using System.Net.WebSockets;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
+using EmpTech.DisIOControl;
 using PredicateBuilder = Polly.PredicateBuilder;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -39,6 +40,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     private readonly IOptionsMonitor<GeneralOption>? _generalOption;
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
+    private readonly IIOControl? _ioControl;
 
     //凭条打印机可以被人工处理的异常码
     private string[] enableManualErrors = ["14299601", "14299602", "14299603", "14299604", "14299606"];
@@ -65,6 +67,10 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         this._option = option;
         this._generalOption = generalOption;
         this._compositePipeline = CreateCompositePipeline();
+        
+        var ioKey = IOControlConstants.GetServiceKey(generalOption.CurrentValue.IOControlRuntime);
+        this._ioControl = serviceProvider.GetRequiredKeyedService<IIOControl>(ioKey);
+        
         var key = EntrySlipPrinterConstants.GetEntrySlipServiceKey(option.CurrentValue.Runtime);
         this._printer = serviceProvider.GetRequiredKeyedService<IPrinter>(key);
     }
@@ -77,7 +83,18 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     [ObservableProperty] private string name;
     [ObservableProperty] private Bitmap barcode;
     [ObservableProperty] private string photoTime;
-
+    
+    public async Task LedOperationAsync(bool on)
+    {
+        var ledIndex = _option?.CurrentValue.LedIndex;
+        if (ledIndex == null) return;
+        if (_ioControl == null) return;
+        if (on)
+            await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+        else
+            await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+    }
+    
     private ResiliencePipeline CreateCompositePipeline()
     {
         var builder = new ResiliencePipelineBuilder();
@@ -136,6 +153,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             var dto = BuildEntrySlipPrinterDto(this.FlowData);
             UpdateUiFromDto(dto);
             //打印凭条
+            await LedOperationAsync(true);
             await StartPrinting(dto);
         }
     }
@@ -144,6 +162,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     {
         if (AudioService != null)
             await AudioService.StopAsync();
+        await LedOperationAsync(false);
     }
 
     private EntrySlipPrinterModel BuildEntrySlipPrinterDto(FlowData flowData)

@@ -25,6 +25,8 @@ using System.Linq;
 using System.Net.Http;
 using System.Net.WebSockets;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.General;
+using EmpTech.DisIOControl;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -33,7 +35,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
     private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _option;
     private readonly IPrinter? _printer;
     private readonly ResiliencePipeline? _compositePipeline;
-
+    private readonly IIOControl? _ioControl;
     private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
 
     //照片打印机中可以被人工处理的异常
@@ -48,6 +50,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         ILocalizationService localizationService,
         IServiceProvider serviceProvider,
         IOptionsMonitor<PhotoPrinterExtenOption> option,
+        IOptionsMonitor<GeneralOption> generalOption,
         IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         IAudioService audioService,
         FlowData flowData,
@@ -57,6 +60,10 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         _option = option;
         _disWebSocketOption = disWebSocketOption;
         _compositePipeline = CreateCompositePipeline();
+        
+        var ioKey = IOControlConstants.GetServiceKey(generalOption.CurrentValue.IOControlRuntime);
+        this._ioControl = serviceProvider.GetRequiredKeyedService<IIOControl>(ioKey);
+        
         var key = PhotoPrinterConstants.GetPhotoServiceKey(option.CurrentValue.Runtime);
         this._printer = serviceProvider.GetRequiredKeyedService<IPrinter>(key);
     }
@@ -65,9 +72,21 @@ public partial class PhotoPrinterViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(GotToNextCommand))]
     private bool canGoToNext = false;
 
+    public async Task LedOperationAsync(bool on)
+    {
+        var ledIndex = _option?.CurrentValue.LedIndex;
+        if (ledIndex == null) return;
+        if (_ioControl == null) return;
+        if (on)
+            await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+        else
+            await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+    }
+    
     protected override async Task OnAttachedToVisualTree()
     {
         AudioService?.PlayAsync("照片领取提示");
+        await LedOperationAsync(true);
         await StartPrinting();
     }
 
@@ -117,6 +136,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
     {
         if (AudioService != null)
             await AudioService.StopAsync();
+        await LedOperationAsync(false);
     }
 
     private ResiliencePipeline CreateCompositePipeline()

@@ -33,6 +33,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.DisPhotoCapture", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.HXWebService.TestApp", "EmpTech.HXWebService.TestApp\EmpTech.HXWebService.TestApp.csproj", "{E24DBF8D-4402-4D3D-A83B-BE8597C49EC8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.DisIOControl", "EmpTech.DisIOControl\EmpTech.DisIOControl.csproj", "{7AF97E9D-7F6C-4770-8BBE-11E91E73DA00}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -99,6 +101,10 @@ Global
 		{E24DBF8D-4402-4D3D-A83B-BE8597C49EC8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E24DBF8D-4402-4D3D-A83B-BE8597C49EC8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E24DBF8D-4402-4D3D-A83B-BE8597C49EC8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7AF97E9D-7F6C-4770-8BBE-11E91E73DA00}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7AF97E9D-7F6C-4770-8BBE-11E91E73DA00}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7AF97E9D-7F6C-4770-8BBE-11E91E73DA00}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7AF97E9D-7F6C-4770-8BBE-11E91E73DA00}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

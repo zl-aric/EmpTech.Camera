@@ -28,14 +28,14 @@
                 </ComboBox>
             </forms:FormItem>
 
-            <forms:FormItem ShowLabel="False">
-                <CheckBox HorizontalAlignment="Left"
-                          IsChecked="{Binding Retryable}"
-                          Content="失败时是否重试">
-                </CheckBox>
+            <forms:FormItem Label="Led灯编号" >
+                <NumericUpDown Minimum="1"
+                               Maximum="17"
+                               Increment="1"
+                               Value="{Binding LedIndex}" />
             </forms:FormItem>
-
-            <forms:FormItem Label="重试次数">
+            
+            <forms:FormItem Label="失败时的重试次数" Tip="0表示不会进行重试">
                 <NumericUpDown Minimum="1"
                                Maximum="5"
                                Increment="1"

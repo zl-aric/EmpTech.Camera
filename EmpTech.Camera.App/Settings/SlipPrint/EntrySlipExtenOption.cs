@@ -30,6 +30,11 @@ public class EntrySlipExtenOption : BaseOption<EntrySlipExtenOption>
     /// </summary>
     public int PrintTime { get; set; }
 
+    /// <summary>
+    /// LED灯位
+    /// </summary>
+    public int LedIndex { get; set; }
+
     public EntrySlipExtenOption()
     {
         Enabled = true;
@@ -37,5 +42,6 @@ public class EntrySlipExtenOption : BaseOption<EntrySlipExtenOption>
         Runtime = PeripheralDeviceRuntime.Mock;
         RetryTimes = 2;
         PrintTime = 6;
+        LedIndex = 7;
     }
 }

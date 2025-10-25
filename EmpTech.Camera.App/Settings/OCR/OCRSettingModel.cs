@@ -12,9 +12,9 @@ public partial class OCRSettingModel : SettingModelBase<OCROption>
 
     [ObservableProperty] private int _mockTime;
 
-    [ObservableProperty] private bool _retryable;
-
     [ObservableProperty] private int _retryTimes;
+    
+    [ObservableProperty] private int _ledIndex;
     
     public OCRSettingModel()
     {

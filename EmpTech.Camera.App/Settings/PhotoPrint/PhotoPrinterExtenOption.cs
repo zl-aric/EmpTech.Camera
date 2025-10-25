@@ -35,6 +35,11 @@ public class PhotoPrinterExtenOption : BaseOption<PhotoPrinterExtenOption>
     /// </summary>
     public int PrintTime { get; set; }
 
+    /// <summary>
+    /// LED灯位
+    /// </summary>
+    public int LedIndex { get; set; }
+
     public PhotoPrinterExtenOption()
     {
         Enabled = true;
@@ -43,5 +48,6 @@ public class PhotoPrinterExtenOption : BaseOption<PhotoPrinterExtenOption>
         ChargeOrNot = false;
         NeedAdminConfirm = false;
         PrintTime = 10;
+        LedIndex = 12;
     }
 }

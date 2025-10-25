@@ -43,6 +43,8 @@ public partial class PhotoPrintSettingModel : SettingModelBase<PhotoPrinterOptio
     /// 打印所需要的时间
     /// </summary>
     [ObservableProperty] private int _printTime;
+    
+    [ObservableProperty] private int _ledIndex;
 
     public PhotoPrintSettingModel()
     {

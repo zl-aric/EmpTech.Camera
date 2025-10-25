@@ -24,6 +24,8 @@ using System.Net.Http;
 using System.Net.WebSockets;
 using System.Threading;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.General;
+using EmpTech.DisIOControl;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -35,6 +37,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
     private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly ResiliencePipeline? _compositePipeline;
+    private readonly IIOControl? _ioControl;
 
     [ObservableProperty] private bool otherAuthTypeEnable;
 
@@ -53,6 +56,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         FlowData flowData,
         ILogger<AuthByScanIdCardViewModel> logger,
         IOptionsMonitor<OCROption> option,
+        IOptionsMonitor<GeneralOption> generalOption,
         IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
         TakePhotoRecordService takePhotoRecordService,
@@ -69,13 +73,17 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         if (flowData.BusinessType == BusinessType.ExitAndEntry)
             this.OtherAuthTypeEnable = false;
 
-        var key = OCRConstants.MockKey;
+        var ioKey = IOControlConstants.GetServiceKey(generalOption.CurrentValue.IOControlRuntime);
+        this._ioControl = serviceProvider.GetRequiredKeyedService<IIOControl>(ioKey);
+        
+        var key = OCRConstants.GetServiceKey(option.CurrentValue.Runtime);;
         this._ocrReader = serviceProvider.GetRequiredKeyedService<IOCRReader>(key);
     }
 
     protected override async Task OnAttachedToVisualTree()
     {
         AudioService?.PlayAsync("刷护照提示");
+        await LedOperationAsync(true);
         await StartReading();
     }
 
@@ -84,8 +92,20 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         if (AudioService != null)
             await AudioService.StopAsync();
         await StopReading();
+        await LedOperationAsync(false);
     }
 
+    public async Task LedOperationAsync(bool on)
+    {
+        var ledIndex = _option?.CurrentValue.LedIndex;
+        if (ledIndex == null) return;
+        if (_ioControl == null) return;
+        if (on)
+            await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+        else
+            await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+    }
+    
     private async Task ReadPassportAsync(CancellationToken token = default)
     {
         if (this._ocrReader != null)
@@ -127,14 +147,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
     {
         try
         {
-            if (_option!.CurrentValue.Retryable)
-            {
-                await _compositePipeline!.ExecuteAsync(async token => { await ReadPassportAsync(token); });
-            }
-            else
-            {
-                await ReadPassportAsync();
-            }
+            await _compositePipeline!.ExecuteAsync(async token => { await ReadPassportAsync(token); });
         }
         catch (OperationCanceledException)
         {
@@ -173,48 +186,51 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
 
     private ResiliencePipeline CreateCompositePipeline()
     {
-        return new ResiliencePipelineBuilder()
-            .AddRetry(new RetryStrategyOptions //重试2次
-            {
-                ShouldHandle = new PredicateBuilder()
-                    .Handle<HttpRequestException>()
-                    .Handle<WebSocketException>()
-                    .Handle<EmpTechException>(r => r.RetryEnabled)
-                    .Handle<TimeoutRejectedException>(),
-                MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
-                DelayGenerator = (args) =>
-                {
-                    var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
-                    return ValueTask.FromResult<TimeSpan?>(delay);
-                },
-                OnRetry = async (args) =>
-                {
-                    switch (args.Outcome.Exception)
-                    {
-                        case HttpRequestException:
-                        case WebSocketException:
-                            //重启DIS服务
-                            ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
-                            await Task.Delay(3000);
-                            this.Logger?.LogWarning("OCR阅读器读取失败，重启DIS服务");
-                            break;
-                        default:
-                            break;
-                    }
+        var builder = new ResiliencePipelineBuilder();
+        if (_option!.CurrentValue.RetryTimes <= 0) return builder.Build();
 
-                    this.Logger?.LogWarning("OCR阅读器读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
-                    await ValueTask.CompletedTask;
-                }
-            })
-            .AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为30秒
+        builder.AddRetry(new RetryStrategyOptions //重试2次
+        {
+            ShouldHandle = new PredicateBuilder()
+                .Handle<HttpRequestException>()
+                .Handle<WebSocketException>()
+                .Handle<EmpTechException>(r => r.RetryEnabled)
+                .Handle<TimeoutRejectedException>(),
+            MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
+            DelayGenerator = (args) =>
             {
-                Timeout = TimeSpan.FromSeconds(30),
-                OnTimeout = (args) =>
+                var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
+                return ValueTask.FromResult<TimeSpan?>(delay);
+            },
+            OnRetry = async (args) =>
+            {
+                switch (args.Outcome.Exception)
                 {
-                    this.Logger?.LogWarning("OCR阅读器读取失败，执行超时");
-                    return ValueTask.CompletedTask;
+                    case HttpRequestException:
+                    case WebSocketException:
+                        //重启DIS服务
+                        ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
+                        await Task.Delay(3000);
+                        this.Logger?.LogWarning("OCR阅读器读取失败，重启DIS服务");
+                        break;
+                    default:
+                        break;
                 }
-            })
-            .Build();
+
+                this.Logger?.LogWarning("OCR阅读器读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
+                await ValueTask.CompletedTask;
+            }
+        });
+
+        builder.AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为30秒
+        {
+            Timeout = TimeSpan.FromSeconds(30),
+            OnTimeout = (args) =>
+            {
+                this.Logger?.LogWarning("OCR阅读器读取失败，执行超时");
+                return ValueTask.CompletedTask;
+            }
+        });
+        return builder.Build();
     }
 }

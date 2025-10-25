@@ -34,6 +34,13 @@
                     </ComboBox.ItemTemplate>
                 </ComboBox>
             </forms:FormItem>
+            
+            <forms:FormItem Label="Led灯编号" >
+                <NumericUpDown Minimum="1"
+                               Maximum="17"
+                               Increment="1"
+                               Value="{Binding LedIndex}" />
+            </forms:FormItem>
 
             <forms:FormItem Label="打印机工位号" Tip="一搬由系统自动配置,非专业人员不要修改">
                 <TextBox Text="{Binding Station}">

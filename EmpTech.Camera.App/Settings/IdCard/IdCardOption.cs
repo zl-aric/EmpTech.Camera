@@ -12,6 +12,7 @@ public class IdCardOption : BaseOption<IdCardOption>
         ExpiryDateValidated = true;
         MinAge = 0;
         EnableInputName = false;
+        LedIndex = 9;
     }
 
     /// <summary>
@@ -38,4 +39,9 @@ public class IdCardOption : BaseOption<IdCardOption>
     /// 是否可以输入姓名
     /// </summary>
     public bool EnableInputName { get; set; }
+
+    /// <summary>
+    /// LED灯位
+    /// </summary>
+    public int LedIndex { get; set; }
 }

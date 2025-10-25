@@ -34,6 +34,8 @@ public partial class A4PrintSettingModel : SettingModelBase<A4PrinterOption, A4P
     /// 打印所需要的时间
     /// </summary>
     [ObservableProperty] private int _printTime;
+    
+    [ObservableProperty] private int _ledIndex;
 
     public A4PrintSettingModel()
     {
