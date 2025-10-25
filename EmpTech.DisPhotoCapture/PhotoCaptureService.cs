@@ -11,10 +11,17 @@ public class PhotoCaptureService(
 
     public async Task<bool> InitAsync(int? timeout = null)
     {
-        if (this.HasInit) return true;
+        logger.LogInformation("相机初始化开始");
+        if (this.HasInit)
+        {
+            logger.LogInformation("相机初始化已经完成，跳过");
+            return true;
+        }
+
         var responseModel = await disWebSocketWrapper.RequestAsync(PhotoCaptureConstants.DeviceName,
             PhotoCaptureConstants.InitCmd, timeout);
         this.HasInit = responseModel.IsSuccess;
+        logger.LogInformation($"相机初始化完成，结果:{HasInit}");
         return responseModel.IsSuccess;
     }
 

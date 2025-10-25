@@ -39,11 +39,22 @@ namespace EmpTech.DisService
         [JsonProperty("Timeout")]
         public string Timeout { get; set; }
 
-        /// <summary>
-        /// Json对象
-        /// </summary>
-        [JsonProperty("data")]
-        public JObject? Data { get; set; }
+        [JsonProperty("data")] private object? _data { get; set; }
+
+        [JsonIgnore]
+        public JObject? Data
+        {
+            get
+            {
+                return _data switch
+                {
+                    JObject obj => obj,
+                    string s when string.IsNullOrWhiteSpace(s) => null,
+                    _ => null
+                };
+            }
+            set => _data = value;
+        }
 
 
         /// <summary>

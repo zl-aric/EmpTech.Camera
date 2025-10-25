@@ -22,8 +22,8 @@ public class OCRReader(
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(OCRConstants.DeviceName,
             OCRConstants.ReadCmd, timeout, cancellationToken: cancellationToken);
-
-        return responseModel.Data;
+        
+        return responseModel.Data as JObject;
     }
 
     public async Task<bool> StopAsync(int? timeout = null, CancellationToken cancellationToken = default)

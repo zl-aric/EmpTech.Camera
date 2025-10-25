@@ -89,9 +89,9 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         var (successed, businessNo) = await GenBusinessNo();
         this.FlowData!.SetBusinessNo(successed, businessNo);
 
-        //在这儿初始化相机
-        await _photoCaptureService.InitAsync();
-        
+        //在这儿初始化相机 异步执行
+        _photoCaptureService.InitAsync();
+
         CanNextStep = true;
         this.NavigationService!.NavigateTo(this._option!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
             ? typeof(AuthByScanIdCardViewModel)
@@ -105,7 +105,7 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         switch (_option.CurrentValue.BusinessNoType)
         {
             case BusinessNoType.Custom:
-                var key = DateTime.Now.ToString("yyyyMMdd");
+                var key = DateTime.Now.ToString("yyMMdd");
                 businessNo =
                     $"X{_option.CurrentValue.DeviceNo[^4..]}{key}{await _noRecordService!.GetNewNoAsync(key):D4}";
                 return (true, businessNo);
