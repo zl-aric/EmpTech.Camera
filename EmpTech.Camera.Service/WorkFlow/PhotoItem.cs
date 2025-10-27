@@ -18,6 +18,11 @@ public class PhotoItem
     public string PhotoPath { get; set; }
 
     /// <summary>
+    /// 母片
+    /// </summary>
+    public string MasterPhotoPath { get; set; }
+    
+    /// <summary>
     /// 未通过检查的原因
     /// </summary>
     public string NotValidatedReason { get; set; }

@@ -254,6 +254,7 @@ public partial class PhotographViewModel : ViewModelBase
                                         NotValidatedReason = photo["nopassReason"].ToString(),
                                         OriginalPath = photo["photoPath_Org"].ToString(),
                                         PhotoPath = photo["photoPath"].ToString(),
+                                        MasterPhotoPath = photo["otherCropPhotos"][0]["photoPath"].ToString(),
                                         Validated = bool.Parse(photo["passed"].ToString())
                                     };
                                     FlowData.Photos.Add(photoItem);

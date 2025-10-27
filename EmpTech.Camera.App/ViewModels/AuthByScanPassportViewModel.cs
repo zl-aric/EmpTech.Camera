@@ -229,15 +229,15 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
             }
         });
 
-        // builder.AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为30秒
-        // {
-        //     Timeout = TimeSpan.FromSeconds(30),
-        //     OnTimeout = (args) =>
-        //     {
-        //         this.Logger?.LogWarning("OCR阅读器读取失败，执行超时");
-        //         return ValueTask.CompletedTask;
-        //     }
-        // });
+        builder.AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为60秒
+        {
+            Timeout = TimeSpan.FromSeconds(60),
+            OnTimeout = (args) =>
+            {
+                this.Logger?.LogWarning("OCR阅读器读取失败，执行超时");
+                return ValueTask.CompletedTask;
+            }
+        });
         return builder.Build();
     }
 }
