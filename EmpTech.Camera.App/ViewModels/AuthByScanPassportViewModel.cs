@@ -38,7 +38,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IIOControl? _ioControl;
-
+    
     [ObservableProperty] private bool otherAuthTypeEnable;
 
     public AuthByScanPassportViewModel()
@@ -205,11 +205,6 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                 .Handle<EmpTechException>(r => r.RetryEnabled)
                 .Handle<TimeoutRejectedException>(),
             MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
-            DelayGenerator = (args) =>
-            {
-                var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
-                return ValueTask.FromResult<TimeSpan?>(delay);
-            },
             OnRetry = async (args) =>
             {
                 switch (args.Outcome.Exception)
@@ -231,7 +226,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
 
         builder.AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为60秒
         {
-            Timeout = TimeSpan.FromSeconds(60),
+            Timeout = TimeSpan.FromSeconds(59),
             OnTimeout = (args) =>
             {
                 this.Logger?.LogWarning("OCR阅读器读取失败，执行超时");
