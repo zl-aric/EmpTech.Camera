@@ -54,7 +54,8 @@ public class LocalizationService : ILocalizationService
         Thread.CurrentThread.CurrentUICulture = defaultCulture;
 
         _logger.LogInformation(
-            "LanguageService initialized with culture: {DefaultCultureName}, Cache: {CacheEnabled}, Fallback: {FallbackToDefault}", defaultCulture.Name, _cacheEnabled, _fallbackToDefault);
+            "LanguageService initialized with culture: {DefaultCultureName}, Cache: {CacheEnabled}, Fallback: {FallbackToDefault}",
+            defaultCulture.Name, _cacheEnabled, _fallbackToDefault);
     }
 
     public string GetString(string key)
@@ -114,13 +115,23 @@ public class LocalizationService : ILocalizationService
     public string GetErrorString(string key)
     {
         var newKey = $"Error.{key}";
-        return GetString(newKey);
+        var message = GetString(newKey);
+        var exit = newKey != message;
+        if (exit) return message;
+        newKey = "Error.SystemError";
+        message = $"{GetString(newKey)}:{key}";
+        return message;
     }
 
     public string GetErrorString(string key, params object[] args)
     {
         var newKey = $"Error.{key}";
-        return GetString(newKey, args);
+        var message = GetString(newKey, args);
+        var exit = newKey != message;
+        if (exit) return message;
+        newKey = "Error.SystemError";
+        message = $"{GetString(newKey)}:{key}";
+        return message;
     }
 
     public void ChangeLanguage(CultureInfo culture)
@@ -399,7 +410,7 @@ public class LocalizationService : ILocalizationService
 
     private IEnumerable<CultureInfo> GetSupportedCultures()
     {
-        var supportedCultures =_setting.CurrentValue.SupportedCultures ?? ["zh", "en"];
+        var supportedCultures = _setting.CurrentValue.SupportedCultures ?? ["zh", "en"];
 
         var cultures = new List<CultureInfo>();
         foreach (var cultureName in supportedCultures)
