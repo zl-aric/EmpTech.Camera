@@ -215,7 +215,14 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
                     ["photoPath_Org"] = path,
                     ["photoPath"] = path,
                     ["nopassReason"] = "错误1",
-                    ["needChangeClothes"] = "false"
+                    ["needChangeClothes"] = "false",
+                    ["otherCropPhotos"] = new JArray()
+                    {
+                        new JObject()
+                        {
+                            ["photoPath"] = path
+                        }
+                    }
                 },
                 new JObject()
                 {
@@ -223,7 +230,14 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
                     ["photoPath_Org"] = path,
                     ["photoPath"] = path,
                     ["nopassReason"] = "错误2",
-                    ["needChangeClothes"] = "false"
+                    ["needChangeClothes"] = "false",
+                    ["otherCropPhotos"] = new JArray()
+                    {
+                        new JObject()
+                        {
+                            ["photoPath"] = path
+                        }
+                    }
                 }
             }
         }, timeout);
@@ -318,6 +332,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         {
             _logger.LogError(ex, "Error during resource cleanup");
         }
+
         _disposed = true;
     }
 }

@@ -59,6 +59,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         ILogger<PhotoTemplateSelectViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
+        this._cts = new CancellationTokenSource();
         _option = option;
         _disWebSocketOption = disWebSocketOption;
         _compositePipeline = CreateCompositePipeline();
@@ -145,7 +146,8 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         if (AudioService != null)
             await AudioService.StopAsync();
         await LedOperationAsync(false);
-        await _cts?.CancelAsync();
+        if (_cts != null)
+            await this._cts.CancelAsync();
     }
 
     private ResiliencePipeline CreateCompositePipeline()

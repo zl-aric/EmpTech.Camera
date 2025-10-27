@@ -114,7 +114,8 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
             await AudioService.StopAsync();
         await StopReading();
         await LedOperationAsync(false);
-        await this._cts?.CancelAsync();
+        if (_cts != null)
+            await this._cts.CancelAsync();
     }
 
     private ResiliencePipeline CreateCompositePipeline()

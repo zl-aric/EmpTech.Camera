@@ -173,7 +173,8 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         if (AudioService != null)
             await AudioService.StopAsync();
         await LedOperationAsync(false);
-        await _cts?.CancelAsync();
+        if (_cts != null)
+            await this._cts.CancelAsync();
     }
 
     private EntrySlipPrinterModel BuildEntrySlipPrinterDto(FlowData flowData)

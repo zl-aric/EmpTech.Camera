@@ -96,7 +96,8 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
             await AudioService.StopAsync();
         await StopReading();
         await LedOperationAsync(false);
-        await _cts.CancelAsync();
+        if (_cts != null)
+            await this._cts.CancelAsync();
     }
 
     public async Task LedOperationAsync(bool on)
