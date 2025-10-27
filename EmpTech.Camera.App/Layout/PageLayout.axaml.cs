@@ -6,6 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Timer;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Layout;
 
@@ -288,7 +289,7 @@ public class PageLayout : TemplatedControl
     private void StartCountdown()
     {
         _timer = new MessengerCountdownTimer(this.Countdown);
-        _timer.Tick += (_, remaining) => { Countdown = remaining; };
+        _timer.Tick += (_, remaining) => { EmpTechUnity.RunOnUIThread(() => { Countdown = remaining; }); };
         _timer.Expired += (_, _) => { AutoCancelCommand?.Execute(AutoCancelCommandParameter); };
         _timer.Start();
     }

@@ -9,6 +9,7 @@ using Microsoft.Extensions.Options;
 using EmpTech.Camera.App.Settings.WorkTime;
 using Avalonia.Threading;
 using EmpTech.Camera.App.Dialogs.ViewModels;
+using EmpTech.Camera.Utils;
 using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -52,7 +53,10 @@ public partial class LockScreenViewModel : ViewModelBase
         // 启动定时器更新时间显示
         _timeTimer = new DispatcherTimer();
         _timeTimer.Interval = TimeSpan.FromSeconds(1);
-        _timeTimer.Tick += (sender, args) => { CurrentTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); };
+        _timeTimer.Tick += (sender, args) =>
+        {
+            EmpTechUnity.RunOnUIThread(() => { CurrentTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); });
+        };
         _timeTimer.Start();
 
         // 启动定时检查解锁的定时器，每30秒检查一次

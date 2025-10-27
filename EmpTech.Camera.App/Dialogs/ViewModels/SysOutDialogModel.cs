@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.Utils;
 using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.Dialogs.ViewModels;
@@ -28,16 +29,19 @@ public partial class SysOutDialogModel : DialogModelBase
 
     partial void OnIsValidChanged(bool? value)
     {
-        if (value.HasValue && value.Value)
+        EmpTechUnity.RunOnUIThread(() =>
         {
-            CanOk = true;
-            CanShutDown = true;
-        }
-        else
-        {
-            CanOk = false;
-            CanShutDown = false;
-        }
+            if (value.HasValue && value.Value)
+            {
+                CanOk = true;
+                CanShutDown = true;
+            }
+            else
+            {
+                CanOk = false;
+                CanShutDown = false;
+            }
+        });
     }
 
     [ObservableProperty]

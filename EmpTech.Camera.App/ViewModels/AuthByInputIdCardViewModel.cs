@@ -72,27 +72,30 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
 
     partial void OnIsIdCardValidChanged(bool? value)
     {
-        if (value.HasValue)
+        EmpTechUnity.RunOnUIThread(() =>
         {
-            if (value.Value == true)
+            if (value.HasValue)
             {
-                SubHeaderTextState = SubHeaderTextState.Successful;
-                SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubSuccessfulTitle");
-                CanGoToNext = true;
+                if (value.Value == true)
+                {
+                    SubHeaderTextState = SubHeaderTextState.Successful;
+                    SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubSuccessfulTitle");
+                    CanGoToNext = true;
+                }
+                else
+                {
+                    SubHeaderTextState = SubHeaderTextState.Failed;
+                    SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubFailedTitle");
+                    CanGoToNext = false;
+                }
             }
             else
             {
-                SubHeaderTextState = SubHeaderTextState.Failed;
-                SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubFailedTitle");
+                SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubTitle");
+                SubHeaderTextState = SubHeaderTextState.Default;
                 CanGoToNext = false;
             }
-        }
-        else
-        {
-            SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubTitle");
-            SubHeaderTextState = SubHeaderTextState.Default;
-            CanGoToNext = false;
-        }
+        });
     }
 
     [ObservableProperty] 

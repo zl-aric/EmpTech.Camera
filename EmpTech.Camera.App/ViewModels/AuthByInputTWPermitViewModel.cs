@@ -14,6 +14,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Threading.Tasks;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -66,27 +67,30 @@ public partial class AuthByInputTWPermitViewModel : ViewModelBase
     
     partial void OnIsValidChanged(bool? value)
     {
-        if (value.HasValue)
+        EmpTechUnity.RunOnUIThread(() =>
         {
-            if (value.Value)
+            if (value.HasValue)
             {
-                SubHeaderTextState = SubHeaderTextState.Successful;
-                SubHeaderText = this.LocalizationService!.GetString("AuthInput.TWPermitSuccessfulSubTitle");
-                CanGoToNext = true;
+                if (value.Value)
+                {
+                    SubHeaderTextState = SubHeaderTextState.Successful;
+                    SubHeaderText = this.LocalizationService!.GetString("AuthInput.TWPermitSuccessfulSubTitle");
+                    CanGoToNext = true;
+                }
+                else
+                {
+                    SubHeaderTextState = SubHeaderTextState.Failed;
+                    SubHeaderText = this.LocalizationService!.GetString("AuthInput.TWPermitFailedSubTitle");
+                    CanGoToNext = false;
+                }
             }
             else
             {
-                SubHeaderTextState = SubHeaderTextState.Failed;
-                SubHeaderText = this.LocalizationService!.GetString("AuthInput.TWPermitFailedSubTitle");
+                SubHeaderText = this.LocalizationService!.GetString("AuthInput.TWPermitSubTitle");
+                SubHeaderTextState = SubHeaderTextState.Default;
                 CanGoToNext = false;
             }
-        }
-        else
-        {
-            SubHeaderText = this.LocalizationService!.GetString("AuthInput.TWPermitSubTitle");
-            SubHeaderTextState = SubHeaderTextState.Default;
-            CanGoToNext = false;
-        }
+        });
     }
 
     [ObservableProperty] 

@@ -16,6 +16,7 @@ using Microsoft.Extensions.Options;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
+using EmpTech.Camera.Utils;
 using EmpTech.DisPhotoCapture;
 using EmpTech.HXWebService;
 using Microsoft.Extensions.DependencyInjection;
@@ -88,8 +89,7 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         //生成唯一的业务编号
         var (successed, businessNo) = await GenBusinessNo();
         this.FlowData!.SetBusinessNo(successed, businessNo);
-        
-        CanNextStep = true;
+        EmpTechUnity.RunOnUIThread(() => { CanNextStep = true; });
         this.NavigationService!.NavigateTo(this._option!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
             ? typeof(AuthByScanIdCardViewModel)
             : typeof(AuthByScanPassportViewModel));

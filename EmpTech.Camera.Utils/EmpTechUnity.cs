@@ -1,4 +1,5 @@
 ﻿using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using SkiaSharp;
 using ZXing;
 using ZXing.SkiaSharp.Rendering;
@@ -261,6 +262,15 @@ namespace EmpTech.Camera.Utils
             return new Bitmap(ms);
         }
 
+        public static void RunOnUIThread(Action action)
+        {
+            if (Dispatcher.UIThread.CheckAccess())
+                action();
+            else
+                Dispatcher.UIThread.Post(action);
+        }
+
+        
         private static SKBitmap CropWhiteEdges(SKBitmap bitmap)
         {
             int top = 0, bottom = bitmap.Height - 1, left = 0, right = bitmap.Width - 1;

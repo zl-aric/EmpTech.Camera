@@ -16,6 +16,7 @@ using System;
 using System.Globalization;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Timer;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -84,24 +85,33 @@ public partial class NotificationViewModel : ViewModelBase
 
         _timer = new MessengerCountdownTimer(countdown);
 
-        _timer.Tick += async (sender, e) =>
+        _timer.Tick += async (sender,remaining ) =>
         {
-            var readText = GetLocalizedString("Button.Read");
-            ButtonReadContent = $"{readText} ({countdown}s)";
+            EmpTechUnity.RunOnUIThread(() =>
+            {
+                var readText = GetLocalizedString("Button.Read");
+                ButtonReadContent = $"{readText} ({remaining}s)";
+            });
         };
         _timer.Expired += (_, _) =>
         {
-            var readText = GetLocalizedString("Button.Read");
-            ButtonReadContent = readText;
-            CanNextStep = true;
+            EmpTechUnity.RunOnUIThread(() =>
+            {
+                var readText = GetLocalizedString("Button.Read");
+                ButtonReadContent = readText;
+                CanNextStep = true;
+            });
             if (this._option is not
                 { CurrentValue: { AutoSkipEnabled: true } }) return;
             NextStepCommand.Execute(typeof(PhotographViewModel));
         };
 
         _timer.Start();
-        var initialText = GetLocalizedString("Button.Read");
-        ButtonReadContent = $"{initialText} ({countdown}s)";
+        EmpTechUnity.RunOnUIThread(() =>
+        {
+            var initialText = GetLocalizedString("Button.Read");
+            ButtonReadContent = $"{initialText} ({countdown}s)";
+        });
     }
 }
 

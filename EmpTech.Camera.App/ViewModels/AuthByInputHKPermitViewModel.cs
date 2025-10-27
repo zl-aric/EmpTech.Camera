@@ -14,6 +14,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Threading.Tasks;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -66,33 +67,35 @@ public partial class AuthByInputHKPermitViewModel : ViewModelBase
 
     partial void OnIsValidChanged(bool? value)
     {
-        if (value.HasValue)
+        EmpTechUnity.RunOnUIThread(() =>
         {
-            if (value.Value == true)
+            if (value.HasValue)
             {
-                SubHeaderTextState = SubHeaderTextState.Successful;
-                SubHeaderText = this.LocalizationService!.GetString("AuthInput.HKPermitSuccessfulSubTitle");
-                CanGoToNext = true;
+                if (value.Value == true)
+                {
+                    SubHeaderTextState = SubHeaderTextState.Successful;
+                    SubHeaderText = this.LocalizationService!.GetString("AuthInput.HKPermitSuccessfulSubTitle");
+                    CanGoToNext = true;
+                }
+                else
+                {
+                    SubHeaderTextState = SubHeaderTextState.Failed;
+                    SubHeaderText = this.LocalizationService!.GetString("AuthInput.HKPermitFailedSubTitle");
+                    CanGoToNext = false;
+                }
             }
             else
             {
-                SubHeaderTextState = SubHeaderTextState.Failed;
-                SubHeaderText = this.LocalizationService!.GetString("AuthInput.HKPermitFailedSubTitle");
+                SubHeaderText = this.LocalizationService!.GetString("AuthInput.HKPermitSubTitle");
+                SubHeaderTextState = SubHeaderTextState.Default;
                 CanGoToNext = false;
             }
-        }
-        else
-        {
-            SubHeaderText = this.LocalizationService!.GetString("AuthInput.HKPermitSubTitle");
-            SubHeaderTextState = SubHeaderTextState.Default;
-            CanGoToNext = false;
-        }
+        });
     }
 
-    [ObservableProperty] 
-    [NotifyCanExecuteChangedFor(nameof(ValidateTakePhotoLimitedCommand))]
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(ValidateTakePhotoLimitedCommand))]
     private bool canGoToNext = false;
-    
+
     [RelayCommand(CanExecute = nameof(CanGoToNext))]
     public async Task ValidateTakePhotoLimited()
     {

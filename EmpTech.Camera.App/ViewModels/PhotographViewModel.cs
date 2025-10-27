@@ -161,14 +161,18 @@ public partial class PhotographViewModel : ViewModelBase
             {
                 if (this._photoCaptureService != null)
                 {
-                    this.IsHanding = false;
-                    // 初始化比较耗时，以已经移动到主页
-                    CanCancel = false;
+                    EmpTechUnity.RunOnUIThread(() =>
+                    {
+                        this.IsHanding = false;
+                        CanCancel = false;
+                    });
                     _ = await this._photoCaptureService.InitAsync();
                     this.Logger?.LogInformation("照相服务初始化完成");
-                    CanCancel = true;
+                    EmpTechUnity.RunOnUIThread(() => { CanCancel = true; });
                     var video_url = await this._photoCaptureService.OpenAsync();
                     this.Logger?.LogInformation("照相服务打开完成,发送拍照指令");
+
+                    //母片的类型 CSJOrgPhoto
 
                     var lang = "zh-CN";
                     if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
@@ -180,6 +184,7 @@ public partial class PhotographViewModel : ViewModelBase
                         photoType = "ExitAndEntry_Blue";
                     }
 
+                    photoType += ",CSJOrgPhoto";
                     var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
                     {
                         PhotoType = photoType,
@@ -205,7 +210,8 @@ public partial class PhotographViewModel : ViewModelBase
                                     _ = Task.Run(async () =>
                                     {
                                         this.Logger?.LogInformation("准备开启视频流");
-                                        await ConnectWebSocketAsync(video_url, content => { VideoUrl = content; });
+                                        await ConnectWebSocketAsync(video_url,
+                                            content => { EmpTechUnity.RunOnUIThread(() => { VideoUrl = content; }); });
                                     });
                                     break;
 
@@ -219,14 +225,17 @@ public partial class PhotographViewModel : ViewModelBase
                                 case PhotoCaptureConstants.NotifyButtonStatus:
                                     this.Logger?.LogInformation("照相服务响应：NotifyButtonStatus");
                                     //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
-                                    CanCancel = false;
+                                    EmpTechUnity.RunOnUIThread(() => { CanCancel = false; });
                                     break;
 
                                 case PhotoCaptureConstants.NotifyMessage:
                                     //提示消息,
                                     this.Logger?.LogInformation("照相服务响应：NotifyMessage");
-                                    this.TipText = subReponse.Data["msg"].ToString();
-                                    this.TipImageUrl = subReponse.Data["imgPath"].ToString();
+                                    EmpTechUnity.RunOnUIThread(() =>
+                                    {
+                                        this.TipText = subReponse.Data["msg"].ToString();
+                                        this.TipImageUrl = subReponse.Data["imgPath"].ToString();
+                                    });
                                     break;
                             }
                         }
@@ -234,7 +243,7 @@ public partial class PhotographViewModel : ViewModelBase
                         {
                             this.Logger?.LogInformation("拍照成功,进入下一步");
                             //拍照成功,进入下一步
-                            CanCancel = true;
+                            EmpTechUnity.RunOnUIThread(() => { CanCancel = true; });
                             FlowData.Photos = [];
                             if (subReponse.Data["photos"] is JArray photos)
                             {
@@ -306,8 +315,11 @@ public partial class PhotographViewModel : ViewModelBase
         {
             int stageIndex = Math.Min(progress / 20, stageTips.Length - 1);
             var stageText = stageTips[stageIndex];
-            this.HandingText = $"{text}    {progress}%";
-            this.HandingSubText = stageText;
+            EmpTechUnity.RunOnUIThread(() =>
+            {
+                this.HandingText = $"{text}    {progress}%";
+                this.HandingSubText = stageText;
+            });
             progress += 1;
             await Task.Delay(100); // 控制速度 (约 10秒完成)
         }
@@ -368,11 +380,8 @@ public partial class PhotographViewModel : ViewModelBase
     private void StartCountdown()
     {
         _timer = new MessengerCountdownTimer(this.Countdown);
-        _timer.Tick += (_, remaining) => { this.Countdown = remaining; };
-        _timer.Expired += (_, _) =>
-        {
-            AutoCancelCommand?.Execute(null);
-        };
+        _timer.Tick += (_, remaining) => { EmpTechUnity.RunOnUIThread(() => { this.Countdown = remaining; }); };
+        _timer.Expired += (_, _) => { AutoCancelCommand?.Execute(null); };
         _timer.Start();
     }
 }

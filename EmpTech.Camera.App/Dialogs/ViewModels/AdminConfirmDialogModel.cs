@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.Dialogs.ViewModels;
 
@@ -13,9 +14,12 @@ public partial class AdminConfirmDialogModel : DialogModelBase
 
     partial void OnIsValidChanged(bool? value)
     {
-        if (value.HasValue && value.Value)
-            CanOk = true;
-        else
-            CanOk = false;
+        EmpTechUnity.RunOnUIThread(() =>
+        {
+            if (value.HasValue && value.Value)
+                CanOk = true;
+            else
+                CanOk = false;
+        });
     }
 }

@@ -9,6 +9,7 @@ using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.Camera.Utils;
 using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -62,20 +63,29 @@ public partial class FinishedViewModel : ViewModelBase
 
         _timer = new MessengerCountdownTimer(countdown);
 
-        _timer.Tick += (_, _) =>
+        _timer.Tick += (_, remaining) =>
         {
-            var readText = GetLocalizedString("Button.BackHome");
-            BtnContent = $"{readText} ({countdown}s)";
+            EmpTechUnity.RunOnUIThread(() =>
+            {
+                var readText = GetLocalizedString("Button.BackHome");
+                BtnContent = $"{readText} ({remaining}s)";
+            });
         };
         _timer.Expired += (_, _) =>
         {
-            var readText = GetLocalizedString("Button.BackHome");
-            BtnContent = readText;
+            EmpTechUnity.RunOnUIThread(() =>
+            {
+                var readText = GetLocalizedString("Button.BackHome");
+                BtnContent = readText;
+            });
             GoHome();
         };
 
         _timer.Start();
-        var initialText = GetLocalizedString("Button.BackHome");
-        BtnContent = $"{initialText} ({countdown}s)";
+        EmpTechUnity.RunOnUIThread(() =>
+        {
+            var initialText = GetLocalizedString("Button.BackHome");
+            BtnContent = $"{initialText} ({countdown}s)";
+        });
     }
 }

@@ -20,6 +20,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Timer;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -233,7 +234,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         if (value == null) return;
         if (this.FlowData == null) return;
         this.FlowData!.SelectedPhoto = value;
-        CanNextStep = true;
+        EmpTechUnity.RunOnUIThread(() => { CanNextStep = true; });
     }
 
     private void StartCountdown()
@@ -244,9 +245,12 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
         _autoSelectPhotoTimer = new MessengerCountdownTimer(countdown);
         var subTitle = GetLocalizedString("PhotographSelect.SubTitle");
-        _autoSelectPhotoTimer.Tick += async (_, remaining) => { SubTitleContent = string.Format(subTitle, remaining); };
+        _autoSelectPhotoTimer.Tick += async (_, remaining) =>
+        {
+            EmpTechUnity.RunOnUIThread(() => { SubTitleContent = string.Format(subTitle, remaining); });
+        };
         _autoSelectPhotoTimer.Expired += (_, _) => { NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel)); };
         _autoSelectPhotoTimer.Start();
-        SubTitleContent = string.Format(subTitle, countdown);
+        EmpTechUnity.RunOnUIThread(() => { SubTitleContent = string.Format(subTitle, countdown); });
     }
 }

@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Threading.Tasks;
+using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -59,14 +60,17 @@ public partial class AuthByInputPassportViewModel : ViewModelBase
     
     partial void OnIsValidChanged(bool? value)
     {
-        if (value.HasValue)
+        EmpTechUnity.RunOnUIThread(() =>
         {
-            CanGoToNext = value.Value == true;
-        }
-        else
-        {
-            CanGoToNext = false;
-        }
+            if (value.HasValue)
+            {
+                CanGoToNext = value.Value == true;
+            }
+            else
+            {
+                CanGoToNext = false;
+            }
+        });
     }
 
     [ObservableProperty] 
