@@ -10,7 +10,7 @@ using System.Text;
 
 namespace EmpTech.DisService;
 
-public sealed class DisWebSocketWrapper :  IDisposable
+public sealed class DisWebSocketWrapper : IDisposable
 {
     private readonly IOptionsMonitor<DisWebSocketOption> _disWebSocketOption;
     private readonly ILogger<DisWebSocketWrapper> _logger;
@@ -235,6 +235,7 @@ public sealed class DisWebSocketWrapper :  IDisposable
             {
                 CleanupRequestResources(seq);
             }
+
             return result;
         }
         catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
@@ -369,20 +370,30 @@ public sealed class DisWebSocketWrapper :  IDisposable
 
             return responseModel;
         }
-        catch (DisWebSocketTimeOutException)
+        catch (DisWebSocketTimeOutException ex)
         {
-            this._logger.LogError("{DeviceName} {Command} operation timed out", deviceName, cmd);
+            this._logger.LogError(ex, "{DeviceName} {Command} operation timed out", deviceName, cmd);
             throw;
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException ex) when (cancellationToken.IsCancellationRequested)
         {
-            this._logger.LogWarning("{DeviceName} {Command} operation canceled by caller", deviceName, cmd);
+            this._logger.LogWarning(ex, "{DeviceName} {Command} operation canceled by caller", deviceName, cmd);
+            throw;
+        }
+        catch (HttpRequestException ex)
+        {
+            this._logger.LogWarning(ex, "{DeviceName} {Command} dis http request error", deviceName, cmd);
+            throw;
+        }
+        catch (WebSocketException ex)
+        {
+            this._logger.LogWarning(ex, "{DeviceName} {Command} dis web socket error", deviceName, cmd);
             throw;
         }
         catch (EmpTechException ex)
         {
-            this._logger.LogError("{DeviceName} {Command} operation exception", deviceName, cmd);
-            throw ex;
+            this._logger.LogError(ex, "{DeviceName} {Command} operation exception", deviceName, cmd);
+            throw;
         }
         catch (Exception ex)
         {
@@ -431,19 +442,29 @@ public sealed class DisWebSocketWrapper :  IDisposable
 
             return responseModel;
         }
-        catch (DisWebSocketTimeOutException)
+        catch (DisWebSocketTimeOutException ex)
         {
-            this._logger.LogError("{DeviceName} {Command} operation timed out", deviceName, cmd);
+            this._logger.LogError(ex, "{DeviceName} {Command} operation timed out", deviceName, cmd);
             throw;
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException ex) when (cancellationToken.IsCancellationRequested)
         {
-            this._logger.LogWarning("{DeviceName} {Command} operation canceled by caller", deviceName, cmd);
+            this._logger.LogWarning(ex, "{DeviceName} {Command} operation canceled by caller", deviceName, cmd);
             throw;
         }
-        catch (EmpTechException)
+        catch (HttpRequestException ex)
         {
-            this._logger.LogError("{DeviceName} {Command} operation exception", deviceName, cmd);
+            this._logger.LogWarning(ex, "{DeviceName} {Command} dis http request error", deviceName, cmd);
+            throw;
+        }
+        catch (WebSocketException ex)
+        {
+            this._logger.LogWarning(ex, "{DeviceName} {Command} dis web socket error", deviceName, cmd);
+            throw;
+        }
+        catch (EmpTechException ex)
+        {
+            this._logger.LogError(ex, "{DeviceName} {Command} operation exception", deviceName, cmd);
             throw;
         }
         catch (Exception ex)

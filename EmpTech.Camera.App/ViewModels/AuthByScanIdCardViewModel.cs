@@ -89,21 +89,13 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
 
     public async Task LedOperationAsync(bool on)
     {
-        try
-        {
-            var ledIndex = _option?.CurrentValue.LedIndex;
-            if (ledIndex == null) return;
-            if (_ioControl == null) return;
-            if (on)
-                await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
-            else
-                await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e);
-            throw;
-        }
+        var ledIndex = _option?.CurrentValue.LedIndex;
+        if (ledIndex == null) return;
+        if (_ioControl == null) return;
+        if (on)
+            await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+        else
+            await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
     }
 
     protected override async Task OnDetachedFromVisualTree()
@@ -113,7 +105,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         await StopReading();
         await LedOperationAsync(false);
     }
-    
+
     private ResiliencePipeline CreateCompositePipeline()
     {
         var builder = new ResiliencePipelineBuilder();
