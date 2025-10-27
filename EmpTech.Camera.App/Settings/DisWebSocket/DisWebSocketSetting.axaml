@@ -25,10 +25,10 @@
             </forms:FormItem>
 
 
-            <forms:FormItem Label="连接重试延迟时间（毫秒）">
+            <forms:FormItem Label="连接重试延迟时间（秒）">
                 <NumericUpDown Minimum="0"
-                               Maximum="10000"
-                               Increment="1000"
+                               Maximum="100"
+                               Increment="1"
                                Value="{Binding RestartDelayMs, Mode=TwoWay}" />
             </forms:FormItem>
 

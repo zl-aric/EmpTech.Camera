@@ -67,10 +67,10 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         this._option = option;
         this._generalOption = generalOption;
         this._compositePipeline = CreateCompositePipeline();
-        
+
         var ioKey = IOControlConstants.GetServiceKey(generalOption.CurrentValue.IOControlRuntime);
         this._ioControl = serviceProvider.GetRequiredKeyedService<IIOControl>(ioKey);
-        
+
         var key = EntrySlipPrinterConstants.GetEntrySlipServiceKey(option.CurrentValue.Runtime);
         this._printer = serviceProvider.GetRequiredKeyedService<IPrinter>(key);
     }
@@ -83,7 +83,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     [ObservableProperty] private string name;
     [ObservableProperty] private Bitmap barcode;
     [ObservableProperty] private string photoTime;
-    
+
     public async Task LedOperationAsync(bool on)
     {
         var ledIndex = _option?.CurrentValue.LedIndex;
@@ -94,7 +94,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         else
             await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
     }
-    
+
     private ResiliencePipeline CreateCompositePipeline()
     {
         var builder = new ResiliencePipelineBuilder();
@@ -122,7 +122,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
                         //重启DIS服务
                         ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
                         if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
-                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
+                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
                         this.Logger?.LogWarning("凭条打印失败，原因是DIS服务链接异常,已经重启DIS服务,将再次尝试");
                         break;
                     case EmpTechException exception:
@@ -170,7 +170,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         var tempName = _option?.CurrentValue.NameEncrypted ?? false
             ? flowData.NameDescription
             : flowData.Name;
-        
+
         return new EntrySlipPrinterModel
         {
             DeviceID = _generalOption!.CurrentValue.DeviceNo,

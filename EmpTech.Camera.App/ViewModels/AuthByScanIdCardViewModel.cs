@@ -132,7 +132,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                         //重启DIS服务
                         ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
                         if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
-                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
+                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
                         this.Logger?.LogWarning("身份证读取失败，原因是DIS服务链接异常,已经重启DIS服务,将再次尝试");
                         break;
                 }

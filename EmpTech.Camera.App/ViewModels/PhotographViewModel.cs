@@ -121,7 +121,7 @@ public partial class PhotographViewModel : ViewModelBase
                         //重启DIS服务
                         ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
                         if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
-                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
+                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
                         this.Logger?.LogWarning("拍照失败,已经重启DIS服务,将再次尝试");
                         break;
                 }
@@ -173,7 +173,8 @@ public partial class PhotographViewModel : ViewModelBase
                     if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
                         lang = "en";
                     var photoType = this.FlowData!.BusinessType.ToString();
-                    if (this.FlowData.BusinessType == BusinessType.ExitAndEntry && _option.CurrentValue.PhotoBackgroundIsBlue)
+                    if (this.FlowData.BusinessType == BusinessType.ExitAndEntry &&
+                        _option.CurrentValue.PhotoBackgroundIsBlue)
                     {
                         photoType = "ExitAndEntryBlue";
                     }

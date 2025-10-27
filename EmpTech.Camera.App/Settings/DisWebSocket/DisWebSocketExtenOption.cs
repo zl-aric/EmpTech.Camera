@@ -21,6 +21,6 @@ public class DisWebSocketExtenOption : BaseOption<DisWebSocketExtenOption>
             ? @"/opt/Emperor/bin/EmpDIS/start.local"
             : @"D:\EmpDIS_ToZhangLong\bin\EmpDIS.exe";
 
-        RestartDelayMs = 5000;
+        RestartDelayMs = 20;
     }
 }

@@ -60,16 +60,15 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         _option = option;
         _disWebSocketOption = disWebSocketOption;
         _compositePipeline = CreateCompositePipeline();
-        
+
         var ioKey = IOControlConstants.GetServiceKey(generalOption.CurrentValue.IOControlRuntime);
         this._ioControl = serviceProvider.GetRequiredKeyedService<IIOControl>(ioKey);
-        
+
         var key = PhotoPrinterConstants.GetPhotoServiceKey(option.CurrentValue.Runtime);
         this._printer = serviceProvider.GetRequiredKeyedService<IPrinter>(key);
     }
 
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(GotToNextCommand))]
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(GotToNextCommand))]
     private bool canGoToNext = false;
 
     public async Task LedOperationAsync(bool on)
@@ -82,7 +81,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         else
             await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
     }
-    
+
     protected override async Task OnAttachedToVisualTree()
     {
         AudioService?.PlayAsync("照片领取提示");
@@ -165,7 +164,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
                         //重启DIS服务
                         ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
                         if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
-                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs);
+                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
                         this.Logger?.LogWarning("照片打印失败，原因是DIS服务链接异常,已经重启DIS服务,将再次尝试");
                         break;
 
