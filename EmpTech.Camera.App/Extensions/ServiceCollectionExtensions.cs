@@ -7,8 +7,6 @@ using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.ViewModels;
 using EmpTech.Camera.Data.Extensions;
 using EmpTech.Camera.Service.Extensions;
-using EmpTech.Camera.Service.OCR;
-using EmpTech.Camera.Service.Printer.EntrySlip;
 using EmpTech.Core.Option;
 using EmpTech.DisIDCardReader;
 using EmpTech.DisIOControl;
@@ -22,6 +20,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using System;
 using System.IO;
+using EmpTech.DisOCRReader;
+using EmpTech.Printer.DisEntrySlipPrint;
 
 namespace EmpTech.Camera.App.Extensions
 {

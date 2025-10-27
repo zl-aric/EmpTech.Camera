@@ -38,7 +38,8 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IIOControl? _ioControl;
-    
+    private CancellationTokenSource? _cts;
+
     [ObservableProperty] private bool otherAuthTypeEnable;
 
     public AuthByScanPassportViewModel()
@@ -63,6 +64,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         IDialogService dialogService)
         : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
+        this._cts = new CancellationTokenSource();
         this._photoRecordService = takePhotoRecordService;
         this._takePhotoOption = takePhotoOption;
         this._disWebSocketOption = disWebSocketOption;
@@ -94,6 +96,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
             await AudioService.StopAsync();
         await StopReading();
         await LedOperationAsync(false);
+        await _cts.CancelAsync();
     }
 
     public async Task LedOperationAsync(bool on)
@@ -155,7 +158,8 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
     {
         try
         {
-            await _compositePipeline!.ExecuteAsync(async token => { await ReadPassportAsync(token); });
+            await _compositePipeline!.ExecuteAsync(async token => { await ReadPassportAsync(token); },
+                _cts?.Token ?? CancellationToken.None);
         }
         catch (OperationCanceledException)
         {
@@ -202,7 +206,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
             ShouldHandle = new PredicateBuilder()
                 .Handle<HttpRequestException>()
                 .Handle<WebSocketException>()
-                .Handle<EmpTechException>(r => r.RetryEnabled)
+                .Handle<EmpTechException>()
                 .Handle<TimeoutRejectedException>(),
             MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
             OnRetry = async (args) =>
@@ -211,6 +215,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                 {
                     case HttpRequestException:
                     case WebSocketException:
+                    case EmpTechException:
                         //重启DIS服务
                         ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
                         if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)

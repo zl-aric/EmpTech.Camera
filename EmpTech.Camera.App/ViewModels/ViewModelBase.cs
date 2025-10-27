@@ -170,7 +170,7 @@ public partial class ViewModelBase : ObservableObject
     public async Task AutoCancel()
     {
         SyncActivityContext();
-        await AutoCancel();
+        await OnAutoCancel();
         GoHome();
     }
     

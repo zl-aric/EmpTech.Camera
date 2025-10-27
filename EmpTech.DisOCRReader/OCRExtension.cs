@@ -1,8 +1,7 @@
-﻿using EmpTech.DisOCRReader;
-using EmpTech.DisService;
+﻿using EmpTech.DisService;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace EmpTech.Camera.Service.OCR;
+namespace EmpTech.DisOCRReader;
 
 public static class OCRExtension
 {

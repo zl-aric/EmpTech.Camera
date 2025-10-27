@@ -22,7 +22,6 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
     private readonly ILogger<PhotoCaptureMockService> _logger;
     private HttpListener? _httpListener;
     private readonly ConcurrentBag<WebSocket> _clients = [];
-    private readonly CancellationTokenSource _cancellationTokenSource = new();
     private bool _disposed;
 
     public PhotoCaptureMockService(ILogger<PhotoCaptureMockService> logger)
@@ -37,23 +36,23 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
 
     public bool HasInit { get; set; }
 
-    public async Task<bool> InitAsync(int? timeout = null)
+    public async Task<bool> InitAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         if (this.HasInit) return true;
         ObjectDisposedException.ThrowIf(_disposed, this);
         _logger.LogDebug("InitAsync executed");
-        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        await Task.Delay(MockDelayMs, cancellationToken);
         this.HasInit = true;
         return true;
     }
 
-    public async Task<string> OpenAsync(int? timeout = null)
+    public async Task<string> OpenAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _logger.LogDebug("OpenAsync executed");
 
         await CleanupWebSocketResourcesAsync();
-        
+
         _httpListener = new HttpListener();
         const string url = MockVideoStreamUrl;
         _httpListener.Prefixes.Add(url);
@@ -116,28 +115,28 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
     }
 
     public async IAsyncEnumerable<DisResponseModel> StartCaptureAsync(StartCaptureParam startCaptureParam,
-        int? timeout = null)
+        int? timeout = null, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _logger.LogDebug("StartCaptureAsync executed");
         var seq = BuildSeq(PhotoCaptureConstants.StartCaptureCmd);
 
         // 模拟返回数据（开始执行）
-        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        await Task.Delay(MockDelayMs, cancellationToken);
         yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
         {
             ["type"] = PhotoCaptureConstants.NotifyStartFinished
         }, timeout);
 
         // 返回数据（照相设备初始化完成）
-        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        await Task.Delay(MockDelayMs, cancellationToken);
         yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
         {
             ["type"] = PhotoCaptureConstants.NotifyCaptureReady
         }, timeout);
 
         // 返回数据（按钮控制）
-        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        await Task.Delay(MockDelayMs, cancellationToken);
         yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
         {
             ["type"] = PhotoCaptureConstants.NotifyButtonStatus,
@@ -148,14 +147,14 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         // 模拟视频流，往ws中插入图片 持续一段时间
         for (var index = 0; index < VideoStreamFrameCount; index++)
         {
-            if (_cancellationTokenSource.Token.IsCancellationRequested)
+            if (cancellationToken.IsCancellationRequested)
                 yield break;
 
             var imageBase64 = ReadTestImage();
             try
             {
                 // 每0.1秒一张图片，插入发送到ws中
-                await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+                await Task.Delay(MockDelayMs, cancellationToken);
 
                 var clientsArray = _clients.ToArray(); // 避免并发修改异常
                 foreach (var client in clientsArray)
@@ -168,7 +167,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
                         var str = JsonConvert.SerializeObject(item);
                         var bytes = Encoding.UTF8.GetBytes(str);
                         await client.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true,
-                            _cancellationTokenSource.Token);
+                            cancellationToken);
                     }
                 }
             }
@@ -195,7 +194,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         }
 
         // 返回数据（相机已关闭）
-        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        await Task.Delay(MockDelayMs, cancellationToken);
         yield return CreateResponse(seq, DisResponseCode.Processing, new JObject()
         {
             ["type"] = PhotoCaptureConstants.NotifyCameraClosed
@@ -203,7 +202,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
 
         // 最后返回数据（拍照完成）
         var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DefaultTestImageName);
-        await Task.Delay(ProcessingDelayMs, _cancellationTokenSource.Token);
+        await Task.Delay(ProcessingDelayMs, cancellationToken);
         yield return CreateResponse(seq, DisResponseCode.Success, new JObject()
         {
             ["type"] = PhotoCaptureConstants.CaptureFinish,
@@ -230,20 +229,20 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         }, timeout);
     }
 
-    public async Task<bool> StopCaptureAsync(int? timeout = null)
+    public async Task<bool> StopCaptureAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _logger.LogDebug("StopCaptureAsync executed");
 
-        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        await Task.Delay(MockDelayMs, cancellationToken);
         return true;
     }
 
-    public async Task<bool> TakePhotoAsync(int? timeout = null)
+    public async Task<bool> TakePhotoAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _logger.LogDebug("TakePhotoAsync executed");
-        await Task.Delay(MockDelayMs, _cancellationTokenSource.Token);
+        await Task.Delay(MockDelayMs, cancellationToken);
         return true;
     }
 
@@ -310,21 +309,15 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
     /// </summary>
     protected virtual void Dispose(bool disposing)
     {
-        if (!_disposed && disposing)
+        if (_disposed || !disposing) return;
+        try
         {
-            _cancellationTokenSource.Cancel();
-
-            try
-            {
-                CleanupWebSocketResourcesAsync().GetAwaiter().GetResult();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error during resource cleanup");
-            }
-
-            _cancellationTokenSource.Dispose();
-            _disposed = true;
+            CleanupWebSocketResourcesAsync().GetAwaiter().GetResult();
         }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during resource cleanup");
+        }
+        _disposed = true;
     }
 }

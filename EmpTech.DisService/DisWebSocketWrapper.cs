@@ -18,7 +18,6 @@ public sealed class DisWebSocketWrapper : IDisposable
     private readonly SemaphoreSlim _sendLock = new(1, 1);
     private readonly ConcurrentDictionary<string, BlockingCollection<DisResponseModel>> _receivedMessages = [];
     private readonly ConcurrentDictionary<string, int> _outTimestamps = [];
-    private readonly CancellationTokenSource _cts = new();
     private volatile bool _isReceiving;
     private bool _disposed;
 
@@ -63,7 +62,7 @@ public sealed class DisWebSocketWrapper : IDisposable
             throw new ArgumentException("Sequence cannot be null or whitespace.", nameof(seq));
     }
 
-    private async Task EnsureConnectedAsync()
+    private async Task EnsureConnectedAsync(CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
@@ -77,13 +76,14 @@ public sealed class DisWebSocketWrapper : IDisposable
                 _clientWebSocket = new ClientWebSocket();
             }
 
-            await _clientWebSocket.ConnectAsync(new Uri(_disWebSocketOption.CurrentValue.DisAddress), _cts.Token);
+            await _clientWebSocket.ConnectAsync(new Uri(_disWebSocketOption.CurrentValue.DisAddress),
+                cancellationToken);
             _logger.LogInformation("Connected to {Url}", _disWebSocketOption.CurrentValue.DisAddress);
 
             if (!_isReceiving)
             {
                 _isReceiving = true;
-                _ = Task.Run(ReceiveMessagesLoopAsync, _cts.Token);
+                _ = Task.Run(() => ReceiveMessagesLoopAsync(cancellationToken), cancellationToken);
             }
         }
         catch (Exception ex)
@@ -93,12 +93,12 @@ public sealed class DisWebSocketWrapper : IDisposable
         }
     }
 
-    private async Task ReceiveMessagesLoopAsync()
+    private async Task ReceiveMessagesLoopAsync(CancellationToken cancellationToken = default)
     {
         var buffsize = _disWebSocketOption.CurrentValue.BufferSize * 1024 * 1024;
         var buffer = new byte[buffsize];
 
-        while (!_cts.Token.IsCancellationRequested && _clientWebSocket.State == WebSocketState.Open)
+        while (!cancellationToken.IsCancellationRequested && _clientWebSocket.State == WebSocketState.Open)
         {
             using var memoryStream = new MemoryStream();
             WebSocketReceiveResult result;
@@ -107,13 +107,13 @@ public sealed class DisWebSocketWrapper : IDisposable
             {
                 do
                 {
-                    result = await _clientWebSocket.ReceiveAsync(new ArraySegment<byte>(buffer), _cts.Token);
+                    result = await _clientWebSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
                     if (result.MessageType == WebSocketMessageType.Close)
                     {
                         await _clientWebSocket.CloseAsync(
                             WebSocketCloseStatus.NormalClosure,
                             "Closed by server",
-                            CancellationToken.None);
+                            cancellationToken);
                         return;
                     }
 
@@ -132,7 +132,7 @@ public sealed class DisWebSocketWrapper : IDisposable
                     var messageQueue = _receivedMessages.GetOrAdd(
                         responseModel.Seq,
                         _ => new BlockingCollection<DisResponseModel>());
-                    messageQueue.Add(responseModel);
+                    messageQueue.Add(responseModel, cancellationToken);
                     if (responseModel.IsFinished)
                         messageQueue.CompleteAdding();
                 }
@@ -154,7 +154,7 @@ public sealed class DisWebSocketWrapper : IDisposable
             catch (Exception ex)
             {
                 _logger.LogError(ex, "WebSocket receive error");
-                await Task.Delay(this._disWebSocketOption.CurrentValue.RetryDelayMs);
+                await Task.Delay(this._disWebSocketOption.CurrentValue.RetryDelayMs, cancellationToken);
             }
         }
 
@@ -177,7 +177,6 @@ public sealed class DisWebSocketWrapper : IDisposable
 
         using var timeoutCts = new CancellationTokenSource(outTime);
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(
-            _cts.Token, // 内部全局取消
             timeoutCts.Token, // 请求超时
             cancellationToken // 外部取消
         );
@@ -223,7 +222,6 @@ public sealed class DisWebSocketWrapper : IDisposable
         var outTime = GetTimeoutWithMargin(seq);
         using var timeoutCts = new CancellationTokenSource(outTime);
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(
-            _cts.Token, // 内部全局取消
             timeoutCts.Token, // 内部请求超时
             cancellationToken // 外部调用方取消
         );
@@ -264,11 +262,9 @@ public sealed class DisWebSocketWrapper : IDisposable
         ArgumentNullException.ThrowIfNull(requestModel);
         requestModel.Validate();
 
-        await EnsureConnectedAsync();
+        await EnsureConnectedAsync(cancellationToken);
 
-        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token, cancellationToken);
-
-        await _sendLock.WaitAsync(linkedCts.Token);
+        await _sendLock.WaitAsync(cancellationToken);
         try
         {
             var timeout = int.Parse(requestModel.Timeout);
@@ -281,7 +277,7 @@ public sealed class DisWebSocketWrapper : IDisposable
                 new ArraySegment<byte>(bytes),
                 WebSocketMessageType.Text,
                 true,
-                linkedCts.Token
+                cancellationToken
             );
             _logger.LogInformation("Sent message: {Message}", message);
         }
@@ -303,8 +299,6 @@ public sealed class DisWebSocketWrapper : IDisposable
 
         try
         {
-            await _cts.CancelAsync();
-
             if (_clientWebSocket.State == WebSocketState.Open)
             {
                 await _clientWebSocket.CloseAsync(
@@ -542,8 +536,6 @@ public sealed class DisWebSocketWrapper : IDisposable
 
         _disposed = true;
 
-        _cts.Cancel();
-
         foreach (var queue in _receivedMessages.Values)
         {
             queue?.Dispose();
@@ -554,8 +546,6 @@ public sealed class DisWebSocketWrapper : IDisposable
 
         _clientWebSocket?.Dispose();
         _sendLock?.Dispose();
-        _cts?.Dispose();
-
         GC.SuppressFinalize(this);
     }
 }

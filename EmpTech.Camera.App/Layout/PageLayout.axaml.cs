@@ -290,7 +290,10 @@ public class PageLayout : TemplatedControl
     {
         _timer = new MessengerCountdownTimer(this.Countdown);
         _timer.Tick += (_, remaining) => { EmpTechUnity.RunOnUIThread(() => { Countdown = remaining; }); };
-        _timer.Expired += (_, _) => { AutoCancelCommand?.Execute(AutoCancelCommandParameter); };
+        _timer.Expired += (_, _) =>
+        {
+            AutoCancelCommand?.Execute(AutoCancelCommandParameter);
+        };
         _timer.Start();
     }
 

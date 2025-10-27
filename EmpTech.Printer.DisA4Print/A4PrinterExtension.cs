@@ -1,5 +1,4 @@
-﻿using EmpTech.Camera.Service.Printer.A4;
-using EmpTech.Core.Option;
+﻿using EmpTech.Core.Option;
 using EmpTech.DisService;
 using EmpTech.Printer.Abstractions;
 using Microsoft.Extensions.DependencyInjection;

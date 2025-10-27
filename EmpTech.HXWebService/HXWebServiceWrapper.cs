@@ -45,7 +45,7 @@ namespace EmpTech.HXWebService
         /// </summary>
         /// <returns></returns>
         /// <exception cref="HXGetCertException"></exception>
-        private async Task<string> GetCertAsync()
+        private async Task<string> GetCertAsync(CancellationToken cancellationToken = default)
         {
             try
             {
@@ -55,9 +55,9 @@ namespace EmpTech.HXWebService
                 using var content = new FormUrlEncodedContent([]);
                 content.Headers.ContentType.MediaType = "application/x-www-form-urlencoded";
                 content.Headers.ContentType.CharSet = "UTF-8";
-                using var response = await httpClient.PostAsync(url, content);
+                using var response = await httpClient.PostAsync(url, content, cancellationToken);
                 response.EnsureSuccessStatusCode();
-                var result = await response.Content.ReadAsStringAsync();
+                var result = await response.Content.ReadAsStringAsync(cancellationToken);
 
                 _logger.LogInformation("航信证书服务返回结果：{result}", result);
 
@@ -95,11 +95,11 @@ namespace EmpTech.HXWebService
         /// <summary>
         /// 通过证书 获取 SessionId
         /// </summary>
-        private async Task<string> GetSessionIdByCertAsync()
+        private async Task<string> GetSessionIdByCertAsync(CancellationToken cancellationToken = default)
         {
             var action = "loginNew";
-            string cert = await GetCertAsync();
-            var result = await InvokeAsync(action, new XElement("args", cert));
+            string cert = await GetCertAsync(cancellationToken);
+            var result = await InvokeAsync(action, cancellationToken, new XElement("args", cert));
             if (string.IsNullOrEmpty(result) || result.StartsWith("!"))
             {
                 _logger.LogError(action + "调用失败，返回结果：{Result}", result);
@@ -117,13 +117,13 @@ namespace EmpTech.HXWebService
         /// <summary>
         /// 通过账号密码 获取 SessionId
         /// </summary>
-        private async Task<string> GetSessionIdByPassportAsync()
+        private async Task<string> GetSessionIdByPassportAsync(CancellationToken cancellationToken = default)
         {
             var action = "login";
 
             var user = _option.CurrentValue.UserName;
             var password = _option.CurrentValue.Password;
-            var result = await InvokeAsync("login", new XElement("loginName", user),
+            var result = await InvokeAsync("login", cancellationToken, new XElement("loginName", user),
                 new XElement("password", password));
             if (string.IsNullOrEmpty(result) || result.StartsWith("!"))
             {
@@ -193,29 +193,32 @@ namespace EmpTech.HXWebService
         /// <summary>
         /// 通用方法调用
         /// </summary>
-        public async Task<string> UnimethodAsync(string funccode, string args)
+        public async Task<string> UnimethodAsync(string funccode, string args,
+            CancellationToken cancellationToken = default)
         {
             // 获取 SessionId
             if (!_cache.TryGetValue<string>(CacheKey_SessionId, out var sessionId))
             {
                 if (_option.CurrentValue.SessionType == HXGetSessionType.ByCert)
                 {
-                    sessionId = await GetSessionIdByCertAsync();
+                    sessionId = await GetSessionIdByCertAsync(cancellationToken);
                 }
                 else
                 {
-                    sessionId = await GetSessionIdByPassportAsync();
+                    sessionId = await GetSessionIdByPassportAsync(cancellationToken);
                 }
             }
 
             return await InvokeAsync("unimethod",
+                cancellationToken,
                 new XElement("sessionId", sessionId),
                 new XElement("funccode", funccode),
                 new XElement("args", args));
         }
 
         // ==================== 通用 SOAP 调用入口 ====================
-        private async Task<string?> InvokeAsync(string methodName, params XElement[] parameters)
+        private async Task<string?> InvokeAsync(string methodName, CancellationToken cancellationToken = default,
+            params XElement[] parameters)
         {
             string soapXml = BuildSoapXml(methodName, parameters);
             string soapAction = $"urn:{methodName}";
@@ -231,8 +234,9 @@ namespace EmpTech.HXWebService
 
             try
             {
-                using var response = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead);
-                string responseXml = await response.Content.ReadAsStringAsync();
+                using var response = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead,
+                    cancellationToken);
+                string responseXml = await response.Content.ReadAsStringAsync(cancellationToken);
 
                 _logger.LogDebug("航信响应结果 {Action} {Response}", soapAction, responseXml);
 

@@ -1,9 +1,8 @@
-﻿using EmpTech.DisOCRReader;
-using EmpTech.DisService;
+﻿using EmpTech.DisService;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
 
-namespace EmpTech.Camera.Service.OCR;
+namespace EmpTech.DisOCRReader;
 
 public class OCRReader(
     ILogger<OCRReader> logger,

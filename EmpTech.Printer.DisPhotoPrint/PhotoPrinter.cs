@@ -10,24 +10,28 @@ public class PhotoPrinter(
     IOptionsMonitor<PhotoPrinterOption> printerOptions,
     DisWebSocketWrapper disWebSocketWrapper) : IPrinter
 {
-    public async Task<bool> OpenAsync(int? timeout = null)
+    public async Task<bool> OpenAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(PhotoPrinterConstants.DeviceName,
-            PhotoPrinterConstants.OpenCmd, timeout, printerOptions.CurrentValue.Station);
+            PhotoPrinterConstants.OpenCmd, timeout, printerOptions.CurrentValue.Station,
+            cancellationToken: cancellationToken);
         return responseModel.IsSuccess;
     }
 
-    public async Task<bool> StopAsync(int? timeout = null)
+    public async Task<bool> StopAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(PhotoPrinterConstants.DeviceName,
-            PhotoPrinterConstants.StopCmd, timeout, printerOptions.CurrentValue.Station);
+            PhotoPrinterConstants.StopCmd, timeout, printerOptions.CurrentValue.Station,
+            cancellationToken: cancellationToken);
         return responseModel.IsSuccess;
     }
 
-    public async Task<bool> PrintByEclAsync(ECLPrinterModel model, int? timeout = null)
+    public async Task<bool> PrintByEclAsync(ECLPrinterModel model, int? timeout = null,
+        CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestWithParamAsync(PhotoPrinterConstants.DeviceName,
-            PhotoPrinterConstants.LayoutPrintCmd, model, timeout, printerOptions.CurrentValue.Station);
+            PhotoPrinterConstants.LayoutPrintCmd, model, timeout, printerOptions.CurrentValue.Station,
+            cancellationToken: cancellationToken);
         return responseModel.IsSuccess;
     }
 }

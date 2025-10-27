@@ -10,24 +10,24 @@ public class A4Printer(
     IOptionsMonitor<A4PrinterOption> printerOptions,
     DisWebSocketWrapper disWebSocketWrapper) : IPrinter
 {
-    public async Task<bool> OpenAsync(int? timeout = null)
+    public async Task<bool> OpenAsync(int? timeout = null,CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(A4PrinterConstants.DeviceName,
-            A4PrinterConstants.OpenCmd, timeout, printerOptions.CurrentValue.Station);
+            A4PrinterConstants.OpenCmd, timeout, printerOptions.CurrentValue.Station, cancellationToken: cancellationToken);
         return responseModel.IsSuccess;
     }
 
-    public async Task<bool> PrintByEclAsync(ECLPrinterModel printerDto, int? timeout = null)
+    public async Task<bool> PrintByEclAsync(ECLPrinterModel printerDto, int? timeout = null,CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestWithParamAsync(A4PrinterConstants.DeviceName,
-            A4PrinterConstants.LayoutPrintCmd, printerDto, timeout, printerOptions.CurrentValue.Station);
+            A4PrinterConstants.LayoutPrintCmd, printerDto, timeout, printerOptions.CurrentValue.Station, cancellationToken: cancellationToken);
         return responseModel.IsSuccess;
     }
 
-    public async Task<bool> StopAsync(int? timeout = null)
+    public async Task<bool> StopAsync(int? timeout = null,CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestAsync(A4PrinterConstants.DeviceName,
-            A4PrinterConstants.StopCmd, timeout, printerOptions.CurrentValue.Station);
+            A4PrinterConstants.StopCmd, timeout, printerOptions.CurrentValue.Station, cancellationToken: cancellationToken);
         return responseModel.IsSuccess;
     }
 }

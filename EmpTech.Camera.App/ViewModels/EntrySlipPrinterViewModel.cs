@@ -26,6 +26,7 @@ using System;
 using System.Linq;
 using System.Net.Http;
 using System.Net.WebSockets;
+using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.DisIOControl;
@@ -41,6 +42,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
     private readonly IIOControl? _ioControl;
+    private CancellationTokenSource? _cts;
 
     //凭条打印机可以被人工处理的异常码
     private string[] enableManualErrors = ["14299601", "14299602", "14299603", "14299604", "14299606"];
@@ -62,6 +64,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         ILogger<EntrySlipPrinterViewModel> logger)
         : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
+        this._cts = new CancellationTokenSource();
         this._disWebSocketOption = disWebSocketOption;
         this.CanNextStep = false;
         this._option = option;
@@ -170,6 +173,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         if (AudioService != null)
             await AudioService.StopAsync();
         await LedOperationAsync(false);
+        await _cts?.CancelAsync();
     }
 
     private EntrySlipPrinterModel BuildEntrySlipPrinterDto(FlowData flowData)
@@ -208,7 +212,8 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             if (this._printer != null && _compositePipeline != null)
             {
                 // 复制到局部变量，避免闭包和空引用警告
-                await _compositePipeline.ExecuteAsync(async token => await this._printer!.PrintByEclAsync(dto));
+                await _compositePipeline.ExecuteAsync(async token => await this._printer!.PrintByEclAsync(dto),
+                    _cts?.Token ?? CancellationToken.None);
             }
 
             if (_option!.CurrentValue.PrintTime > 0)

@@ -1,11 +1,10 @@
 ﻿using EmpTech.Core.Option;
 using EmpTech.DisService;
 using EmpTech.Printer.Abstractions;
-using EmpTech.Printer.DisEntrySlipPrint;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace EmpTech.Camera.Service.Printer.EntrySlip;
+namespace EmpTech.Printer.DisEntrySlipPrint;
 
 public static class EntrySlipPrinterExtension
 {

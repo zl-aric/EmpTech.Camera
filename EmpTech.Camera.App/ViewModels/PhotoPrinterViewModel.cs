@@ -24,6 +24,7 @@ using System;
 using System.Linq;
 using System.Net.Http;
 using System.Net.WebSockets;
+using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.DisIOControl;
@@ -37,6 +38,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IIOControl? _ioControl;
     private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
+    private CancellationTokenSource? _cts;
 
     //照片打印机中可以被人工处理的异常
     private string[] enableManualErrors = [];
@@ -109,7 +111,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
                     model.PicPath = this.FlowData!.SelectedPhoto.PhotoPath;
                     model.SetPhotoTemplate(this.FlowData.TemplateType!.Value);
                     await this._printer.PrintByEclAsync(model);
-                });
+                }, _cts?.Token ?? CancellationToken.None);
                 if (_option!.CurrentValue.PrintTime > 0)
                     await Task.Delay(_option!.CurrentValue.PrintTime * 1000);
             }
@@ -143,6 +145,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         if (AudioService != null)
             await AudioService.StopAsync();
         await LedOperationAsync(false);
+        await _cts?.CancelAsync();
     }
 
     private ResiliencePipeline CreateCompositePipeline()

@@ -8,15 +8,16 @@ namespace EmpTech.DisIOControl
     /// </summary>
     /// <param name="logger"></param>
     /// <param name="disWebSocketWrapper"></param>
-    public class IOControl(ILogger<IOControl> logger,
-                           DisWebSocketWrapper disWebSocketWrapper) : IIOControl
+    public class IOControl(
+        ILogger<IOControl> logger,
+        DisWebSocketWrapper disWebSocketWrapper) : IIOControl
     {
         //public Task<bool> OpenAsync(int? timeout = null, CancellationToken cancellationToken = default)
         //{
         //    throw new NotImplementedException();
         //}
 
-        public async Task<bool> BlinkLedAsync(List<LedBLinkModel> models)
+        public async Task<bool> BlinkLedAsync(List<LedBLinkModel> models, CancellationToken cancellationToken = default)
         {
             int[] status = new int[models.Count];
             Array.Fill(status, 1);
@@ -29,11 +30,13 @@ namespace EmpTech.DisIOControl
                 BlinkTimes = string.Join(",", models.Select(r => r.BlinkTimes))
             };
 
-            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName, IOControlConstants.OpLedCmd, prams);
+            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName,
+                IOControlConstants.OpLedCmd, prams);
             return responseModel.IsSuccess;
         }
 
-        public async Task<bool> CloseLedAsync(List<LedOperationModel> models)
+        public async Task<bool> CloseLedAsync(List<LedOperationModel> models,
+            CancellationToken cancellationToken = default)
         {
             int[] status = new int[models.Count];
             Array.Fill(status, 0);
@@ -44,28 +47,32 @@ namespace EmpTech.DisIOControl
                 Brightness = string.Join(",", models.Select(r => r.Brightness))
             };
 
-            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName, IOControlConstants.OpLedCmd, prams);
+            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName,
+                IOControlConstants.OpLedCmd, prams, cancellationToken: cancellationToken);
             return responseModel.IsSuccess;
         }
 
-        public async Task<bool> DecreaseBrightnessLedAsync(LedOperationModel model)
+        public async Task<bool> DecreaseBrightnessLedAsync(LedOperationModel model,
+            CancellationToken cancellationToken = default)
         {
             var prams = new LedBrightnessParam
             {
                 Brightness = model.Brightness.ToString(),
                 LedNo = model.Index.ToString()
             };
-            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName, IOControlConstants.DecreaseBrightnessCmd, prams);
+            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName,
+                IOControlConstants.DecreaseBrightnessCmd, prams, cancellationToken: cancellationToken);
             return responseModel.IsSuccess;
         }
 
-        public async Task<LedStatusModel?> GetLedStatusAsync(int index)
+        public async Task<LedStatusModel?> GetLedStatusAsync(int index, CancellationToken cancellationToken = default)
         {
             var prams = new LedParam
             {
                 LedNo = index.ToString()
             };
-            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName, IOControlConstants.GetLedCmd, prams);
+            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName,
+                IOControlConstants.GetLedCmd, prams, cancellationToken: cancellationToken);
             if (responseModel.IsSuccess && responseModel.Data != null)
             {
                 LedStatusModel result = new LedStatusModel();
@@ -78,18 +85,21 @@ namespace EmpTech.DisIOControl
                 return null;
         }
 
-        public async Task<bool> IncreaseBrightnessLedAsync(LedOperationModel model)
+        public async Task<bool> IncreaseBrightnessLedAsync(LedOperationModel model,
+            CancellationToken cancellationToken = default)
         {
             var prams = new LedBrightnessParam
             {
                 Brightness = model.Brightness.ToString(),
                 LedNo = model.Index.ToString()
             };
-            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName, IOControlConstants.IncreaseBrightnessCmd, prams);
+            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName,
+                IOControlConstants.IncreaseBrightnessCmd, prams, cancellationToken: cancellationToken);
             return responseModel.IsSuccess;
         }
 
-        public async Task<bool> OpenLedAsync(List<LedOperationModel> models)
+        public async Task<bool> OpenLedAsync(List<LedOperationModel> models,
+            CancellationToken cancellationToken = default)
         {
             int[] status = new int[models.Count];
             Array.Fill(status, 1);
@@ -100,7 +110,8 @@ namespace EmpTech.DisIOControl
                 Brightness = string.Join(",", models.Select(r => r.Brightness))
             };
 
-            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName, IOControlConstants.OpLedCmd, prams);
+            var responseModel = await disWebSocketWrapper.RequestWithParamAsync(IOControlConstants.DeviceName,
+                IOControlConstants.OpLedCmd, prams, cancellationToken: cancellationToken);
             return responseModel.IsSuccess;
         }
     }

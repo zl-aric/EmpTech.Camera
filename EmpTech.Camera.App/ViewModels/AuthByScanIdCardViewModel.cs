@@ -40,6 +40,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IIOControl? _ioControl;
     private readonly ResiliencePipeline? _ledPipeline;
+    private CancellationTokenSource? _cts;
 
     [ObservableProperty] private bool otherAuthTypeEnable;
 
@@ -63,6 +64,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         IDialogService dialogService)
         : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
+        this._cts = new CancellationTokenSource();
         this._photoRecordService = takePhotoRecordService;
         this._takePhotoOption = takePhotoOption;
         this._disWebSocketOption = disWebSocketOption;
@@ -112,6 +114,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
             await AudioService.StopAsync();
         await StopReading();
         await LedOperationAsync(false);
+        await this._cts?.CancelAsync();
     }
 
     private ResiliencePipeline CreateCompositePipeline()
@@ -123,7 +126,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
             ShouldHandle = new PredicateBuilder()
                 .Handle<HttpRequestException>()
                 .Handle<WebSocketException>()
-                .Handle<EmpTechException>(r => r.RetryEnabled)
+                .Handle<EmpTechException>()
                 .Handle<TimeoutRejectedException>(),
             MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
             OnRetry = async (args) =>
@@ -132,6 +135,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 {
                     case HttpRequestException:
                     case WebSocketException:
+                    case EmpTechException:
                         //重启DIS服务
                         ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
                         if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
@@ -144,7 +148,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 await ValueTask.CompletedTask;
             }
         });
-        
+
         builder.AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为59秒
         {
             Timeout = TimeSpan.FromSeconds(59),
@@ -218,7 +222,8 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     {
         try
         {
-            await _compositePipeline!.ExecuteAsync(async token => { await ReadIdCardAsync(token); });
+            await _compositePipeline!.ExecuteAsync(async token => { await ReadIdCardAsync(token); },
+                this._cts?.Token ?? CancellationToken.None);
         }
         catch (OperationCanceledException)
         {
