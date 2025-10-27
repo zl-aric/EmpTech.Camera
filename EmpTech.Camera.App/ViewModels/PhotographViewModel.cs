@@ -177,7 +177,7 @@ public partial class PhotographViewModel : ViewModelBase
                     if (this.FlowData.BusinessType == BusinessType.ExitAndEntry &&
                         _option.CurrentValue.PhotoBackgroundIsBlue)
                     {
-                        photoType = "ExitAndEntryBlue";
+                        photoType = "ExitAndEntry_Blue";
                     }
 
                     var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()

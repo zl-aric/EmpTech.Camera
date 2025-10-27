@@ -379,15 +379,15 @@ public sealed class DisWebSocketWrapper :  IDisposable
             this._logger.LogWarning("{DeviceName} {Command} operation canceled by caller", deviceName, cmd);
             throw;
         }
-        catch (EmpTechException)
+        catch (EmpTechException ex)
         {
             this._logger.LogError("{DeviceName} {Command} operation exception", deviceName, cmd);
-            throw;
+            throw ex;
         }
         catch (Exception ex)
         {
             this._logger.LogError(ex, "{DeviceName} {Command} operation exception", deviceName, cmd);
-            throw;
+            throw new DisWebSocketInnerException(ex);
         }
     }
 
