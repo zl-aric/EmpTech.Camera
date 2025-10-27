@@ -15,12 +15,13 @@ using Microsoft.Extensions.Options;
 using System;
 using System.Globalization;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Timer;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class NotificationViewModel : ViewModelBase
 {
-    private DispatcherTimer? _timer;
+    private MessengerCountdownTimer? _timer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
 
 
@@ -81,22 +82,18 @@ public partial class NotificationViewModel : ViewModelBase
         if (this._option != null)
             countdown = this._option.CurrentValue.TipReadTime;
 
-        _timer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromSeconds(1)
-        };
+        _timer = new MessengerCountdownTimer(countdown);
 
         _timer.Tick += async (sender, e) =>
         {
-            countdown--;
             var readText = GetLocalizedString("Button.Read");
             ButtonReadContent = $"{readText} ({countdown}s)";
-
-            if (countdown > 0) return;
-            _timer.Stop();
+        };
+        _timer.Expired += (_, _) =>
+        {
+            var readText = GetLocalizedString("Button.Read");
             ButtonReadContent = readText;
             CanNextStep = true;
-
             if (this._option is not
                 { CurrentValue: { AutoSkipEnabled: true } }) return;
             NextStepCommand.Execute(typeof(PhotographViewModel));

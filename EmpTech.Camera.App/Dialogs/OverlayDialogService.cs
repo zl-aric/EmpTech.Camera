@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using CommunityToolkit.Mvvm.Messaging;
 using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Dialogs.Views;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Timer;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.Dialogs
@@ -19,6 +21,10 @@ namespace EmpTech.Camera.App.Dialogs
                 throw new InvalidOperationException("Owner window is not set.");
 
             var viewModel = rootProvider.GetRequiredService<T>();
+
+            //倒计时暂停
+            WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
+
             var name = typeof(T).FullName!
                 .Replace("ViewModel", "View", StringComparison.Ordinal)
                 .Replace("DialogModel", "Dialog", StringComparison.Ordinal);
@@ -61,10 +67,10 @@ namespace EmpTech.Camera.App.Dialogs
                 }
             }
 
-            if (viewModel is IDialogResultProvider resultProvider)
-                return await resultProvider.Result;
+            if (viewModel is not IDialogResultProvider resultProvider) return DialogResult.None;
 
-            return DialogResult.None;
+            WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
+            return await resultProvider.Result;
         }
 
         public async Task<DialogResult> ShowDialogAsync(DialogModelBase model)
@@ -73,6 +79,10 @@ namespace EmpTech.Camera.App.Dialogs
                 throw new InvalidOperationException("Owner window is not set.");
 
             var viewModel = model;
+
+            //倒计时暂停
+            WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
+
             var name = viewModel.GetType().FullName!
                 .Replace("ViewModel", "View", StringComparison.Ordinal)
                 .Replace("DialogModel", "Dialog", StringComparison.Ordinal);
@@ -119,12 +129,10 @@ namespace EmpTech.Camera.App.Dialogs
                 }
             }
 
-            if (viewModel is IDialogResultProvider resultProvider)
-            {
-                return await resultProvider.Result;
-            }
+            if (viewModel is not IDialogResultProvider resultProvider) return DialogResult.None;
+            WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
+            return await resultProvider.Result;
 
-            return DialogResult.None;
         }
 
 
@@ -158,6 +166,10 @@ namespace EmpTech.Camera.App.Dialogs
             viewModel.Message = message;
             viewModel.DialogType = type;
             viewModel.ButtonType = MessageDialogButtonType.YesOrNo;
+
+            //倒计时暂停
+            WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
+
             if (!string.IsNullOrEmpty(YesButtonText))
                 viewModel.YesButtonText = YesButtonText;
             if (!string.IsNullOrEmpty(NoButtonText))
@@ -180,6 +192,7 @@ namespace EmpTech.Camera.App.Dialogs
 
             overlayContent.Content = null;
             overlay.IsVisible = false;
+            WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
             return result;
         }
 
@@ -199,6 +212,9 @@ namespace EmpTech.Camera.App.Dialogs
         {
             if (_owner == null)
                 throw new InvalidOperationException("Owner window is not set.");
+
+            //倒计时暂停
+            WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
 
             var viewModel = rootProvider.GetRequiredService<PhotoManualDialogModel>();
             viewModel.Message = message;
@@ -220,6 +236,7 @@ namespace EmpTech.Camera.App.Dialogs
 
             overlayContent.Content = null;
             overlay.IsVisible = false;
+            WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
             return result;
         }
     }

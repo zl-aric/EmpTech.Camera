@@ -2,17 +2,16 @@
 using System.Reflection;
 using System.Windows.Input;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
-using Avalonia.Threading;
 using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.App.Timer;
 
 namespace EmpTech.Camera.App.Layout;
 
 public class PageLayout : TemplatedControl
 {
-    private DispatcherTimer? _timer;
+    private MessengerCountdownTimer? _timer;
 
     #region 视觉树 附件和分离命令
 
@@ -262,22 +261,12 @@ public class PageLayout : TemplatedControl
     /// </summary>
     private void StartCountdown()
     {
-        _timer = new DispatcherTimer
+        _timer = new MessengerCountdownTimer(this.Countdown);
+        _timer.Tick += (_, remaining) =>
         {
-            Interval = TimeSpan.FromSeconds(1)
+            Countdown = remaining;
         };
-        _timer.Tick += (s, e) =>
-        {
-            if (this.Countdown > 0)
-            {
-                this.Countdown--;
-            }
-            else
-            {
-                _timer?.Stop();
-                CancelCommand?.Execute(CancelCommandParameter);
-            }
-        };
+        _timer.Expired += (_, _) => { CancelCommand?.Execute(CancelCommandParameter); };
         _timer.Start();
     }
 

@@ -19,12 +19,13 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Timer;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotographSelectViewModel : ViewModelBase
 {
-    private DispatcherTimer? _autoSelectPhotoTimer;
+    private MessengerCountdownTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
     private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
     private readonly IOptionsMonitor<EntrySlipExtenOption> _entrySlipOption;
@@ -241,22 +242,11 @@ public partial class PhotographSelectViewModel : ViewModelBase
         if (this._option != null)
             countdown = this._option.CurrentValue.AutoSelectPhotoTime;
 
-        _autoSelectPhotoTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromSeconds(1)
-        };
-
+        _autoSelectPhotoTimer = new MessengerCountdownTimer(countdown);
         var subTitle = GetLocalizedString("PhotographSelect.SubTitle");
-        _autoSelectPhotoTimer.Tick += async (sender, e) =>
-        {
-            countdown--;
-            SubTitleContent = string.Format(subTitle, countdown);
-            if (countdown > 0) return;
-            StopAutoSelectPhotoTimer();
-            NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel));
-        };
-
-        StopAutoSelectPhotoTimer();
+        _autoSelectPhotoTimer.Tick += async (_, remaining) => { SubTitleContent = string.Format(subTitle, remaining); };
+        _autoSelectPhotoTimer.Expired += (_, _) => { NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel)); };
+        _autoSelectPhotoTimer.Start();
         SubTitleContent = string.Format(subTitle, countdown);
     }
 }

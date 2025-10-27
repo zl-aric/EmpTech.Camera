@@ -30,6 +30,7 @@ using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Service.Enums;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -41,7 +42,7 @@ public partial class PhotographViewModel : ViewModelBase
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IPhotoCaptureService? _photoCaptureService;
     private ClientWebSocket? _videoWSClient;
-    private DispatcherTimer? _timer;
+    private MessengerCountdownTimer? _timer;
     private readonly ResiliencePipeline? _compositePipeline;
 
     public PhotographViewModel()
@@ -366,21 +367,11 @@ public partial class PhotographViewModel : ViewModelBase
     /// </summary>
     private void StartCountdown()
     {
-        _timer = new DispatcherTimer
+        _timer = new MessengerCountdownTimer(this.Countdown);
+        _timer.Tick += (_, remaining) => { this.Countdown = remaining; };
+        _timer.Expired += (_, _) =>
         {
-            Interval = TimeSpan.FromSeconds(1)
-        };
-        _timer.Tick += (s, e) =>
-        {
-            if (this.Countdown > 0)
-            {
-                this.Countdown--;
-            }
-            else
-            {
-                _timer?.Stop();
-                CancelCommand?.Execute(null);
-            }
+            CancelCommand?.Execute(null);
         };
         _timer.Start();
     }
