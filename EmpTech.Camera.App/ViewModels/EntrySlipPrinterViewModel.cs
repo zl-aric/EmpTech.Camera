@@ -86,13 +86,20 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
 
     public async Task LedOperationAsync(bool on)
     {
-        var ledIndex = _option?.CurrentValue.LedIndex;
-        if (ledIndex == null) return;
-        if (_ioControl == null) return;
-        if (on)
-            await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
-        else
-            await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+        try
+        {
+            var ledIndex = _option?.CurrentValue.LedIndex;
+            if (ledIndex == null) return;
+            if (_ioControl == null) return;
+            if (on)
+                await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+            else
+                await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+        }
+        catch (Exception e)
+        {
+            this.Logger?.LogWarning("操作Led灯失败,忽略该错误");
+        }
     }
 
     private ResiliencePipeline CreateCompositePipeline()

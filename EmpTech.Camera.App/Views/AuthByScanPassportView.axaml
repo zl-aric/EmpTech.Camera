@@ -14,7 +14,8 @@
     </Design.DataContext>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        SubHeaderText="{lang:LocalizationMarkUp AuthScan.PassportTitle}"
-                       CancelCommand="{Binding CancelCommand}"
+                       AutoCancelCommand="{Binding AutoCancelCommand}"
+                       ManualCancelCommand="{Binding ManualCancelCommand}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"

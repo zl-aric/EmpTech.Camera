@@ -16,7 +16,7 @@
                        Countdown="120"
                        SubHeaderText="{Binding SubHeaderText,Mode=TwoWay}"
                        SubHeaderTextState="{Binding SubHeaderTextState,Mode=TwoWay }"
-                       CancelCommand="{Binding CancelCommand}"
+                       AutoCancelCommand="{Binding AutoCancelCommand}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        ShowSubHeaderPrefixText="False"

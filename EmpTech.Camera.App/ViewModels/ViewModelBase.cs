@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Trace;
@@ -78,7 +79,9 @@ public partial class ViewModelBase : ObservableObject
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(PrevStepCommand))]
     private bool canPrevStep = true;
 
-    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
+    [ObservableProperty] 
+    [NotifyCanExecuteChangedFor(nameof(AutoCancelCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ManualCancelCommand))]
     private bool canCancel = true;
 
     /// <summary>
@@ -138,22 +141,39 @@ public partial class ViewModelBase : ObservableObject
         NavigationService?.NavigateTo(viewModelType);
     }
 
-
-    protected virtual Task OnCancel()
+    protected virtual Task OnManualCancel()
     {
         return Task.CompletedTask;
     }
+    
 
-
-    [RelayCommand(CanExecute = nameof(CanCancel))]
-    public async Task Cancel()
+    
+    [RelayCommand(CanExecute = (nameof(CanCancel)))]
+    public async Task ManualCancel()
     {
         SyncActivityContext();
-        await OnCancel();
-        GoHome();
+        await OnManualCancel();
+        var tipText = GetLocalizedString("CancelBusiness.Tip");
+        var yesText = GetLocalizedString("CancelBusiness.Yes");
+        var noText = GetLocalizedString("CancelBusiness.No");
+        var result = await DialogService?.ShowConfirmAsync(tipText, MessageDialogType.Warning, yesText, noText);
+        if (result == DialogResult.Ok)
+            GoHome();
     }
 
-
+    protected virtual Task OnAutoCancel()
+    {
+        return Task.CompletedTask;
+    }
+    
+    [RelayCommand(CanExecute = nameof(CanCancel))]
+    public async Task AutoCancel()
+    {
+        SyncActivityContext();
+        await AutoCancel();
+        GoHome();
+    }
+    
     protected virtual Task OnAttachedToVisualTree()
     {
         return Task.CompletedTask;

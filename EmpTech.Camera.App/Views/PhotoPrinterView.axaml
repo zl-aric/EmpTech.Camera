@@ -13,11 +13,11 @@
                        Countdown="120"
                        SubHeaderText="{lang:LocalizationMarkUp PhotoPrinter.SubTitle}"
                        SubHeaderTip="{Binding SubHeaderTip}"
-                       CancelCommand="{Binding CancelCommand}"
+                       AutoCancelCommand="{Binding AutoCancelCommand}"
                        SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
-                       ShowCancel="False"
+                       ShowManualCancel="False"
                        ShowSubHeaderPrefixText="True"
                        ShowSubHeaderTip="True">
         <layout:PageLayout.SubBodyContent>

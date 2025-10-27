@@ -17,6 +17,11 @@
     "PassportChangeAuthButtonTip": "Mainland residents, overseas Chinese, HK/Macao/TW entry",
     "ChangeAuthButtonText": "Other Verification"
   },
+  "CancelBusiness": {
+    "Tip": "Are you sure you want to cancel the service?",
+    "Yes": "Confirm Cancellation",
+    "No": "Continue Process"
+  },
   "MessageDialog": {
     "NoText": "Cancel",
     "YesText": "Confirm",
@@ -149,7 +154,7 @@
   },
   "Photograph": {
     "Tip": "Requirements: clear, natural, no distortion",
-    "SubTitle": "Processing photo... (~10s)",   
+    "SubTitle": "Processing photo... (~10s)",
     "PhotoHanding": "Cropping photo",
     "PhotoHandingDone": "Photo processing completed",
     "PhotoHandingTip1": "Analyzing photo...",

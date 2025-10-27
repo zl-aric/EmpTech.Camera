@@ -84,6 +84,11 @@
     "GetPhoto": "我已获取照片",
     "Print": "打印"
   },
+  "CancelBusiness": {
+    "Tip": "您确认取消业务吗？",
+    "Yes": "确认不办理",
+    "No": "继续办理"
+  },
   "BusinessType": {
     "SubTitle": "请选择您需要办理的业务",
     "EntryAndExit": "出入境",

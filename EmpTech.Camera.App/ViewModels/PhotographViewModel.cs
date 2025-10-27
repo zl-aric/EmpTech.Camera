@@ -371,7 +371,7 @@ public partial class PhotographViewModel : ViewModelBase
         _timer.Tick += (_, remaining) => { this.Countdown = remaining; };
         _timer.Expired += (_, _) =>
         {
-            CancelCommand?.Execute(null);
+            AutoCancelCommand?.Execute(null);
         };
         _timer.Start();
     }

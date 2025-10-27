@@ -100,41 +100,67 @@ public class PageLayout : TemplatedControl
         set => SetValue(TitleProperty, value);
     }
 
-    public ICommand CancelCommand
+    #region 手动取消办理
+
+    public ICommand ManualCancelCommand
     {
-        get => GetValue(CancelCommandProperty);
-        set => SetValue(CancelCommandProperty, value);
+        get => GetValue(ManualCancelCommandProperty);
+        set => SetValue(ManualCancelCommandProperty, value);
     }
 
-    public static readonly StyledProperty<ICommand> CancelCommandProperty =
-        AvaloniaProperty.Register<PageLayout, ICommand>(nameof(CancelCommand));
+    public static readonly StyledProperty<ICommand> ManualCancelCommandProperty =
+        AvaloniaProperty.Register<PageLayout, ICommand>(nameof(ManualCancelCommand));
 
-    public object? CancelCommandParameter
+    public object? ManualCancelCommandParameter
     {
-        get => GetValue(CancelCommandParameterProperty);
-        set => SetValue(CancelCommandParameterProperty, value);
+        get => GetValue(ManualCancelCommandParameterProperty);
+        set => SetValue(ManualCancelCommandParameterProperty, value);
     }
 
-    public static readonly StyledProperty<object?> CancelCommandParameterProperty =
-        AvaloniaProperty.Register<PageLayout, object?>(nameof(CancelCommandParameter));
+    public static readonly StyledProperty<object?> ManualCancelCommandParameterProperty =
+        AvaloniaProperty.Register<PageLayout, object?>(nameof(ManualCancelCommandParameter));
 
-    public bool ShowCancel
+    public bool ShowManualCancel
     {
-        get => GetValue(ShowCancelProperty);
-        set => SetValue(ShowCancelProperty, value);
+        get => GetValue(ShowManualCancelProperty);
+        set => SetValue(ShowManualCancelProperty, value);
     }
 
-    public static readonly StyledProperty<bool> ShowCancelProperty =
-        AvaloniaProperty.Register<PageLayout, bool>(nameof(ShowCancel), true);
+    public static readonly StyledProperty<bool> ShowManualCancelProperty =
+        AvaloniaProperty.Register<PageLayout, bool>(nameof(ShowManualCancel), true);
 
-    public string CancelText
+    public string ManualCancelText
     {
-        get => GetValue(CancelTextProperty);
-        set => SetValue(CancelTextProperty, value);
+        get => GetValue(ManualCancelTextProperty);
+        set => SetValue(ManualCancelTextProperty, value);
     }
 
-    public static readonly StyledProperty<string> CancelTextProperty =
-        AvaloniaProperty.Register<PageLayout, string>(nameof(CancelText), "取消按钮");
+    public static readonly StyledProperty<string> ManualCancelTextProperty =
+        AvaloniaProperty.Register<PageLayout, string>(nameof(ManualCancelText), "取消按钮");
+
+    #endregion
+
+    #region 自动取消办理 用于倒计时结束后
+
+    public ICommand AutoCancelCommand
+    {
+        get => GetValue(AutoCancelCommandProperty);
+        set => SetValue(AutoCancelCommandProperty, value);
+    }
+
+    public static readonly StyledProperty<ICommand> AutoCancelCommandProperty =
+        AvaloniaProperty.Register<PageLayout, ICommand>(nameof(AutoCancelCommand));
+
+    public object? AutoCancelCommandParameter
+    {
+        get => GetValue(AutoCancelCommandParameterProperty);
+        set => SetValue(AutoCancelCommandParameterProperty, value);
+    }
+
+    public static readonly StyledProperty<object?> AutoCancelCommandParameterProperty =
+        AvaloniaProperty.Register<PageLayout, object?>(nameof(AutoCancelCommandParameter));
+
+    #endregion
 
     #endregion
 
@@ -262,11 +288,8 @@ public class PageLayout : TemplatedControl
     private void StartCountdown()
     {
         _timer = new MessengerCountdownTimer(this.Countdown);
-        _timer.Tick += (_, remaining) =>
-        {
-            Countdown = remaining;
-        };
-        _timer.Expired += (_, _) => { CancelCommand?.Execute(CancelCommandParameter); };
+        _timer.Tick += (_, remaining) => { Countdown = remaining; };
+        _timer.Expired += (_, _) => { AutoCancelCommand?.Execute(AutoCancelCommandParameter); };
         _timer.Start();
     }
 

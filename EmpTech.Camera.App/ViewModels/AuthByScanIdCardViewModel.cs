@@ -84,18 +84,26 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     protected override async Task OnAttachedToVisualTree()
     {
         AudioService?.PlayAsync("刷身份证提示");
+        await LedOperationAsync(true);
         await StartReading();
     }
 
     public async Task LedOperationAsync(bool on)
     {
-        var ledIndex = _option?.CurrentValue.LedIndex;
-        if (ledIndex == null) return;
-        if (_ioControl == null) return;
-        if (on)
-            await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
-        else
-            await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+        try
+        {
+            var ledIndex = _option?.CurrentValue.LedIndex;
+            if (ledIndex == null) return;
+            if (_ioControl == null) return;
+            if (on)
+                await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+            else
+                await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+        }
+        catch (Exception e)
+        {
+            this.Logger?.LogWarning("操作Led灯失败,忽略该错误");
+        }
     }
 
     protected override async Task OnDetachedFromVisualTree()
@@ -215,12 +223,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     {
         try
         {
-            await _compositePipeline!.ExecuteAsync(async token =>
-            {
-                //Led灯代打开，也需要dis服务，
-                await LedOperationAsync(true);
-                await ReadIdCardAsync(token);
-            });
+            await _compositePipeline!.ExecuteAsync(async token => { await ReadIdCardAsync(token); });
         }
         catch (OperationCanceledException)
         {

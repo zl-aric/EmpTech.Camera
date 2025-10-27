@@ -33,7 +33,7 @@
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
                        ShowCountdown="False"
-                       ShowCancel="False"
+                       ShowManualCancel="False"
                        ShowSubHeaderTip="False"
                        ShowSubHeaderPrefixText="False">
         <layout:PageLayout.SubBodyContent>

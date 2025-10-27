@@ -84,10 +84,10 @@
                             Margin="0,0,30,0"
                             Height="70"
                             FontSize="32"
-                            Command="{Binding CancelCommand,RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
-                            CommandParameter="{Binding CancelCommandParameter,RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
-                            Content="{Binding CancelText,RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
-                            IsVisible="{Binding ShowCancel,RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
+                            Command="{Binding ManualCancelCommand,RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                            CommandParameter="{Binding ManualCancelCommandParameter,RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                            Content="{Binding ManualCancelText,RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
+                            IsVisible="{Binding ShowManualCancel,RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                     </Button>
                 </DockPanel>
             </Template>
@@ -218,7 +218,7 @@
         </Setter>
         <Setter Property="Logo" Value="avares://EmpTech.Camera.App/Assets/logo.png" />
         <Setter Property="Title" Value="{localization:LocalizationMarkUp AppName}"></Setter>
-        <Setter Property="CancelText" Value="{localization:LocalizationMarkUp Button.CancelApplication}"></Setter>
+        <Setter Property="ManualCancelText" Value="{localization:LocalizationMarkUp Button.CancelApplication}"></Setter>
         <Setter Property="PreStepText" Value="{localization:LocalizationMarkUp Button.Pre}"></Setter>
         <Setter Property="NextStepText" Value="{localization:LocalizationMarkUp Button.Next}"></Setter>
     </Style>

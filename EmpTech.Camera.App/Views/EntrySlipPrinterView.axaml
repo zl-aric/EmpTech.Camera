@@ -52,14 +52,15 @@
     </UserControl.Styles>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        Countdown="120"
-                       CancelCommand="{Binding CancelCommand}"
+                       AutoCancelCommand="{Binding AutoCancelCommand}"
+                       ManualCancelCommand="{Binding ManualCancelCommand}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        SubHeaderText="{lang:LocalizationMarkUp EntrySlipPrinter.PrintingTitle}"
                        SubHeaderTip="{Binding SubHeaderTip}"
                        SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
-                       ShowCancel="False"
+                       ShowManualCancel="False"
                        ShowSubHeaderPrefixText="True"
                        ShowSubHeaderTip="True">
         <layout:PageLayout.SubBodyContent>

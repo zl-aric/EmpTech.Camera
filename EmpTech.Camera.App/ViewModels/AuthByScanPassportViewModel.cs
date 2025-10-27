@@ -75,8 +75,9 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
 
         var ioKey = IOControlConstants.GetServiceKey(generalOption.CurrentValue.IOControlRuntime);
         this._ioControl = serviceProvider.GetRequiredKeyedService<IIOControl>(ioKey);
-        
-        var key = OCRConstants.GetServiceKey(option.CurrentValue.Runtime);;
+
+        var key = OCRConstants.GetServiceKey(option.CurrentValue.Runtime);
+        ;
         this._ocrReader = serviceProvider.GetRequiredKeyedService<IOCRReader>(key);
     }
 
@@ -97,15 +98,22 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
 
     public async Task LedOperationAsync(bool on)
     {
-        var ledIndex = _option?.CurrentValue.LedIndex;
-        if (ledIndex == null) return;
-        if (_ioControl == null) return;
-        if (on)
-            await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
-        else
-            await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+        try
+        {
+            var ledIndex = _option?.CurrentValue.LedIndex;
+            if (ledIndex == null) return;
+            if (_ioControl == null) return;
+            if (on)
+                await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+            else
+                await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+        }
+        catch (Exception e)
+        {
+            this.Logger?.LogWarning("操作Led灯失败,忽略该错误");
+        }
     }
-    
+
     private async Task ReadPassportAsync(CancellationToken token = default)
     {
         if (this._ocrReader != null)

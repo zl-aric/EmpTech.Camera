@@ -15,7 +15,8 @@
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        SubHeaderText="{lang:LocalizationMarkUp AuthScan.SubTitle}"
-                       CancelCommand="{Binding CancelCommand}"
+                       AutoCancelCommand="{Binding AutoCancelCommand}"
+                       ManualCancelCommand="{Binding ManualCancelCommand}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        ShowSubHeaderPrefixText="False"
