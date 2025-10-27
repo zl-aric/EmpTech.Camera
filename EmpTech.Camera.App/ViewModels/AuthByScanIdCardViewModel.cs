@@ -141,16 +141,16 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 await ValueTask.CompletedTask;
             }
         });
-
-        builder.AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为30秒
-        {
-            Timeout = TimeSpan.FromSeconds(30),
-            OnTimeout = (args) =>
-            {
-                this.Logger?.LogWarning("身份证读取失败，执行超时");
-                return ValueTask.CompletedTask;
-            }
-        });
+        //
+        // builder.AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为30秒
+        // {
+        //     Timeout = TimeSpan.FromSeconds(30),
+        //     OnTimeout = (args) =>
+        //     {
+        //         this.Logger?.LogWarning("身份证读取失败，执行超时");
+        //         return ValueTask.CompletedTask;
+        //     }
+        // });
         return builder.Build();
     }
 
@@ -224,7 +224,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
-            this.Logger?.LogDebug("离开页面，身份证阅读器指令被取消,请忽略");
+            this.Logger?.LogInformation("离开页面，身份证阅读器指令被取消,请忽略");
         }
         catch (EmpTechException ex)
         {
