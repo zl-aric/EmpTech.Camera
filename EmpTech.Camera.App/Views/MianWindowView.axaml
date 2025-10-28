@@ -6,7 +6,8 @@
         mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
         x:Class="EmpTech.Camera.App.Views.MianWindowView"
         x:DataType="vm:MainWindowViewModel"
-        Topmost="False"
+        Icon="/Assets/icon.png"
+        Topmost="True"
         SystemDecorations="None"
         WindowState="FullScreen">
     <Grid>
@@ -25,7 +26,8 @@
                 </Interaction.Behaviors>
             </TextBlock>
 
-            <TextBlock Height="110" MinWidth="300" Opacity="0" Text="设置" FontSize="20" LineHeight="110" Background="White">
+            <TextBlock Height="110" MinWidth="300" Opacity="0" Text="设置" FontSize="20" LineHeight="110"
+                       Background="White">
                 <Interaction.Behaviors>
                     <EventTriggerBehavior EventName="PointerPressed">
                         <InvokeCommandAction Command="{Binding SettingPressedCommand}" />

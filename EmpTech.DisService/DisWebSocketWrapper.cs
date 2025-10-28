@@ -319,13 +319,7 @@ public sealed class DisWebSocketWrapper : IDisposable
     #endregion
 
     #region 便捷请求封装
-
-    private bool IngorCancel(string deviceName, string cmd)
-    {
-        this._logger.LogWarning("{DeviceName} {Command} operation cancelled,ignore", deviceName, cmd);
-        return true;
-    }
-
+    
     public async Task<DisResponseModel> RequestAsync(
         string deviceName,
         string cmd,
@@ -358,7 +352,7 @@ public sealed class DisWebSocketWrapper : IDisposable
             _ = responseModel.Code switch
             {
                 DisResponseCode.Success => true,
-                DisResponseCode.Cancelled => IngorCancel(deviceName, cmd),
+                DisResponseCode.Cancelled => throw new OperationCanceledException(),
                 _ => throw new DisServiceException(responseModel.Code, responseModel.Message)
             };
 
@@ -430,7 +424,7 @@ public sealed class DisWebSocketWrapper : IDisposable
             _ = responseModel.Code switch
             {
                 DisResponseCode.Success => true,
-                DisResponseCode.Cancelled => IngorCancel(deviceName, cmd),
+                DisResponseCode.Cancelled => throw new OperationCanceledException(),
                 _ => throw new DisServiceException(responseModel.Code, responseModel.Message)
             };
 

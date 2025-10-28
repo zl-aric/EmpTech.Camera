@@ -140,6 +140,13 @@
         <None Update="Print\photo2inch.ecl">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
+        <AvaloniaResource Include="Assets\icon.png">
+          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </AvaloniaResource>
+        <None Remove="Assets\icon.png" />
+        <AvaloniaResource Include="Assets\icon.png">
+          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </AvaloniaResource>
     </ItemGroup>
 
     <ItemGroup>
