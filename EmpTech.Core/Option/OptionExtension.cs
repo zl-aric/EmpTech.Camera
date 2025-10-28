@@ -11,7 +11,7 @@ public static class OptionExtension
     /// 自动注册 以“EmpTech.” 开头程序集下的,继承自 BaseOption<> 的配置项
     /// </summary>
     /// <param name="services"></param>
-    public static void AddAtuoOptions(this IServiceCollection services)
+    public static void AddAutoOptions(this IServiceCollection services)
     {
         // 扫描所有 EmpTech.* 程序集
         var assemblies = AppDomain.CurrentDomain.GetAssemblies()

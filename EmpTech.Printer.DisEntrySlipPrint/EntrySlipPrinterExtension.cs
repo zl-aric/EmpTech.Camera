@@ -15,7 +15,7 @@ public static class EntrySlipPrinterExtension
 
         services.Configure<EntrySlipOption>(opt =>
         {
-            OptionExtension.CopyProperties(opt, option);
+            OptionExtension.CopyProperties(opt,  EntrySlipOption.LoadFromFile());
         });
 
         // === 配置热更新监听 ===

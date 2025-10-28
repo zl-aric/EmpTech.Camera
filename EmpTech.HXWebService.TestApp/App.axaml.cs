@@ -5,6 +5,7 @@ using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
 using System.Linq;
 using Avalonia.Markup.Xaml;
+using EmpTech.Core.Option;
 using EmpTech.HXWebService.TestApp.ViewModels;
 using EmpTech.HXWebService.TestApp.Views;
 using Microsoft.Extensions.Configuration;
@@ -39,6 +40,7 @@ public partial class App : Application
         collection.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
 
         collection.AddTransient<MainWindowViewModel>();
+        // collection.AddAutoOptions();
         collection.AddHXWebService();
 
         Services = collection.BuildServiceProvider();

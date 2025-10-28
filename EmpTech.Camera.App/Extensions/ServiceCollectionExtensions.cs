@@ -70,7 +70,7 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddSingleton<IDialogService, OverlayDialogService>();
 
             //注册配置文件
-            collection.AddAtuoOptions();
+            collection.AddAutoOptions();
             //添加外设服务
             collection.AddDisService();
             collection.AddDisIOControl();

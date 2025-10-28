@@ -15,7 +15,7 @@ public static class A4PrinterExtension
 
         services.Configure<A4PrinterOption>(opt =>
         {
-            OptionExtension.CopyProperties(opt, option);
+            OptionExtension.CopyProperties(opt, A4PrinterOption.LoadFromFile());
         });
 
         // === 配置热更新监听 ===

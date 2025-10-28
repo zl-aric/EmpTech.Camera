@@ -15,7 +15,7 @@ public static class PhotoPrinterExtension
 
         services.Configure<PhotoPrinterOption>(opt =>
         {
-            OptionExtension.CopyProperties(opt, option);
+            OptionExtension.CopyProperties(opt, PhotoPrinterOption.LoadFromFile());
         });
 
         // === 配置热更新监听 ===
