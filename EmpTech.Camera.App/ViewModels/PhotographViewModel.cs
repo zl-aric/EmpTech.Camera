@@ -316,7 +316,7 @@ public partial class PhotographViewModel : ViewModelBase
         };
         // 假设你绑定了 UI 上的进度百分比属性
         var progress = 0;
-        while (progress <= 100)
+        while (progress < 100)
         {
             int stageIndex = Math.Min(progress / 20, stageTips.Length - 1);
             var stageText = stageTips[stageIndex];
