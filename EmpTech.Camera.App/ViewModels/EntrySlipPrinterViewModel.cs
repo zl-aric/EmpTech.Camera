@@ -220,10 +220,13 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             if (_option!.CurrentValue.PrintTime > 0)
                 await Task.Delay(_option!.CurrentValue.PrintTime * 1000);
         }
+        catch (OperationCanceledException)
+        {
+            this.Logger?.LogInformation("凭条打印失败，指令被取消,请忽略");
+        }
         catch (SkipException)
         {
-            //do nothing
-            this.Logger?.LogInformation("打印失败,跳过打印,继续下一步");
+            this.Logger?.LogInformation("凭条打印失败,跳过打印,继续下一步");
         }
         catch (EmpTechException ex)
         {

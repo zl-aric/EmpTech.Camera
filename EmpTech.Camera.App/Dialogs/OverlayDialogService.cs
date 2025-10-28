@@ -132,7 +132,6 @@ namespace EmpTech.Camera.App.Dialogs
             if (viewModel is not IDialogResultProvider resultProvider) return DialogResult.None;
             WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
             return await resultProvider.Result;
-
         }
 
 
@@ -145,19 +144,15 @@ namespace EmpTech.Camera.App.Dialogs
         {
             _ = await ShowConfirmAsync(message, MessageDialogType.Successful, YesButtonText);
         }
-
-        public async Task ShowWaringAsync(string message, string YesButtonText = "")
+        
+        public async Task ShowErrorAsync(string message, string YesButtonText = "")
         {
             _ = await ShowConfirmAsync(message, MessageDialogType.Warning, YesButtonText);
         }
 
-        public async Task ShowErrorAsync(string message, string YesButtonText = "")
-        {
-            _ = await ShowConfirmAsync(message, MessageDialogType.Error, YesButtonText);
-        }
-
         public async Task<DialogResult> ShowConfirmAsync(string message, MessageDialogType type,
-            string YesButtonText = "", string NoButtonText = "")
+            string YesButtonText = "", string NoButtonText = "",
+            MessageDialogButtonType buttonType = MessageDialogButtonType.Yes)
         {
             if (_owner == null)
                 throw new InvalidOperationException("Owner window is not set.");
@@ -165,7 +160,7 @@ namespace EmpTech.Camera.App.Dialogs
             var viewModel = rootProvider.GetRequiredService<MessageDialogModel>();
             viewModel.Message = message;
             viewModel.DialogType = type;
-            viewModel.ButtonType = MessageDialogButtonType.YesOrNo;
+            viewModel.ButtonType = buttonType;
 
             //倒计时暂停
             WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
@@ -205,10 +200,10 @@ namespace EmpTech.Camera.App.Dialogs
                 YesButtonText = localService.GetString("MessageDialog.RetryText");
             if (string.IsNullOrEmpty(NoButtonText))
                 NoButtonText = localService.GetString("MessageDialog.SkipText");
-            return await ShowConfirmAsync(message, type, YesButtonText, NoButtonText);
+            return await ShowConfirmAsync(message, type, YesButtonText, NoButtonText, MessageDialogButtonType.YesOrNo);
         }
 
-        public async Task<DialogResult> ShowPhotoManualAysnc(string message)
+        public async Task<DialogResult> ShowPhotoManualAsync(string message)
         {
             if (_owner == null)
                 throw new InvalidOperationException("Owner window is not set.");

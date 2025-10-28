@@ -32,6 +32,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class AuthByScanIdCardViewModel : ViewModelBase
 {
+    private const int TimeOut = 220000;
     private readonly IIdCardReader? _idCardReader;
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IOptionsMonitor<IdCardOption>? _option;
@@ -39,7 +40,6 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IIOControl? _ioControl;
-    private readonly ResiliencePipeline? _ledPipeline;
     private CancellationTokenSource? _cts;
 
     [ObservableProperty] private bool otherAuthTypeEnable;
@@ -126,9 +126,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         {
             ShouldHandle = new PredicateBuilder()
                 .Handle<HttpRequestException>()
-                .Handle<WebSocketException>()
-                .Handle<EmpTechException>()
-                .Handle<TimeoutRejectedException>(),
+                .Handle<WebSocketException>(),
             MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
             OnRetry = async (args) =>
             {
@@ -136,7 +134,6 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 {
                     case HttpRequestException:
                     case WebSocketException:
-                    case EmpTechException:
                         //重启DIS服务
                         ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
                         if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
@@ -149,16 +146,6 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 await ValueTask.CompletedTask;
             }
         });
-
-        builder.AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为59秒
-        {
-            Timeout = TimeSpan.FromSeconds(59),
-            OnTimeout = (args) =>
-            {
-                this.Logger?.LogWarning("身份证读取失败，执行超时");
-                return ValueTask.CompletedTask;
-            }
-        });
         return builder.Build();
     }
 
@@ -167,11 +154,11 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         if (this._idCardReader != null)
         {
             this.Logger?.LogInformation("开始执行身份证读取流程");
-            _ = await this._idCardReader.OpenAsync(null, token);
+            _ = await this._idCardReader.OpenAsync(TimeOut, token);
 
             this.Logger?.LogInformation("打开身份证阅读器成功，开始读取数据");
-            var idCardInfo = await this._idCardReader.ReadAsync(null, token);
-            await _idCardReader.CloseAsync(null, token);
+            var idCardInfo = await this._idCardReader.ReadAsync(TimeOut, token);
+            await _idCardReader.CloseAsync(TimeOut, token);
             if (idCardInfo != null)
             {
                 this.Logger?.LogInformation("读取身份证信息成功");

@@ -6,7 +6,7 @@ namespace EmpTech.DisService;
 public static class DisWebSocketConstants
 {
     //1分钟超时时间
-    public const int DisWebSocketOutTime = 60000;
+    public const int DisWebSocketOutTime = 600000;
 
     public const string DisWebSocketTimeOutError = "DIS0001";
 

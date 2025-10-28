@@ -166,7 +166,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         else
         {
             this.Logger?.LogInformation("照片检测未通过,需要管理员处理");
-            var result = await this.DialogService?.ShowPhotoManualAysnc(this.SelectedPhoto.NotValidatedReason);
+            var result = await this.DialogService?.ShowPhotoManualAsync(this.SelectedPhoto.NotValidatedReason);
             this.Logger?.LogInformation($"管理员处理结果:{result}", result.ToString());
             if (result == DialogResult.Ok)
             {

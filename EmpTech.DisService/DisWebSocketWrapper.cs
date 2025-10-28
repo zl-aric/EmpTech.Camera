@@ -363,7 +363,7 @@ public sealed class DisWebSocketWrapper : IDisposable
             this._logger.LogError(ex, "{DeviceName} {Command} operation timed out", deviceName, cmd);
             throw;
         }
-        catch (OperationCanceledException ex) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException ex)
         {
             this._logger.LogWarning(ex, "{DeviceName} {Command} operation canceled by caller", deviceName, cmd);
             throw;
@@ -435,7 +435,7 @@ public sealed class DisWebSocketWrapper : IDisposable
             this._logger.LogError(ex, "{DeviceName} {Command} operation timed out", deviceName, cmd);
             throw;
         }
-        catch (OperationCanceledException ex) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException ex)
         {
             this._logger.LogWarning(ex, "{DeviceName} {Command} operation canceled by caller", deviceName, cmd);
             throw;

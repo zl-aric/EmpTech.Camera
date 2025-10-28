@@ -108,19 +108,23 @@ public partial class PhotoPrinterViewModel : ViewModelBase
             {
                 await _compositePipeline.ExecuteAsync(async token =>
                 {
-                    PhotoPrinterModel model = new PhotoPrinterModel();
+                    var model = new PhotoPrinterModel();
                     model.PicPath = this.FlowData!.SelectedPhoto.PhotoPath;
                     model.SetPhotoTemplate(this.FlowData.TemplateType!.Value);
-                    await this._printer.PrintByEclAsync(model);
+                    await _printer.PrintByEclAsync(model, cancellationToken: token);
                 }, _cts?.Token ?? CancellationToken.None);
                 if (_option!.CurrentValue.PrintTime > 0)
                     await Task.Delay(_option!.CurrentValue.PrintTime * 1000);
             }
         }
+        catch (OperationCanceledException)
+        {
+            this.Logger?.LogInformation("照片打印失败,指令被取消,继续下一步");
+        }
         catch (SkipException)
         {
             //do nothing
-            this.Logger?.LogInformation("打印失败,用户选择跳过打印,继续下一步");
+            this.Logger?.LogInformation("照片打印失败,用户选择跳过打印,继续下一步");
         }
         catch (EmpTechException ex)
         {

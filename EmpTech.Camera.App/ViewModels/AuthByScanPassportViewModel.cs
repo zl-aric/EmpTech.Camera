@@ -141,8 +141,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                         throw new TakePhotoLimitedException();
                     }
                 }
-
-
+                
                 this.FlowData!.AuthType = AuthType.AuthByScanPassport;
                 this.FlowData!.No = documentNo;
                 this.NavigationService?.NavigateTo<NotificationViewModel>();
@@ -206,9 +205,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         {
             ShouldHandle = new PredicateBuilder()
                 .Handle<HttpRequestException>()
-                .Handle<WebSocketException>()
-                .Handle<EmpTechException>()
-                .Handle<TimeoutRejectedException>(),
+                .Handle<WebSocketException>(),
             MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
             OnRetry = async (args) =>
             {
@@ -216,7 +213,6 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                 {
                     case HttpRequestException:
                     case WebSocketException:
-                    case EmpTechException:
                         //重启DIS服务
                         ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
                         if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
@@ -227,16 +223,6 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
 
                 this.Logger?.LogWarning("OCR阅读器读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
                 await ValueTask.CompletedTask;
-            }
-        });
-
-        builder.AddTimeout(new TimeoutStrategyOptions() // 每次的超时时间为60秒
-        {
-            Timeout = TimeSpan.FromSeconds(59),
-            OnTimeout = (args) =>
-            {
-                this.Logger?.LogWarning("OCR阅读器读取失败，执行超时");
-                return ValueTask.CompletedTask;
             }
         });
         return builder.Build();
