@@ -12,25 +12,13 @@ namespace EmpTech.Camera.Utils
         /// <summary>
         /// 重启指定进程或服务。
         /// 在 Windows 上：结束同名进程后重新启动。
-        /// 在 Linux 上：执行 stop.sh -> start.local。
         /// </summary>
         /// <param name="processName">Windows: 可执行文件路径或进程名；Linux: start.local 的路径</param>
         /// <param name="arguments">启动参数（可选）</param>
-        public static void ReStartProcess(string processName, string arguments = "")
+        public static void ReStartDisServiceOnWindowns(string processName, string arguments = "")
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                KillWindowsProcess(processName);
-                StartWindowsProcess(processName, arguments);
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-            {
-                ReStartLinuxProcess(processName, arguments);
-            }
-            else
-            {
-                throw new PlatformNotSupportedException("当前操作系统不支持该服务");
-            }
+            KillWindowsProcess(processName);
+            StartWindowsProcess(processName, arguments);
         }
 
         #region Windows 实现
@@ -76,16 +64,23 @@ namespace EmpTech.Camera.Utils
         /// <summary>
         /// 在 Linux 上执行 stop.sh → start.local
         /// </summary>
-        private static void ReStartLinuxProcess(string processName, string arguments)
+        public static void ReStartDisServiceOnLinux(string processName, string arguments="")
         {
             // 获取脚本所在目录
-            string dir = Path.GetDirectoryName(Path.GetFullPath(processName)) ?? ".";
+            var dir = Path.GetDirectoryName(Path.GetFullPath(processName)) ?? ".";
 
             // 1️⃣ 执行 stop.sh
             RunBashCommand($"cd {dir} && chmod +x stop.sh && ./stop.sh");
 
             // 2️⃣ 执行 start.local
             RunBashCommand($"cd {dir} && chmod +x start.local && ./start.local {arguments}");
+        }
+
+        public static void RunLinuxShell(string fullPath)
+        {
+            var dir = Path.GetDirectoryName(fullPath) ?? ".";
+            var fileName = Path.GetFileName(fullPath);
+            RunBashCommand($"cd {dir} && chmod +x {fileName} && ./{fileName}");
         }
 
         /// <summary>

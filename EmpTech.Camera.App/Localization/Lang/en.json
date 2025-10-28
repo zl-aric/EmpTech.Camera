@@ -142,7 +142,7 @@
     "ActionTip": "Press and hold 3 seconds to unlock"
   },
   "Menu": {
-    "GeneralSetting": "System Settings",
+    "GeneralSetting": "System Config",
     "DisWebSocketSetting": "DIS Config",
     "WorkTimeSetting": "Working Hours",
     "IdCardSetting": "ID Reader Config",
@@ -150,7 +150,8 @@
     "A4PrintSetting": "A4 Print Config",
     "EntrySlipSetting": "Slip Print Config",
     "PhotoPrintSetting": "Photo Print Config",
-    "TakePhotoSetting": "Camera Config"
+    "TakePhotoSetting": "Camera Config",
+    "HXSetting": "HX Config"
   },
   "Photograph": {
     "Tip": "Requirements: clear, natural, no distortion",

@@ -24,6 +24,7 @@ using System;
 using System.Linq;
 using System.Net.Http;
 using System.Net.WebSockets;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
@@ -178,9 +179,19 @@ public partial class PhotoPrinterViewModel : ViewModelBase
                     case HttpRequestException:
                     case WebSocketException:
                         //重启DIS服务
-                        ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
-                        if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
-                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
+                        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                        {
+                            ProcessHelper.ReStartDisServiceOnLinux(_disWebSocketOption!.CurrentValue.DisAppName);
+                            if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
+                                await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
+                        }
+                        else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                        {
+                            ProcessHelper.ReStartDisServiceOnWindowns(_disWebSocketOption!.CurrentValue.DisAppName);
+                            if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
+                                await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
+                        }
+
                         this.Logger?.LogWarning("照片打印失败，原因是DIS服务链接异常,已经重启DIS服务,将再次尝试");
                         break;
 

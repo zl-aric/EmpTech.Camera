@@ -182,16 +182,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
     private void GotoNext()
     {
-        if (_photoPrintOption!.CurrentValue.Enabled)
-        {
-            NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel));
-        }
-        else
-        {
-            NextStepCommand.Execute(_entrySlipOption!.CurrentValue.Enabled
-                ? typeof(EntrySlipPrinterViewModel)
-                : typeof(FinishedViewModel));
-        }
+        NextStepCommand.Execute(typeof(PhotoUploadViewModel));
     }
 
     /// <summary>

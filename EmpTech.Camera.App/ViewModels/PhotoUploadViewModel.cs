@@ -1,0 +1,149 @@
+﻿using System;
+using System.IO;
+using System.Net.Http;
+using System.Net.WebSockets;
+using System.Threading.Tasks;
+using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Settings.PhotoPrint;
+using EmpTech.Camera.App.Settings.SlipPrint;
+using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.Core.Exceptions;
+using EmpTech.HXWebService;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Polly;
+using Polly.Retry;
+
+namespace EmpTech.Camera.App.ViewModels;
+
+public partial class PhotoUploadViewModel : ViewModelBase
+{
+    private readonly IOptionsMonitor<HXWebServiceOption>? _hxWebServiceOption;
+    private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
+    private readonly IOptionsMonitor<EntrySlipExtenOption> _entrySlipOption;
+    private readonly HXWebServiceWrapper? _hxWebServiceWrapper;
+    private readonly ResiliencePipeline? _compositePipeline;
+    
+
+    public PhotoUploadViewModel()
+    {
+    }
+
+    public PhotoUploadViewModel(
+        INavigationService navigationService,
+        ILocalizationService localizationService,
+        IAudioService audioService,
+        FlowData flowData,
+        IOptionsMonitor<PhotoPrinterExtenOption> photoPrintOption,
+        IOptionsMonitor<EntrySlipExtenOption> entrySlipOption,
+        IOptionsMonitor<HXWebServiceOption> hxOption,
+        IDialogService dialogService,
+        HXWebServiceWrapper hxWebServiceWrapper,
+        ILogger<PhotoUploadViewModel> logger)
+        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+    {
+        this._hxWebServiceOption = hxOption;
+        this._entrySlipOption = entrySlipOption;
+        this._photoPrintOption = photoPrintOption;
+        this._hxWebServiceWrapper = hxWebServiceWrapper;
+        this._compositePipeline = CreateCompositePipeline();
+    }
+
+
+    protected override async Task OnAttachedToVisualTree()
+    {
+        await UploadPhoto();
+    }
+
+    /// <summary>
+    /// 重试三次
+    /// </summary>
+    /// <returns></returns>
+    private ResiliencePipeline CreateCompositePipeline()
+    {
+        var builder = new ResiliencePipelineBuilder();
+        builder.AddRetry(new RetryStrategyOptions //重试3次
+        {
+            ShouldHandle = new PredicateBuilder()
+                .Handle<HttpRequestException>()
+                .Handle<WebSocketException>()
+                .Handle<EmpTechException>(),
+            MaxRetryAttempts = 3
+        });
+        return builder.Build();
+    }
+
+    private async Task UploadPhoto()
+    {
+        try
+        {
+            if (AudioService != null)
+                await AudioService.PlayAsync("照片上传提示");
+
+            var model = new PhotoUploadModel
+            {
+                BusinessNo = this.FlowData!.BusinessNo,
+                MandatoryPassed = !this.FlowData.SelectedPhoto.Validated,
+                TakeDate = DateTime.Now,
+                SysName = "相片平台"
+            };
+
+            //裁切照片
+            if (File.Exists(this.FlowData.SelectedPhoto.PhotoPath))
+            {
+                var imageBytes = await File.ReadAllBytesAsync(this.FlowData.SelectedPhoto.PhotoPath);
+                model.Content = Convert.ToBase64String(imageBytes);
+            }
+
+            //母片
+            if (File.Exists(this.FlowData.SelectedPhoto.MasterPhotoPath))
+            {
+                var imageBytes = await File.ReadAllBytesAsync(this.FlowData.SelectedPhoto.MasterPhotoPath);
+                model.OriginalContent = Convert.ToBase64String(imageBytes);
+            }
+
+            await this._compositePipeline!.ExecuteAsync(async (token) =>
+                await this._hxWebServiceWrapper!.SavePaperPhotoAsync(model));
+
+            GotoNext();
+        }
+        catch (EmpTechException e)
+        {
+            this.Logger?.LogError(e, "照片上传失败");
+            if (AudioService != null)
+                await AudioService.PlayAsync("照片上传失败提示");
+
+            var message = this.LocalizationService?.GetErrorString(e.ErrorCode);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService?.ShowErrorAsync(message);
+        }
+        catch (Exception e)
+        {
+            this.Logger?.LogError(e, "照片上传失败");
+            if (AudioService != null)
+                await AudioService.PlayAsync("照片上传失败提示");
+
+            var message =
+                this.LocalizationService?.GetErrorString(EmpTech.Camera.App.Exceptions.ErrorCodeUnity.SystemError);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService?.ShowErrorAsync(message);
+        }
+    }
+
+    private void GotoNext()
+    {
+        if (_photoPrintOption!.CurrentValue.Enabled)
+        {
+            NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel));
+        }
+        else
+        {
+            NextStepCommand.Execute(_entrySlipOption!.CurrentValue.Enabled
+                ? typeof(EntrySlipPrinterViewModel)
+                : typeof(FinishedViewModel));
+        }
+    }
+}

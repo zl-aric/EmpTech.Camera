@@ -147,6 +147,18 @@
         <AvaloniaResource Include="Assets\icon.png">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </AvaloniaResource>
+        <None Update="Audio\zh\照片上传提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\zh\照片上传失败提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\en\照片上传失败提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\en\照片上传提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
     </ItemGroup>
 
     <ItemGroup>
@@ -297,6 +309,10 @@
       </Compile>
       <Compile Update="Settings\PhotoPrint\PhotoPrintSetting.axaml.cs">
         <DependentUpon>PhotoPrintSetting.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Views\PhotoUploadView.axaml.cs">
+        <DependentUpon>PhotoUploadView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
     </ItemGroup>

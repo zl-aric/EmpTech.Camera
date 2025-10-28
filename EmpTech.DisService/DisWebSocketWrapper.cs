@@ -26,6 +26,11 @@ public sealed class DisWebSocketWrapper : IDisposable
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this._disWebSocketOption = disWebSocketOption;
+        // 监听配置变更
+        disWebSocketOption.OnChange(options =>
+        {
+            _logger.LogInformation(JsonConvert.SerializeObject(options));
+        });
     }
 
     #region 基础请求封装

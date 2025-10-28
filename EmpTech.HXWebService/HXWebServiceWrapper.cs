@@ -98,7 +98,7 @@ namespace EmpTech.HXWebService
         private async Task<string> GetSessionIdByCertAsync(CancellationToken cancellationToken = default)
         {
             var action = "loginNew";
-            string cert = await GetCertAsync(cancellationToken);
+            var cert = await GetCertAsync(cancellationToken);
             var result = await InvokeAsync(action, cancellationToken, new XElement("args", cert));
             if (string.IsNullOrEmpty(result) || result.StartsWith("!"))
             {

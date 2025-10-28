@@ -1,4 +1,5 @@
-﻿using EmpTech.Core.Enums;
+﻿using System.Runtime.InteropServices;
+using EmpTech.Core.Enums;
 using EmpTech.Core.Option;
 
 namespace EmpTech.Camera.App.Settings.TakePhoto;
@@ -20,6 +21,16 @@ public class TakePhotoOption : BaseOption<TakePhotoOption>
     #endregion 拍照须知页面限制
 
     #region 拍照相关限制
+
+    /// <summary>
+    /// 照相服务停止脚本路径
+    /// </summary>
+    public string PhotoServerStopPath { get; set; }
+
+    /// <summary>
+    /// 照相服务重启脚本路径
+    /// </summary>
+    public string PhotoServerStartPath { get; set; }
 
     /// <summary>
     /// 拍照背景颜色是否为蓝色
@@ -74,5 +85,13 @@ public class TakePhotoOption : BaseOption<TakePhotoOption>
         this.ShowReTakeButton = true;
         this.ForcepassEnable = true;
         this.AutoSelectPhotoTime = 15;
+
+        this.PhotoServerStartPath = RuntimeInformation.IsOSPlatform(OSPlatform.Linux)
+            ? @"/opt/Emperor/bin/EmpDIS/data/PhotoCaptureService/StartCaptureService.sh"
+            : @"D:\EmpDIS_ToZhangLong\bin\EmpDIS.exe";
+
+        this.PhotoServerStopPath = RuntimeInformation.IsOSPlatform(OSPlatform.Linux)
+            ? @"/opt/Emperor/bin/EmpDIS/data/PhotoCaptureService/StopCaptureService.sh"
+            : @"D:\EmpDIS_ToZhangLong\bin\EmpDIS.exe";
     }
 }

@@ -1,0 +1,49 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:EmpTech.Camera.App.ViewModels"
+             xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
+             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
+             x:Class="EmpTech.Camera.App.Views.PhotoUploadView"
+             x:DataType="vm:PhotoUploadViewModel">
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       Countdown="100"
+                       SubHeaderText="{lang:LocalizationMarkUp PhotoUpload.SubTitle}"
+                       SubHeaderTip="{Binding SubHeaderTip}"
+                       AutoCancelCommand="{Binding AutoCancelCommand}"
+                       ManualCancelCommand="{Binding ManualCancelCommand}"
+                       SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
+                       ShowBodyAction="False"
+                       ShowSubHeaderPrefixText="True"
+                       ShowSubHeaderTip="True">
+        <layout:PageLayout.SubBodyContent>
+            <Grid RowDefinitions="2*,*">
+                <gif:GifImage Grid.Row="0" Opacity="0.99"
+                              OpacityMask="#FFFFFF"
+                              Source="avares://EmpTech.Camera.App/Assets/upload.gif"
+                              Width="440"
+                              Height="456"
+                              Stretch="Uniform" />
+                <TextBlock VerticalAlignment="Top" HorizontalAlignment="Center" TextAlignment="Center"
+                           FontSize="40"
+                           Width="599" Height="88"
+                           LineHeight="88"
+                           Foreground="#FF0068FE"
+                           Grid.Row="1" Text="{lang:LocalizationMarkUp PhotoUpload.Tip}">
+                    <TextBlock.Background>
+                        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                            <GradientStop Color="#00FFFFFF" Offset="0.0" />  <!-- 透明 -->
+                            <GradientStop Color="#800068FE" Offset="0.5" />  <!-- 半透明 -->
+                            <GradientStop Color="#00FFFFFf" Offset="1.0" />  <!-- 不透明 -->
+                        </LinearGradientBrush>
+                    </TextBlock.Background>
+                </TextBlock>
+            </Grid>
+        </layout:PageLayout.SubBodyContent>
+    </layout:PageLayout>
+</UserControl>

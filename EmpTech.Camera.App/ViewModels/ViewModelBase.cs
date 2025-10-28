@@ -79,7 +79,7 @@ public partial class ViewModelBase : ObservableObject
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(PrevStepCommand))]
     private bool canPrevStep = true;
 
-    [ObservableProperty] 
+    [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AutoCancelCommand))]
     [NotifyCanExecuteChangedFor(nameof(ManualCancelCommand))]
     private bool canCancel = true;
@@ -146,8 +146,6 @@ public partial class ViewModelBase : ObservableObject
         return Task.CompletedTask;
     }
     
-
-    
     [RelayCommand(CanExecute = (nameof(CanCancel)))]
     public async Task ManualCancel()
     {
@@ -156,7 +154,10 @@ public partial class ViewModelBase : ObservableObject
         var tipText = GetLocalizedString("CancelBusiness.Tip");
         var yesText = GetLocalizedString("CancelBusiness.Yes");
         var noText = GetLocalizedString("CancelBusiness.No");
-        var result = await DialogService?.ShowConfirmAsync(tipText, MessageDialogType.Warning, yesText, noText);
+        var result = await DialogService!.ShowConfirmAsync(tipText,
+            MessageDialogType.Warning,
+            yesText, noText,
+            MessageDialogButtonType.YesOrNo);
         if (result == DialogResult.Ok)
             GoHome();
     }
@@ -165,7 +166,7 @@ public partial class ViewModelBase : ObservableObject
     {
         return Task.CompletedTask;
     }
-    
+
     [RelayCommand(CanExecute = nameof(CanCancel))]
     public async Task AutoCancel()
     {
@@ -173,7 +174,7 @@ public partial class ViewModelBase : ObservableObject
         await OnAutoCancel();
         GoHome();
     }
-    
+
     protected virtual Task OnAttachedToVisualTree()
     {
         return Task.CompletedTask;

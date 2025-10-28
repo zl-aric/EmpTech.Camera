@@ -1,5 +1,4 @@
-﻿using Avalonia.Threading;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
@@ -27,6 +26,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Net.WebSockets;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -119,10 +119,14 @@ public partial class PhotographViewModel : ViewModelBase
                     case HttpRequestException:
                     case WebSocketException:
                     case EmpTechException:
-                        //重启DIS服务
-                        ProcessHelper.ReStartProcess(_disWebSocketOption!.CurrentValue.DisAppName);
-                        if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
-                            await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
+                        //重启DIS服务 只有Linux下才重启，Windonws 不知道是啥
+                        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                        {
+                            ProcessHelper.RunLinuxShell(_option!.CurrentValue.PhotoServerStopPath);
+                            ProcessHelper.RunLinuxShell(_option!.CurrentValue.PhotoServerStartPath);
+                            await Task.Delay(1000);
+                        }
+
                         this.Logger?.LogWarning("拍照失败,已经重启DIS服务,将再次尝试");
                         break;
                 }
@@ -166,10 +170,10 @@ public partial class PhotographViewModel : ViewModelBase
                         this.IsHanding = false;
                         CanCancel = false;
                     });
-                    _ = await this._photoCaptureService.InitAsync();
+                    _ = await this._photoCaptureService.InitAsync(cancellationToken: token);
                     this.Logger?.LogInformation("照相服务初始化完成");
                     EmpTechUnity.RunOnUIThread(() => { CanCancel = true; });
-                    var video_url = await this._photoCaptureService.OpenAsync();
+                    var video_url = await this._photoCaptureService.OpenAsync(cancellationToken: token);
                     this.Logger?.LogInformation("照相服务打开完成,发送拍照指令");
 
                     //母片的类型 CSJOrgPhoto
@@ -189,7 +193,7 @@ public partial class PhotographViewModel : ViewModelBase
                     {
                         PhotoType = photoType,
                         Language = lang
-                    }, 1800000);
+                    }, 1800000, token);
                     await foreach (var subReponse in results)
                     {
                         if (!subReponse.IsFinished)
@@ -254,7 +258,7 @@ public partial class PhotographViewModel : ViewModelBase
                                         NotValidatedReason = photo["nopassReason"].ToString(),
                                         OriginalPath = photo["photoPath_Org"].ToString(),
                                         PhotoPath = photo["photoPath"].ToString(),
-                                        MasterPhotoPath = photo["otherCropPhotos"][0]["photoPath"].ToString(),
+                                        MasterPhotoPath = photo["otherCropPhotos"]![0]!["photoPath"].ToString(),
                                         Validated = bool.Parse(photo["passed"].ToString())
                                     };
                                     FlowData.Photos.Add(photoItem);
