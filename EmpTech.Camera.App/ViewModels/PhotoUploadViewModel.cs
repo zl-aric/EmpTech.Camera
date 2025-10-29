@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Net.WebSockets;
@@ -26,7 +27,7 @@ public partial class PhotoUploadViewModel : ViewModelBase
     private readonly IOptionsMonitor<EntrySlipExtenOption> _entrySlipOption;
     private readonly HXWebServiceWrapper? _hxWebServiceWrapper;
     private readonly ResiliencePipeline? _compositePipeline;
-    
+
 
     public PhotoUploadViewModel()
     {
@@ -105,8 +106,19 @@ public partial class PhotoUploadViewModel : ViewModelBase
                 model.OriginalContent = Convert.ToBase64String(imageBytes);
             }
 
+            Stopwatch watch = new Stopwatch();
+            watch.Start();
+
             await this._compositePipeline!.ExecuteAsync(async (token) =>
                 await this._hxWebServiceWrapper!.SavePaperPhotoAsync(model));
+
+            watch.Stop();
+            //该页面至少要停留4s
+            var duration = watch.ElapsedMilliseconds;
+            var minDuration = 4000;
+            var rDuration = (int)(minDuration - duration);
+            if (rDuration > 0)
+                await Task.Delay(rDuration);
 
             GotoNext();
         }
