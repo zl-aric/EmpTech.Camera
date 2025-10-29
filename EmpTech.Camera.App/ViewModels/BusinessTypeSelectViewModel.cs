@@ -13,12 +13,9 @@ using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Threading.Tasks;
-using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
-using EmpTech.DisPhotoCapture;
 using EmpTech.HXWebService;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -82,10 +79,28 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         var (successed, businessNo) = await GenBusinessNo();
         this.FlowData!.SetBusinessNo(successed, businessNo);
         EmpTechUnity.RunOnUIThread(() => { CanNextStep = true; });
-        this.NavigationService!.NavigateTo(
-            this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
-                ? typeof(AuthByScanIdCardViewModel)
-                : typeof(AuthByScanPassportViewModel));
+
+        if (LocalizationService!.CurrentCulture.Name == "zh")
+        {
+            this.NavigationService!.NavigateTo(
+                this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
+                    ? typeof(AuthByScanIdCardViewModel)
+                    : typeof(AuthByScanPassportViewModel));
+        }
+        else
+        {
+         
+            if (this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.OCRReader)
+            {
+                //非中文条件下，有护照阅读器 进入护照阅读器页面
+                this.NavigationService!.NavigateTo<AuthByScanPassportViewModel>();
+            }
+            else
+            {
+                //非中文条件下，无护照阅读器，直接进入 其他认证方式选择页面
+                this.NavigationService!.NavigateTo<AuthTypeViewModel>();
+            }
+        }
     }
 
     private async Task<(bool successed, string businessNo)> GenBusinessNo()

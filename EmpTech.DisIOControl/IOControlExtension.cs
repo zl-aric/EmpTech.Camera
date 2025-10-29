@@ -9,7 +9,6 @@ namespace EmpTech.DisIOControl
         {
             //依赖于DIS服务
             services.AddDisService();
-
             services.AddKeyedSingleton<IIOControl, IOMockControl>(IOControlConstants.MockKey);
             services.AddKeyedSingleton<IIOControl, IOControl>(IOControlConstants.RealKey);
         }
