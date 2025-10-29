@@ -39,7 +39,6 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
 {
     private readonly IPrinter? _printer;
     private readonly IOptionsMonitor<EntrySlipExtenOption>? _option;
-    private readonly IOptionsMonitor<GeneralOption>? _generalOption;
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
     private readonly IIOControl? _ioControl;
@@ -63,13 +62,12 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         FlowData flowData,
         IDialogService dialogService,
         ILogger<EntrySlipPrinterViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._cts = new CancellationTokenSource();
         this._disWebSocketOption = disWebSocketOption;
         this.CanNextStep = false;
         this._option = option;
-        this._generalOption = generalOption;
         this._compositePipeline = CreateCompositePipeline();
 
         var ioKey = IOControlConstants.GetServiceKey(generalOption.CurrentValue.IOControlRuntime);
@@ -143,7 +141,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
                             if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
                                 await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
                         }
-                       
+
                         this.Logger?.LogWarning("凭条打印失败，原因是DIS服务链接异常,已经重启DIS服务,将再次尝试");
                         break;
                     case EmpTechException exception:
@@ -194,12 +192,15 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             ? flowData.NameDescription
             : flowData.Name;
 
+        var unknownuername = this.LocalizationService?.GetString("EntrySlipPrinter.UnKnownUser") ?? string.Empty;
+        var businessType =
+            this.LocalizationService?.GetString($"EntrySlipPrinter.{flowData.BusinessType.ToString()}") ?? string.Empty;
         return new EntrySlipPrinterModel
         {
-            DeviceID = _generalOption!.CurrentValue.DeviceNo,
-            Name4Print = string.IsNullOrWhiteSpace(tempName) ? "佚名" : tempName,
-            Organization = _generalOption.CurrentValue.Organization,
-            PhotoTypeName = flowData.BusinessType.GetDescription(),
+            DeviceID = this.GeneralOption!.CurrentValue.DeviceNo,
+            Name4Print = string.IsNullOrWhiteSpace(tempName) ? unknownuername : tempName,
+            Organization = this.GeneralOption.CurrentValue.Organization,
+            PhotoTypeName = businessType,
             PhotoSerialNumber = flowData.Flag ? flowData.BusinessNo : flowData.NoDescription,
             PicPath = flowData.SelectedPhoto.PhotoPath
         };

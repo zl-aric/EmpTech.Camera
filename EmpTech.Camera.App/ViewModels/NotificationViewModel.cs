@@ -15,6 +15,7 @@ using Microsoft.Extensions.Options;
 using System;
 using System.Globalization;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Utils;
 
@@ -35,9 +36,10 @@ public partial class NotificationViewModel : ViewModelBase
         ILocalizationService localizationService,
         IAudioService audioService,
         IOptionsMonitor<TakePhotoOption> option,
+        IOptionsMonitor<GeneralOption> generalOption,
         FlowData flowData,
         ILogger<NotificationViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._option = option;
         // 根据 FlowData 初始化 Tip
@@ -85,7 +87,7 @@ public partial class NotificationViewModel : ViewModelBase
 
         _timer = new MessengerCountdownTimer(countdown);
 
-        _timer.Tick += async (sender,remaining ) =>
+        _timer.Tick += async (sender, remaining) =>
         {
             EmpTechUnity.RunOnUIThread(() =>
             {

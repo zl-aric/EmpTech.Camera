@@ -16,6 +16,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Settings.IdCard;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -25,7 +26,7 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
     private readonly IOptionsMonitor<IdCardOption>? _option;
-    
+
     [ObservableProperty] private bool? isIdCardValid = null;
 
     [ObservableProperty] private string idCardNo = string.Empty;
@@ -48,8 +49,9 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         TakePhotoRecordService takePhotoRecordService,
         IDialogService dialogService,
         IOptionsMonitor<IdCardOption> option,
+        IOptionsMonitor<GeneralOption> generalOption,
         ILogger<AuthByInputIdCardViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         _option = option;
         _takePhotoOption = takePhotoOption;
@@ -63,7 +65,7 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         AudioService?.PlayAsync("输入身份证提示");
         return Task.CompletedTask;
     }
-    
+
     protected override async Task OnDetachedFromVisualTree()
     {
         if (AudioService != null)
@@ -98,13 +100,12 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         });
     }
 
-    [ObservableProperty] 
-    [NotifyCanExecuteChangedFor(nameof(ValidateTakePhotoLimitedCommand))]
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(ValidateTakePhotoLimitedCommand))]
     private bool canGoToNext = false;
-    
+
     [RelayCommand(CanExecute = nameof(CanGoToNext))]
     public async Task ValidateTakePhotoLimited()
-    {  
+    {
         var (age, isMan) = EmpTechUnity.Parse(this.IdCardNo);
         if (this._option!.CurrentValue.MinAge > 0 && age < this._option!.CurrentValue.MinAge)
         {
@@ -113,7 +114,7 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
             await this.DialogService?.ShowErrorAsync(message!)!;
             return;
         }
-        
+
         //校验是否可以继续拍照
         if (_takePhotoOption is { CurrentValue.RestrictionEnable: true })
         {

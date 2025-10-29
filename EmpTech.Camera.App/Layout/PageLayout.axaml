@@ -123,6 +123,7 @@
                                 Grid.Column="0"
                                 Grid.ColumnSpan="2"
                                 Spacing="10"
+                                IsVisible="{Binding ShowSubHeaderText, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
                                 HorizontalAlignment="Center"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">

@@ -14,6 +14,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -42,10 +43,11 @@ public partial class AuthByInputHKPermitViewModel : ViewModelBase
         IAudioService audioService,
         FlowData flowData,
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
+        IOptionsMonitor<GeneralOption> generalOption,
         TakePhotoRecordService takePhotoRecordService,
         IDialogService dialogService,
         ILogger<AuthByInputIdCardViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         _takePhotoOption = takePhotoOption;
         _photoRecordService = takePhotoRecordService;

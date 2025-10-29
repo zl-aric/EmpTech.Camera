@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.Utils;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -36,10 +37,11 @@ public partial class AuthByInputPassportViewModel : ViewModelBase
         IAudioService audioService,
         FlowData flowData,
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
+        IOptionsMonitor<GeneralOption> generalOption,
         TakePhotoRecordService takePhotoRecordService,
         IDialogService dialogService,
         ILogger<AuthByInputIdCardViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         _takePhotoOption = takePhotoOption;
         _photoRecordService = takePhotoRecordService;
@@ -57,7 +59,7 @@ public partial class AuthByInputPassportViewModel : ViewModelBase
         if (AudioService != null)
             await AudioService.StopAsync();
     }
-    
+
     partial void OnIsValidChanged(bool? value)
     {
         EmpTechUnity.RunOnUIThread(() =>
@@ -73,10 +75,9 @@ public partial class AuthByInputPassportViewModel : ViewModelBase
         });
     }
 
-    [ObservableProperty] 
-    [NotifyCanExecuteChangedFor(nameof(ValidateTakePhotoLimitedCommand))]
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(ValidateTakePhotoLimitedCommand))]
     private bool canGoToNext = false;
-    
+
     [RelayCommand(CanExecute = nameof(CanGoToNext))]
     public async Task ValidateTakePhotoLimited()
     {

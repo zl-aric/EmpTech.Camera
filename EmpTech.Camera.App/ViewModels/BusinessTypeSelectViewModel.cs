@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Linq;
-using System.Net.NetworkInformation;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
@@ -25,10 +24,8 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class BusinessTypeSelectViewModel : ViewModelBase
 {
-    private readonly IOptionsMonitor<GeneralOption>? _option;
     private readonly BusinessNoRecordService? _noRecordService;
     private readonly HXWebServiceWrapper? _hxWebServiceWrapper;
-    private readonly IPhotoCaptureService? _photoCaptureService;
 
     public BusinessTypeSelectViewModel()
     {
@@ -39,8 +36,6 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     }
 
     public BusinessTypeSelectViewModel(
-        IServiceProvider serviceProvider,
-        IOptionsMonitor<TakePhotoOption> photoOption,
         IDialogService dialogService,
         INavigationService navigationService,
         ILocalizationService localizationService,
@@ -50,26 +45,23 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         HXWebServiceWrapper hxWebServiceWrapper,
         FlowData flowData,
         IAudioService audioService) :
-        base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        base(option, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         _hxWebServiceWrapper = hxWebServiceWrapper;
         _noRecordService = businessNoRecordService;
-        _option = option;
         ChangeBusinessType();
-        var key = PhotoCaptureConstants.GetServiceKey(photoOption.CurrentValue.Runtime);
-        this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);
     }
 
     private void ChangeBusinessType()
     {
-        if (_option == null) return;
-        if (_option.CurrentValue.BusinessType.HasFlag(BusinessType.ExitAndEntry))
+        if (this.GeneralOption == null) return;
+        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.ExitAndEntry))
             ShowExitAndEntry = true;
-        if (_option.CurrentValue.BusinessType.HasFlag(BusinessType.DrivingLicence))
+        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.DrivingLicence))
             ShowDrivingLicence = true;
-        if (_option.CurrentValue.BusinessType.HasFlag(BusinessType.IDCard))
+        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.IDCard))
             ShowIDCard = true;
-        if (_option.CurrentValue.BusinessType.HasFlag(BusinessType.SocialInsuranceCard))
+        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.SocialInsuranceCard))
             ShowSocialInsuranceCard = true;
     }
 
@@ -90,7 +82,7 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         var (successed, businessNo) = await GenBusinessNo();
         this.FlowData!.SetBusinessNo(successed, businessNo);
         EmpTechUnity.RunOnUIThread(() => { CanNextStep = true; });
-        this.NavigationService!.NavigateTo(this._option!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
+        this.NavigationService!.NavigateTo(this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
             ? typeof(AuthByScanIdCardViewModel)
             : typeof(AuthByScanPassportViewModel));
     }
@@ -98,21 +90,21 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     private async Task<(bool successed, string businessNo)> GenBusinessNo()
     {
         var businessNo = Guid.NewGuid().ToString().Split('-').Last();
-        if (_option == null) return (false, businessNo);
-        switch (_option.CurrentValue.BusinessNoType)
+        if (this.GeneralOption == null) return (false, businessNo);
+        switch (this.GeneralOption.CurrentValue.BusinessNoType)
         {
             case BusinessNoType.Custom:
                 var key = DateTime.Now.ToString("yyMMdd");
                 businessNo =
-                    $"X{_option.CurrentValue.DeviceNo[^4..]}{key}{await _noRecordService!.GetNewNoAsync(key):D4}";
+                    $"X{this.GeneralOption.CurrentValue.DeviceNo[^4..]}{key}{await _noRecordService!.GetNewNoAsync(key):D4}";
                 return (true, businessNo);
             case BusinessNoType.DocumentNo:
                 //通过输入的证件号码替换业务编号
                 return (false, businessNo);
             case BusinessNoType.GetByHx:
                 //调用航信接口
-                businessNo = await _hxWebServiceWrapper!.GetBusinessNoAsync(_option.CurrentValue.Prefix,
-                    _option.CurrentValue.AreaCode);
+                businessNo = await _hxWebServiceWrapper!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
+                    this.GeneralOption.CurrentValue.AreaCode);
                 return (true, businessNo);
         }
 

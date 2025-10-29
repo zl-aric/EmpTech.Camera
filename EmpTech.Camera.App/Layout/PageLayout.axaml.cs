@@ -247,6 +247,15 @@ public class PageLayout : TemplatedControl
         set => SetValue(SubHeaderTextProperty, value);
     }
 
+    public static readonly StyledProperty<bool> ShowSubHeaderTextProperty =
+        AvaloniaProperty.Register<PageLayout, bool>(nameof(ShowSubHeaderText), true);
+
+    public bool ShowSubHeaderText
+    {
+        get => GetValue(ShowSubHeaderTextProperty);
+        set => SetValue(ShowSubHeaderTextProperty, value);
+    }
+    
     public static readonly StyledProperty<string> SubHeaderTipProperty =
         AvaloniaProperty.Register<PageLayout, string>(nameof(SubHeaderTip), "432524*******0616");
 

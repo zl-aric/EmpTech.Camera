@@ -24,7 +24,7 @@ public partial class MainViewModel : ViewModelBase
 
     public MainViewModel(INavigationService navigationService,
         ILocalizationService localizationService)
-        : base(navigationService, localizationService)
+        : base(navigationService: navigationService, localizationService: localizationService)
     {
         LanguagesList =
         [

@@ -1,0 +1,171 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
+             xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
+             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
+             x:Class="EmpTech.Camera.App.Views.BusinessTypeSingleView"
+             x:DataType="vm:BusinessTypeSingleViewModel">
+    <Design.DataContext>
+        <vm:BusinessTypeSingleViewModel />
+    </Design.DataContext>
+    <UserControl.Styles>
+        <Style Selector="controls|BusinessTypeSelectButton">
+            <Setter Property="Width" Value="340"></Setter>
+            <Setter Property="Height" Value="440"></Setter>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="FontSize" Value="34"></Setter>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                        <GradientStop Color="#FFA428" Offset="0.0" />
+                        <GradientStop Color="#FF852B" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+
+            <!-- pointerover样式 -->
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                            <GradientStop Color="#FFA428" Offset="0.0" />
+                            <GradientStop Color="#FF852B" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Foreground" Value="#FFFFFF" />
+            </Style>
+
+            <!-- pressed样式 -->
+            <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                            <GradientStop Color="#FFA428" Offset="0.0" />
+                            <GradientStop Color="#FF852B" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Foreground" Value="#FFFFFF" />
+            </Style>
+
+            <!-- accent样式 -->
+            <Style Selector="^.accent">
+                <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                                <GradientStop Color="#FFA428" Offset="0.0" />
+                                <GradientStop Color="#FF852B" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                </Style>
+
+                <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                                <GradientStop Color="#FFA428" Offset="0.0" />
+                                <GradientStop Color="#FF852B" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                </Style>
+
+                <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                                <GradientStop Color="#FFA428" Offset="0.0" />
+                                <GradientStop Color="#FF852B" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                </Style>
+            </Style>
+
+        </Style>
+    </UserControl.Styles>
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       SubHeaderText="{lang:LocalizationMarkUp BusinessType.SingleSubTitle}"
+                       ShowSubHeaderPrefixText="False"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
+                       ShowSubHeaderTip="False"
+                       ShowCountdown="False"
+                       ShowManualCancel="False">
+        <layout:PageLayout.SubBodyContent>
+            <RelativePanel HorizontalAlignment="Center">
+                <controls:BusinessTypeSelectButton
+                    RelativePanel.AlignHorizontalCenterWithPanel="True"
+                    RelativePanel.AlignVerticalCenterWithPanel="True"
+                    Text="{lang:LocalizationMarkUp BusinessType.Single}"
+                    Description="{Binding Description}"
+                    Command="{Binding SelectBusinessTypeCommand}">
+                    <controls:BusinessTypeSelectButton.Background>
+                        <ImageBrush Stretch="UniformToFill"
+                                    Source="avares://EmpTech.Camera.App/Assets/businesstype-single.png">
+                        </ImageBrush>
+                    </controls:BusinessTypeSelectButton.Background>
+                </controls:BusinessTypeSelectButton>
+                <gif:GifImage
+                    RelativePanel.AlignHorizontalCenterWithPanel="True"
+                    RelativePanel.AlignVerticalCenterWithPanel="True"
+                    Width="284" Height="284"
+                    Opacity="0.99"
+                    Margin="200,350,0,0"
+                    OpacityMask="#FFFFFF"
+                    Source="avares://EmpTech.Camera.App/Assets/Click.gif" Stretch="Uniform" />
+            </RelativePanel>
+        </layout:PageLayout.SubBodyContent>
+        <layout:PageLayout.BodyActionContent>
+            <DockPanel Background="#FFF4C4" Height="110"
+                       LastChildFill="False">
+                <Button DockPanel.Dock="Right"
+                        Classes="Btn-Danger"
+                        Foreground="#FFFFFF"
+                        MaxWidth="350"
+                        MinWidth="253"
+                        HorizontalAlignment="Right"
+                        Command="{Binding ChangeLanguageCommand}"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="20">
+                        <TextBlock Classes="Btn-Default"
+                                   FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c3;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Classes="Btn-Default"
+                                   Text="{lang:LocalizationMarkUp BusinessType.ChangeLangButtonText}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29"
+                              Opacity="0.99"
+                              OpacityMask="#FFFFFF"
+                              Source="avares://EmpTech.Camera.App/Assets/arrows.gif" Stretch="Uniform" />
+                <TextBlock DockPanel.Dock="Right"
+                           TextAlignment="Right"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"
+                           Foreground="#E58A22"
+                           FontSize="34"
+                           Padding="0,0,20,0"
+                           Text="{lang:LocalizationMarkUp BusinessType.ChangeLangTip}">
+                </TextBlock>
+            </DockPanel>
+        </layout:PageLayout.BodyActionContent>
+    </layout:PageLayout>
+</UserControl>

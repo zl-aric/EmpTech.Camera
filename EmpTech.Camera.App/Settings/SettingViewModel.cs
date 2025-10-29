@@ -10,6 +10,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using EmpTech.Camera.App.Settings.General;
+using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.App.Settings;
 
@@ -28,10 +30,10 @@ public partial class SettingViewModel : ViewModelBase
     }
 
     public SettingViewModel(
-        IServiceProvider rootProvider,
+        IOptionsMonitor<GeneralOption> generalOption,
         INavigationService navigationService,
         ILocalizationService localizationService)
-        : base(navigationService, localizationService)
+        : base(generalOption, navigationService: navigationService, localizationService: localizationService)
     {
         CacheEnable = false;
         InitMenuItems();

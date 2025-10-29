@@ -9,6 +9,7 @@ using Microsoft.Extensions.Options;
 using EmpTech.Camera.App.Settings.WorkTime;
 using Avalonia.Threading;
 using EmpTech.Camera.App.Dialogs.ViewModels;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.Utils;
 using Microsoft.Extensions.Logging;
 
@@ -44,8 +45,9 @@ public partial class LockScreenViewModel : ViewModelBase
         IDialogService dialogService,
         ILocalizationService localizationService,
         IOptionsMonitor<WorkTimeOption> workTimeOptions,
+        IOptionsMonitor<GeneralOption> generalOption,
         ILogger<LockScreenViewModel> logger)
-        : base(navigationService, localizationService, null, null, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, null, null, logger, dialogService)
     {
         CacheEnable = false;
         _workTimeOptions = workTimeOptions;
@@ -84,7 +86,7 @@ public partial class LockScreenViewModel : ViewModelBase
 
     public void Unlock()
     {
-       GoHome();
+        GoHome();
     }
 
     private bool IsInWorkTime()

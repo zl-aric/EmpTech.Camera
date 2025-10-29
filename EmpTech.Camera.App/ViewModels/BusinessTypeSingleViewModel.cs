@@ -1,0 +1,123 @@
+﻿using System;
+using System.Linq;
+using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.App.Audio;
+using EmpTech.Camera.App.Dialogs;
+using EmpTech.Camera.App.Dialogs.ViewModels;
+using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Settings.General;
+using EmpTech.Camera.Service.Enums;
+using EmpTech.Camera.Service.WorkFlow;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.TakePhoto;
+using EmpTech.Camera.Service.Logic;
+using EmpTech.Camera.Utils;
+using EmpTech.DisPhotoCapture;
+using EmpTech.HXWebService;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace EmpTech.Camera.App.ViewModels;
+
+public partial class BusinessTypeSingleViewModel : ViewModelBase
+{
+    private readonly BusinessNoRecordService? _noRecordService;
+    private readonly HXWebServiceWrapper? _hxWebServiceWrapper;
+
+    public BusinessTypeSingleViewModel()
+    {
+    }
+
+    public BusinessTypeSingleViewModel(IDialogService dialogService,
+        INavigationService navigationService,
+        ILocalizationService localizationService,
+        IOptionsMonitor<GeneralOption> option,
+        BusinessNoRecordService businessNoRecordService,
+        ILogger<BusinessTypeSingleViewModel> logger,
+        HXWebServiceWrapper hxWebServiceWrapper,
+        FlowData flowData,
+        IAudioService audioService) :
+        base(option, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    {
+        _hxWebServiceWrapper = hxWebServiceWrapper;
+        _noRecordService = businessNoRecordService;
+    }
+
+    protected override Task OnAttachedToVisualTree()
+    {
+        var key = "";
+        switch (this.GeneralOption.CurrentValue.BusinessType)
+        {
+            case BusinessType.ExitAndEntry:
+                key = "BusinessType.ExitAndEntryDescription";
+                break;
+            case BusinessType.IDCard:
+                key = "BusinessType.IDCardDescription";
+                break;
+            case BusinessType.DrivingLicence:
+                key = "BusinessType.DrivingLicenceDescription";
+                break;
+            case BusinessType.SocialInsuranceCard:
+                key = "BusinessType.SocialInsuranceCardDescription";
+                break;
+            default:
+                break;
+        }
+
+        Description = this.LocalizationService?.GetString(key);
+        return Task.CompletedTask;
+    }
+
+    public string Description { get; set; }
+
+    [RelayCommand]
+    private async Task SelectBusinessType()
+    {
+        SyncActivityContext();
+        this.Logger?.LogInformation("用户选择: {S}", this.GeneralOption!.CurrentValue.BusinessType.ToString());
+        this.FlowData!.BusinessType = this.GeneralOption!.CurrentValue.BusinessType;
+        //生成唯一的业务编号
+        var (successed, businessNo) = await GenBusinessNo();
+        this.FlowData!.SetBusinessNo(successed, businessNo);
+        EmpTechUnity.RunOnUIThread(() => { CanNextStep = true; });
+        this.NavigationService!.NavigateTo(
+            this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
+                ? typeof(AuthByScanIdCardViewModel)
+                : typeof(AuthByScanPassportViewModel));
+    }
+
+    private async Task<(bool successed, string businessNo)> GenBusinessNo()
+    {
+        var businessNo = Guid.NewGuid().ToString().Split('-').Last();
+        if (this.GeneralOption == null) return (false, businessNo);
+        switch (this.GeneralOption.CurrentValue.BusinessNoType)
+        {
+            case BusinessNoType.Custom:
+                var key = DateTime.Now.ToString("yyMMdd");
+                businessNo =
+                    $"X{this.GeneralOption.CurrentValue.DeviceNo[^4..]}{key}{await _noRecordService!.GetNewNoAsync(key):D4}";
+                return (true, businessNo);
+            case BusinessNoType.DocumentNo:
+                //通过输入的证件号码替换业务编号
+                return (false, businessNo);
+            case BusinessNoType.GetByHx:
+                //调用航信接口
+                businessNo = await _hxWebServiceWrapper!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
+                    this.GeneralOption.CurrentValue.AreaCode);
+                return (true, businessNo);
+        }
+
+        return (false, businessNo);
+    }
+
+    [RelayCommand]
+    private async Task ChangeLanguage()
+    {
+        SyncActivityContext();
+        var result = await this.DialogService!.ShowDialogAsync<LangChangedDialogModel>();
+        this.Logger?.LogInformation("系统语言切换到: {S}", this.LocalizationService?.CurrentCulture.Name);
+    }
+}

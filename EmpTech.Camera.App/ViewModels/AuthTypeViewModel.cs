@@ -27,10 +27,10 @@ public partial class AuthTypeViewModel : ViewModelBase
         IDialogService dialogService,
         ILogger<AuthTypeViewModel> logger,
         FlowData flowData,
-        IOptionsMonitor<GeneralOption> option) :
-        base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        IOptionsMonitor<GeneralOption> generalOption) :
+        base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
-        this.IsIdCard = option.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader;
+        this.IsIdCard = generalOption.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader;
     }
 
     [ObservableProperty] private bool _isIdCard;
@@ -46,7 +46,7 @@ public partial class AuthTypeViewModel : ViewModelBase
         if (AudioService != null)
             await AudioService.StopAsync();
     }
-    
+
     protected override Task OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = viewModelType switch

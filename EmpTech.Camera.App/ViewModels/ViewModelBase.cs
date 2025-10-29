@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Globalization;
+using System.Numerics;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,9 +10,11 @@ using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Trace;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -20,6 +23,7 @@ public partial class ViewModelBase : ObservableObject
     protected Activity? LocalActivity;
     public bool CacheEnable { get; set; } = true;
 
+    protected IOptionsMonitor<GeneralOption>? GeneralOption { get; private set; }
     protected IDialogService? DialogService { get; private set; }
 
     protected ILogger? Logger { get; private set; }
@@ -36,6 +40,7 @@ public partial class ViewModelBase : ObservableObject
     }
 
     protected ViewModelBase(
+        IOptionsMonitor<GeneralOption>? option = null,
         INavigationService? navigationService = null,
         ILocalizationService? localizationService = null,
         IAudioService? audioService = null,
@@ -49,6 +54,7 @@ public partial class ViewModelBase : ObservableObject
         FlowData = flowData;
         Logger = logger;
         DialogService = dialogService;
+        GeneralOption = option;
 
         InitializeLocalization();
         InitializeFlowData();
@@ -123,8 +129,16 @@ public partial class ViewModelBase : ObservableObject
 
     public void GoHome()
     {
+        var isSingle = false;
+        if (this.GeneralOption == null) return;
+        var businessType = this.GeneralOption.CurrentValue.BusinessType;
+        if (BitOperations.PopCount((uint)businessType) == 1)
+            isSingle = true;
         NavigationService?.StartNewFlow();
-        NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
+        if (isSingle)
+            NavigationService?.NavigateTo<BusinessTypeSingleViewModel>();
+        else
+            NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
     }
 
     protected virtual Task OnNextStep(Type viewModelType)
@@ -145,7 +159,7 @@ public partial class ViewModelBase : ObservableObject
     {
         return Task.CompletedTask;
     }
-    
+
     [RelayCommand(CanExecute = (nameof(CanCancel)))]
     public async Task ManualCancel()
     {

@@ -8,6 +8,7 @@ using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Settings.PhotoPrint;
 using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.Service.WorkFlow;
@@ -41,10 +42,11 @@ public partial class PhotoUploadViewModel : ViewModelBase
         IOptionsMonitor<PhotoPrinterExtenOption> photoPrintOption,
         IOptionsMonitor<EntrySlipExtenOption> entrySlipOption,
         IOptionsMonitor<HXWebServiceOption> hxOption,
+        IOptionsMonitor<GeneralOption> generalOption,
         IDialogService dialogService,
         HXWebServiceWrapper hxWebServiceWrapper,
         ILogger<PhotoUploadViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._hxWebServiceOption = hxOption;
         this._entrySlipOption = entrySlipOption;

@@ -64,7 +64,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
         TakePhotoRecordService takePhotoRecordService,
         IDialogService dialogService)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._cts = new CancellationTokenSource();
         this._photoRecordService = takePhotoRecordService;

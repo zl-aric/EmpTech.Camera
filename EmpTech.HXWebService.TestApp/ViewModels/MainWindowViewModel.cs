@@ -68,7 +68,8 @@ public partial class MainWindowViewModel : ViewModelBase
             TestResult = "正在测试连接...";
 
             var model = new PhotoUploadModel();
-            model.BusinessNo = await _wrapper.GetBusinessNoAsync(Prefix, AreaCode);
+            // model.BusinessNo = await _wrapper.GetBusinessNoAsync(Prefix, AreaCode);
+            model.BusinessNo = "511403199806120347";
             var imageBase64 = "";
             var imagePath = Path.Combine(AppContext.BaseDirectory, "normalphoto.jpg");
             if (File.Exists(imagePath))

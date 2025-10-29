@@ -63,7 +63,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
         TakePhotoRecordService takePhotoRecordService,
         IDialogService dialogService)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._cts = new CancellationTokenSource();
         this._photoRecordService = takePhotoRecordService;
@@ -142,7 +142,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                         throw new TakePhotoLimitedException();
                     }
                 }
-                
+
                 this.FlowData!.AuthType = AuthType.AuthByScanPassport;
                 this.FlowData!.No = documentNo;
                 this.NavigationService?.NavigateTo<NotificationViewModel>();
@@ -227,6 +227,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                             if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
                                 await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
                         }
+
                         this.Logger?.LogWarning("OCR阅读器读取失败，重启DIS服务");
                         break;
                 }

@@ -16,6 +16,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.General;
 using Path = System.IO.Path;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -43,12 +44,12 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
     public PhotoTemplateSelectViewModel(INavigationService navigationService,
         IDialogService dialogService,
         ILocalizationService localizationService,
-        IServiceProvider serviceProvider,
         IOptionsMonitor<PhotoPrinterExtenOption> option,
+        IOptionsMonitor<GeneralOption> generalOption,
         IAudioService audioService,
         FlowData flowData,
         ILogger<PhotoTemplateSelectViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         _option = option;
 

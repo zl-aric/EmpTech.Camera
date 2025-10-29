@@ -30,6 +30,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Service.Enums;
 
@@ -38,7 +39,6 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class PhotographViewModel : ViewModelBase
 {
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
-    private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IPhotoCaptureService? _photoCaptureService;
     private ClientWebSocket? _videoWSClient;
@@ -53,18 +53,17 @@ public partial class PhotographViewModel : ViewModelBase
 
     public PhotographViewModel(IServiceProvider serviceProvider,
         IOptionsMonitor<TakePhotoOption> option,
-        IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
         FlowData flowData,
         TakePhotoRecordService takePhotoRecordService,
         ILogger<PhotographViewModel> logger,
+        IOptionsMonitor<GeneralOption> generalOption,
         IDialogService dialogService)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._option = option;
-        this._disWebSocketOption = disWebSocketOption;
         this._photoRecordService = takePhotoRecordService;
         var key = PhotoCaptureConstants.GetServiceKey(option.CurrentValue.Runtime);
         this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);

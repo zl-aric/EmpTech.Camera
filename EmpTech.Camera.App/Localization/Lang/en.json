@@ -29,9 +29,9 @@
     "RetryText": "Retry"
   },
   "LangChangedDialog": {
-    "Title": "请选择语言",
-    "BtnCancel": "取消",
-    "BtnConfirm": "确认"
+    "Title": "Please select the language",
+    "BtnCancel": "Cancel",
+    "BtnConfirm": "Confirm"
   },
   "AdminConfirmDialog": {
     "Title": "Enter admin password",
@@ -91,12 +91,16 @@
   },
   "BusinessType": {
     "SubTitle": "Select service type",
-    "EntryAndExit": "Immigration",
-    "EntryAndExitDescription": "Passport, visa, travel permits",
-    "IdCard": "ID Card",
-    "IdCardDescription": "Mainland resident ID card",
+    "SingleSubTitle": "Please use the smart self-service photo system",
+    "Single": "Take Photo",
+    "ExitAndEntry": "Immigration",
+    "ExitAndEntryDescription": "Passport, visa, travel permits",
+    "IDCard": "ID Card",
+    "IDCardDescription": "Mainland resident ID card",
     "DrivingLicence": "Driver License",
     "DrivingLicenceDescription": "Vehicle driver license",
+    "SocialInsuranceCard": "Social Security Card",
+    "SocialInsuranceCardDescription": "Social Security Card (SS Card)",
     "ChangeLangTip": "如需切换语言，请点击按钮",
     "ChangeLangButtonText": "语言"
   },
@@ -186,7 +190,12 @@
     "SlipDeviceNo": "Device No",
     "SlipPhotoType": "Photo Type",
     "SlipTakeUser": "Take User",
-    "SlipTakeTime": "Take Time"
+    "SlipTakeTime": "Take Time",
+    "UnKnownUser": "Anonymous",
+    "ExitAndEntry": "ExitAndEntry",
+    "IDCard": "IDCard",
+    "SocialInsuranceCard": "SocialInsuranceCard",
+    "DrivingLicence": "DrivingLicence"
   },
   "Finished": {
     "SubTitle": "Success! Proceed to counter",

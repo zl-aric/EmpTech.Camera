@@ -58,7 +58,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         IAudioService audioService,
         FlowData flowData,
         ILogger<PhotoTemplateSelectViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._cts = new CancellationTokenSource();
         _option = option;

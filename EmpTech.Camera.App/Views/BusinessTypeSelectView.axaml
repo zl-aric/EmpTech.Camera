@@ -109,8 +109,8 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="60">
                 <controls:BusinessTypeSelectButton
                     IsVisible="{Binding ShowExitAndEntry}"
-                    Text="{lang:LocalizationMarkUp BusinessType.EntryAndExit}"
-                    Description="{lang:LocalizationMarkUp BusinessType.EntryAndExitDescription}"
+                    Text="{lang:LocalizationMarkUp BusinessType.ExitAndEntry}"
+                    Description="{lang:LocalizationMarkUp BusinessType.ExitAndEntryDescription}"
                     Command="{Binding SelectBusinessTypeCommand}"
                     CommandParameter="{x:Static enum:BusinessType.ExitAndEntry}">
                     <controls:BusinessTypeSelectButton.Background>
@@ -121,8 +121,8 @@
                 </controls:BusinessTypeSelectButton>
                 <controls:BusinessTypeSelectButton
                     IsVisible="{Binding ShowIDCard}"
-                    Text="{lang:LocalizationMarkUp BusinessType.IdCard}"
-                    Description="{lang:LocalizationMarkUp BusinessType.IdCardDescription}"
+                    Text="{lang:LocalizationMarkUp BusinessType.IDCard}"
+                    Description="{lang:LocalizationMarkUp BusinessType.IDCardDescription}"
                     Command="{Binding SelectBusinessTypeCommand}"
                     CommandParameter="{x:Static enum:BusinessType.IDCard}">
                     <controls:BusinessTypeSelectButton.Background>

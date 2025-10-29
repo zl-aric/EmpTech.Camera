@@ -315,6 +315,10 @@
         <DependentUpon>PhotoUploadView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Update="Views\BusinessTypeSingleView.axaml.cs">
+        <DependentUpon>BusinessTypeSingleView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

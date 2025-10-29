@@ -5,10 +5,12 @@ using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -25,8 +27,9 @@ public partial class FinishedViewModel : ViewModelBase
         IAudioService audioService,
         FlowData flowData,
         IDialogService dialogService,
+        IOptionsMonitor<GeneralOption> generalOption,
         ILogger<FinishedViewModel> logger) :
-        base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
     }
 

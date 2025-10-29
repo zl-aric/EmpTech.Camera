@@ -24,8 +24,8 @@ public partial class LocalizationEditorViewModel : ViewModelBase
 
     public LocalizationEditorViewModel(
         INavigationService navigationService,
-        ILocalizationService localizationService) 
-        : base(navigationService, localizationService)
+        ILocalizationService localizationService)
+        : base(navigationService: navigationService, localizationService: localizationService)
     {
         _localizationService = localizationService;
         InitializeLanguages();
@@ -33,8 +33,7 @@ public partial class LocalizationEditorViewModel : ViewModelBase
     }
 
 
-    [ObservableProperty]
-    private ObservableCollection<LocalizationComparisonItem> _localizationItems = [];
+    [ObservableProperty] private ObservableCollection<LocalizationComparisonItem> _localizationItems = [];
 
     public ObservableCollection<CultureInfo> AvailableLanguages { get; set; } = [];
 

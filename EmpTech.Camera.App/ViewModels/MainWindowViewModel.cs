@@ -8,6 +8,7 @@ using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using System;
 using Avalonia.Threading;
+using EmpTech.Camera.App.Settings.General;
 using Microsoft.Extensions.Options;
 using EmpTech.Camera.App.Settings.WorkTime;
 using Microsoft.Extensions.Logging;
@@ -25,8 +26,9 @@ public partial class MainWindowViewModel : ViewModelBase
         IDialogService dialogService,
         ILocalizationService localizationService,
         ILogger<MainWindowViewModel> logger,
+        IOptionsMonitor<GeneralOption> generalOption,
         IOptionsMonitor<WorkTimeOption> workTimeOptions)
-        : base(navigationService, localizationService, null, null, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, null, null, logger, dialogService)
     {
         NavigationService = navigationService;
         _workTimeOptions = workTimeOptions;
@@ -103,7 +105,7 @@ public partial class MainWindowViewModel : ViewModelBase
         _longPressedTimer?.Stop();
         _longPressedTimer?.Start();
     }
-    
+
     // 工作时间检查定时器回调
     private void OnWorkTimeCheckTimerTick(object? sender, EventArgs e)
     {
@@ -115,7 +117,8 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (!_workTimeOptions.CurrentValue.IsInWorkTime() &&
             _workTimeOptions.CurrentValue.Enable &&
-            NavigationService.CurrentViewModel?.GetType() == typeof(BusinessTypeSelectViewModel))
+            (NavigationService.CurrentViewModel?.GetType() == typeof(BusinessTypeSelectViewModel) || 
+             NavigationService.CurrentViewModel?.GetType() == typeof(BusinessTypeSingleViewModel)))
         {
             NavigationService.NavigateTo<LockScreenViewModel>();
         }

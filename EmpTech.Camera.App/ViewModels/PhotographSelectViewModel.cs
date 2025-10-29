@@ -19,6 +19,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Utils;
 
@@ -46,9 +47,10 @@ public partial class PhotographSelectViewModel : ViewModelBase
         IOptionsMonitor<TakePhotoOption> option,
         IOptionsMonitor<PhotoPrinterExtenOption> photoPrintOption,
         IOptionsMonitor<EntrySlipExtenOption> entrySlipOption,
+        IOptionsMonitor<GeneralOption> generalOption,
         IDialogService dialogService,
         ILogger<PhotographSelectViewModel> logger)
-        : base(navigationService, localizationService, audioService, flowData, logger, dialogService)
+        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
         this._entrySlipOption = entrySlipOption;
         this._photoPrintOption = photoPrintOption;
@@ -60,7 +62,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
     private void DesignInit()
     {
         var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "testphoto.jpg");
-        this.CanNextStep = false;
+        this.CanConfirm = false;
         this.Photos.Clear();
         this.Photos.Add(new PhotoItem()
         {
@@ -85,7 +87,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
     private void Init()
     {
-        this.CanNextStep = false;
+        this.CanConfirm = false;
         this.Photos.Clear();
         foreach (var photo in this.FlowData!.Photos)
             this.Photos.Add(photo);
@@ -100,9 +102,11 @@ public partial class PhotographSelectViewModel : ViewModelBase
             SubTitleContent = GetLocalizedString("PhotographSelect.NoQalifiedPhotoSubTitle");
         }
 
-        if (this.SelectedPhoto != null)
+        //拍照限制已经开启
+        if (this._option!.CurrentValue.RestrictionEnable)
         {
-            if (this._option!.CurrentValue.RestrictionEnable)
+            //有合格的照片
+            if (this.SelectedPhoto != null)
             {
                 var records = this._recordService!
                     .GetLastRecordCountAsync(this.FlowData!.No, this._option!.CurrentValue.IntervalTime)
@@ -111,21 +115,25 @@ public partial class PhotographSelectViewModel : ViewModelBase
                 this.CanRetake = this.FlowData!.ReTakeTimes > 0 && this._option!.CurrentValue.ShowReTakeButton;
                 this.TipText = string.Format(GetLocalizedString("PhotographSelect.LimitedTipText"),
                     this.FlowData.ReTakeTimes);
+                this.SubHeaderTextState = SubHeaderTextState.Successful;
             }
             else
             {
-                this.FlowData!.ReTakeTimes = 1;
-                this.CanRetake = false;
+                //无合格的照片
+                this.CanRetake = true;
                 this.TipText = GetLocalizedString("PhotographSelect.NoLimitedTipText");
+                this.SubHeaderTextState = SubHeaderTextState.Failed;
             }
-
-            this.SubHeaderTextState = SubHeaderTextState.Successful;
         }
         else
         {
+            //拍照限制未开启
+            this.FlowData!.ReTakeTimes = 1;
             this.CanRetake = true;
             this.TipText = GetLocalizedString("PhotographSelect.NoLimitedTipText");
-            this.SubHeaderTextState = SubHeaderTextState.Failed;
+            //有合格的照片
+            this.SubHeaderTextState =
+                this.SelectedPhoto != null ? SubHeaderTextState.Successful : SubHeaderTextState.Failed;
         }
     }
 
@@ -151,7 +159,10 @@ public partial class PhotographSelectViewModel : ViewModelBase
         this.NavigationService?.NavigateTo(typeof(PhotographViewModel));
     }
 
-    [RelayCommand]
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(ConfirmCommand))]
+    private bool canConfirm = true;
+
+    [RelayCommand(CanExecute = nameof(CanConfirm))]
     public async Task Confirm()
     {
         SyncActivityContext();
@@ -225,7 +236,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         if (value == null) return;
         if (this.FlowData == null) return;
         this.FlowData!.SelectedPhoto = value;
-        EmpTechUnity.RunOnUIThread(() => { CanNextStep = true; });
+        EmpTechUnity.RunOnUIThread(() => { CanConfirm = true; });
     }
 
     private void StartCountdown()

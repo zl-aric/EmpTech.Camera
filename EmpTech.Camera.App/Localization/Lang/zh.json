@@ -7,7 +7,7 @@
   "FooterTip": "深圳市雄帝科技股份有限公司",
   "CancelTip": "您确认要取消吗？",
   "AuthScan": {
-    "SubTitle": "中国大陆身份人员请扫描身份证",
+    "SubTitle": "请扫描身份证",
     "InputIdCardTip": "未带身份证，请点击",
     "InputIdCardButtonText": "输入身份证号",
     "ChangeAuthButtonTip": "外国人、华侨、港澳台居民认证入口",
@@ -24,9 +24,9 @@
     "RetryText": "重试"
   },
   "LangChangedDialog": {
-    "Title": "Please select the language",
-    "BtnCancel": "Cancel",
-    "BtnConfirm": "Confirm"
+    "Title": "请选择语言",
+    "BtnCancel": "取消",
+    "BtnConfirm": "确认"
   },
   "AdminConfirmDialog": {
     "Title": "请输入管理员密码",
@@ -91,12 +91,16 @@
   },
   "BusinessType": {
     "SubTitle": "请选择您需要办理的业务",
-    "EntryAndExit": "出入境",
-    "EntryAndExitDescription": "护照，签证，港澳台通行证，回乡证，台胞证",
-    "IdCard": "身份证",
-    "IdCardDescription": "大陆居民二代身份证",
+    "SingleSubTitle": "欢迎使用智能自助拍照系统",
+    "Single": "开始拍照",
+    "ExitAndEntry": "出入境",
+    "ExitAndEntryDescription": "护照，签证，港澳台通行证，回乡证，台胞证",
+    "IDCard": "身份证",
+    "IDCardDescription": "大陆居民二代身份证",
     "DrivingLicence": "驾驶证",
     "DrivingLicenceDescription": "机动车驾驶证",
+    "SocialInsuranceCard": "社保卡",
+    "SocialInsuranceCardDescription": "社会保障卡",
     "ChangeLangTip": "To change the language, please click the button",
     "ChangeLangButtonText": "Language"
   },
@@ -186,7 +190,12 @@
     "SlipDeviceNo": "设备编号",
     "SlipPhotoType": "照片类型",
     "SlipTakeUser": "拍照人",
-    "SlipTakeTime": "拍照时间"
+    "SlipTakeTime": "拍照时间",
+    "UnKnownUser": "佚名",
+    "ExitAndEntry": "出入境",
+    "IDCard": "身份证",
+    "SocialInsuranceCard": "社保卡",
+    "DrivingLicence": "驾驶证"
   },
   "PhotoUpload": {
     "SubTitle": "照片正在上传中,请稍后",

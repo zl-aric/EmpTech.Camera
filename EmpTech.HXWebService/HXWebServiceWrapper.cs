@@ -108,9 +108,11 @@ namespace EmpTech.HXWebService
             else
             {
                 //设置缓存
-                var test = _cache.Set(CacheKey_SessionId, result,
+                var obj = JsonConvert.DeserializeObject<JObject>(result);
+                var sessionId = obj["data"].ToString();
+                var test = _cache.Set(CacheKey_SessionId, sessionId,
                     TimeSpan.FromSeconds(_option.CurrentValue.SessionIdTimeout));
-                return result!;
+                return sessionId!;
             }
         }
 
