@@ -42,7 +42,7 @@ public partial class MainWindowViewModel : ViewModelBase
         set => SetProperty(ref _testResult, value);
     }
 
-    public string Greeting { get; } = "欢迎使用航信WebService测试工具!";
+    public string Greeting { get; } = "欢迎使用移民局统一接口测试工具!";
 
     public MainWindowViewModel(HXWebServiceWrapper wrapper)
     {
