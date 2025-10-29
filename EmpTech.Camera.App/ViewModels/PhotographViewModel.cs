@@ -123,8 +123,10 @@ public partial class PhotographViewModel : ViewModelBase
                         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
                         {
                             ProcessHelper.RunLinuxShell(_option!.CurrentValue.PhotoServerStopPath);
-                            ProcessHelper.RunLinuxShell(_option!.CurrentValue.PhotoServerStartPath);
+                            ProcessHelper.RunLinuxShell(_option!.CurrentValue.PhotoServerStartPath, "&");
+                            this.Logger?.LogInformation("已经重新照相服务完成");
                             await Task.Delay(1000);
+                            this.Logger?.LogInformation("等待1秒");
                         }
 
                         this.Logger?.LogWarning("拍照失败,已经重启DIS服务,将再次尝试");

@@ -15,7 +15,7 @@ namespace EmpTech.Camera.Utils
         /// </summary>
         /// <param name="processName">Windows: 可执行文件路径或进程名；Linux: start.local 的路径</param>
         /// <param name="arguments">启动参数（可选）</param>
-        public static void ReStartDisServiceOnWindowns(string processName, string arguments = "")
+        public static void ReStartDisServiceOnWindows(string processName, string arguments = "")
         {
             KillWindowsProcess(processName);
             StartWindowsProcess(processName, arguments);
@@ -64,7 +64,7 @@ namespace EmpTech.Camera.Utils
         /// <summary>
         /// 在 Linux 上执行 stop.sh → start.local
         /// </summary>
-        public static void ReStartDisServiceOnLinux(string processName, string arguments="")
+        public static void ReStartDisServiceOnLinux(string processName, string arguments = "")
         {
             // 获取脚本所在目录
             var dir = Path.GetDirectoryName(Path.GetFullPath(processName)) ?? ".";
@@ -76,11 +76,11 @@ namespace EmpTech.Camera.Utils
             RunBashCommand($"cd {dir} && chmod +x start.local && ./start.local {arguments}");
         }
 
-        public static void RunLinuxShell(string fullPath)
+        public static void RunLinuxShell(string fullPath, string arguments = "")
         {
             var dir = Path.GetDirectoryName(fullPath) ?? ".";
             var fileName = Path.GetFileName(fullPath);
-            RunBashCommand($"cd {dir} && chmod +x {fileName} && ./{fileName}");
+            RunBashCommand($"cd {dir} && chmod +x {fileName} && ./{fileName} {arguments}");
         }
 
         /// <summary>
@@ -88,38 +88,13 @@ namespace EmpTech.Camera.Utils
         /// </summary>
         private static void RunBashCommand(string command)
         {
-            Log.Logger.Information($"正在执行命令：{command}");
-
-            var startInfo = new ProcessStartInfo
+            Process.Start(new ProcessStartInfo
             {
                 FileName = "/bin/bash",
-                Arguments = $"-c \"{command}\"",
+                Arguments = $"-c \"{command} > /dev/null 2>&1 &\"",
                 UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
                 CreateNoWindow = true
-            };
-
-            using var process = Process.Start(startInfo);
-            if (process == null)
-            {
-                Log.Logger.Information("无法启动 bash 进程。");
-                return;
-            }
-
-            string output = process.StandardOutput.ReadToEnd();
-            string error = process.StandardError.ReadToEnd();
-            process.WaitForExit();
-
-            if (!string.IsNullOrWhiteSpace(output))
-            {
-                Log.Logger.Information(output.Trim());
-            }
-
-            if (!string.IsNullOrWhiteSpace(error))
-            {
-                Log.Logger.Error(error.Trim());
-            }
+            });
         }
 
         #endregion Linux 实现

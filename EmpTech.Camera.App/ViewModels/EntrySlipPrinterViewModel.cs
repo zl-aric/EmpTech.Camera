@@ -139,7 +139,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
                         }
                         else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                         {
-                            ProcessHelper.ReStartDisServiceOnWindowns(_disWebSocketOption!.CurrentValue.DisAppName);
+                            ProcessHelper.ReStartDisServiceOnWindows(_disWebSocketOption!.CurrentValue.DisAppName);
                             if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
                                 await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
                         }

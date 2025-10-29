@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace EmpTech.HXWebService.TestApp.ViewModels;
 
@@ -14,6 +15,9 @@ public partial class MainWindowViewModel : ViewModelBase
     public MainWindowViewModel()
     {
     }
+
+    [ObservableProperty] private string prefix = "emp";
+    [ObservableProperty] private string areaCode = "1001";
 
     // 配置项属性
     public string Url { get; set; }
@@ -64,7 +68,7 @@ public partial class MainWindowViewModel : ViewModelBase
             TestResult = "正在测试连接...";
 
             var model = new PhotoUploadModel();
-            model.BusinessNo = Guid.NewGuid().ToString().Split('-').Last();
+            model.BusinessNo = await _wrapper.GetBusinessNoAsync(Prefix, AreaCode);
             var imageBase64 = "";
             var imagePath = Path.Combine(AppContext.BaseDirectory, "normalphoto.jpg");
             if (File.Exists(imagePath))
