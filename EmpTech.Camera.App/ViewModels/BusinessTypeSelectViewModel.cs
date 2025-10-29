@@ -82,9 +82,10 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         var (successed, businessNo) = await GenBusinessNo();
         this.FlowData!.SetBusinessNo(successed, businessNo);
         EmpTechUnity.RunOnUIThread(() => { CanNextStep = true; });
-        this.NavigationService!.NavigateTo(this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
-            ? typeof(AuthByScanIdCardViewModel)
-            : typeof(AuthByScanPassportViewModel));
+        this.NavigationService!.NavigateTo(
+            this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
+                ? typeof(AuthByScanIdCardViewModel)
+                : typeof(AuthByScanPassportViewModel));
     }
 
     private async Task<(bool successed, string businessNo)> GenBusinessNo()
@@ -115,7 +116,27 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     private async Task ChangeLanguage()
     {
         SyncActivityContext();
-        var result = await this.DialogService!.ShowDialogAsync<LangChangedDialogModel>();
-        this.Logger?.LogInformation("系统语言切换到: {S}", this.LocalizationService?.CurrentCulture.Name);
+        var currentLanguage = this.LocalizationService!.CurrentCulture.Name;
+        switch (currentLanguage)
+        {
+            case "zh":
+            {
+                this.LocalizationService!.ChangeLanguage("en");
+                var result = await this.DialogService!.ShowDialogAsync<LangChangedDialogModel>();
+                if (result == DialogResult.No)
+                    this.LocalizationService!.ChangeLanguage("zh");
+                this.Logger?.LogInformation("系统语言切换到: {S}", this.LocalizationService?.CurrentCulture.Name);
+                break;
+            }
+            case "en":
+            {
+                this.LocalizationService!.ChangeLanguage("zh");
+                var result = await this.DialogService!.ShowDialogAsync<LangChangedDialogModel>();
+                if (result == DialogResult.No)
+                    this.LocalizationService!.ChangeLanguage("en");
+                this.Logger?.LogInformation("系统语言切换到: {S}", this.LocalizationService?.CurrentCulture.Name);
+                break;
+            }
+        }
     }
 }

@@ -26,13 +26,13 @@ public partial class DialogModelBase : ObservableObject, IDialogResultProvider
     public void Ok()
     {
         OnOk();
-        _tcs.SetResult(DialogResult.Ok);
+        _tcs.SetResult(DialogResult.Yes);
     }
 
     [RelayCommand]
     public void Cancel()
     {
         OnCancel();
-        _tcs.SetResult(DialogResult.Cancel);
+        _tcs.SetResult(DialogResult.No);
     }
 }

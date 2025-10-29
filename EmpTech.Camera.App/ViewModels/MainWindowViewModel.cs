@@ -58,7 +58,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 this.Logger?.LogInformation("正在退出系统");
                 var result = await this.DialogService?.ShowDialogAsync<SysOutDialogModel>();
                 this.Logger?.LogInformation($"密码验证结果:{result}", result.ToString());
-                if (result == DialogResult.Ok)
+                if (result == DialogResult.Yes)
                 {
                     if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
                     {
@@ -95,7 +95,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 this.Logger?.LogInformation("正在打开配置页面");
                 var result = await this.DialogService?.ShowDialogAsync<AdminConfirmDialogModel>();
                 this.Logger?.LogInformation($"密码验证结果:{result}", result.ToString());
-                if (result == DialogResult.Ok)
+                if (result == DialogResult.Yes)
                 {
                     NavigationService.NavigateTo<Settings.SettingViewModel>();
                 }

@@ -92,7 +92,7 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
             this.Logger?.LogInformation("照片打印需要管理员确认");
             var result = await this.DialogService!.ShowDialogAsync<AdminConfirmDialogModel>();
             this.Logger?.LogInformation($"管理员确认结果:{result}", result.ToString());
-            if (result != DialogResult.Ok)
+            if (result != DialogResult.Yes)
                 return;
         }
 

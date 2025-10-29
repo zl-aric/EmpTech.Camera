@@ -117,7 +117,27 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     private async Task ChangeLanguage()
     {
         SyncActivityContext();
-        var result = await this.DialogService!.ShowDialogAsync<LangChangedDialogModel>();
-        this.Logger?.LogInformation("系统语言切换到: {S}", this.LocalizationService?.CurrentCulture.Name);
+        var currentLanguage = this.LocalizationService!.CurrentCulture.Name;
+        switch (currentLanguage)
+        {
+            case "zh":
+            {
+                this.LocalizationService!.ChangeLanguage("en");
+                var result = await this.DialogService!.ShowDialogAsync<LangChangedDialogModel>();
+                if (result == DialogResult.No)
+                    this.LocalizationService!.ChangeLanguage("zh");
+                this.Logger?.LogInformation("系统语言切换到: {S}", this.LocalizationService?.CurrentCulture.Name);
+                break;
+            }
+            case "en":
+            {
+                this.LocalizationService!.ChangeLanguage("zh");
+                var result = await this.DialogService!.ShowDialogAsync<LangChangedDialogModel>();
+                if (result == DialogResult.No)
+                    this.LocalizationService!.ChangeLanguage("en");
+                this.Logger?.LogInformation("系统语言切换到: {S}", this.LocalizationService?.CurrentCulture.Name);
+                break;
+            }
+        }
     }
 }

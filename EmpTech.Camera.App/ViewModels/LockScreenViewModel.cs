@@ -136,7 +136,7 @@ public partial class LockScreenViewModel : ViewModelBase
     {
         _longPressTimer?.Stop();
         var result = await this.DialogService.ShowDialogAsync<AdminConfirmDialogModel>();
-        if (result == DialogResult.Ok)
+        if (result == DialogResult.Yes)
         {
             GoHome();
         }

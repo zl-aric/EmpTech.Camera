@@ -170,9 +170,9 @@ public partial class ViewModelBase : ObservableObject
         var noText = GetLocalizedString("CancelBusiness.No");
         var result = await DialogService!.ShowConfirmAsync(tipText,
             MessageDialogType.Warning,
-            yesText, noText,
+            noText, yesText,
             MessageDialogButtonType.YesOrNo);
-        if (result == DialogResult.Ok)
+        if (result == DialogResult.No)
             GoHome();
     }
 

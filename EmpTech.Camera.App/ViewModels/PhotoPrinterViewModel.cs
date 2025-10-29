@@ -200,7 +200,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
                         {
                             var message = LocalizationService?.GetErrorString(exception.ErrorCode) ?? exception.Message;
                             var result = await DialogService?.ShowRetryAsync(message, MessageDialogType.Error);
-                            if (result != DialogResult.Ok) //跳过凭条打印
+                            if (result != DialogResult.Yes) //跳过凭条打印
                                 throw new SkipException();
                         }
 

@@ -6,22 +6,7 @@ public partial class LangChangedDialogModel : DialogModelBase
 {
     private readonly ILocalizationService _languageService;
 
-    // 弹窗打开时的初始语言
-    private string _initialLanguageKey = "";
-
     public LangChangedDialogModel()
     {
-    }
-
-    public LangChangedDialogModel(ILocalizationService languageService)
-    {
-        _languageService = languageService;
-        _initialLanguageKey = _languageService.CurrentCulture.Name;
-    }
-
-    protected override void OnCancel()
-    {
-        // 回退到初始语言
-        _languageService.ChangeLanguage(_initialLanguageKey);
     }
 }
