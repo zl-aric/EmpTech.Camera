@@ -240,7 +240,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         {
             EmpTechUnity.RunOnUIThread(() => { SubTitleContent = string.Format(subTitle, remaining); });
         };
-        _autoSelectPhotoTimer.Expired += (_, _) => { NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel)); };
+        _autoSelectPhotoTimer.Expired += (_, _) => { NextStepCommand.Execute(typeof(PhotoUploadViewModel)); };
         _autoSelectPhotoTimer.Start();
         EmpTechUnity.RunOnUIThread(() => { SubTitleContent = string.Format(subTitle, countdown); });
     }
