@@ -58,7 +58,7 @@ public partial class ViewModelBase : ObservableObject
 
         InitializeLocalization();
         InitializeFlowData();
-        SDKVersion = option!.CurrentValue.VersionInfo;
+        SDKVersion = option?.CurrentValue.VersionInfo;
     }
 
     private void InitializeLocalization()

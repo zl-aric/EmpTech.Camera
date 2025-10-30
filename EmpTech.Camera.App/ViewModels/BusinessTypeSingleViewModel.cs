@@ -14,10 +14,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
-using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
-using EmpTech.DisPhotoCapture;
 using EmpTech.HXWebService;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,24 +24,25 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class BusinessTypeSingleViewModel : ViewModelBase
 {
     private readonly BusinessNoRecordService? _noRecordService;
-    private readonly HXWebServiceWrapper? _hxWebServiceWrapper;
+    private readonly IHXWebService? _hxWebService;
 
     public BusinessTypeSingleViewModel()
     {
     }
 
-    public BusinessTypeSingleViewModel(IDialogService dialogService,
+    public BusinessTypeSingleViewModel(IServiceProvider serviceProvider,
+        IDialogService dialogService,
         INavigationService navigationService,
         ILocalizationService localizationService,
         IOptionsMonitor<GeneralOption> option,
         BusinessNoRecordService businessNoRecordService,
         ILogger<BusinessTypeSingleViewModel> logger,
-        HXWebServiceWrapper hxWebServiceWrapper,
         FlowData flowData,
         IAudioService audioService) :
         base(option, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
-        _hxWebServiceWrapper = hxWebServiceWrapper;
+        var key= HXWebServiceConstants.GetServiceKey(option.CurrentValue.HXWebServiceRuntime);
+        _hxWebService = serviceProvider.GetRequiredKeyedService<IHXWebService>(key);
         _noRecordService = businessNoRecordService;
     }
 
@@ -129,7 +128,7 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
                 return (false, businessNo);
             case BusinessNoType.GetByHx:
                 //调用航信接口
-                businessNo = await _hxWebServiceWrapper!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
+                businessNo = await _hxWebService!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
                     this.GeneralOption.CurrentValue.AreaCode);
                 return (true, businessNo);
         }

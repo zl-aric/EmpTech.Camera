@@ -9,6 +9,8 @@ namespace EmpTech.Camera.App.Settings.General;
 
 public class GeneralOption : BaseOption<GeneralOption>
 {
+    public PeripheralDeviceRuntime HXWebServiceRuntime { get; set; }
+
     public PeripheralDeviceRuntime IOControlRuntime { get; set; }
 
     public IdentityDeviceType DeviceType { get; set; }
@@ -26,7 +28,7 @@ public class GeneralOption : BaseOption<GeneralOption>
     public string Organization { get; set; }
 
     public string VersionInfo { get; set; }
-    
+
     public GeneralOption()
     {
         this.DeviceType = IdentityDeviceType.IdCardReader;
@@ -37,6 +39,7 @@ public class GeneralOption : BaseOption<GeneralOption>
         this.Prefix = "test";
         this.Organization = "东新分局出入境";
         this.IOControlRuntime = PeripheralDeviceRuntime.Mock;
+        this.HXWebServiceRuntime = PeripheralDeviceRuntime.Mock;
         this.VersionInfo = "(V1.25.1030.99882)";
     }
 }

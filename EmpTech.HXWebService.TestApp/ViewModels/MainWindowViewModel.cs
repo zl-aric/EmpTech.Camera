@@ -5,12 +5,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Core.Enums;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.HXWebService.TestApp.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    private readonly HXWebServiceWrapper _wrapper;
+    private readonly IHXWebService _wrapper;
 
     public MainWindowViewModel()
     {
@@ -44,9 +46,10 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public string Greeting { get; } = "欢迎使用移民局统一接口测试工具!";
 
-    public MainWindowViewModel(HXWebServiceWrapper wrapper)
+    public MainWindowViewModel(IServiceProvider provider)
     {
-        _wrapper = wrapper;
+        var key = HXWebServiceConstants.GetServiceKey(PeripheralDeviceRuntime.Real);
+        _wrapper = provider.GetRequiredKeyedService<IHXWebService>(key); 
 
         // 初始化配置项
         var option = HXWebServiceOption.LoadFromFile();

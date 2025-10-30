@@ -64,6 +64,11 @@ namespace EmpTech.Camera.App.Extensions
 
             collection.AddLogging(loggingBuilder => loggingBuilder.AddSerilog(dispose: true));
 
+            //添加多语言服务
+            collection.AddLocalization();
+            //添加语音播报服务
+            collection.AddAudio();
+            
             //添加导航服务
             collection.AddSingleton<INavigationService, NavigationService>();
 
@@ -82,10 +87,7 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddEntrySlipPrinter();
             collection.AddPhotoPrinter();
 
-            //添加多语言服务
-            collection.AddLocalization();
-            //添加语音播报服务
-            collection.AddAudio();
+      
 
             // 注册数据层服务
             collection.AddDatabaseModule();

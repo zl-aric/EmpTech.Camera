@@ -24,10 +24,8 @@ public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
     [ObservableProperty] private string _prefix;
     [ObservableProperty] private string _organization;
     [ObservableProperty] private string _versionInfo;
-    /// <summary>
-    /// OC控制板运行时
-    /// </summary>
     [ObservableProperty] private PeripheralDeviceRuntime _iOControlRuntime;
+    [ObservableProperty] private PeripheralDeviceRuntime _hXWebServiceRuntime;
     
     public ObservableCollection<BusinessType> SelectedBusinessTypes { get; } = [];
     
@@ -92,30 +90,6 @@ public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
         }
         CopyToOption();
     }
-    
-    // 添加一个属性用于绑定到UI，表示当前选中的业务类型值
-    // public BusinessType BusinessType
-    // {
-    //     get
-    //     {
-    //         var result = (BusinessType)0;  // 使用0表示没有选择任何业务类型
-    //         foreach (var option in BusinessTypeOptions)
-    //         {
-    //             if (option.IsChecked)
-    //             {
-    //                 result |= option.Type;
-    //             }
-    //         }
-    //         return result;
-    //     }
-    //     set
-    //     {
-    //         foreach (var option in BusinessTypeOptions)
-    //         {
-    //             option.IsChecked = ((value & option.Type) == option.Type);
-    //         }
-    //     }
-    // }
 }
 
 public class BusinessTypeOption : ObservableObject

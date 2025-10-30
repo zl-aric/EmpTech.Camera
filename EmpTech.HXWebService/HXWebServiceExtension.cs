@@ -22,6 +22,8 @@ public static class HXWebServiceExtension
         
         collection.AddMemoryCache();
         collection.AddHttpClient();
-        collection.AddSingleton<HXWebServiceWrapper>();
+        
+        collection.AddKeyedSingleton<IHXWebService, HXWebServiceWrapper>(HXWebServiceConstants.MockKey);
+        collection.AddKeyedSingleton<IHXWebService, HXMockWebService>(HXWebServiceConstants.RealKey);
     }
 }

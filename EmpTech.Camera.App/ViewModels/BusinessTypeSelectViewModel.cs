@@ -16,13 +16,14 @@ using System.Threading.Tasks;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
 using EmpTech.HXWebService;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class BusinessTypeSelectViewModel : ViewModelBase
 {
     private readonly BusinessNoRecordService? _noRecordService;
-    private readonly HXWebServiceWrapper? _hxWebServiceWrapper;
+    private readonly IHXWebService? _hxWebService;
 
     public BusinessTypeSelectViewModel()
     {
@@ -33,18 +34,19 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     }
 
     public BusinessTypeSelectViewModel(
+        IServiceProvider serviceProvider,
         IDialogService dialogService,
         INavigationService navigationService,
         ILocalizationService localizationService,
         IOptionsMonitor<GeneralOption> option,
         BusinessNoRecordService businessNoRecordService,
         ILogger<BusinessTypeSelectViewModel> logger,
-        HXWebServiceWrapper hxWebServiceWrapper,
         FlowData flowData,
         IAudioService audioService) :
         base(option, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
-        _hxWebServiceWrapper = hxWebServiceWrapper;
+        var key= HXWebServiceConstants.GetServiceKey(option.CurrentValue.HXWebServiceRuntime);
+        _hxWebService = serviceProvider.GetRequiredKeyedService<IHXWebService>(key);
         _noRecordService = businessNoRecordService;
         ChangeBusinessType();
     }
@@ -119,7 +121,7 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
                 return (false, businessNo);
             case BusinessNoType.GetByHx:
                 //调用航信接口
-                businessNo = await _hxWebServiceWrapper!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
+                businessNo = await _hxWebService!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
                     this.GeneralOption.CurrentValue.AreaCode);
                 return (true, businessNo);
         }

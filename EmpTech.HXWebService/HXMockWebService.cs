@@ -4,16 +4,18 @@ public class HXMockWebService : IHXWebService
 {
     public Task<string> GetBusinessNoAsync(string prefix, string areaCode)
     {
-        throw new NotImplementedException();
+        var no = new Random().Next(0, 9999);
+        var businessNo = $"{prefix}{areaCode}{no:D4}";
+        return Task.FromResult(businessNo);
     }
 
     public Task SavePaperPhotoAsync(PhotoUploadModel model)
     {
-        throw new NotImplementedException();
+        return Task.CompletedTask;
     }
 
     public Task<string> UnimethodAsync(string funccode, string args, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        return Task.FromResult("");
     }
 }

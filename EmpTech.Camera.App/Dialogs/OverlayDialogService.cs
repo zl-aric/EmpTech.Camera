@@ -7,6 +7,7 @@ using EmpTech.Camera.App.Dialogs.Views;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Timer;
+using EmpTech.Camera.Utils;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.Dialogs
@@ -154,48 +155,87 @@ namespace EmpTech.Camera.App.Dialogs
             string YesButtonText = "", string NoButtonText = "",
             MessageDialogButtonType buttonType = MessageDialogButtonType.Yes)
         {
+            // if (_owner == null)
+            //     throw new InvalidOperationException("Owner window is not set.");
+            //
+            // var viewModel = rootProvider.GetRequiredService<MessageDialogModel>();
+            // viewModel.Message = message;
+            // viewModel.DialogType = type;
+            // viewModel.ButtonType = buttonType;
+            //
+            // //倒计时暂停
+            // WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
+            //
+            // if (!string.IsNullOrEmpty(YesButtonText))
+            //     viewModel.YesButtonText = YesButtonText;
+            // if (!string.IsNullOrEmpty(NoButtonText))
+            //     viewModel.NoButtonText = NoButtonText;
+            // var control = (Control)Activator.CreateInstance(typeof(MessageDialog))!;
+            // control.DataContext = viewModel;
+            // var overlay = _owner.FindControl<Grid>("Overlay");
+            // var overlayContent = _owner.FindControl<ContentControl>("OverlayContent");
+            //
+            // if (overlay == null || overlayContent == null)
+            //     throw new InvalidOperationException(
+            //         "Overlay or OverlayContent not found. Please ensure that the main window has added Overlay.");
+            //
+            // overlayContent.Content = control;
+            // overlay.IsVisible = true;
+            //
+            // var result = DialogResult.None;
+            // if (viewModel is IDialogResultProvider provider)
+            //     result = await provider.Result;
+            //
+            // overlayContent.Content = null;
+            // overlay.IsVisible = false;
+            // WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
+            // return result;
             if (_owner == null)
                 throw new InvalidOperationException("Owner window is not set.");
 
-            var viewModel = rootProvider.GetRequiredService<MessageDialogModel>();
-            viewModel.Message = message;
-            viewModel.DialogType = type;
-            viewModel.ButtonType = buttonType;
+            return await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(async () =>
+            {
+                var viewModel = rootProvider.GetRequiredService<MessageDialogModel>();
+                viewModel.Message = message;
+                viewModel.DialogType = type;
+                viewModel.ButtonType = buttonType;
 
-            //倒计时暂停
-            WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
+                WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
 
-            if (!string.IsNullOrEmpty(YesButtonText))
-                viewModel.YesButtonText = YesButtonText;
-            if (!string.IsNullOrEmpty(NoButtonText))
-                viewModel.NoButtonText = NoButtonText;
-            var control = (Control)Activator.CreateInstance(typeof(MessageDialog))!;
-            control.DataContext = viewModel;
-            var overlay = _owner.FindControl<Grid>("Overlay");
-            var overlayContent = _owner.FindControl<ContentControl>("OverlayContent");
+                if (!string.IsNullOrEmpty(YesButtonText))
+                    viewModel.YesButtonText = YesButtonText;
+                if (!string.IsNullOrEmpty(NoButtonText))
+                    viewModel.NoButtonText = NoButtonText;
 
-            if (overlay == null || overlayContent == null)
-                throw new InvalidOperationException(
-                    "Overlay or OverlayContent not found. Please ensure that the main window has added Overlay.");
+                var control = (Control)Activator.CreateInstance(typeof(MessageDialog))!;
+                control.DataContext = viewModel;
 
-            overlayContent.Content = control;
-            overlay.IsVisible = true;
+                var overlay = _owner.FindControl<Grid>("Overlay");
+                var overlayContent = _owner.FindControl<ContentControl>("OverlayContent");
 
-            var result = DialogResult.None;
-            if (viewModel is IDialogResultProvider provider)
-                result = await provider.Result;
+                if (overlay == null || overlayContent == null)
+                    throw new InvalidOperationException(
+                        "Overlay or OverlayContent not found. Please ensure that the main window has added Overlay.");
 
-            overlayContent.Content = null;
-            overlay.IsVisible = false;
-            WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
-            return result;
+                overlayContent.Content = control;
+                overlay.IsVisible = true;
+
+                var result = DialogResult.None;
+                if (viewModel is IDialogResultProvider provider)
+                    result = await provider.Result;
+
+                overlayContent.Content = null;
+                overlay.IsVisible = false;
+                WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
+                return result;
+            });
         }
 
         public async Task<DialogResult> ShowRetryAsync(string message, MessageDialogType type,
             string YesButtonText = "",
             string NoButtonText = "")
         {
-            var localService = rootProvider.GetRequiredService<LocalizationService>();
+            var localService = rootProvider.GetRequiredService<ILocalizationService>();
             if (string.IsNullOrEmpty(YesButtonText))
                 YesButtonText = localService.GetString("MessageDialog.RetryText");
             if (string.IsNullOrEmpty(NoButtonText))
@@ -207,32 +247,34 @@ namespace EmpTech.Camera.App.Dialogs
         {
             if (_owner == null)
                 throw new InvalidOperationException("Owner window is not set.");
+            return await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(async () =>
+            {
+                //倒计时暂停
+                WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
 
-            //倒计时暂停
-            WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
+                var viewModel = rootProvider.GetRequiredService<PhotoManualDialogModel>();
+                viewModel.Message = message;
+                var control = (Control)Activator.CreateInstance(typeof(PhotoManualDialog))!;
+                control.DataContext = viewModel;
+                var overlay = _owner.FindControl<Grid>("Overlay");
+                var overlayContent = _owner.FindControl<ContentControl>("OverlayContent");
 
-            var viewModel = rootProvider.GetRequiredService<PhotoManualDialogModel>();
-            viewModel.Message = message;
-            var control = (Control)Activator.CreateInstance(typeof(PhotoManualDialog))!;
-            control.DataContext = viewModel;
-            var overlay = _owner.FindControl<Grid>("Overlay");
-            var overlayContent = _owner.FindControl<ContentControl>("OverlayContent");
+                if (overlay == null || overlayContent == null)
+                    throw new InvalidOperationException(
+                        "Overlay or OverlayContent not found. Please ensure that the main window has added Overlay.");
 
-            if (overlay == null || overlayContent == null)
-                throw new InvalidOperationException(
-                    "Overlay or OverlayContent not found. Please ensure that the main window has added Overlay.");
+                overlayContent.Content = control;
+                overlay.IsVisible = true;
 
-            overlayContent.Content = control;
-            overlay.IsVisible = true;
+                var result = DialogResult.None;
+                if (viewModel is IDialogResultProvider provider)
+                    result = await provider.Result;
 
-            var result = DialogResult.None;
-            if (viewModel is IDialogResultProvider provider)
-                result = await provider.Result;
-
-            overlayContent.Content = null;
-            overlay.IsVisible = false;
-            WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
-            return result;
+                overlayContent.Content = null;
+                overlay.IsVisible = false;
+                WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
+                return result;
+            });
         }
     }
 }

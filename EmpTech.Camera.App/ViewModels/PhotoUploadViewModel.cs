@@ -14,6 +14,7 @@ using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Core.Exceptions;
 using EmpTech.HXWebService;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Polly;
@@ -23,10 +24,9 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotoUploadViewModel : ViewModelBase
 {
-    private readonly IOptionsMonitor<HXWebServiceOption>? _hxWebServiceOption;
     private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
     private readonly IOptionsMonitor<EntrySlipExtenOption> _entrySlipOption;
-    private readonly HXWebServiceWrapper? _hxWebServiceWrapper;
+    private readonly IHXWebService? _hxWebService;
     private readonly ResiliencePipeline? _compositePipeline;
 
 
@@ -35,23 +35,22 @@ public partial class PhotoUploadViewModel : ViewModelBase
     }
 
     public PhotoUploadViewModel(
+        IServiceProvider serviceProvider,
         INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
         FlowData flowData,
         IOptionsMonitor<PhotoPrinterExtenOption> photoPrintOption,
         IOptionsMonitor<EntrySlipExtenOption> entrySlipOption,
-        IOptionsMonitor<HXWebServiceOption> hxOption,
         IOptionsMonitor<GeneralOption> generalOption,
         IDialogService dialogService,
-        HXWebServiceWrapper hxWebServiceWrapper,
         ILogger<PhotoUploadViewModel> logger)
         : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
-        this._hxWebServiceOption = hxOption;
+        var key= HXWebServiceConstants.GetServiceKey(generalOption.CurrentValue.HXWebServiceRuntime);
+        _hxWebService = serviceProvider.GetRequiredKeyedService<IHXWebService>(key);
         this._entrySlipOption = entrySlipOption;
         this._photoPrintOption = photoPrintOption;
-        this._hxWebServiceWrapper = hxWebServiceWrapper;
         this._compositePipeline = CreateCompositePipeline();
     }
 
@@ -112,7 +111,7 @@ public partial class PhotoUploadViewModel : ViewModelBase
             watch.Start();
 
             await this._compositePipeline!.ExecuteAsync(async (token) =>
-                await this._hxWebServiceWrapper!.SavePaperPhotoAsync(model));
+                await this._hxWebService!.SavePaperPhotoAsync(model));
 
             watch.Stop();
             //该页面至少要停留4s
