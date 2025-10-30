@@ -26,6 +26,11 @@ public class PhotoPrinter(
         return responseModel.IsSuccess;
     }
 
+    public Task<bool> HealthCheckAsync(int? timeout = null, CancellationToken cancellationToken = default)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<bool> PrintByEclAsync(ECLPrinterModel model, int? timeout = null,
         CancellationToken cancellationToken = default)
     {

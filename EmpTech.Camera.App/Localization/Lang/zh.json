@@ -24,9 +24,9 @@
     "RetryText": "重试"
   },
   "LangChangedDialog": {
-    "Title": "Please select the language",
-    "BtnCancel": "Cancel",
-    "BtnConfirm": "Confirm"
+    "Title": "请选择语言",
+    "BtnCancel": "取消",
+    "BtnConfirm": "确认"
   },
   "AdminConfirmDialog": {
     "Title": "请输入管理员密码",

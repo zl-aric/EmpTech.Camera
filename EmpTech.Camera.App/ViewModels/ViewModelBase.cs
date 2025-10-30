@@ -58,6 +58,7 @@ public partial class ViewModelBase : ObservableObject
 
         InitializeLocalization();
         InitializeFlowData();
+        SDKVersion = option!.CurrentValue.VersionInfo;
     }
 
     private void InitializeLocalization()
@@ -78,6 +79,7 @@ public partial class ViewModelBase : ObservableObject
     [ObservableProperty] private bool showSpecicalButtons = true;
     [ObservableProperty] private string subHeaderPrefixText = string.Empty;
     [ObservableProperty] private string subHeaderTip = string.Empty;
+    [ObservableProperty] private string sDKVersion = string.Empty;
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(NextStepCommand))]
     private bool canNextStep = true;

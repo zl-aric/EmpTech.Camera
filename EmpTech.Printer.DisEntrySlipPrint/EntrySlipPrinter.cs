@@ -19,6 +19,14 @@ public class EntrySlipPrinter(
         return responseModel.IsSuccess;
     }
 
+    public async Task<bool> HealthCheckAsync(int? timeout = null, CancellationToken cancellationToken = default)
+    {
+        var responseModel = await disWebSocketWrapper.RequestAsync(EntrySlipPrinterConstants.DeviceName,
+            EntrySlipPrinterConstants.HealthCheckCmd, timeout, printerOptions.CurrentValue.Station, cancellationToken: cancellationToken);
+
+        return responseModel.IsSuccess;
+    }
+
     public async Task<bool> PrintByEclAsync(ECLPrinterModel model, int? timeout = null,CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestWithParamAsync(EntrySlipPrinterConstants.DeviceName,

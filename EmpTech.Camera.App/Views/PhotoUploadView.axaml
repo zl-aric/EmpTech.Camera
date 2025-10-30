@@ -11,6 +11,7 @@
              x:DataType="vm:PhotoUploadViewModel">
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        Countdown="100"
+                       SDKVersion="{Binding SDKVersion}"
                        SubHeaderText="{lang:LocalizationMarkUp PhotoUpload.SubTitle}"
                        SubHeaderTip="{Binding SubHeaderTip}"
                        AutoCancelCommand="{Binding AutoCancelCommand}"

@@ -24,6 +24,8 @@ public class GeneralOption : BaseOption<GeneralOption>
     public string DeviceNo { get; set; }
 
     public string Organization { get; set; }
+
+    public string VersionInfo { get; set; }
     
     public GeneralOption()
     {
@@ -35,5 +37,6 @@ public class GeneralOption : BaseOption<GeneralOption>
         this.Prefix = "test";
         this.Organization = "东新分局出入境";
         this.IOControlRuntime = PeripheralDeviceRuntime.Mock;
+        this.VersionInfo = "(V1.25.1030.99882)";
     }
 }

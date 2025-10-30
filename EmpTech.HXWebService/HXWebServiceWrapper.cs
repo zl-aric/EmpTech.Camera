@@ -12,7 +12,7 @@ namespace EmpTech.HXWebService
     /// <summary>
     /// 航信 WebService 封装类
     /// </summary>
-    public class HXWebServiceWrapper
+    public class HXWebServiceWrapper : IHXWebService
     {
         private const string CacheKey_SessionId = "EmpTech.HXWebService.SessionId";
         private readonly ILogger<HXWebServiceWrapper> _logger;

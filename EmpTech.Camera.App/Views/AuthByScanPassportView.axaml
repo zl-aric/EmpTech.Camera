@@ -13,6 +13,7 @@
         <vm:AuthByScanPassportViewModel />
     </Design.DataContext>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       SDKVersion="{Binding SDKVersion}"
                        SubHeaderText="{lang:LocalizationMarkUp AuthScan.PassportTitle}"
                        AutoCancelCommand="{Binding AutoCancelCommand}"
                        ManualCancelCommand="{Binding ManualCancelCommand}"

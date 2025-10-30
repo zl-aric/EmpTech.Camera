@@ -98,13 +98,14 @@
         </Style>
     </UserControl.Styles>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
-                          SubHeaderText="{lang:LocalizationMarkUp BusinessType.SubTitle}"
-                          ShowSubHeaderPrefixText="False"
-                          AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
-                          DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
-                          ShowSubHeaderTip="False"
-                          ShowCountdown="False"
-                          ShowManualCancel="False">
+                       SDKVersion="{Binding SDKVersion}"
+                       SubHeaderText="{lang:LocalizationMarkUp BusinessType.SubTitle}"
+                       ShowSubHeaderPrefixText="False"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
+                       ShowSubHeaderTip="False"
+                       ShowCountdown="False"
+                       ShowManualCancel="False">
         <layout:PageLayout.SubBodyContent>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="60">
                 <controls:BusinessTypeSelectButton
@@ -169,7 +170,7 @@
                                    HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29" 
+                <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29"
                               Opacity="0.99"
                               OpacityMask="#FFFFFF"
                               Source="avares://EmpTech.Camera.App/Assets/arrows.gif" Stretch="Uniform" />

@@ -2,6 +2,8 @@
 
 public interface IPrinter
 {
+    Task<bool> HealthCheckAsync(int? timeout = null, CancellationToken cancellationToken = default);
+    
     Task<bool> PrintByEclAsync(ECLPrinterModel model, int? timeout = null,
         CancellationToken cancellationToken = default);
 

@@ -18,6 +18,7 @@
     </UserControl.Resources>
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       SDKVersion="{Binding SDKVersion}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
                        ShowCountdown="False"

@@ -97,10 +97,12 @@
         </Style>
     </UserControl.Styles>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       SDKVersion="{Binding SDKVersion}"
                        SubHeaderText="{lang:LocalizationMarkUp BusinessType.SingleSubTitle}"
                        ShowSubHeaderPrefixText="False"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
+                       ShowSubHeaderText="False"
                        ShowSubHeaderTip="False"
                        ShowCountdown="False"
                        ShowManualCancel="False">

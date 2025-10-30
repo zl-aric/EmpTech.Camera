@@ -19,5 +19,6 @@ namespace EmpTech.Printer.DisEntrySlipPrint
         public const string LayoutPrintCmd = "Layout";
         public const string StopCmd = "Stop";
         public const string DeviceName = "DEV_SlipPrinter";
+        public const string HealthCheckCmd = "HealthCheck";
     }
 }

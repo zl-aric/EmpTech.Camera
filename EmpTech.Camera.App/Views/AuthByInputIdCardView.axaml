@@ -15,6 +15,7 @@
     </Design.DataContext>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        Countdown="120"
+                       SDKVersion="{Binding SDKVersion}"
                        SubHeaderText="{Binding SubHeaderText,Mode=TwoWay}"
                        SubHeaderTextState="{Binding SubHeaderTextState,Mode=TwoWay }"
                        AutoCancelCommand="{Binding AutoCancelCommand}"

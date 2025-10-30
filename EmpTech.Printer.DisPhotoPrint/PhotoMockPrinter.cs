@@ -14,6 +14,11 @@ public class PhotoMockPrinter : IPrinter
         return await Task.FromResult(true);
     }
 
+    public Task<bool> HealthCheckAsync(int? timeout = null, CancellationToken cancellationToken = default)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<bool> PrintByEclAsync(ECLPrinterModel model, int? timeout = null,CancellationToken cancellationToken = default)
     {
         return await Task.FromResult(true);

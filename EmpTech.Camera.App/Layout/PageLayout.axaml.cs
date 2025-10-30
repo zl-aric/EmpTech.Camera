@@ -1,6 +1,4 @@
-﻿using System;
-using System.Reflection;
-using System.Windows.Input;
+﻿using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
@@ -28,14 +26,22 @@ public class PageLayout : TemplatedControl
     public static readonly StyledProperty<ICommand?> DetachedFromVisualTreeCommandProperty =
         AvaloniaProperty.Register<PageLayout, ICommand?>(nameof(DetachedFromVisualTreeCommand));
 
-    public string SDKVersion
+    public static readonly StyledProperty<bool> ShowSDKVersionProperty =
+        AvaloniaProperty.Register<PageLayout, bool>(nameof(ShowSDKVersion), true);
+
+    public bool ShowSDKVersion
     {
-        get
-        {
-            var assembly = Assembly.GetEntryAssembly() ?? Application.Current?.GetType().Assembly;
-            var version = assembly?.GetName().Version ?? new Version(1, 0, 0);
-            return $"(V:{version.ToString()})";
-        }
+        get => GetValue(ShowSDKVersionProperty);
+        set => SetValue(ShowSDKVersionProperty, value);
+    }
+
+    public static readonly StyledProperty<string?> SDKVersionProperty =
+        AvaloniaProperty.Register<PageLayout, string?>(nameof(SDKVersion));
+
+    public string? SDKVersion
+    {
+        get => GetValue(SDKVersionProperty);
+        set => SetValue(SDKVersionProperty, value);
     }
 
     public ICommand? DetachedFromVisualTreeCommand
@@ -51,8 +57,7 @@ public class PageLayout : TemplatedControl
             StartCountdown();
         AttachedToVisualTreeCommand?.Execute(null);
     }
-
-
+    
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -255,7 +260,7 @@ public class PageLayout : TemplatedControl
         get => GetValue(ShowSubHeaderTextProperty);
         set => SetValue(ShowSubHeaderTextProperty, value);
     }
-    
+
     public static readonly StyledProperty<string> SubHeaderTipProperty =
         AvaloniaProperty.Register<PageLayout, string>(nameof(SubHeaderTip), "432524*******0616");
 
@@ -299,10 +304,7 @@ public class PageLayout : TemplatedControl
     {
         _timer = new MessengerCountdownTimer(this.Countdown);
         _timer.Tick += (_, remaining) => { EmpTechUnity.RunOnUIThread(() => { Countdown = remaining; }); };
-        _timer.Expired += (_, _) =>
-        {
-            AutoCancelCommand?.Execute(AutoCancelCommandParameter);
-        };
+        _timer.Expired += (_, _) => { AutoCancelCommand?.Execute(AutoCancelCommandParameter); };
         _timer.Start();
     }
 

@@ -23,6 +23,7 @@ public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
     [ObservableProperty] private string _areaCode;
     [ObservableProperty] private string _prefix;
     [ObservableProperty] private string _organization;
+    [ObservableProperty] private string _versionInfo;
     /// <summary>
     /// OC控制板运行时
     /// </summary>

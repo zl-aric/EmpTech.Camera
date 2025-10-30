@@ -67,7 +67,6 @@
             </ControlTemplate>
         </Setter>
 
-
         <!-- Set HeaderContent -->
         <Setter Property="HeaderContent">
             <Template>
@@ -208,6 +207,7 @@
                                Text="{localization:LocalizationMarkUp FooterTip}">
                     </TextBlock>
                     <TextBlock Classes="Footer-Text"
+                               IsVisible="{Binding ShowSDKVersion, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}"
                                Text="{Binding SDKVersion, RelativeSource={RelativeSource AncestorType=controls:PageLayout}}">
                     </TextBlock>
                 </StackPanel>

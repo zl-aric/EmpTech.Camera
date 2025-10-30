@@ -11,6 +11,7 @@
              x:DataType="vm:PhotoPrinterViewModel">
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        Countdown="120"
+                       SDKVersion="{Binding SDKVersion}"
                        SubHeaderText="{lang:LocalizationMarkUp PhotoPrinter.SubTitle}"
                        SubHeaderTip="{Binding SubHeaderTip}"
                        AutoCancelCommand="{Binding AutoCancelCommand}"

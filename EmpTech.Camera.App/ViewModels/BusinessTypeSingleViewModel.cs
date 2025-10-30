@@ -13,6 +13,7 @@ using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
@@ -46,7 +47,12 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
         _noRecordService = businessNoRecordService;
     }
 
-    protected override Task OnAttachedToVisualTree()
+    protected override async Task OnAttachedToVisualTree()
+    {
+        await DescriptionUpdate();
+    }
+
+    private Task DescriptionUpdate()
     {
         var key = "";
         switch (this.GeneralOption.CurrentValue.BusinessType)
@@ -71,7 +77,7 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
         return Task.CompletedTask;
     }
 
-    public string Description { get; set; }
+    [ObservableProperty] private string description;
 
     [RelayCommand]
     private async Task SelectBusinessType()
@@ -83,10 +89,28 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
         var (successed, businessNo) = await GenBusinessNo();
         this.FlowData!.SetBusinessNo(successed, businessNo);
         EmpTechUnity.RunOnUIThread(() => { CanNextStep = true; });
-        this.NavigationService!.NavigateTo(
-            this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
-                ? typeof(AuthByScanIdCardViewModel)
-                : typeof(AuthByScanPassportViewModel));
+      
+        if (LocalizationService!.CurrentCulture.Name == "zh")
+        {
+            this.NavigationService!.NavigateTo(
+                this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
+                    ? typeof(AuthByScanIdCardViewModel)
+                    : typeof(AuthByScanPassportViewModel));
+        }
+        else
+        {
+         
+            if (this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.OCRReader)
+            {
+                //非中文条件下，有护照阅读器 进入护照阅读器页面
+                this.NavigationService!.NavigateTo<AuthByScanPassportViewModel>();
+            }
+            else
+            {
+                //非中文条件下，无护照阅读器，直接进入 其他认证方式选择页面
+                this.NavigationService!.NavigateTo<AuthTypeViewModel>();
+            }
+        }
     }
 
     private async Task<(bool successed, string businessNo)> GenBusinessNo()
@@ -139,5 +163,7 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
                 break;
             }
         }
+
+        await DescriptionUpdate();
     }
 }

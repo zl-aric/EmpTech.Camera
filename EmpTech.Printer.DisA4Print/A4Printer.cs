@@ -17,6 +17,11 @@ public class A4Printer(
         return responseModel.IsSuccess;
     }
 
+    public Task<bool> HealthCheckAsync(int? timeout = null, CancellationToken cancellationToken = default)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<bool> PrintByEclAsync(ECLPrinterModel printerDto, int? timeout = null,CancellationToken cancellationToken = default)
     {
         var responseModel = await disWebSocketWrapper.RequestWithParamAsync(A4PrinterConstants.DeviceName,

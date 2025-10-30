@@ -20,6 +20,7 @@
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        Countdown="120"
+                       SDKVersion="{Binding SDKVersion}"
                        AutoCancelCommand="{Binding AutoCancelCommand}"
                        ManualCancelCommand="{Binding ManualCancelCommand}"
                        PreStepCommand="{Binding PrevStepCommand}"
