@@ -201,6 +201,16 @@
     "SubTitle": "Success! Proceed to counter",
     "Tip": "Take your ID, glasses, necklace"
   },
+  "EntrySlipPrinterCheck": {
+    "NoButton": "Contact Staff",
+    "YesButton": "Continue with E-Slip",
+    "UnKnownCode": "Printer error. Continue without receipt?",
+    "14299601": "Printer offline. Continue without receipt?",
+    "14299602": "Paper jam. Continue without receipt?",
+    "14299603": "Out of paper. Continue without receipt?",
+    "14299604": "Low paper. Continue without receipt?",
+    "14299606": "Printer cover open. Continue without receipt?"
+  },
   "Error": {
     "SystemError": "System error, please contact staff for assistance",
     "DIS0001": "System error, please contact staff for assistance (Error Code: DIS0001)",

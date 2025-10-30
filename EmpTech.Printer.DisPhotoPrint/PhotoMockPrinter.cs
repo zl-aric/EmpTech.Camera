@@ -14,7 +14,7 @@ public class PhotoMockPrinter : IPrinter
         return await Task.FromResult(true);
     }
 
-    public Task<bool> HealthCheckAsync(int? timeout = null, CancellationToken cancellationToken = default)
+    public Task<(bool result, string errorCode)> HealthCheckAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
         throw new NotImplementedException();
     }

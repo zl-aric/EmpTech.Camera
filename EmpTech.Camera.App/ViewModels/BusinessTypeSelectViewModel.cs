@@ -84,26 +84,25 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     private async Task SelectBusinessType(BusinessType type)
     {
         SyncActivityContext();
-
         //凭条打印机前置检查
-        try
-        {
-            await _entrySlipPrinter!.HealthCheckAsync();
+        var (checkResult, errorCode) = await _entrySlipPrinter!.HealthCheckAsync();
+        if (checkResult)
             this.FlowData!.EntrySlipEnablePrint = true;
-        }
-        catch (EmpTechException e)
+        else
         {
-            this.Logger?.LogWarning(e, "凭条打印机前置检查成功,但是打印机转状态不满足");
-            var message = LocalizationService?.GetErrorString(e.ErrorCode) ?? e.Message;
-            await DialogService?.ShowErrorAsync(message);
-            this.FlowData!.EntrySlipEnablePrint = false;
+            var unKnownKey = "EntrySlipPrinterCheck.UnKnownCode";
+            var key = string.IsNullOrEmpty(errorCode) ? unKnownKey : $"EntrySlipPrinterCheck.{errorCode}";
+            var message = LocalizationService!.GetString(key);
+            if (message == key)
+                message = LocalizationService!.GetString(unKnownKey);
+            var yesButtonText = LocalizationService!.GetString("EntrySlipPrinterCheck.YesButton");
+            var noButtonText = LocalizationService!.GetString("EntrySlipPrinterCheck.NoButton");
+            var result = await DialogService!.ShowConfirmAsync(message, MessageDialogType.Warning,
+                noButtonText, yesButtonText, MessageDialogButtonType.YesOrNo);
+            if (result == DialogResult.Yes)
+                return;
         }
-        catch (Exception e)
-        {
-            this.Logger?.LogWarning(e, "凭条打印机前置检查失败，系统异常");
-            this.FlowData!.EntrySlipEnablePrint = false;
-        }
-
+        
         this.Logger?.LogInformation("用户选择: {S}", type.ToString());
         this.FlowData!.BusinessType = type;
 
