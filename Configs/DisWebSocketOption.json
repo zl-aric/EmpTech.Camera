@@ -1,6 +1,0 @@
-{
-  "DisAddress": "ws://127.0.0.1:16001/dis/perso",
-  "BufferSize": 1,
-  "RetryDelayMs": 1000,
-  "TimeoutMarginMs": 1000
-}
