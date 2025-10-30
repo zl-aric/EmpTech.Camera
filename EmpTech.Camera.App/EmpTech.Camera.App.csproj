@@ -159,6 +159,12 @@
         <None Update="Audio\en\照片上传提示.wav">
           <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
+        <None Update="Audio\zh\电子回执单拍摄提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Audio\en\电子回执单拍摄提示.wav">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
     </ItemGroup>
 
     <ItemGroup>
@@ -317,6 +323,10 @@
       </Compile>
       <Compile Update="Views\BusinessTypeSingleView.axaml.cs">
         <DependentUpon>BusinessTypeSingleView.axaml</DependentUpon>
+        <SubType>Code</SubType>
+      </Compile>
+      <Compile Update="Views\ElectronicSlipView.axaml.cs">
+        <DependentUpon>ElectronicSlipPrinterView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
     </ItemGroup>

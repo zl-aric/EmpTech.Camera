@@ -1,0 +1,154 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
+             xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
+             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
+             x:Class="EmpTech.Camera.App.Views.ElectronicSlipView"
+             x:DataType="vm:ElectronicSlipViewModel">
+    <UserControl.Resources>
+        <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
+    </UserControl.Resources>
+    <Design.DataContext>
+        <vm:ElectronicSlipViewModel />
+    </Design.DataContext>
+    <UserControl.Styles>
+        <Style Selector="Image">
+            <Setter Property="Margin" Value="10"></Setter>
+        </Style>
+        <Style Selector="Border.slipborder">
+            <Setter Property="Width" Value="480"></Setter>
+            <Setter Property="Height" Value="600"></Setter>
+            <Setter Property="CornerRadius" Value="10"></Setter>
+            <Setter Property="BoxShadow" Value="0 0 20 0 #1E5B7AAC"></Setter>
+            <Setter Property="Background" Value="#FFFFFF"></Setter>
+            <Setter Property="Padding" Value="50,0"></Setter>
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"></Setter>
+            <Setter Property="VerticalAlignment" Value="Center"></Setter>
+        </Style>
+        <Style Selector="TextBlock.text-title">
+            <Setter Property="Margin" Value="20"></Setter>
+            <Setter Property="FontSize" Value="32"></Setter>
+            <Setter Property="LineHeight" Value="47"></Setter>
+            <Setter Property="FontWeight" Value="Bold"></Setter>
+            <Setter Property="TextAlignment" Value="Center"></Setter>
+        </Style>
+        <Style Selector="TextBlock.text-header">
+            <Setter Property="Width" Value="100"></Setter>
+            <Setter Property="FontSize" Value="22"></Setter>
+            <Setter Property="LineHeight" Value="33"></Setter>
+            <Setter Property="TextAlignment" Value="Left"></Setter>
+        </Style>
+
+        <Style Selector="TextBlock.text-content">
+            <Setter Property="FontSize" Value="22"></Setter>
+            <Setter Property="LineHeight" Value="33"></Setter>
+            <Setter Property="TextAlignment" Value="Left"></Setter>
+        </Style>
+    </UserControl.Styles>
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       SDKVersion="{Binding SDKVersion}"
+                       ShowCountdown="False"
+                       AutoCancelCommand="{Binding AutoCancelCommand}"
+                       ManualCancelCommand="{Binding ManualCancelCommand}"
+                       PreStepCommand="{Binding PrevStepCommand}"
+                       SubHeaderText="{lang:LocalizationMarkUp EntrySlipPrinter.ElectronicSlipTitle}"
+                       SubHeaderTip="{Binding SubHeaderTip}"
+                       SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
+                       ShowManualCancel="False"
+                       ShowSubHeaderPrefixText="True"
+                       ShowSubHeaderTip="True">
+        <layout:PageLayout.SubBodyContent>
+            <Border Classes="slipborder">
+                <Grid RowDefinitions="*,Auto,*,*,*,*,*,*" 
+                      ColumnDefinitions="Auto,*"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Center">
+                    <TextBlock Classes="text-title" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                               Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipTitle}">
+                    </TextBlock>
+                    <Grid Grid.Row="1" Grid.Column="0" 
+                          Margin="0,30,0,42"
+                          Grid.ColumnSpan="2" ColumnDefinitions="183*,143*"
+                          RowDefinitions="*,*">
+                        <TextBlock Classes="text-header" Grid.Row="0" Grid.Column="0"
+                                   Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipQrCode}"
+                                   TextAlignment="Center">
+                        </TextBlock>
+                        <TextBlock Classes="text-header" Grid.Row="0" Grid.Column="1"
+                                   Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipPhoto}"
+                                   TextAlignment="Center">
+                        </TextBlock>
+                        <Image Grid.Row="1" Grid.Column="0" Width="183.67" Height="183.67" Stretch="Fill"
+                               HorizontalAlignment="Left"
+                               Source="{Binding Barcode}">
+                        </Image>
+                        <Image Grid.Row="1" Grid.Column="1" Width="143.27" Height="183.67"
+                               HorizontalAlignment="Left"
+                               Source="{Binding PicPath,Converter={StaticResource StringToBitmapConverter}}">
+                        </Image>
+                    </Grid>
+                    <TextBlock Classes="text-header" Grid.Row="2" Grid.Column="0"
+                               Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipPhotoNo}">
+                    </TextBlock>
+                    <TextBlock Classes="text-content" Grid.Row="2" Grid.Column="1"
+                               Text="{Binding PhotoSerialNumber}">
+                    </TextBlock>
+                    <TextBlock Classes="text-header" Grid.Row="3" Grid.Column="0"
+                               Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipDeviceNo}">
+                    </TextBlock>
+                    <TextBlock Classes="text-content" Grid.Row="3" Grid.Column="1"
+                               Text="{Binding DeviceId}">
+                    </TextBlock>
+                    <TextBlock Classes="text-header" Grid.Row="4" Grid.Column="0"
+                               Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipPhotoType}">
+                    </TextBlock>
+                    <TextBlock Classes="text-content" Grid.Row="4" Grid.Column="1"
+                               Text="{Binding PhotoTypeName}">
+                    </TextBlock>
+                    <TextBlock Classes="text-header" Grid.Row="5" Grid.Column="0"
+                               Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipTakeUser}">
+                    </TextBlock>
+                    <TextBlock Classes="text-content" Grid.Row="5" Grid.Column="1" Text="{Binding Name}"></TextBlock>
+                    <TextBlock Classes="text-header" Grid.Row="6" Grid.Column="0"
+                               Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipTakeTime}">
+                    </TextBlock>
+                    <TextBlock Classes="text-content" Grid.Row="6" Grid.Column="1"
+                               Text="{Binding PhotoTime}">
+                    </TextBlock>
+                    <TextBlock Classes="text-content" Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2"
+                               Text="{Binding Organization}" TextAlignment="Center">
+                    </TextBlock>
+                </Grid>
+            </Border>
+        </layout:PageLayout.SubBodyContent>
+        <layout:PageLayout.BodyActionContent>
+            <DockPanel Height="110"
+                       LastChildFill="False">
+                <Button DockPanel.Dock="Right"
+                        Classes="Btn-Success"
+                        Command="{Binding NextStepCommand}"
+                        CommandParameter="{x:Type vm:FinishedViewModel}"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c2;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <!-- 文本 -->
+                        <TextBlock Text="{Binding ButtonReadContent}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+        </layout:PageLayout.BodyActionContent>
+    </layout:PageLayout>
+</UserControl>

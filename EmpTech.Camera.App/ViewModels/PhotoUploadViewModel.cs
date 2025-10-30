@@ -154,9 +154,16 @@ public partial class PhotoUploadViewModel : ViewModelBase
         }
         else
         {
-            NextStepCommand.Execute(_entrySlipOption!.CurrentValue.Enabled
-                ? typeof(EntrySlipPrinterViewModel)
-                : typeof(FinishedViewModel));
+            if (_entrySlipOption!.CurrentValue.Enabled)
+            {
+                NextStepCommand.Execute(FlowData!.EntrySlipEnablePrint
+                    ? typeof(EntrySlipPrinterViewModel)
+                    : typeof(ElectronicSlipViewModel));
+            }
+            else
+            {
+                NextStepCommand.Execute(typeof(FinishedViewModel));
+            }
         }
     }
 }

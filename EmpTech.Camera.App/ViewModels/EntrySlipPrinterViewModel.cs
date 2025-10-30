@@ -12,8 +12,6 @@ using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;
-using EmpTech.Core.Extension;
-using EmpTech.DisService;
 using EmpTech.Printer.Abstractions;
 using EmpTech.Printer.DisEntrySlipPrint;
 using Microsoft.Extensions.DependencyInjection;
@@ -117,11 +115,6 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
                                                || enableManualErrors.Contains(r.ErrorCode))
                 .Handle<TimeoutRejectedException>(),
             MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
-            DelayGenerator = (args) =>
-            {
-                var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
-                return ValueTask.FromResult<TimeSpan?>(delay);
-            },
             OnRetry = async (args) =>
             {
                 switch (args.Outcome.Exception)
@@ -152,7 +145,6 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
                             if (result != DialogResult.Yes) //跳过凭条打印
                                 throw new SkipException();
                         }
-
                         break;
                 }
 
@@ -170,8 +162,6 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         if (this.FlowData != null)
         {
             var dto = BuildEntrySlipPrinterDto(this.FlowData);
-            UpdateUiFromDto(dto);
-            //打印凭条
             await LedOperationAsync(true);
             await StartPrinting(dto);
         }
@@ -206,56 +196,45 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         };
     }
 
-    private void UpdateUiFromDto(EntrySlipPrinterModel dto)
-    {
-        DeviceId = dto.DeviceID;
-        Name = dto.Name4Print;
-        Organization = dto.Organization;
-        PhotoTypeName = dto.PhotoTypeName;
-        PhotoSerialNumber = dto.PhotoSerialNumber;
-        PicPath = dto.PicPath;
-        Barcode = EmpTechUnity.GenerateQRCode(PhotoSerialNumber, 150, 150);
-        PhotoTime = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
-    }
-
     public async Task StartPrinting(EntrySlipPrinterModel dto)
     {
         try
         {
             if (this._printer != null && _compositePipeline != null)
             {
-                // 复制到局部变量，避免闭包和空引用警告
-                await _compositePipeline.ExecuteAsync(async token => await this._printer!.PrintByEclAsync(dto),
+                await _compositePipeline.ExecuteAsync(async token => await this._printer!.PrintByEclAsync(dto, cancellationToken: token),
                     _cts?.Token ?? CancellationToken.None);
             }
-
             if (_option!.CurrentValue.PrintTime > 0)
                 await Task.Delay(_option!.CurrentValue.PrintTime * 1000);
+            //打印成功跳转到完成页面
+            this.NavigationService!.NavigateTo<FinishedViewModel>();
         }
         catch (OperationCanceledException)
         {
             this.Logger?.LogInformation("凭条打印失败，指令被取消,请忽略");
+            this.NavigationService!.NavigateTo<ElectronicSlipViewModel>();
         }
         catch (SkipException)
         {
             this.Logger?.LogInformation("凭条打印失败,跳过打印,继续下一步");
+            this.NavigationService!.NavigateTo<ElectronicSlipViewModel>();
         }
         catch (EmpTechException ex)
         {
-            this.Logger?.LogError(ex.ToString());
+            this.Logger?.LogError(ex,"凭条打印失败");
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
             if (!string.IsNullOrEmpty(message) && this.DialogService != null)
                 await this.DialogService.ShowErrorAsync(message);
+            this.NavigationService!.NavigateTo<ElectronicSlipViewModel>();
         }
         catch (Exception ex)
         {
-            this.Logger?.LogError(ex.ToString());
+            this.Logger?.LogError(ex,"凭条打印失败");
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
+            this.NavigationService!.NavigateTo<ElectronicSlipViewModel>();
         }
-
-        //不管打印成功与否都需要可以进入下一步,不影响主流程
-        this.CanNextStep = true;
     }
 }

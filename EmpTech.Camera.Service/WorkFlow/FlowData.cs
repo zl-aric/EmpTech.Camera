@@ -123,4 +123,9 @@ public class FlowData : IScopedService
     /// 用户最终选择的打印尺寸
     /// </summary>
     public PhotoTemplateType? TemplateType { get; set; }
+
+    /// <summary>
+    /// 凭条是否打印成功
+    /// </summary>
+    public bool EntrySlipEnablePrint { get; set; }
 }

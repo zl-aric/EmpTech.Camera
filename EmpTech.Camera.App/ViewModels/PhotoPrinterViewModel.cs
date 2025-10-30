@@ -221,7 +221,9 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         if (this._option!.CurrentValue.Enabled)
         {
             this.Logger?.LogInformation("凭条打印开启");
-            this.NavigationService?.NavigateTo<EntrySlipPrinterViewModel>();
+            NextStepCommand.Execute(FlowData!.EntrySlipEnablePrint
+                ? typeof(EntrySlipPrinterViewModel)
+                : typeof(ElectronicSlipViewModel));
         }
         else
         {

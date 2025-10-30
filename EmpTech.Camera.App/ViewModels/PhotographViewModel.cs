@@ -258,10 +258,12 @@ public partial class PhotographViewModel : ViewModelBase
                                     {
                                         NotValidatedReason = photo["nopassReason"].ToString(),
                                         OriginalPath = photo["photoPath_Org"].ToString(),
-                                        PhotoPath = photo["photoPath"].ToString(),
                                         MasterPhotoPath = photo["otherCropPhotos"]![0]!["photoPath"].ToString(),
                                         Validated = bool.Parse(photo["passed"].ToString())
                                     };
+                                    //2025-10-30 裁切图失败时，显示原图。但是原图有被强制通过，上传到航信接口的风险，但是原图没有打标，上传预计会失败
+                                    var photoPath = photo["photoPath"].ToString();
+                                    photoItem.PhotoPath = !string.IsNullOrEmpty(photoPath) ? photoPath : photoItem.OriginalPath;
                                     FlowData.Photos.Add(photoItem);
                                 }
                             }

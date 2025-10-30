@@ -85,7 +85,7 @@
     "BeginTakePhoto": "Start",
     "Confirm": "Confirm",
     "ClearAll": "Clear",
-    "GetSlip": "I have received the slip",
+    "GetSlip": "I have taken the electronic receipt",
     "GetPhoto": "I have received the photo",
     "Print": "Print"
   },

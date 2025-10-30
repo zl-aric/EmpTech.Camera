@@ -145,7 +145,7 @@ namespace EmpTech.Camera.App.Dialogs
         {
             _ = await ShowConfirmAsync(message, MessageDialogType.Successful, YesButtonText);
         }
-        
+
         public async Task ShowErrorAsync(string message, string YesButtonText = "")
         {
             _ = await ShowConfirmAsync(message, MessageDialogType.Warning, YesButtonText);
@@ -155,41 +155,6 @@ namespace EmpTech.Camera.App.Dialogs
             string YesButtonText = "", string NoButtonText = "",
             MessageDialogButtonType buttonType = MessageDialogButtonType.Yes)
         {
-            // if (_owner == null)
-            //     throw new InvalidOperationException("Owner window is not set.");
-            //
-            // var viewModel = rootProvider.GetRequiredService<MessageDialogModel>();
-            // viewModel.Message = message;
-            // viewModel.DialogType = type;
-            // viewModel.ButtonType = buttonType;
-            //
-            // //倒计时暂停
-            // WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
-            //
-            // if (!string.IsNullOrEmpty(YesButtonText))
-            //     viewModel.YesButtonText = YesButtonText;
-            // if (!string.IsNullOrEmpty(NoButtonText))
-            //     viewModel.NoButtonText = NoButtonText;
-            // var control = (Control)Activator.CreateInstance(typeof(MessageDialog))!;
-            // control.DataContext = viewModel;
-            // var overlay = _owner.FindControl<Grid>("Overlay");
-            // var overlayContent = _owner.FindControl<ContentControl>("OverlayContent");
-            //
-            // if (overlay == null || overlayContent == null)
-            //     throw new InvalidOperationException(
-            //         "Overlay or OverlayContent not found. Please ensure that the main window has added Overlay.");
-            //
-            // overlayContent.Content = control;
-            // overlay.IsVisible = true;
-            //
-            // var result = DialogResult.None;
-            // if (viewModel is IDialogResultProvider provider)
-            //     result = await provider.Result;
-            //
-            // overlayContent.Content = null;
-            // overlay.IsVisible = false;
-            // WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
-            // return result;
             if (_owner == null)
                 throw new InvalidOperationException("Owner window is not set.");
 

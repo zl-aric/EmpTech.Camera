@@ -14,15 +14,20 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
+using EmpTech.Core.Exceptions;
 using EmpTech.HXWebService;
+using EmpTech.Printer.Abstractions;
+using EmpTech.Printer.DisEntrySlipPrint;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class BusinessTypeSingleViewModel : ViewModelBase
 {
+    private readonly IPrinter? _entrySlipPrinter;
     private readonly BusinessNoRecordService? _noRecordService;
     private readonly IHXWebService? _hxWebService;
 
@@ -35,6 +40,7 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
         INavigationService navigationService,
         ILocalizationService localizationService,
         IOptionsMonitor<GeneralOption> option,
+        IOptionsMonitor<EntrySlipExtenOption> entrySlipExtenOption,
         BusinessNoRecordService businessNoRecordService,
         ILogger<BusinessTypeSingleViewModel> logger,
         FlowData flowData,
@@ -44,6 +50,10 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
         var key= HXWebServiceConstants.GetServiceKey(option.CurrentValue.HXWebServiceRuntime);
         _hxWebService = serviceProvider.GetRequiredKeyedService<IHXWebService>(key);
         _noRecordService = businessNoRecordService;
+        
+        var entrySlipKey = EntrySlipPrinterConstants.GetEntrySlipServiceKey(entrySlipExtenOption.CurrentValue.Runtime);
+        this._entrySlipPrinter = serviceProvider.GetRequiredKeyedService<IPrinter>(entrySlipKey);
+
     }
 
     protected override async Task OnAttachedToVisualTree()
@@ -82,6 +92,26 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     private async Task SelectBusinessType()
     {
         SyncActivityContext();
+        
+        //凭条打印机前置检查
+        try
+        {
+            await _entrySlipPrinter!.HealthCheckAsync();
+            this.FlowData!.EntrySlipEnablePrint = true;
+        }
+        catch (EmpTechException e)
+        {
+            this.Logger?.LogWarning(e, "凭条打印机前置检查成功,但是打印机转状态不满足");
+            var message = LocalizationService?.GetErrorString(e.ErrorCode) ?? e.Message;
+            await DialogService?.ShowErrorAsync(message);
+            this.FlowData!.EntrySlipEnablePrint = false;
+        }
+        catch (Exception e)
+        {
+            this.Logger?.LogWarning(e, "凭条打印机前置检查失败，系统异常");
+            this.FlowData!.EntrySlipEnablePrint = false;
+        }
+        
         this.Logger?.LogInformation("用户选择: {S}", this.GeneralOption!.CurrentValue.BusinessType.ToString());
         this.FlowData!.BusinessType = this.GeneralOption!.CurrentValue.BusinessType;
         //生成唯一的业务编号
