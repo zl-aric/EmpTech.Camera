@@ -107,8 +107,8 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
             var yesButtonText = LocalizationService!.GetString("EntrySlipPrinterCheck.YesButton");
             var noButtonText = LocalizationService!.GetString("EntrySlipPrinterCheck.NoButton");
             var result = await DialogService!.ShowConfirmAsync(message, MessageDialogType.Warning,
-                noButtonText, yesButtonText, MessageDialogButtonType.YesOrNo);
-            if (result == DialogResult.Yes)
+                yesButtonText, noButtonText, MessageDialogButtonType.YesOrNo);
+            if (result == DialogResult.No)
                 return;
         }
         

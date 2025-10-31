@@ -39,7 +39,7 @@
         <!-- 常态样式 -->
         <Setter Property="Height" Value="80"></Setter>
         <Setter Property="MinWidth" Value="175"></Setter>
-        <Setter Property="MaxWidth" Value="500"></Setter>
+        <Setter Property="MaxWidth" Value="600"></Setter>
         <Setter Property="CornerRadius" Value="10"></Setter>
         <Setter Property="FontSize" Value="32"></Setter>
         <Setter Property="FontWeight" Value="400"></Setter>
@@ -132,7 +132,7 @@
     <Style Selector="Button.Btn-Primary">
         <Setter Property="Height" Value="80"></Setter>
         <Setter Property="MinWidth" Value="175"></Setter>
-        <Setter Property="MaxWidth" Value="500"></Setter>
+        <Setter Property="MaxWidth" Value="600"></Setter>
         <Setter Property="CornerRadius" Value="10"></Setter>
         <Setter Property="FontSize" Value="32"></Setter>
         <Setter Property="FontWeight" Value="400"></Setter>
@@ -226,7 +226,7 @@
     <Style Selector="Button.Btn-Normal">
         <Setter Property="Height" Value="80"></Setter>
         <Setter Property="MinWidth" Value="175"></Setter>
-        <Setter Property="MaxWidth" Value="500"></Setter>
+        <Setter Property="MaxWidth" Value="600"></Setter>
         <Setter Property="CornerRadius" Value="10"></Setter>
         <Setter Property="FontSize" Value="32"></Setter>
         <Setter Property="FontWeight" Value="400"></Setter>
@@ -278,7 +278,7 @@
     <Style Selector="Button.Btn-Danger">
         <Setter Property="Height" Value="80"></Setter>
         <Setter Property="MinWidth" Value="175"></Setter>
-        <Setter Property="MaxWidth" Value="500"></Setter>
+        <Setter Property="MaxWidth" Value="600"></Setter>
         <Setter Property="CornerRadius" Value="10"></Setter>
         <Setter Property="FontSize" Value="32"></Setter>
         <Setter Property="FontWeight" Value="400"></Setter>
@@ -330,7 +330,7 @@
     <Style Selector="Button.Btn-Default">
         <Setter Property="Height" Value="80"></Setter>
         <Setter Property="MinWidth" Value="175"></Setter>
-        <Setter Property="MaxWidth" Value="500"></Setter>
+        <Setter Property="MaxWidth" Value="600"></Setter>
         <Setter Property="CornerRadius" Value="10"></Setter>
         <Setter Property="FontSize" Value="32"></Setter>
         <Setter Property="FontWeight" Value="400"></Setter>

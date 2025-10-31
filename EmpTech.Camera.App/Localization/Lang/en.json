@@ -180,9 +180,8 @@
     "TypeB": "2-inch photo"
   },
   "EntrySlipPrinter": {
-    "PrintingTitle": "Printing slip... (~3s)",
-    "PrintedTitle": "Please take your slip",
-    "Tip": "If print fails, photograph the e-slip below",
+    "ElectronicSlipTitle": "Photograph digital receipt.",
+    "PrintedTitle": "Collect receipt.",
     "SlipTitle": "Free Digital Photo Receipt",
     "SlipQrCode": "QRCode",
     "SlipPhoto": "Photo",
@@ -197,6 +196,10 @@
     "SocialInsuranceCard": "SocialInsuranceCard",
     "DrivingLicence": "DrivingLicence"
   },
+  "PhotoUpload": {
+    "SubTitle": "Photo uploading, please wait...",
+    "Tip": "Photo is being uploaded"
+  },
   "Finished": {
     "SubTitle": "Success! Proceed to counter",
     "Tip": "Take your ID, glasses, necklace"
@@ -204,12 +207,12 @@
   "EntrySlipPrinterCheck": {
     "NoButton": "Contact Staff",
     "YesButton": "Continue with E-Slip",
-    "UnKnownCode": "Printer error. Continue without receipt?",
-    "14299601": "Printer offline. Continue without receipt?",
-    "14299602": "Paper jam. Continue without receipt?",
-    "14299603": "Out of paper. Continue without receipt?",
-    "14299604": "Low paper. Continue without receipt?",
-    "14299606": "Printer cover open. Continue without receipt?"
+    "UnKnownCode": "Printer unavailable. Get an e-slip or contact staff.",
+    "14299601": "Printer offline. Get an e-slip or contact staff.",
+    "14299602": "Paper jam. Get an e-slip or contact staff.",
+    "14299603": "Out of paper. Get an e-slip or contact staff.",
+    "14299604": "Low on paper. Get an e-slip or contact staff.",
+    "14299606": "Printer cover open. Get an e-slip or contact staff."
   },
   "Error": {
     "SystemError": "System error, please contact staff for assistance",
