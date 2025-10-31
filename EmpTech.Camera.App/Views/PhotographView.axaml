@@ -93,14 +93,6 @@
                                 Command="{Binding TakePhotoCommand}"
                                 IsVisible="{Binding !CanCancel}">
                         </Button>
-
-                        <Button DockPanel.Dock="Left" Classes="Btn-Default"
-                                Content="{lang:LocalizationMarkUp Button.StopTake}"
-                                MinWidth="196" Height="80"
-                                Margin="20,0,0,20"
-                                Command="{Binding ManualCancelCommand}"
-                                IsVisible="{Binding CanCancel}">
-                        </Button>
                     </DockPanel>
                 </Grid>
 
@@ -188,15 +180,6 @@
                                        Text="{Binding HandingSubText}"></TextBlock>
                         </Grid>
                     </Border>
-                    <DockPanel Grid.Row="2" LastChildFill="False" Margin="20">
-                        <Button DockPanel.Dock="Left" Classes="Btn-Default"
-                                Content="{lang:LocalizationMarkUp Button.StopTake}"
-                                MinWidth="196" Height="80"
-                                Margin="20,0,0,20"
-                                Command="{Binding ManualCancelCommand}"
-                                IsVisible="{Binding CanCancel}">
-                        </Button>
-                    </DockPanel>
                 </Grid>
             </Grid>
         </layout:PageLayout.BodyContent>

@@ -95,6 +95,9 @@ public partial class PhotographViewModel : ViewModelBase
     [ObservableProperty] private string handingText = string.Empty;
     [ObservableProperty] private string handingSubText = string.Empty;
 
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(TakePhotoCommand))]
+    private bool canTakePhoto = false;
+
     private ResiliencePipeline CreateCompositePipeline()
     {
         var builder = new ResiliencePipelineBuilder();
@@ -217,20 +220,28 @@ public partial class PhotographViewModel : ViewModelBase
                                         this.Logger?.LogInformation("准备开启视频流");
                                         await ConnectWebSocketAsync(video_url,
                                             content => { EmpTechUnity.RunOnUIThread(() => { VideoUrl = content; }); });
-                                    });
+                                    }, token);
                                     break;
 
                                 case PhotoCaptureConstants.NotifyCameraClosed:
                                     //相机已关闭,此时隐藏视频流，显示处理中动画
                                     this.Logger?.LogInformation("照相服务响应：NotifyCameraClosed");
                                     _videoWSClient?.Dispose();
+                                    EmpTechUnity.RunOnUIThread(() =>
+                                    {
+                                        CanTakePhoto = true;
+                                    });
                                     MockPhotoHangding();
                                     break;
 
                                 case PhotoCaptureConstants.NotifyButtonStatus:
                                     this.Logger?.LogInformation("照相服务响应：NotifyButtonStatus");
                                     //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
-                                    EmpTechUnity.RunOnUIThread(() => { CanCancel = false; });
+                                    EmpTechUnity.RunOnUIThread(() =>
+                                    {
+                                        CanTakePhoto = true;
+                                        CanCancel = false;
+                                    });
                                     break;
 
                                 case PhotoCaptureConstants.NotifyMessage:
@@ -263,7 +274,9 @@ public partial class PhotographViewModel : ViewModelBase
                                     };
                                     //2025-10-30 裁切图失败时，显示原图。但是原图有被强制通过，上传到航信接口的风险，但是原图没有打标，上传预计会失败
                                     var photoPath = photo["photoPath"].ToString();
-                                    photoItem.PhotoPath = !string.IsNullOrEmpty(photoPath) ? photoPath : photoItem.OriginalPath;
+                                    photoItem.PhotoPath = !string.IsNullOrEmpty(photoPath)
+                                        ? photoPath
+                                        : photoItem.OriginalPath;
                                     FlowData.Photos.Add(photoItem);
                                 }
                             }
@@ -373,7 +386,7 @@ public partial class PhotographViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = (nameof(CanTakePhoto)))]
     public async Task TakePhoto()
     {
         SyncActivityContext();
