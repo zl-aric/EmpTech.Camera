@@ -48,8 +48,8 @@
             <Setter Property="FontSize" Value="44"></Setter>
             <Setter Property="TextAlignment" Value="Center"></Setter>
             <Setter Property="LineHeight" Value="50"></Setter>
-            <Setter Property="MaxHeight" Value="150"></Setter>
-            <Setter Property="MaxWidth" Value="584"></Setter>
+            <Setter Property="MaxHeight" Value="250"></Setter>
+            <Setter Property="MaxWidth" Value="780"></Setter>
             <Setter Property="TextWrapping" Value="WrapWithOverflow"></Setter>
         </Style>
     </UserControl.Styles>
@@ -63,13 +63,13 @@
                     Classes="Icon"
                     FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
                     Text="&#xe7c7;"
-                    Foreground="#E74343"
+                    Foreground="Orange"
                     VerticalAlignment="Center"
                     HorizontalAlignment="Center">
                 </TextBlock>
             </Button>
             <TextBlock Grid.Row="1"
-                       Foreground="#E74343"
+                       Foreground="Orange"
                        Classes="text-message"
                        Text="{Binding Message}">
             </TextBlock>

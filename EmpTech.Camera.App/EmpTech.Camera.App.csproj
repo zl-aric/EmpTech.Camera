@@ -329,6 +329,7 @@
         <DependentUpon>ElectronicSlipPrinterView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
+      <Compile Remove="Dialogs\ViewModels\ExceptionDialogModel.cs" />
     </ItemGroup>
 
     <ItemGroup>

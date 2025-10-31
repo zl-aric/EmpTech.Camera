@@ -23,8 +23,8 @@
             <Setter Property="FontSize" Value="44"></Setter>
             <Setter Property="TextAlignment" Value="Center"></Setter>
             <Setter Property="LineHeight" Value="50"></Setter>
-            <Setter Property="MaxHeight" Value="150"></Setter>
-            <Setter Property="MaxWidth" Value="584"></Setter>
+            <Setter Property="MaxHeight" Value="250"></Setter>
+            <Setter Property="MaxWidth" Value="780"></Setter>
             <Setter Property="TextWrapping" Value="WrapWithOverflow"></Setter>
         </Style>
     </UserControl.Styles>
@@ -70,7 +70,6 @@
                         <ChangePropertyAction PropertyName="Foreground" Value="Orange" />
                     </DataTriggerBehavior>
                 </Interaction.Behaviors>
-
             </TextBlock>
             <Border Grid.Row="2" Background="#E8EEF7">
                 <StackPanel

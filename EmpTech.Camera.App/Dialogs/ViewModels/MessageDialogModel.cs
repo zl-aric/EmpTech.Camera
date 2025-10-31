@@ -18,7 +18,7 @@ public partial class MessageDialogModel : DialogModelBase
 
     [ObservableProperty] private MessageDialogType _dialogType = MessageDialogType.Warning;
 
-    [ObservableProperty] private string _message = "人检未通过，请取下项链，  但是申请人没戴项链";
+    [ObservableProperty] private string _message = "本机凭条打印功能暂不可用,您可以领取电子凭条,继续办理业务;如需纸质凭证，请联系工作人员处理";
 
     [ObservableProperty] private MessageDialogButtonType _buttonType = MessageDialogButtonType.YesOrNo;
 
