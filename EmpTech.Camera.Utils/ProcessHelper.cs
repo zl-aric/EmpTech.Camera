@@ -70,23 +70,62 @@ namespace EmpTech.Camera.Utils
             var dir = Path.GetDirectoryName(Path.GetFullPath(processName)) ?? ".";
 
             // 1️⃣ 执行 stop.sh
-            RunBashCommand($"cd {dir} && chmod +x stop.sh && ./stop.sh");
+            RunBashCommandSync($"cd {dir} && chmod +x stop.sh && ./stop.sh");
 
             // 2️⃣ 执行 start.local
-            RunBashCommand($"cd {dir} && chmod +x start.local && ./start.local {arguments}");
+            RunBashCommandSync($"cd {dir} && chmod +x start.local && ./start.local {arguments}");
         }
 
         public static void RunLinuxShell(string fullPath, string arguments = "")
         {
             var dir = Path.GetDirectoryName(fullPath) ?? ".";
             var fileName = Path.GetFileName(fullPath);
-            RunBashCommand($"cd {dir} && chmod +x {fileName} && ./{fileName} {arguments}");
+            RunBashCommandDetached($"cd {dir} && chmod +x {fileName} && ./{fileName} {arguments}");
         }
 
         /// <summary>
-        /// 执行一条 Bash 命令并打印输出
+        /// 同步执行
         /// </summary>
-        private static void RunBashCommand(string command)
+        private static void RunBashCommandSync(string command)
+        {
+            Log.Logger.Information($"正在执行命令：{command}");
+
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = "/bin/bash",
+                Arguments = $"-c \"{command}\"",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+
+            using var process = Process.Start(startInfo);
+            if (process == null)
+            {
+                Log.Logger.Information("无法启动 bash 进程。");
+                return;
+            }
+
+            string output = process.StandardOutput.ReadToEnd();
+            string error = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+
+            if (!string.IsNullOrWhiteSpace(output))
+            {
+                Log.Logger.Information(output.Trim());
+            }
+
+            if (!string.IsNullOrWhiteSpace(error))
+            {
+                Log.Logger.Error(error.Trim());
+            }
+        }
+        
+        /// <summary>
+        /// 后台执行
+        /// </summary>
+        private static void RunBashCommandDetached(string command)
         {
             Process.Start(new ProcessStartInfo
             {
