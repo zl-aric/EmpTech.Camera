@@ -121,7 +121,7 @@ public partial class PhotographViewModel : ViewModelBase
                     case HttpRequestException:
                     case WebSocketException:
                     case EmpTechException:
-                        //重启DIS服务 只有Linux下才重启，Windonws 不知道是啥
+                        //重启照相服务 只有Linux下才重启，Windonws 不知道是啥
                         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
                         {
                             ProcessHelper.RunLinuxShell(_option!.CurrentValue.PhotoServerStopPath);
@@ -130,8 +130,6 @@ public partial class PhotographViewModel : ViewModelBase
                             await Task.Delay(1000);
                             this.Logger?.LogInformation("等待1秒");
                         }
-
-                        this.Logger?.LogWarning("拍照失败,已经重启DIS服务,将再次尝试");
                         break;
                 }
 

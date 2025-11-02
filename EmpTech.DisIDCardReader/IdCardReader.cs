@@ -34,9 +34,12 @@ public class IdCardReader(
             Nation = responseModel.Data["mz"]!.ToString().Trim(),
             Address = responseModel.Data["Address"]!.ToString().Trim(),
             IssueDate = DateTime.ParseExact(responseModel.Data["IssueDate"]!.ToString().Trim(), "yyyyMMdd", null),
-            ExpiryDate = DateTime.ParseExact(responseModel.Data["ExpiryDate"]!.ToString().Trim(), "yyyyMMdd", null),
             BirthDate = DateTime.ParseExact(responseModel.Data["csrq"]!.ToString().Trim(), "yyyyMMdd", null)
         };
+        var strExpiryDate = responseModel.Data["ExpiryDate"]!.ToString().Trim();
+        entity.ExpiryDate = !string.IsNullOrWhiteSpace(strExpiryDate)
+            ? DateTime.ParseExact(strExpiryDate, "yyyyMMdd", null)
+            : DateTime.MaxValue;
         return entity;
     }
 
