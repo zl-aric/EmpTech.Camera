@@ -90,6 +90,7 @@ echo "🚀 创建开机自启: $AUTOSTART_FILE"
 cp "$SYSTEM_DESKTOP_FILE" "$AUTOSTART_FILE"
 chown "$CURRENT_USER":"$CURRENT_USER" "$AUTOSTART_FILE"
 chmod 644 "$AUTOSTART_FILE"
+chmod +x "$AUTOSTART_FILE"
 
 echo ""
 echo "✅ 安装完成！"
