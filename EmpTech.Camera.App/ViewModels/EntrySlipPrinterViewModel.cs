@@ -145,6 +145,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
                             if (result != DialogResult.Yes) //跳过凭条打印
                                 throw new SkipException();
                         }
+
                         break;
                 }
 
@@ -192,6 +193,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             Organization = this.GeneralOption.CurrentValue.Organization,
             PhotoTypeName = businessType,
             PhotoSerialNumber = flowData.Flag ? flowData.BusinessNo : flowData.NoDescription,
+            PhotoBusinessNo = flowData.BusinessNo,
             PicPath = flowData.SelectedPhoto.PhotoPath
         };
     }
@@ -202,9 +204,11 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         {
             if (this._printer != null && _compositePipeline != null)
             {
-                await _compositePipeline.ExecuteAsync(async token => await this._printer!.PrintByEclAsync(dto, cancellationToken: token),
+                await _compositePipeline.ExecuteAsync(
+                    async token => await this._printer!.PrintByEclAsync(dto, cancellationToken: token),
                     _cts?.Token ?? CancellationToken.None);
             }
+
             if (_option!.CurrentValue.PrintTime > 0)
                 await Task.Delay(_option!.CurrentValue.PrintTime * 1000);
             //打印成功跳转到完成页面
@@ -222,7 +226,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         }
         catch (EmpTechException ex)
         {
-            this.Logger?.LogError(ex,"凭条打印失败");
+            this.Logger?.LogError(ex, "凭条打印失败");
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
             if (!string.IsNullOrEmpty(message) && this.DialogService != null)
                 await this.DialogService.ShowErrorAsync(message);
@@ -230,7 +234,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            this.Logger?.LogError(ex,"凭条打印失败");
+            this.Logger?.LogError(ex, "凭条打印失败");
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);

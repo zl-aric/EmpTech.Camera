@@ -117,6 +117,7 @@ public partial class ElectronicSlipViewModel : ViewModelBase
             Organization = this.GeneralOption.CurrentValue.Organization,
             PhotoTypeName = businessType,
             PhotoSerialNumber = flowData.Flag ? flowData.BusinessNo : flowData.NoDescription,
+            PhotoBusinessNo = flowData.BusinessNo,
             PicPath = flowData.SelectedPhoto.PhotoPath
         };
     }
@@ -162,7 +163,7 @@ public partial class ElectronicSlipViewModel : ViewModelBase
         PhotoTypeName = dto.PhotoTypeName;
         PhotoSerialNumber = dto.PhotoSerialNumber;
         PicPath = dto.PicPath;
-        Barcode = EmpTechUnity.GenerateQRCode(PhotoSerialNumber, 150, 150);
+        Barcode = EmpTechUnity.GenerateQRCode(dto.PhotoBusinessNo, 150, 150);
         PhotoTime = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
     }
 }

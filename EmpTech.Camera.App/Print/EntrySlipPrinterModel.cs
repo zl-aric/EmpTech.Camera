@@ -10,6 +10,11 @@ namespace EmpTech.Camera.App.Print;
 public class EntrySlipPrinterModel : ECLPrinterModel
 {
     /// <summary>
+    /// 照片编号 未加密
+    /// </summary>
+    public string PhotoBusinessNo { get; set; }
+
+    /// <summary>
     /// 照片编号
     /// </summary>
     public string PhotoSerialNumber { get; set; }
