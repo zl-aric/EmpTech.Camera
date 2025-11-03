@@ -124,11 +124,11 @@ public partial class PhotographViewModel : ViewModelBase
                         //重启照相服务 只有Linux下才重启，Windonws 不知道是啥
                         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
                         {
-                            ProcessHelper.RunLinuxShell(_option!.CurrentValue.PhotoServerStopPath);
-                            ProcessHelper.RunLinuxShell(_option!.CurrentValue.PhotoServerStartPath, "&");
+                            ProcessHelper.RunLinuxShellSync(_option!.CurrentValue.PhotoServerStopPath);
+                            ProcessHelper.RunLinuxShellDetached(_option!.CurrentValue.PhotoServerStartPath, "&");
                             this.Logger?.LogInformation("已经重新照相服务完成");
-                            await Task.Delay(1000);
-                            this.Logger?.LogInformation("等待1秒");
+                            await Task.Delay(2000);
+                            this.Logger?.LogInformation("等待2秒");
                         }
                         break;
                 }

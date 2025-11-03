@@ -76,7 +76,14 @@ namespace EmpTech.Camera.Utils
             RunBashCommandSync($"cd {dir} && chmod +x start.local && ./start.local {arguments}");
         }
 
-        public static void RunLinuxShell(string fullPath, string arguments = "")
+        public static void RunLinuxShellSync(string fullPath, string arguments = "")
+        {
+            var dir = Path.GetDirectoryName(fullPath) ?? ".";
+            var fileName = Path.GetFileName(fullPath);
+            RunBashCommandSync($"cd {dir} && chmod +x {fileName} && ./{fileName} {arguments}");
+        }
+        
+        public static void RunLinuxShellDetached(string fullPath, string arguments = "")
         {
             var dir = Path.GetDirectoryName(fullPath) ?? ".";
             var fileName = Path.GetFileName(fullPath);
