@@ -19,6 +19,7 @@
                        SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
+                       ShowCountdown="False"
                        ShowBodyAction="False"
                        ShowSubHeaderPrefixText="True"
                        ShowSubHeaderTip="True">
