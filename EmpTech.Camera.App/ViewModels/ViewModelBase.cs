@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Numerics;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -55,10 +56,10 @@ public partial class ViewModelBase : ObservableObject
         Logger = logger;
         DialogService = dialogService;
         GeneralOption = option;
-
         InitializeLocalization();
         InitializeFlowData();
-        SDKVersion = option?.CurrentValue.VersionInfo;
+        var path = Path.Combine(AppContext.BaseDirectory, "VersionInfo.ini");
+        SDKVersion = File.ReadAllText(path);
     }
 
     private void InitializeLocalization()

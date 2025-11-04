@@ -23,7 +23,6 @@ public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
     [ObservableProperty] private string _areaCode;
     [ObservableProperty] private string _prefix;
     [ObservableProperty] private string _organization;
-    [ObservableProperty] private string _versionInfo;
     [ObservableProperty] private PeripheralDeviceRuntime _iOControlRuntime;
     [ObservableProperty] private PeripheralDeviceRuntime _hXWebServiceRuntime;
     

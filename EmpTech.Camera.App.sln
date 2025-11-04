@@ -35,6 +35,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.HXWebService.TestAp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.DisIOControl", "EmpTech.DisIOControl\EmpTech.DisIOControl.csproj", "{7AF97E9D-7F6C-4770-8BBE-11E91E73DA00}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.LicenseVerification", "EmpTech.LicenseVerification\EmpTech.LicenseVerification.csproj", "{750597C5-D9DA-8492-C727-DDB00E2675CF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.LicenseVerification.TestApp", "EmpTech.LicenseVerification.TestApp\EmpTech.LicenseVerification.TestApp.csproj", "{966C7DA1-C1B7-B0C7-4FBE-81412A80939E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -105,6 +109,14 @@ Global
 		{7AF97E9D-7F6C-4770-8BBE-11E91E73DA00}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7AF97E9D-7F6C-4770-8BBE-11E91E73DA00}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7AF97E9D-7F6C-4770-8BBE-11E91E73DA00}.Release|Any CPU.Build.0 = Release|Any CPU
+		{750597C5-D9DA-8492-C727-DDB00E2675CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{750597C5-D9DA-8492-C727-DDB00E2675CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{750597C5-D9DA-8492-C727-DDB00E2675CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{750597C5-D9DA-8492-C727-DDB00E2675CF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{966C7DA1-C1B7-B0C7-4FBE-81412A80939E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{966C7DA1-C1B7-B0C7-4FBE-81412A80939E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{966C7DA1-C1B7-B0C7-4FBE-81412A80939E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{966C7DA1-C1B7-B0C7-4FBE-81412A80939E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

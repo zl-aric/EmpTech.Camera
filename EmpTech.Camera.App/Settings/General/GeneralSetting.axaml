@@ -94,11 +94,6 @@
                 </TextBox>
             </forms:FormItem>
             
-            <forms:FormItem Label="版本信息">
-                <TextBox Text="{Binding  VersionInfo}">
-                </TextBox>
-            </forms:FormItem>
-            
             <Button Width="100" HorizontalContentAlignment="Center"
                     Background="#027BF7"
                     Foreground="#FFFFFF"
