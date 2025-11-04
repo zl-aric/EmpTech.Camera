@@ -108,7 +108,7 @@ public partial class PhotographViewModel : ViewModelBase
                 .Handle<WebSocketException>()
                 .Handle<EmpTechException>()
                 .Handle<TimeoutRejectedException>(),
-            MaxRetryAttempts = 1, //重试2次
+            MaxRetryAttempts = 5, //重试5次
             DelayGenerator = (args) =>
             {
                 var delay = TimeSpan.FromSeconds(Math.Pow(2, args.AttemptNumber));
@@ -121,18 +121,26 @@ public partial class PhotographViewModel : ViewModelBase
                     case HttpRequestException:
                     case WebSocketException:
                     case EmpTechException:
-                        //重启照相服务 只有Linux下才重启，Windonws 不知道是啥
-                        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                        //只有第一次重启照相服务，后续只会等待
+                        if (args.AttemptNumber == 0)
                         {
-                            ProcessHelper.RunLinuxShellSync(_option!.CurrentValue.PhotoServerStopPath);
-                            ProcessHelper.RunLinuxShellDetached(_option!.CurrentValue.PhotoServerStartPath, "&");
-                            this.Logger?.LogInformation("已经重新照相服务完成");
-                            await Task.Delay(2000);
-                            this.Logger?.LogInformation("等待2秒");
+                            //重启照相服务 只有Linux下才重启，Windonws 不知道是啥
+                            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                            {
+                                ProcessHelper.RunLinuxShellSync(_option!.CurrentValue.PhotoServerStopPath);
+                                ProcessHelper.RunLinuxShellDetached(_option!.CurrentValue.PhotoServerStartPath, "&");
+                                await Task.Delay(2000);
+                                this.Logger?.LogInformation("已经重新照相服务完成，并等待2秒");
+                            }
                         }
+                        else
+                        {
+                            await Task.Delay(2000);
+                            this.Logger?.LogInformation("未重启照相等待2秒");
+                        }
+
                         break;
                 }
-
                 this.Logger?.LogWarning("拍照失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
                 await ValueTask.CompletedTask;
             }
@@ -225,10 +233,7 @@ public partial class PhotographViewModel : ViewModelBase
                                     //相机已关闭,此时隐藏视频流，显示处理中动画
                                     this.Logger?.LogInformation("照相服务响应：NotifyCameraClosed");
                                     _videoWSClient?.Dispose();
-                                    EmpTechUnity.RunOnUIThread(() =>
-                                    {
-                                        CanTakePhoto = true;
-                                    });
+                                    EmpTechUnity.RunOnUIThread(() => { CanTakePhoto = true; });
                                     MockPhotoHangding();
                                     break;
 
