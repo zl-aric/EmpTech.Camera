@@ -173,7 +173,7 @@
                 <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29"
                               Opacity="0.99"
                               OpacityMask="#FFFFFF"
-                              Source="avares://EmpTech.Camera.App/Assets/arrows.gif" Stretch="Uniform" />
+                              Source="avares://EmpTech.Camera.App/Assets/arrows-yellow.gif" Stretch="Uniform" />
                 <TextBlock DockPanel.Dock="Right"
                            TextAlignment="Right"
                            VerticalAlignment="Center"
