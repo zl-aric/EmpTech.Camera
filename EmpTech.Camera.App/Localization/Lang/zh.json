@@ -56,16 +56,16 @@
   "AuthInput": {
     "SubTitle": "请输入18位数身份证号码",
     "SubSuccessfulTitle": "身份证号码验证通过",
-    "SubFailedTitle": "验证失败，请修改信息",
+    "SubFailedTitle": "身份证号码输入错误",
     "MainText": "请在右侧手动输入您的身份证号码",
     "IdCardNo": "身份证号",
     "PassportSubTitle": "请输入护照号码",
     "HKPermitSubTitle": "请输入回乡证号码",
     "HKPermitSuccessfulSubTitle": "回乡证号码验证通过",
-    "HKPermitFailedSubTitle": "验证失败，请修改信息",
+    "HKPermitFailedSubTitle": "回乡证号码输入错误",
     "TWPermitSubTitle": "请输入台胞证号码",
     "TWPermitSuccessfulSubTitle": "台胞证号码验证通过",
-    "TWPermitFailedSubTitle": "验证失败，请修改信息"
+    "TWPermitFailedSubTitle": "台胞证号码输入错误"
   },
   "Button": {
     "Pre": "返回",
@@ -166,7 +166,10 @@
     "PhotoHandingTip2": "优化人像效果…",
     "PhotoHandingTip3": "调整亮度与颜色…",
     "PhotoHandingTip4": "清理背景杂色…",
-    "PhotoHandingTip5": "保存照片中…"
+    "PhotoHandingTip5": "保存照片中…",
+    "CameraReadingTip1": "坐姿端正",
+    "CameraReadingTip2": "双击水平",
+    "CameraReadingTip3": "平视摄像头"
   },
   "PhotographSelect": {
     "SubTitle": "请在{0}秒内选择一张满意的照片",

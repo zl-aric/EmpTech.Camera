@@ -30,6 +30,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Service.Enums;
@@ -48,7 +49,6 @@ public partial class PhotographViewModel : ViewModelBase
     public PhotographViewModel()
     {
         this.CanNextStep = false;
-        this.IsHanding = true;
     }
 
     public PhotographViewModel(IServiceProvider serviceProvider,
@@ -68,8 +68,6 @@ public partial class PhotographViewModel : ViewModelBase
         var key = PhotoCaptureConstants.GetServiceKey(option.CurrentValue.Runtime);
         this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);
         this.CanNextStep = false;
-        this.IsHanding = false;
-
         this._compositePipeline = CreateCompositePipeline();
     }
 
@@ -87,10 +85,7 @@ public partial class PhotographViewModel : ViewModelBase
     /// </summary>
     [ObservableProperty] private string tipImageUrl = "avares://EmpTech.Camera.App/Assets/face_placehoder.png";
 
-    /// <summary>
-    /// 处理中
-    /// </summary>
-    [ObservableProperty] private bool isHanding = false;
+    [ObservableProperty] private CameraState state = CameraState.Opening;
 
     [ObservableProperty] private string handingText = string.Empty;
     [ObservableProperty] private string handingSubText = string.Empty;
@@ -141,6 +136,7 @@ public partial class PhotographViewModel : ViewModelBase
 
                         break;
                 }
+
                 this.Logger?.LogWarning("拍照失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
                 await ValueTask.CompletedTask;
             }
@@ -175,11 +171,7 @@ public partial class PhotographViewModel : ViewModelBase
             {
                 if (this._photoCaptureService != null)
                 {
-                    EmpTechUnity.RunOnUIThread(() =>
-                    {
-                        this.IsHanding = false;
-                        CanCancel = false;
-                    });
+                    EmpTechUnity.RunOnUIThread(() => { CanCancel = false; });
                     _ = await this._photoCaptureService.InitAsync(cancellationToken: token);
                     this.Logger?.LogInformation("照相服务初始化完成");
                     EmpTechUnity.RunOnUIThread(() => { CanCancel = true; });
@@ -323,7 +315,7 @@ public partial class PhotographViewModel : ViewModelBase
 
     private async Task MockPhotoHangding()
     {
-        this.IsHanding = true;
+        this.State = CameraState.Closed;
         var text = LocalizationService?.GetString("Photograph.PhotoHanding");
         var stageTips = new[]
         {
@@ -385,6 +377,9 @@ public partial class PhotographViewModel : ViewModelBase
             if (videoItem["code"].ToString() == "0")
             {
                 onMessageReceived?.Invoke(videoItem["VideoFrame"].ToString());
+                //已经接受到视频流
+                if (this.State == CameraState.Opening)
+                    this.State = CameraState.Opened;
             }
         }
     }

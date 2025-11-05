@@ -28,12 +28,12 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
                     <TextBlock Text="{lang:LocalizationMarkUp AuthScan.InputIdCardTip}"
-                               Foreground="#0068FE" FontSize="34" LineHeight="60">
+                               Foreground="#E58A22" FontSize="34" LineHeight="60">
                     </TextBlock>
                     <Button Content="{lang:LocalizationMarkUp AuthScan.InputIdCardButtonText}"
                             Command="{Binding NextStepCommand}"
                             CommandParameter="{x:Type vm:AuthByInputIdCardViewModel}"
-                            Classes="Btn-Primary"
+                            Classes="Btn-Danger"
                             Height="60"
                             FontSize="30">
                     </Button>
@@ -66,7 +66,7 @@
                     </StackPanel>
                 </Button>
 
-                <Button Classes="Btn-Danger"
+                <Button Classes="Btn-Primary"
                         IsVisible="{Binding OtherAuthTypeEnable}"
                         DockPanel.Dock="Right"
                         Foreground="#FFFFFF"
@@ -88,7 +88,7 @@
                            TextAlignment="Right"
                            VerticalAlignment="Center"
                            HorizontalAlignment="Right"
-                           Foreground="#E58A22"
+                           Foreground="#0068FE"
                            FontSize="34"
                            Padding="0,0,20,0"
                            Text="{lang:LocalizationMarkUp AuthScan.ChangeAuthButtonTip}">

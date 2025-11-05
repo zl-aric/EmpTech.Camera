@@ -15,7 +15,23 @@
     </Design.DataContext>
     <UserControl.Resources>
         <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
+        <converters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
     </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.gif-tip">
+            <Setter Property="Foreground" Value="#0066ff"></Setter>
+            <Setter Property="FontSize" Value="30"></Setter>
+            <Setter Property="TextAlignment" Value="Center"></Setter>
+        </Style>
+        <Style Selector="Border.gif-border">
+            <Setter Property="Width" Value="265"></Setter>
+            <Setter Property="Height" Value="51"></Setter>
+            <Setter Property="Background" Value="#ebf3ff"></Setter>
+            <Setter Property="HorizontalAlignment" Value="Center"></Setter>
+            <Setter Property="VerticalAlignment" Value="Center"></Setter>
+            <Setter Property="CornerRadius" Value="25"></Setter>
+        </Style>
+    </UserControl.Styles>
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        SDKVersion="{Binding SDKVersion}"
@@ -25,8 +41,27 @@
                        ShowManualCancel="False">
         <layout:PageLayout.BodyContent>
             <Grid>
+                <StackPanel
+                    IsVisible="{Binding State , Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Opening}">
+                    <RelativePanel Margin="110,150,110,0">
+                        <Border Classes="gif-border" RelativePanel.AlignLeftWithPanel="True">
+                            <TextBlock Classes="gif-tip" Text="{lang:LocalizationMarkUp Photograph.CameraReadingTip1}">
+                            </TextBlock>
+                        </Border>
+                        <Border Classes="gif-border" RelativePanel.AlignHorizontalCenterWithPanel="True">
+                            <TextBlock Classes="gif-tip" Text="{lang:LocalizationMarkUp Photograph.CameraReadingTip2}"></TextBlock>
+                        </Border>
+                        <Border Classes="gif-border" RelativePanel.AlignRightWithPanel="True">
+                            <TextBlock Classes="gif-tip" Text="{lang:LocalizationMarkUp Photograph.CameraReadingTip3}">
+                            </TextBlock>
+                        </Border>
+                    </RelativePanel>
+                    <gif:GifImage Opacity="0.99" OpacityMask="#FFFFFF"
+                                  Source="avares://EmpTech.Camera.App/Assets/cameraloding.gif" Stretch="Uniform" />
+                </StackPanel>
+
                 <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="40*,66*,40*"
-                      IsVisible="{Binding !IsHanding}">
+                      IsVisible="{Binding State , Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Opened}">
                     <Border Grid.Row="0" Grid.Column="0"
                             VerticalAlignment="Top"
                             CornerRadius="0,0,14,14"
@@ -97,7 +132,7 @@
                 </Grid>
 
                 <Grid RowDefinitions="Auto,*,Auto"
-                      IsVisible="{Binding IsHanding}">
+                      IsVisible="{Binding State , Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Closed}">
                     <Grid Grid.Row="0" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
                         <Border Grid.Row="0"
                                 Grid.Column="0"
@@ -169,15 +204,16 @@
                                     </LinearGradientBrush>
                                 </TextBlock.Background>
                             </TextBlock>
-                            <TextBlock Grid.Row="2" 
-                                       VerticalAlignment="Top" 
+                            <TextBlock Grid.Row="2"
+                                       VerticalAlignment="Top"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center"
                                        FontSize="30"
                                        Width="599" Height="70"
                                        LineHeight="70"
                                        Foreground="#999999"
-                                       Text="{Binding HandingSubText}"></TextBlock>
+                                       Text="{Binding HandingSubText}">
+                            </TextBlock>
                         </Grid>
                     </Border>
                 </Grid>

@@ -59,18 +59,18 @@
     "InputForTW": "TW Permit"
   },
   "AuthInput": {
-    "SubTitle": "Enter 18-digit ID number",
-    "SubSuccessfulTitle": "ID verification passed",
-    "SubFailedTitle": "Verification failed, please correct",
-    "MainText": "Manually enter your ID number on the right",
-    "IdCardNo": "ID Number",
-    "PassportSubTitle": "Enter passport number",
-    "HKPermitSubTitle": "Enter Home Return Permit number",
-    "HKPermitSuccessfulSubTitle": "Permit verification passed",
-    "HKPermitFailedSubTitle": "Verification failed, please correct",
-    "TWPermitSubTitle": "Enter Taiwan Compatriot Permit number",
-    "TWPermitSuccessfulSubTitle": "Permit verification passed",
-    "TWPermitFailedSubTitle": "Verification failed, please correct"
+    "SubTitle": "Please enter 18-digit ID card number",
+    "SubSuccessfulTitle": "ID card number verified",
+    "SubFailedTitle": "Incorrect ID card number",
+    "MainText": "Please manually enter your ID card number on the right",
+    "IdCardNo": "ID Card Number",
+    "PassportSubTitle": "Please enter passport number",
+    "HKPermitSubTitle": "Please enter Home Return Permit number",
+    "HKPermitSuccessfulSubTitle": "Home Return Permit number verified",
+    "HKPermitFailedSubTitle": "Incorrect Home Return Permit number",
+    "TWPermitSubTitle": "Please enter Taiwan Compatriot Permit number",
+    "TWPermitSuccessfulSubTitle": "Taiwan Compatriot Permit number verified",
+    "TWPermitFailedSubTitle": "Incorrect Taiwan Compatriot Permit number"
   },
   "Button": {
     "Pre": "Back",
@@ -166,7 +166,10 @@
     "PhotoHandingTip2": "Enhancing portrait...",
     "PhotoHandingTip3": "Adjusting colors...",
     "PhotoHandingTip4": "Cleaning background...",
-    "PhotoHandingTip5": "Saving photo..."
+    "PhotoHandingTip5": "Saving photo...",
+    "CameraReadingTip1": "Sit Straight",
+    "CameraReadingTip2": "Keep Level",
+    "CameraReadingTip3": "Look Forward"
   },
   "PhotographSelect": {
     "SubTitle": "Select a photo within {0}s",
