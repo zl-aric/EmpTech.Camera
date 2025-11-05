@@ -140,13 +140,6 @@
         <None Update="Print\photo2inch.ecl">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <AvaloniaResource Include="Assets\icon.png">
-          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </AvaloniaResource>
-        <None Remove="Assets\icon.png" />
-        <AvaloniaResource Include="Assets\icon.png">
-          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </AvaloniaResource>
         <None Update="Audio\zh\照片上传提示.wav">
           <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
