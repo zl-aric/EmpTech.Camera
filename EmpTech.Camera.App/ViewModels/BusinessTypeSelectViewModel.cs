@@ -16,7 +16,6 @@ using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
-using EmpTech.Core.Exceptions;
 using EmpTech.HXWebService;
 using EmpTech.Printer.Abstractions;
 using EmpTech.Printer.DisEntrySlipPrint;
