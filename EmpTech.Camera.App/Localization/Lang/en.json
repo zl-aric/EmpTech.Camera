@@ -180,9 +180,9 @@
     "TypeB": "2-inch photo"
   },
   "EntrySlipPrinter": {
-    "ElectronicSlipTitle": "Photograph digital receipt.",
-    "PrintedTitle": "Collect receipt.",
-    "SlipTitle": "Free Digital Photo Receipt",
+    "ElectronicSlipTitle": "Free Digital Photo e-Slip",
+    "PrintedTitle": "Collect Your Receipt",
+    "SlipTitle": "Photo e-Slip",
     "SlipQrCode": "QRCode",
     "SlipPhoto": "Photo",
     "SlipPhotoNo": "Photo No",

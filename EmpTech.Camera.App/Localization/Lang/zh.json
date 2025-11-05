@@ -180,9 +180,9 @@
     "TypeB": "两寸照片"
   },
   "EntrySlipPrinter": {
-    "ElectronicSlipTitle": "请用手机拍摄下方免费数码电子回执",
+    "ElectronicSlipTitle": "请用手机拍摄下方免费数码照片电子回执",
     "PrintedTitle": "请领取您的回执单",
-    "SlipTitle": "免费数码照片回执单",
+    "SlipTitle": "免费数码照片电子回执",
     "SlipQrCode": "二维码",
     "SlipPhoto": "照片",
     "SlipPhotoNo": "照片编号",

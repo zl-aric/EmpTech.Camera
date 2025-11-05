@@ -45,27 +45,7 @@ chown -R "$CURRENT_USER":"$CURRENT_USER" "$INSTALL_DIR"
 
 # 创建系统菜单项
 echo "🖥️ 创建系统菜单项: $SYSTEM_DESKTOP_FILE"
-cat > "$SYSTEM_DESKTOP_FILE" << EOF
-[Desktop Entry]
-Version=1.0
-Type=Application
-Name=EmpCamera
-Name[zh_CN]=雄帝自助照相系统
-GenericName=Self-Service Photo System
-GenericName[zh_CN]=自助照相系统
-Comment=Self-service photo capture system
-Comment[zh_CN]=雄帝自助照相系统
-Exec=$INSTALL_DIR/$APP_EXECUTABLE
-Path=$INSTALL_DIR/
-Icon=$INSTALL_DIR/icon.png
-Categories=Graphics;Photography;Utility;
-Terminal=false
-StartupNotify=false
-StartupWMClass=EmpTech.Camera.App
-MimeType=
-Keywords=photo;camera;capture;id photo;
-Keywords[zh_CN]=照相;相机;拍照;证件照;
-EOF
+cp -r "$PUBLISH_DIR"/Camera2931A2.desktop "$SYSTEM_DESKTOP_FILE"
 
 chmod 644 "$SYSTEM_DESKTOP_FILE"
 update-desktop-database /usr/share/applications/ 2>/dev/null || true
