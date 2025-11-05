@@ -82,7 +82,8 @@
     "ClearAll": "清空",
     "GetSlip": "我已拍摄电子回执",
     "GetPhoto": "我已获取照片",
-    "Print": "打印"
+    "Print": "打印",
+    "BeginTakePhotoText": "点击开始拍照"
   },
   "CancelBusiness": {
     "Tip": "您确认取消业务吗？",
@@ -92,7 +93,6 @@
   "BusinessType": {
     "SubTitle": "请选择您需要办理的业务",
     "SingleSubTitle": "欢迎使用智能自助拍照系统",
-    "Single": "开始拍照",
     "ExitAndEntry": "出入境",
     "ExitAndEntryDescription": "可拍摄护照，签证，港澳台通行证，回乡证，台胞证照片",
     "IDCard": "身份证",

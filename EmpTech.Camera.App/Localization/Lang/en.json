@@ -87,12 +87,12 @@
     "ClearAll": "Clear",
     "GetSlip": "I have taken the electronic receipt",
     "GetPhoto": "I have received the photo",
-    "Print": "Print"
+    "Print": "Print",
+    "BeginTakePhotoText": "Tap to Take Photo"
   },
   "BusinessType": {
     "SubTitle": "Select service type",
     "SingleSubTitle": "Please use the smart self-service photo system",
-    "Single": "Take Photo",
     "ExitAndEntry": "Immigration",
     "ExitAndEntryDescription": "Passport, visa, travel permits photos can be taken",
     "IDCard": "ID Card",

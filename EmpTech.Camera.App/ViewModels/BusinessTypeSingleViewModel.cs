@@ -64,6 +64,7 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     private Task DescriptionUpdate()
     {
         var key = "";
+        if (this.GeneralOption == null) return Task.CompletedTask;
         switch (this.GeneralOption.CurrentValue.BusinessType)
         {
             case BusinessType.ExitAndEntry:
