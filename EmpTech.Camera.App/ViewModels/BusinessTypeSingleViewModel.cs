@@ -19,6 +19,7 @@ using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;
 using EmpTech.HXWebService;
+using EmpTech.LicenseVerification;
 using EmpTech.Printer.Abstractions;
 using EmpTech.Printer.DisEntrySlipPrint;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,12 +31,14 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     private readonly IPrinter? _entrySlipPrinter;
     private readonly BusinessNoRecordService? _noRecordService;
     private readonly IHXWebService? _hxWebService;
+    private readonly ILicenseValidator? _licenseValidator;
 
     public BusinessTypeSingleViewModel()
     {
     }
 
     public BusinessTypeSingleViewModel(IServiceProvider serviceProvider,
+        ILicenseValidator licenseValidator,
         IDialogService dialogService,
         INavigationService navigationService,
         ILocalizationService localizationService,
@@ -47,13 +50,14 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
         IAudioService audioService) :
         base(option, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
+        this._licenseValidator = licenseValidator;
+        
         var key= HXWebServiceConstants.GetServiceKey(option.CurrentValue.HXWebServiceRuntime);
         _hxWebService = serviceProvider.GetRequiredKeyedService<IHXWebService>(key);
         _noRecordService = businessNoRecordService;
         
         var entrySlipKey = EntrySlipPrinterConstants.GetEntrySlipServiceKey(entrySlipExtenOption.CurrentValue.Runtime);
         this._entrySlipPrinter = serviceProvider.GetRequiredKeyedService<IPrinter>(entrySlipKey);
-
     }
 
     protected override async Task OnAttachedToVisualTree()
@@ -93,6 +97,18 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     private async Task SelectBusinessType()
     {
         SyncActivityContext();
+        
+        //系统授权校验
+        if (_licenseValidator != null)
+        {
+            var validateLicenseResult = _licenseValidator.ValidateLicenseFile();
+            if (!validateLicenseResult)
+            {
+                var message = LocalizationService!.GetErrorString("ValidateLicenseFailed");
+                await DialogService!.ShowErrorAsync(message);
+                return;
+            }
+        }
         
         //凭条打印机前置检查
         var (checkResult, errorCode) = await _entrySlipPrinter!.HealthCheckAsync();

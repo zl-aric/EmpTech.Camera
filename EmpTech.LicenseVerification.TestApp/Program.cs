@@ -19,7 +19,7 @@ if (licenseValidator == null)
 }
 else
 {
-    var result = licenseValidator.ValidateLicenseFile("202511040001.lic");
+    var result = licenseValidator.ValidateLicenseFile();
     Console.WriteLine("验证结果:" + result);
 }
 

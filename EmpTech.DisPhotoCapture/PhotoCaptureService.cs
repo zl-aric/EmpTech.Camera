@@ -51,10 +51,17 @@ public class PhotoCaptureService(
 
     public async Task<bool> StopCaptureAsync(int? timeout = null, CancellationToken cancellationToken = default)
     {
-        var responseModel = await disWebSocketWrapper.RequestAsync(PhotoCaptureConstants.DeviceName,
-            PhotoCaptureConstants.StopCmd, timeout, cancellationToken: cancellationToken);
-
-        return responseModel.IsSuccess;
+        try
+        {
+            var responseModel = await disWebSocketWrapper.RequestAsync(PhotoCaptureConstants.DeviceName,
+                PhotoCaptureConstants.StopCmd, timeout, cancellationToken: cancellationToken);
+            return responseModel.IsSuccess;
+        }
+        catch (Exception e)
+        {
+            logger.LogWarning(e,"发送停止拍照指令发生异常,该错误可以忽略");
+            return false;
+        }
     }
 
     public async Task<bool> TakePhotoAsync(int? timeout = null, CancellationToken cancellationToken = default)

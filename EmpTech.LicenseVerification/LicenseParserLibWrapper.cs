@@ -47,11 +47,42 @@ namespace EmpTech.LicenseVerification
             return Encoding.UTF8.GetString(buffer);
         }
 
-        public bool ValidateLicenseFile(string filePath, int maxThreads = 4)
+        /// <summary>
+        /// 自动搜索当前目录下的所有 .lic 文件并验证
+        /// </summary>
+        /// <param name="maxThreads">并行线程数（默认 4）</param>
+        /// <returns>若所有文件验证成功返回 true，否则 false</returns>
+        public bool ValidateLicenseFile(int maxThreads = 4)
         {
-            ProgressCallbackC callbackC = new(ProgressCallback);
-            var result = ParseLicenseFile(filePath, callbackC, maxThreads);
-            return result == 0;
+            var currentDir = AppContext.BaseDirectory;
+            var licenseFiles = Directory.GetFiles(currentDir, "*.lic");
+
+            if (licenseFiles.Length == 0)
+            {
+                _staticLogger?.LogWarning("未找到任何 .lic 许可证文件，路径：{Path}", currentDir);
+                return false;
+            }
+
+            _staticLogger?.LogInformation("共发现 {Count} 个许可证文件，开始验证...", licenseFiles.Length);
+
+            //只要验证通过一个即可
+            ProgressCallbackC callback = new(ProgressCallback);
+
+            foreach (var fullPath in licenseFiles)
+            {
+                var file = Path.GetFileName(fullPath);
+                _staticLogger?.LogInformation("🔍 正在验证许可证文件: {File}", fullPath);
+                var result = ParseLicenseFile(file, callback, maxThreads);
+                if (result == 0)
+                {
+                    _staticLogger?.LogInformation("许可证验证成功: {File}", fullPath);
+                    return true;
+                }
+
+                _staticLogger?.LogInformation("许可证验证失败: {File}", fullPath);
+            }
+
+            return false;
         }
     }
 }

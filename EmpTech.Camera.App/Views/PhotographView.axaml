@@ -35,10 +35,10 @@
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        SDKVersion="{Binding SDKVersion}"
+                       ManualCancelCommand="{Binding ManualCancelCommand}"
                        AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
-                       ShowCountdown="False"
-                       ShowManualCancel="False">
+                       ShowCountdown="False">
         <layout:PageLayout.BodyContent>
             <Grid>
                 <StackPanel

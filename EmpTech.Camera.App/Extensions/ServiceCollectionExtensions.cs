@@ -21,6 +21,7 @@ using Serilog;
 using System;
 using System.IO;
 using EmpTech.DisOCRReader;
+using EmpTech.LicenseVerification.Extensions;
 using EmpTech.Printer.DisEntrySlipPrint;
 
 namespace EmpTech.Camera.App.Extensions
@@ -68,7 +69,8 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddLocalization();
             //添加语音播报服务
             collection.AddAudio();
-            
+            //添加授权服务
+            collection.AddLicenseVerification();
             //添加导航服务
             collection.AddSingleton<INavigationService, NavigationService>();
 

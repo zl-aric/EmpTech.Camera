@@ -10,20 +10,20 @@ public static class HXWebServiceExtension
     {
         // === 核心配置加载逻辑 ===
         var option = HXWebServiceOption.LoadFromFile();
-        
+
         collection.Configure<HXWebServiceOption>(opt =>
         {
             OptionExtension.CopyProperties(opt, HXWebServiceOption.LoadFromFile());
         });
-        
+
         // === 配置热更新监听 ===
         var tokenSource = new FileChangeTokenSource<HXWebServiceOption>(option.ConfigFilePath);
         collection.AddSingleton<IOptionsChangeTokenSource<HXWebServiceOption>>(tokenSource);
-        
+
         collection.AddMemoryCache();
         collection.AddHttpClient();
-        
-        collection.AddKeyedSingleton<IHXWebService, HXWebServiceWrapper>(HXWebServiceConstants.MockKey);
-        collection.AddKeyedSingleton<IHXWebService, HXMockWebService>(HXWebServiceConstants.RealKey);
+
+        collection.AddKeyedSingleton<IHXWebService, HXMockWebService>(HXWebServiceConstants.MockKey);
+        collection.AddKeyedSingleton<IHXWebService, HXWebServiceWrapper>(HXWebServiceConstants.RealKey);
     }
 }

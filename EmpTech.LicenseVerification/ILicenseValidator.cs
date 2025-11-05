@@ -5,6 +5,6 @@ namespace EmpTech.LicenseVerification
 {
     public interface ILicenseValidator
     {
-        bool ValidateLicenseFile(string filePath, int maxThreads = 4);
+        bool ValidateLicenseFile(int maxThreads = 4);
     }
 }

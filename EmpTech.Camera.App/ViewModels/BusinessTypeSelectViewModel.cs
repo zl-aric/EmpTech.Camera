@@ -17,6 +17,7 @@ using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
 using EmpTech.HXWebService;
+using EmpTech.LicenseVerification;
 using EmpTech.Printer.Abstractions;
 using EmpTech.Printer.DisEntrySlipPrint;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,6 +29,7 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     private readonly IPrinter? _entrySlipPrinter;
     private readonly BusinessNoRecordService? _noRecordService;
     private readonly IHXWebService? _hxWebService;
+    private readonly ILicenseValidator? _licenseValidator;
 
     public BusinessTypeSelectViewModel()
     {
@@ -38,6 +40,7 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     }
 
     public BusinessTypeSelectViewModel(
+        ILicenseValidator licenseValidator,
         IServiceProvider serviceProvider,
         IDialogService dialogService,
         INavigationService navigationService,
@@ -50,6 +53,8 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         IAudioService audioService) :
         base(option, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
+        this._licenseValidator = licenseValidator;
+
         var key = HXWebServiceConstants.GetServiceKey(option.CurrentValue.HXWebServiceRuntime);
         _hxWebService = serviceProvider.GetRequiredKeyedService<IHXWebService>(key);
 
@@ -83,6 +88,19 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     private async Task SelectBusinessType(BusinessType type)
     {
         SyncActivityContext();
+
+        //系统授权校验
+        if (_licenseValidator != null)
+        {
+            var validateLicenseResult = _licenseValidator.ValidateLicenseFile();
+            if (!validateLicenseResult)
+            {
+                var message = LocalizationService!.GetErrorString("ValidateLicenseFailed");
+                await DialogService!.ShowErrorAsync(message);
+                return;
+            }
+        }
+
         //凭条打印机前置检查
         var (checkResult, errorCode) = await _entrySlipPrinter!.HealthCheckAsync();
         if (checkResult)

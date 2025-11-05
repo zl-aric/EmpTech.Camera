@@ -45,6 +45,7 @@ public partial class PhotographViewModel : ViewModelBase
     private ClientWebSocket? _videoWSClient;
     private MessengerCountdownTimer? _timer;
     private readonly ResiliencePipeline? _compositePipeline;
+    private CancellationTokenSource? _cts;
 
     public PhotographViewModel()
     {
@@ -63,6 +64,7 @@ public partial class PhotographViewModel : ViewModelBase
         IDialogService dialogService)
         : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
+        this._cts = new CancellationTokenSource();
         this._option = option;
         this._photoRecordService = takePhotoRecordService;
         var key = PhotoCaptureConstants.GetServiceKey(option.CurrentValue.Runtime);
@@ -150,11 +152,13 @@ public partial class PhotographViewModel : ViewModelBase
         TipText = GetLocalizedString("Photograph.Tip");
     }
 
-    protected override Task OnDetachedFromVisualTree()
+    protected override async Task OnDetachedFromVisualTree()
     {
         _timer?.Stop();
         _timer = null;
-        return Task.CompletedTask;
+        await this._photoCaptureService!.StopCaptureAsync();
+        if (_cts != null)
+            await this._cts.CancelAsync();
     }
 
     protected override async Task OnAttachedToVisualTree()
@@ -171,10 +175,8 @@ public partial class PhotographViewModel : ViewModelBase
             {
                 if (this._photoCaptureService != null)
                 {
-                    EmpTechUnity.RunOnUIThread(() => { CanCancel = false; });
                     _ = await this._photoCaptureService.InitAsync(cancellationToken: token);
                     this.Logger?.LogInformation("照相服务初始化完成");
-                    EmpTechUnity.RunOnUIThread(() => { CanCancel = true; });
                     var video_url = await this._photoCaptureService.OpenAsync(cancellationToken: token);
                     this.Logger?.LogInformation("照相服务打开完成,发送拍照指令");
 
@@ -232,11 +234,7 @@ public partial class PhotographViewModel : ViewModelBase
                                 case PhotoCaptureConstants.NotifyButtonStatus:
                                     this.Logger?.LogInformation("照相服务响应：NotifyButtonStatus");
                                     //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
-                                    EmpTechUnity.RunOnUIThread(() =>
-                                    {
-                                        CanTakePhoto = true;
-                                        CanCancel = false;
-                                    });
+                                    EmpTechUnity.RunOnUIThread(() => { CanTakePhoto = true; });
                                     break;
 
                                 case PhotoCaptureConstants.NotifyMessage:
@@ -254,7 +252,7 @@ public partial class PhotographViewModel : ViewModelBase
                         {
                             this.Logger?.LogInformation("拍照成功,进入下一步");
                             //拍照成功,进入下一步
-                            EmpTechUnity.RunOnUIThread(() => { CanCancel = true; });
+                            EmpTechUnity.RunOnUIThread(() => { CanCancel = false; });
                             FlowData.Photos = [];
                             if (subReponse.Data["photos"] is JArray photos)
                             {
@@ -291,7 +289,7 @@ public partial class PhotographViewModel : ViewModelBase
                         }
                     }
                 }
-            });
+            }, this._cts?.Token ?? CancellationToken.None);
         }
         catch (OperationCanceledException)
         {
@@ -390,7 +388,8 @@ public partial class PhotographViewModel : ViewModelBase
         SyncActivityContext();
         this.Logger?.LogInformation("手动抓拍");
         if (this._photoCaptureService != null)
-            await this._photoCaptureService.TakePhotoAsync();
+            await this._photoCaptureService.TakePhotoAsync(
+                cancellationToken: this._cts?.Token ?? CancellationToken.None);
     }
 
     /// <summary>

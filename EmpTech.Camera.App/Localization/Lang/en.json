@@ -218,6 +218,7 @@
     "14299606": "Printer cover open. Get an e-slip or contact staff."
   },
   "Error": {
+    "ValidateLicenseFailed": "This device is not licensed. Please contact Emp Technology support to obtain formal authorization.",
     "SystemError": "System error, please contact staff for assistance",
     "DIS0001": "System error, please contact staff for assistance (Error Code: DIS0001)",
     "DIS0002": "System error, please contact staff for assistance (Error Code: DIS0002)",
