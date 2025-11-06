@@ -78,7 +78,7 @@
             <Border Classes="main-container" Canvas.Left="320" Canvas.Top="200" Width="640" Height="400">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <TextBlock Classes="title" Text="{lang:LocalizationMarkUp AppName}" />
-                    <TextBlock Classes="subtitle" Text="{lang:LocalizationMarkUp WelcomeTip}" />
+                    <TextBlock Classes="subtitle" Text="{Binding SDKVersion}" />
                     
                     <!-- 进度显示区域 -->
                     <StackPanel IsVisible="{Binding IsInitializing}">
