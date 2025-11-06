@@ -12,7 +12,6 @@ using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Settings.General;
-using EmpTech.Camera.App.Trace;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;

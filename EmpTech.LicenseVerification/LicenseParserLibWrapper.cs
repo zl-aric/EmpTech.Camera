@@ -65,10 +65,15 @@ namespace EmpTech.LicenseVerification
 
             _staticLogger?.LogInformation("共发现 {Count} 个许可证文件，开始验证...", licenseFiles.Length);
 
+            // 按“最后写入时间”倒序排序（最新的在前）
+            var orderedFiles = licenseFiles
+                .OrderByDescending(File.GetLastWriteTime)
+                .ToArray();
+            
             //只要验证通过一个即可
             ProgressCallbackC callback = new(ProgressCallback);
 
-            foreach (var fullPath in licenseFiles)
+            foreach (var fullPath in orderedFiles)
             {
                 var file = Path.GetFileName(fullPath);
                 _staticLogger?.LogInformation("🔍 正在验证许可证文件: {File}", fullPath);
