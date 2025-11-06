@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
              xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
@@ -13,6 +12,102 @@
     <Design.DataContext>
         <vm:BusinessTypeSingleViewModel />
     </Design.DataContext>
+    <UserControl.Styles>
+        <!-- 蓝色渐变按钮样式 -->
+        <Style Selector="Button.Btn-SelectBusiness">
+            <Setter Property="Height" Value="80"></Setter>
+            <Setter Property="MinWidth" Value="175"></Setter>
+            <Setter Property="MaxWidth" Value="600"></Setter>
+            <Setter Property="CornerRadius" Value="27"></Setter>
+            <Setter Property="FontSize" Value="32"></Setter>
+            <Setter Property="FontWeight" Value="400"></Setter>
+            <Setter Property="HorizontalContentAlignment" Value="Center"></Setter>
+            <Setter Property="VerticalContentAlignment" Value="Center"></Setter>
+            <Setter Property="FontFamily" Value="{DynamicResource FontRegular}"></Setter>
+            <!-- 常态样式 -->
+            <Setter Property="Foreground" Value="#FFFFFF"></Setter>
+            <Setter Property="BorderBrush" Value="#47ACFF"></Setter>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                        <GradientStop Color="#47ACFF" Offset="0.0" />
+                        <GradientStop Color="#004FCA" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+          
+
+            <!-- pointerover样式 -->
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                            <GradientStop Color="#004FCA" Offset="0.0" />
+                            <GradientStop Color="#47ACFF" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Foreground" Value="#FFFFFF" />
+                <Setter Property="BorderBrush" Value="#47ACFF"></Setter>
+            </Style>
+
+            <!-- pressed样式 -->
+            <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                            <GradientStop Color="#004FCA" Offset="0.0" />
+                            <GradientStop Color="#47ACFF" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Foreground" Value="#FFFFFF" />
+                <Setter Property="BorderBrush" Value="#47ACFF"></Setter>
+            </Style>
+
+            <!-- accent样式 -->
+            <Style Selector="^.accent">
+                <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                                <GradientStop Color="#004FCA" Offset="0.0" />
+                                <GradientStop Color="#47ACFF" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                    <Setter Property="BorderBrush" Value="#47ACFF"></Setter>
+                </Style>
+
+                <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                                <GradientStop Color="#004FCA" Offset="0.0" />
+                                <GradientStop Color="#47ACFF" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                    <Setter Property="BorderBrush" Value="#47ACFF"></Setter>
+                </Style>
+
+                <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                                <GradientStop Color="#004FCA" Offset="0.0" />
+                                <GradientStop Color="#47ACFF" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                    <Setter Property="BorderBrush" Value="#47ACFF"></Setter>
+                </Style>
+            </Style>
+        </Style>
+    </UserControl.Styles>
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        SDKVersion="{Binding SDKVersion}"
                        SubHeaderText="{lang:LocalizationMarkUp BusinessType.SingleSubTitle}"
@@ -25,27 +120,30 @@
                        ShowManualCancel="False">
         <layout:PageLayout.SubBodyContent>
             <RelativePanel HorizontalAlignment="Center">
-                <Button DockPanel.Dock="Right"
-                        Classes="Btn-Primary"
-                        Width="453"
-                        Height="181"
-                        FontSize="45"
-                        RelativePanel.AlignHorizontalCenterWithPanel="True"
-                        RelativePanel.AlignVerticalCenterWithPanel="True"
-                        Command="{Binding SelectBusinessTypeCommand}"
-                        Margin="10,0,20,0">
-                    <StackPanel Orientation="Horizontal" Spacing="20">
-                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
-                                   Text="&#xe7c0;"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="Center" />
-                        <!-- 文本 -->
-                        <TextBlock Text="{lang:LocalizationMarkUp Button.BeginTakePhotoText}"
-                                   FontWeight="Bold"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="Center" />
-                    </StackPanel>
-                </Button>
+                <Border BoxShadow="0 10 14 #E6004FCA"
+                    CornerRadius="27"
+                    Margin="10,0,20,0"
+                    RelativePanel.AlignHorizontalCenterWithPanel="True"
+                    RelativePanel.AlignVerticalCenterWithPanel="True">
+                  
+                    <Button Classes="Btn-SelectBusiness"
+                            Width="453"
+                            Height="181"
+                            FontSize="45"
+                            Command="{Binding SelectBusinessTypeCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="20">
+                            <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                       Text="&#xe7c0;"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                            <!-- 文本 -->
+                            <TextBlock Text="{lang:LocalizationMarkUp Button.BeginTakePhotoText}"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Border>
                 <gif:GifImage
                     RelativePanel.AlignHorizontalCenterWithPanel="True"
                     RelativePanel.AlignVerticalCenterWithPanel="True"

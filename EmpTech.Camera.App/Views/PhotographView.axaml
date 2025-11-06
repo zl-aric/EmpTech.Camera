@@ -84,7 +84,7 @@
 
                     <Image Grid.Row="0" Grid.Column="1"
                            Grid.RowSpan="4"
-                           Stretch="Fill"
+                           Stretch="UniformToFill"
                            Source="{Binding VideoUrl, Converter={StaticResource StringToBitmapConverter}}">
                     </Image>
 
