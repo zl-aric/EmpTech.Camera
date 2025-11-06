@@ -126,7 +126,10 @@ public partial class ViewModelBase : ObservableObject
     {
         SyncActivityContext();
         await OnPrevStep();
-        NavigationService?.GoBack();
+        var preType = NavigationService?.GoBack();
+        //重新开始一个流程
+        if (preType == typeof(BusinessTypeSingleViewModel) || preType == typeof(BusinessTypeSelectViewModel))
+            NavigationService?.StartNewFlow();
     }
 
     public void GoHome()

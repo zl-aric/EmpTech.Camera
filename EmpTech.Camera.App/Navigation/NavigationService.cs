@@ -27,6 +27,7 @@ public partial class NavigationService(IServiceProvider serviceProvider, ILogger
         {
             logger.LogInformation("流程结束");
             currentActivity?.Stop();
+            Activity.Current = null;
         }
 
         ActivityContext parentContext = default;
@@ -79,14 +80,15 @@ public partial class NavigationService(IServiceProvider serviceProvider, ILogger
 
     public bool CanGoBack() => _navigationStack.Count > 0;
 
-    public void GoBack()
+    public Type? GoBack()
     {
-        if (!CanGoBack()) return;
+        if (!CanGoBack()) return null;
 
         var prePageType = _navigationStack.Pop().GetType();
         logger.LogInformation($"返回到{prePageType.Name}页面");
         var provider = _currentFlowScope?.ServiceProvider ?? serviceProvider;
         var viewModel = (ViewModelBase)provider.GetRequiredService(prePageType);
         CurrentViewModel = viewModel;
+        return prePageType;
     }
 }

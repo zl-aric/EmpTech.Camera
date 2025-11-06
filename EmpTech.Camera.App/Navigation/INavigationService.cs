@@ -15,5 +15,5 @@ public interface INavigationService
     void NavigateTo<T>() where T : ViewModelBase;
 
     bool CanGoBack();
-    void GoBack();
+    Type? GoBack();
 }
