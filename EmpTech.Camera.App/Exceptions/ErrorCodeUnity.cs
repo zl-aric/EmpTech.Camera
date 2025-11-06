@@ -3,6 +3,7 @@
 public class ErrorCodeUnity
 {
     public const string SystemError = "SystemError";
+    public const string TakePhotoFailed = "TakePhotoFailed";
 
     #region 身份证
 

@@ -7,82 +7,72 @@ namespace EmpTech.Camera.Utils
     /// <summary>
     /// 跨平台进程服务工具类
     /// </summary>
-    public class ProcessHelper
+    public static class ProcessHelper
     {
+        #region Public Methods
+
         /// <summary>
-        /// 重启指定进程或服务。
-        /// 在 Windows 上：结束同名进程后重新启动。
+        /// 检查 DIS 是否已经启动
         /// </summary>
-        /// <param name="processName">Windows: 可执行文件路径或进程名；Linux: start.local 的路径</param>
-        /// <param name="arguments">启动参数（可选）</param>
-        public static void ReStartDisServiceOnWindows(string processName, string arguments = "")
+        /// <returns>返回 true 表示 DIS 正在运行</returns>
+        public static bool CheckDIS()
         {
-            KillWindowsProcess(processName);
-            StartWindowsProcess(processName, arguments);
-        }
-
-        #region Windows 实现
-
-        private static void StartWindowsProcess(string processName, string arguments)
-        {
-            var startInfo = new ProcessStartInfo
+            try
             {
-                FileName = processName,
-                Arguments = arguments,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true
-            };
-
-            using var process = Process.Start(startInfo);
-        }
-
-        private static void KillWindowsProcess(string processName)
-        {
-            var name = Path.GetFileNameWithoutExtension(processName);
-            var processes = Process.GetProcessesByName(name);
-            foreach (var process in processes)
+                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                {
+                    return CheckWindowsProcess("EmpDIS");
+                }
+                else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                {
+                    var output = RunBashCommandSyncWithOutput("pgrep -f EmpDIS");
+                    return !string.IsNullOrWhiteSpace(output);
+                }
+                else
+                {
+                    Log.Logger.Warning("当前平台不支持 CheckDIS");
+                    return false;
+                }
+            }
+            catch (Exception ex)
             {
-                try
-                {
-                    process.Kill(true);
-                    process.WaitForExit();
-                    Console.WriteLine($"已结束进程: {process.ProcessName} (PID {process.Id})");
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"无法结束进程 {process.ProcessName}: {ex.Message}");
-                }
+                Log.Logger.Error(ex, "CheckDIS 出错");
+                return false;
             }
         }
 
-        #endregion Windows 实现
-
-        #region Linux 实现
-
         /// <summary>
-        /// 在 Linux 上执行 stop.sh → start.local
+        /// 在 Windows 上重启指定进程
         /// </summary>
-        public static void ReStartDisServiceOnLinux(string processName, string arguments = "")
+        public static void ReStartDisServiceOnWindows(string processPath, string arguments = "")
         {
-            // 获取脚本所在目录
-            var dir = Path.GetDirectoryName(Path.GetFullPath(processName)) ?? ".";
-
-            // 1️⃣ 执行 stop.sh
-            RunBashCommandSync($"cd {dir} && chmod +x stop.sh && ./stop.sh");
-
-            // 2️⃣ 执行 start.local
-            RunBashCommandSync($"cd {dir} && chmod +x start.local && ./start.local {arguments}");
+            KillWindowsProcess(processPath);
+            StartWindowsProcess(processPath, arguments);
         }
 
+        /// <summary>
+        /// 在 Linux 上重启 DIS 服务（stop.sh -> start.local）
+        /// </summary>
+        public static void ReStartDisServiceOnLinux(string serviceScriptPath, string arguments = "")
+        {
+            var dir = Path.GetDirectoryName(Path.GetFullPath(serviceScriptPath)) ?? ".";
+            RunLinuxShellSync(Path.Combine(dir, "stop.sh"));
+            RunLinuxShellSync(Path.Combine(dir, "start.local"), arguments);
+        }
+
+        /// <summary>
+        /// 同步执行 Linux 脚本
+        /// </summary>
         public static void RunLinuxShellSync(string fullPath, string arguments = "")
         {
             var dir = Path.GetDirectoryName(fullPath) ?? ".";
             var fileName = Path.GetFileName(fullPath);
             RunBashCommandSync($"cd {dir} && chmod +x {fileName} && ./{fileName} {arguments}");
         }
-        
+
+        /// <summary>
+        /// 后台执行 Linux 脚本
+        /// </summary>
         public static void RunLinuxShellDetached(string fullPath, string arguments = "")
         {
             var dir = Path.GetDirectoryName(fullPath) ?? ".";
@@ -90,12 +80,57 @@ namespace EmpTech.Camera.Utils
             RunBashCommandDetached($"cd {dir} && chmod +x {fileName} && ./{fileName} {arguments}");
         }
 
-        /// <summary>
-        /// 同步执行
-        /// </summary>
-        private static void RunBashCommandSync(string command)
+        #endregion
+
+        #region Windows Implementation
+
+        private static bool CheckWindowsProcess(string processName)
         {
-            Log.Logger.Information($"正在执行命令：{command}");
+            var processes = Process.GetProcessesByName(processName);
+            return processes.Length > 0;
+        }
+
+        private static void StartWindowsProcess(string processPath, string arguments)
+        {
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = processPath,
+                Arguments = arguments,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+            using var process = Process.Start(startInfo);
+            Log.Logger.Information($"已启动进程: {processPath} {arguments}");
+        }
+
+        private static void KillWindowsProcess(string processPath)
+        {
+            var processName = Path.GetFileNameWithoutExtension(processPath);
+            var processes = Process.GetProcessesByName(processName);
+            foreach (var process in processes)
+            {
+                try
+                {
+                    process.Kill(true);
+                    process.WaitForExit();
+                    Log.Logger.Information($"已结束进程: {process.ProcessName} (PID {process.Id})");
+                }
+                catch (Exception ex)
+                {
+                    Log.Logger.Error(ex, $"无法结束进程 {process.ProcessName}");
+                }
+            }
+        }
+
+        #endregion
+
+        #region Linux Implementation
+
+        private static string RunBashCommandSyncWithOutput(string command)
+        {
+            Log.Logger.Information($"执行 Bash 命令: {command}");
 
             var startInfo = new ProcessStartInfo
             {
@@ -110,28 +145,25 @@ namespace EmpTech.Camera.Utils
             using var process = Process.Start(startInfo);
             if (process == null)
             {
-                Log.Logger.Information("无法启动 bash 进程。");
-                return;
+                Log.Logger.Warning("无法启动 bash 进程");
+                return string.Empty;
             }
 
-            string output = process.StandardOutput.ReadToEnd();
-            string error = process.StandardError.ReadToEnd();
+            string output = process.StandardOutput.ReadToEnd().Trim();
+            string error = process.StandardError.ReadToEnd().Trim();
             process.WaitForExit();
 
             if (!string.IsNullOrWhiteSpace(output))
-            {
-                Log.Logger.Information(output.Trim());
-            }
+                Log.Logger.Information(output);
 
             if (!string.IsNullOrWhiteSpace(error))
-            {
-                Log.Logger.Error(error.Trim());
-            }
+                Log.Logger.Error(error);
+
+            return output;
         }
-        
-        /// <summary>
-        /// 后台执行
-        /// </summary>
+
+        private static void RunBashCommandSync(string command) => RunBashCommandSyncWithOutput(command);
+
         private static void RunBashCommandDetached(string command)
         {
             Process.Start(new ProcessStartInfo
@@ -141,8 +173,9 @@ namespace EmpTech.Camera.Utils
                 UseShellExecute = false,
                 CreateNoWindow = true
             });
+            Log.Logger.Information($"后台执行 Bash 命令: {command}");
         }
 
-        #endregion Linux 实现
+        #endregion
     }
 }

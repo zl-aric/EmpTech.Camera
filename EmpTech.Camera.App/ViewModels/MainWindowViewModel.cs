@@ -38,7 +38,8 @@ public partial class MainWindowViewModel : ViewModelBase
         _workTimeCheckTimer.Interval = TimeSpan.FromMinutes(1); // 每分钟检查一次
         _workTimeCheckTimer.Tick += OnWorkTimeCheckTimerTick!;
         _workTimeCheckTimer.Start();
-        GoHome();
+        NavigationService?.NavigateTo<MainViewModel>();
+        // GoHome();
         CheckAndLockScreenIfNeeded();
     }
 

@@ -4,13 +4,17 @@
              xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
              x:Class="EmpTech.Camera.App.Views.MainView"
              x:DataType="vm:MainViewModel">
     <Design.DataContext>
        <vm:MainViewModel />
     </Design.DataContext>
+    <Interaction.Behaviors>
+        <EventTriggerBehavior EventName="Loaded">
+            <InvokeCommandAction Command="{Binding LoadedCommand}" />
+        </EventTriggerBehavior>
+    </Interaction.Behaviors>
     <UserControl.Styles>
         <Style Selector="TextBlock">
             <Setter Property="HorizontalAlignment" Value="Center" />
@@ -51,10 +55,9 @@
             <GradientStop Color="#2196F3" Offset="1.0" />
         </LinearGradientBrush>
     </UserControl.Background>
+    
     <Viewbox Stretch="Fill">
         <Canvas Width="1280" Height="1024">
-            <Button Width="200" Height="200" Opacity="0" Command="{Binding GoSettingCommand}"></Button>
-            
             <!-- 居中内容容器 -->
             <Border Classes="main-container" Canvas.Left="320" Canvas.Top="200" Width="640" Height="400">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -68,13 +71,6 @@
                        Foreground="#E3F2FD" FontSize="19"
                        Text="{lang:LocalizationMarkUp FooterTip}">
             </TextBlock>
-
-            <!-- 语言选择器 -->
-            <controls:LanguageSelector
-                Languages="{Binding LanguagesList}"
-                SelectedLanguage="{Binding SelectedLanguage}"
-                Canvas.Left="341" Canvas.Bottom="100" Width="630">
-            </controls:LanguageSelector>
         </Canvas>
     </Viewbox>
 </UserControl>

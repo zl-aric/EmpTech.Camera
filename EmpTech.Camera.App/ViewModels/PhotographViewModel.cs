@@ -291,7 +291,7 @@ public partial class PhotographViewModel : ViewModelBase
                         }
                         else
                         {
-                            var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+                            var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.TakePhotoFailed);
                             await this.DialogService?.ShowErrorAsync(message);
                         }
                     }
