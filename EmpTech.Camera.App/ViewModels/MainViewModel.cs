@@ -5,11 +5,17 @@ using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Models;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.LicenseVerification;
+using EmpTech.Camera.App.Dialogs;
+using Microsoft.Extensions.Logging;
+using System.Threading.Tasks;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
+    private readonly ILicenseValidator? _licenseValidator;
+
     public ObservableCollection<LanguageItem> LanguagesList { get; }
 
     public MainViewModel()
@@ -22,10 +28,16 @@ public partial class MainViewModel : ViewModelBase
         SelectedLanguage = LanguagesList[0];
     }
 
-    public MainViewModel(INavigationService navigationService,
-        ILocalizationService localizationService)
-        : base(navigationService: navigationService, localizationService: localizationService)
+    public MainViewModel(
+        INavigationService navigationService,
+        ILocalizationService localizationService,
+        ILicenseValidator licenseValidator,
+        IDialogService dialogService,
+        ILogger<MainViewModel> logger)
+        : base(navigationService: navigationService, localizationService: localizationService, dialogService: dialogService, logger: logger)
     {
+        this._licenseValidator = licenseValidator;
+        
         LanguagesList =
         [
             new LanguageItem("zh", "中文", "中文"),
@@ -44,9 +56,22 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public void StartFlow()
+    public async Task StartFlow()
     {
-        // this.NavigationService!.StartNewFlow();
+        // 系统授权校验
+        if (_licenseValidator != null)
+        {
+            var validateLicenseResult = _licenseValidator.ValidateLicenseFile();
+            if (!validateLicenseResult)
+            {
+                var message = LocalizationService!.GetErrorString("ValidateLicenseFailed");
+                await DialogService!.ShowErrorAsync(message);
+                return;
+            }
+        }
+        
+        // 授权校验通过，启动新流程
+        this.NavigationService!.StartNewFlow();
     }
 
     [RelayCommand]

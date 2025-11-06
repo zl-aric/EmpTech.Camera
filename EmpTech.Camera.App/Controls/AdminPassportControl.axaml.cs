@@ -29,7 +29,7 @@ public partial class AdminPassportControl : UserControl, IDisposable
     }
 
     public static readonly StyledProperty<string> PassportProperty =
-        AvaloniaProperty.Register<IdCardInputControl, string>(nameof(Passport));
+        AvaloniaProperty.Register<AdminPassportControl, string>(nameof(Passport));
 
     public string Passport
     {
@@ -38,7 +38,7 @@ public partial class AdminPassportControl : UserControl, IDisposable
     }
 
     public static readonly StyledProperty<bool?> IsValidProperty =
-        AvaloniaProperty.Register<IdCardInputControl, bool?>(nameof(IsValid));
+        AvaloniaProperty.Register<AdminPassportControl, bool?>(nameof(IsValid));
 
     public bool? IsValid
     {

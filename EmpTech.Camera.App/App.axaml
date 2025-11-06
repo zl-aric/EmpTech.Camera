@@ -15,7 +15,6 @@
     <Application.Styles>
         <FluentTheme />
         <StyleInclude Source="Controls/Forms/FormItem.axaml"></StyleInclude>
-        <StyleInclude Source="Controls/TakePhotoButton.axaml"></StyleInclude>
         <StyleInclude Source="Controls/BusinessTypeSelectButton.axaml"></StyleInclude>
         <StyleInclude Source="Controls/AuthTypeSelectButton.axaml"></StyleInclude>
         <StyleInclude Source="avares://EmpTech.Camera.App/Style/GlobalStyle.axaml" />

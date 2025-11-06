@@ -98,18 +98,6 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     {
         SyncActivityContext();
         
-        //系统授权校验
-        if (_licenseValidator != null)
-        {
-            var validateLicenseResult = _licenseValidator.ValidateLicenseFile();
-            if (!validateLicenseResult)
-            {
-                var message = LocalizationService!.GetErrorString("ValidateLicenseFailed");
-                await DialogService!.ShowErrorAsync(message);
-                return;
-            }
-        }
-        
         //凭条打印机前置检查
         var (checkResult, errorCode) = await _entrySlipPrinter!.HealthCheckAsync();
         if (checkResult)
