@@ -2,11 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:EmpTech.Camera.App.ViewModels"
              xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
              x:Class="EmpTech.Camera.App.Views.MainView"
              x:DataType="vm:MainViewModel">
+    <UserControl.Resources>
+        <converters:ErrorStatusToForegroundConverter x:Key="ErrorStatusToForegroundConverter" />
+    </UserControl.Resources>
     <Design.DataContext>
        <vm:MainViewModel />
     </Design.DataContext>
@@ -47,6 +51,18 @@
             <Setter Property="Foreground" Value="#E3F2FD" />
             <Setter Property="Margin" Value="0,0,0,40" />
         </Style>
+        <!-- 进度文本样式 -->
+        <Style Selector="TextBlock.progress-text">
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,20,0,10" />
+        </Style>
+        <Style Selector="TextBlock.progress-subtext">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="Foreground" Value="#E3F2FD" />
+            <Setter Property="Margin" Value="0,0,0,20" />
+        </Style>
     </UserControl.Styles>
     <!-- 蓝色渐变背景 -->
     <UserControl.Background>
@@ -63,6 +79,14 @@
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <TextBlock Classes="title" Text="{lang:LocalizationMarkUp AppName}" />
                     <TextBlock Classes="subtitle" Text="{lang:LocalizationMarkUp WelcomeTip}" />
+                    
+                    <!-- 进度显示区域 -->
+                    <StackPanel IsVisible="{Binding IsInitializing}">
+                        <TextBlock Classes="progress-text" Text="{Binding ProgressText}" 
+                                   Foreground="{Binding HasError, Converter={StaticResource ErrorStatusToForegroundConverter}, ConverterParameter=Red|White}" />
+                        <TextBlock Classes="progress-subtext" Text="{Binding ProgressSubText}" 
+                                   Foreground="{Binding HasError, Converter={StaticResource ErrorStatusToForegroundConverter}, ConverterParameter=Red|#E3F2FD}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
             

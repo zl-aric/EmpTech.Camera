@@ -20,6 +20,8 @@ using Microsoft.Extensions.Options;
 using Polly;
 using Polly.Retry;
 using Polly.Timeout;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -31,15 +33,21 @@ public partial class MainViewModel : ViewModelBase
     private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
     private readonly IPhotoCaptureService? _photoCaptureService;
 
+    // 添加进度显示属性
+    [ObservableProperty] private string _progressText = string.Empty;
+    [ObservableProperty] private string _progressSubText = string.Empty;
+    [ObservableProperty] private bool _isInitializing = true;
+    [ObservableProperty] private bool _hasError = false; // 添加错误状态属性
+
     public MainViewModel()
     {
     }
 
     public MainViewModel(
+        IServiceProvider serviceProvider,
         IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
         IOptionsMonitor<GeneralOption> generalOption,
         IOptionsMonitor<TakePhotoOption> takePhotoOption,
-        IPhotoCaptureService photoCaptureService,
         INavigationService navigationService,
         ILocalizationService localizationService,
         ILicenseValidator licenseValidator,
@@ -51,7 +59,8 @@ public partial class MainViewModel : ViewModelBase
         this._licenseValidator = licenseValidator;
         this._disWebSocketOption = disWebSocketOption;
         this._takePhotoOption = takePhotoOption;
-        this._photoCaptureService = photoCaptureService;
+        var key = PhotoCaptureConstants.GetServiceKey(takePhotoOption.CurrentValue.Runtime);
+        this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);
         this._compositePipeline = CreateCompositePipeline();
     }
 
@@ -111,7 +120,10 @@ public partial class MainViewModel : ViewModelBase
     public async Task Loaded()
     {
         SyncActivityContext();
-
+        
+        // 初始化开始
+        UpdateProgress("系统初始化中...", "开始执行系统初始化", false);
+        await Task.Delay(300); // 添加延时以便用户能看到信息
         var validateResult = await ValidateLicenseAsync();
         if (!validateResult)
             return;
@@ -119,17 +131,24 @@ public partial class MainViewModel : ViewModelBase
         await MakeSureDISServerAsync();
 
         var initResult = await MakeSureCameraInitAsync();
+        if (!initResult)
+            return;
 
-
+        // 初始化完成
+        IsInitializing = false;
         GoHome();
     }
 
     private async Task<bool> ValidateLicenseAsync()
     {
         //授权文件校验
+        UpdateProgress("许可证验证", "开始验证许可证", false);
+        await Task.Delay(300); // 添加延时以便用户能看到信息
         this.Logger?.LogInformation("开始验证许可证");
         if (_licenseValidator == null)
         {
+            UpdateProgress("许可证验证", "验证器为空,跳过", false);
+            await Task.Delay(300); // 添加延时以便用户能看到信息
             this.Logger?.LogInformation("验证器为空,跳过");
             return true;
         }
@@ -137,12 +156,14 @@ public partial class MainViewModel : ViewModelBase
         var validateLicenseResult = _licenseValidator.ValidateLicenseFile();
         if (validateLicenseResult)
         {
+            UpdateProgress("许可证验证", "许可证验证成功", false);
+            await Task.Delay(300); // 添加延时以便用户能看到信息
             this.Logger?.LogInformation("许可证验证成功");
             return true;
         }
 
-        var message = LocalizationService!.GetErrorString("ValidateLicenseFailed");
-        await this.DialogService!.ShowErrorAsync(message);
+        UpdateProgress("许可证验证", "许可证验证失败", true);
+        await Task.Delay(300); // 错误信息显示更长时间
         this.Logger?.LogInformation("许可证验证失败");
         return false;
     }
@@ -150,57 +171,84 @@ public partial class MainViewModel : ViewModelBase
     private async Task MakeSureDISServerAsync()
     {
         //检查DIS是否已经启动，如果没有启动先启动DIS
+        UpdateProgress("DIS服务检查", "开始检查DIS服务是否已经启动", false);
+        await Task.Delay(300); // 添加延时以便用户能看到信息
         var disEnable = ProcessHelper.CheckDIS();
         this.Logger?.LogInformation($"开始检查DIS服务是否已经启动：{disEnable}");
         if (!disEnable)
         {
             //重启DIS服务
+            UpdateProgress("DIS服务检查", "正在重启DIS服务", false);
+            await Task.Delay(300); // 添加延时以便用户能看到信息
             this.Logger?.LogInformation($"正在重启DIS服务");
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
             {
                 ProcessHelper.ReStartDisServiceOnLinux(_disWebSocketOption!.CurrentValue.DisAppName);
                 if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
+                {
+                    UpdateProgress("DIS服务检查", "等待DIS服务启动完成", false);
                     await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
+                }
             }
             else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
                 ProcessHelper.ReStartDisServiceOnWindows(_disWebSocketOption!.CurrentValue.DisAppName);
                 if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
+                {
+                    UpdateProgress("DIS服务检查", "等待DIS服务启动完成", false);
                     await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
+                }
             }
 
-            this.Logger?.LogInformation($"DIS服务以前启动成功");
+            UpdateProgress("DIS服务检查", "DIS服务启动成功", false);
+            await Task.Delay(300); // 添加延时以便用户能看到信息
+            this.Logger?.LogInformation($"DIS服务启动成功");
         }
     }
 
     private async Task<bool> MakeSureCameraInitAsync()
     {
+        UpdateProgress("相机初始化", "开始初始化相机服务", false);
+        await Task.Delay(300); // 添加延时以便用户能看到信息
         try
         {
             var result = await _compositePipeline!.ExecuteAsync(async token =>
                 await this._photoCaptureService!.InitAsync(cancellationToken: token));
+            UpdateProgress("相机初始化", "相机服务初始化完成", false);
+            await Task.Delay(300); // 添加延时以便用户能看到信息
             return result;
         }
         catch (OperationCanceledException)
         {
+            UpdateProgress("相机初始化", "相机初始化被取消", true);
+            await Task.Delay(300); // 错误信息显示更长时间
             this.Logger?.LogDebug("相机初始化被取消,请忽略");
             return false;
         }
         catch (EmpTechException ex)
         {
+            UpdateProgress("相机初始化", "相机初始化出现错误", true);
+            await Task.Delay(300); // 错误信息显示更长时间
             this.Logger?.LogError(ex.ToString());
-            var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
-            if (!string.IsNullOrEmpty(message) && this.DialogService != null)
-                await this.DialogService.ShowErrorAsync(message);
             return false;
         }
         catch (Exception ex)
         {
+            UpdateProgress("相机初始化", "相机初始化出现未知错误", true);
+            await Task.Delay(300); // 错误信息显示更长时间
             this.Logger?.LogError(ex.ToString());
-            var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
-            if (!string.IsNullOrEmpty(message) && this.DialogService != null)
-                await this.DialogService.ShowErrorAsync(message);
             return false;
         }
+    }
+
+    // 更新进度显示的方法，添加错误状态参数
+    private void UpdateProgress(string text, string subText, bool isError)
+    {
+        EmpTechUnity.RunOnUIThread(() =>
+        {
+            ProgressText = text;
+            ProgressSubText = subText;
+            HasError = isError; // 设置错误状态
+        });
     }
 }
