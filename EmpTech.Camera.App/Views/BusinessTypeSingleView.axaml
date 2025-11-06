@@ -35,7 +35,7 @@
                     </LinearGradientBrush>
                 </Setter.Value>
             </Setter>
-          
+
 
             <!-- pointerover样式 -->
             <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -53,6 +53,19 @@
 
             <!-- pressed样式 -->
             <Style Selector="^:pressed  /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                            <GradientStop Color="#004FCA" Offset="0.0" />
+                            <GradientStop Color="#47ACFF" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Foreground" Value="#FFFFFF" />
+                <Setter Property="BorderBrush" Value="#47ACFF"></Setter>
+            </Style>
+
+            <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="Background">
                     <Setter.Value>
                         <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
@@ -105,6 +118,19 @@
                     <Setter Property="Foreground" Value="#FFFFFF" />
                     <Setter Property="BorderBrush" Value="#47ACFF"></Setter>
                 </Style>
+
+                <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                                <GradientStop Color="#004FCA" Offset="0.0" />
+                                <GradientStop Color="#47ACFF" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                    <Setter Property="BorderBrush" Value="#47ACFF"></Setter>
+                </Style>
             </Style>
         </Style>
     </UserControl.Styles>
@@ -121,11 +147,11 @@
         <layout:PageLayout.SubBodyContent>
             <RelativePanel HorizontalAlignment="Center">
                 <Border BoxShadow="0 10 14 #E6004FCA"
-                    CornerRadius="27"
-                    Margin="10,0,20,0"
-                    RelativePanel.AlignHorizontalCenterWithPanel="True"
-                    RelativePanel.AlignVerticalCenterWithPanel="True">
-                  
+                        CornerRadius="27"
+                        Margin="10,0,20,0"
+                        RelativePanel.AlignHorizontalCenterWithPanel="True"
+                        RelativePanel.AlignVerticalCenterWithPanel="True">
+
                     <Button Classes="Btn-SelectBusiness"
                             Width="453"
                             Height="181"
