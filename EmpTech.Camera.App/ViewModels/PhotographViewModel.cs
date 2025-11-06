@@ -46,6 +46,8 @@ public partial class PhotographViewModel : ViewModelBase
     private MessengerCountdownTimer? _timer;
     private readonly ResiliencePipeline? _compositePipeline;
     private CancellationTokenSource? _cts;
+    private volatile bool _isNavigated;
+    
 
     public PhotographViewModel()
     {
@@ -250,6 +252,10 @@ public partial class PhotographViewModel : ViewModelBase
                         }
                         else if (subReponse.IsSuccess)
                         {
+                            if (_isNavigated)
+                                return;
+                            _isNavigated = true;
+                            _timer?.Stop();
                             this.Logger?.LogInformation("拍照成功,进入下一步");
                             //拍照成功,进入下一步
                             EmpTechUnity.RunOnUIThread(() => { CanCancel = false; });
@@ -285,7 +291,8 @@ public partial class PhotographViewModel : ViewModelBase
                         }
                         else
                         {
-                            await this.DialogService?.ShowErrorAsync("系统异常,请联系管理员");
+                            var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+                            await this.DialogService?.ShowErrorAsync(message);
                         }
                     }
                 }
@@ -399,7 +406,13 @@ public partial class PhotographViewModel : ViewModelBase
     {
         _timer = new MessengerCountdownTimer(this.Countdown);
         _timer.Tick += (_, remaining) => { EmpTechUnity.RunOnUIThread(() => { this.Countdown = remaining; }); };
-        _timer.Expired += (_, _) => { AutoCancelCommand?.Execute(null); };
+        _timer.Expired += (_, _) =>
+        {
+            if (_isNavigated)
+                return;
+            _isNavigated = true;
+            AutoCancelCommand?.Execute(null);
+        };
         _timer.Start();
     }
 }
