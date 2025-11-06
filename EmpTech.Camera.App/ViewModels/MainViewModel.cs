@@ -121,12 +121,12 @@ public partial class MainViewModel : ViewModelBase
     {
         SyncActivityContext();
         
-        // 初始化开始
-        UpdateProgress("系统初始化中...", "开始执行系统初始化", false);
-        await Task.Delay(300); // 添加延时以便用户能看到信息
-        var validateResult = await ValidateLicenseAsync();
-        if (!validateResult)
-            return;
+        // // 初始化开始
+        // UpdateProgress("系统初始化中...", "开始执行系统初始化", false);
+        // await Task.Delay(300); // 添加延时以便用户能看到信息
+        // var validateResult = await ValidateLicenseAsync();
+        // if (!validateResult)
+        //     return;
 
         await MakeSureDISServerAsync();
 

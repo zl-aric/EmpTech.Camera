@@ -21,6 +21,7 @@ using Polly;
 using Polly.Retry;
 using Polly.Timeout;
 using System;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -47,7 +48,7 @@ public partial class PhotographViewModel : ViewModelBase
     private readonly ResiliencePipeline? _compositePipeline;
     private CancellationTokenSource? _cts;
     private volatile bool _isNavigated;
-    
+
 
     public PhotographViewModel()
     {
@@ -187,7 +188,16 @@ public partial class PhotographViewModel : ViewModelBase
                     var lang = "zh-CN";
                     if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
                         lang = "en";
-                    var photoType = this.FlowData!.BusinessType.ToString();
+                    
+                    var photoType = this.FlowData!.BusinessType switch
+                    {
+                        BusinessType.DrivingLicence => "DrivingLicence",
+                        BusinessType.ExitAndEntry => "ExitAndEntry",
+                        BusinessType.IDCard => "IDCard",
+                        BusinessType.SocialInsuranceCard => "SocialInsuranceCard",
+                        _ => throw new ArgumentOutOfRangeException()
+                    };
+                    
                     if (this.FlowData.BusinessType == BusinessType.ExitAndEntry &&
                         _option.CurrentValue.PhotoBackgroundIsBlue)
                     {
