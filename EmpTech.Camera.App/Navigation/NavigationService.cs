@@ -19,7 +19,7 @@ public partial class NavigationService(IServiceProvider serviceProvider, ILogger
     [ObservableProperty] private ViewModelBase? _currentViewModel;
 
     // 启动新流程
-    public void StartNewFlow()
+    public Activity? StartNewFlow()
     {
         // 结束之前的流程 Activity
         var currentActivity = Activity.Current;
@@ -38,6 +38,7 @@ public partial class NavigationService(IServiceProvider serviceProvider, ILogger
         logger.LogInformation("流程开始");
         _currentFlowScope?.Dispose(); // 清空上一次流程
         _currentFlowScope = serviceProvider!.CreateScope();
+        return rootActive;
     }
 
     public void NavigateTo(Type viewModelType)
@@ -55,20 +56,24 @@ public partial class NavigationService(IServiceProvider serviceProvider, ILogger
     public void NavigateTo<T>() where T : ViewModelBase
     {
         var newPageType = typeof(T);
-        var parentContext = Activity.Current?.Context ?? default;
-        var newActivity = ActivitySource.StartActivity(
-            $"NavigateTo",
-            ActivityKind.Internal,
-            parentContext);
+
+        var provider = _currentFlowScope?.ServiceProvider ?? serviceProvider;
+        var viewModel = provider.GetRequiredService<T>();
         var prePageType = CurrentViewModel?.GetType();
+        //启动页面不设置上下文
+        if (newPageType != typeof(MainViewModel))
+        {
+            var parentContext = Activity.Current?.Context ?? default;
+            var newActivity = ActivitySource.StartActivity(
+                $"NavigateTo",
+                ActivityKind.Internal,
+                parentContext);
+            viewModel.SetActivity(newActivity);
+        }
 
         logger.LogInformation(prePageType is not null
             ? $"离开{prePageType.Name}页面,进入{newPageType.Name}页面"
             : $"进入{newPageType.Name}页面");
-
-        var provider = _currentFlowScope?.ServiceProvider ?? serviceProvider;
-        var viewModel = provider.GetRequiredService<T>();
-        viewModel.SetActivity(newActivity);
 
         if (CurrentViewModel is { CacheEnable: true })
         {
@@ -80,15 +85,35 @@ public partial class NavigationService(IServiceProvider serviceProvider, ILogger
 
     public bool CanGoBack() => _navigationStack.Count > 0;
 
-    public Type? GoBack()
+    public void GoBack()
     {
-        if (!CanGoBack()) return null;
+        if (!CanGoBack()) return;
 
         var prePageType = _navigationStack.Pop().GetType();
-        logger.LogInformation($"返回到{prePageType.Name}页面");
-        var provider = _currentFlowScope?.ServiceProvider ?? serviceProvider;
-        var viewModel = (ViewModelBase)provider.GetRequiredService(prePageType);
-        CurrentViewModel = viewModel;
-        return prePageType;
+        //重新开始一个流程
+        if (prePageType == typeof(BusinessTypeSingleViewModel) ||
+            prePageType == typeof(BusinessTypeSelectViewModel))
+        {
+            var newActivity = this.StartNewFlow();
+            logger.LogInformation($"返回到{prePageType.Name}页面");
+            var provider = _currentFlowScope?.ServiceProvider ?? serviceProvider;
+            var viewModel = (ViewModelBase)provider.GetRequiredService(prePageType);
+            CurrentViewModel = viewModel;
+            viewModel.SetActivity(newActivity);
+        }
+        else
+        {
+            var parentContext = Activity.Current?.Context ?? default;
+            var newActivity = ActivitySource.StartActivity(
+                $"NavigateTo",
+                ActivityKind.Internal,
+                parentContext);
+
+            logger.LogInformation($"返回到{prePageType.Name}页面");
+            var provider = _currentFlowScope?.ServiceProvider ?? serviceProvider;
+            var viewModel = (ViewModelBase)provider.GetRequiredService(prePageType);
+            CurrentViewModel = viewModel;
+            viewModel.SetActivity(newActivity);
+        }
     }
 }

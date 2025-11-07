@@ -41,6 +41,7 @@ public partial class MainViewModel : ViewModelBase
 
     public MainViewModel()
     {
+        CacheEnable = false;
     }
 
     public MainViewModel(
@@ -56,6 +57,7 @@ public partial class MainViewModel : ViewModelBase
         : base(option: generalOption, navigationService: navigationService, localizationService: localizationService,
             dialogService: dialogService, logger: logger)
     {
+        CacheEnable = false;
         this._licenseValidator = licenseValidator;
         this._disWebSocketOption = disWebSocketOption;
         this._takePhotoOption = takePhotoOption;
@@ -119,8 +121,6 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     public async Task Loaded()
     {
-        SyncActivityContext();
-        
         // // 初始化开始
         // UpdateProgress("系统初始化中...", "开始执行系统初始化", false);
         // await Task.Delay(300); // 添加延时以便用户能看到信息

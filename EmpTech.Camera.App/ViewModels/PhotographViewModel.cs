@@ -188,7 +188,7 @@ public partial class PhotographViewModel : ViewModelBase
                     var lang = "zh-CN";
                     if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
                         lang = "en";
-                    
+
                     var photoType = this.FlowData!.BusinessType switch
                     {
                         BusinessType.DrivingLicence => "DrivingLicence",
@@ -197,14 +197,15 @@ public partial class PhotographViewModel : ViewModelBase
                         BusinessType.SocialInsuranceCard => "SocialInsuranceCard",
                         _ => throw new ArgumentOutOfRangeException()
                     };
-                    
+
                     if (this.FlowData.BusinessType == BusinessType.ExitAndEntry &&
                         _option.CurrentValue.PhotoBackgroundIsBlue)
                     {
                         photoType = "ExitAndEntry_Blue";
                     }
 
-                    photoType += ",CSJOrgPhoto";
+                    if (this.FlowData.BusinessType == BusinessType.ExitAndEntry)
+                        photoType += ",CSJOrgPhoto";
                     var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
                     {
                         PhotoType = photoType,

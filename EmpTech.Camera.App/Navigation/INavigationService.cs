@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using EmpTech.Camera.App.ViewModels;
 
 namespace EmpTech.Camera.App.Navigation;
@@ -8,12 +9,12 @@ public interface INavigationService
 {
     ViewModelBase? CurrentViewModel { get; }
 
-    void StartNewFlow();
+    Activity? StartNewFlow();
 
     void NavigateTo(Type viewModelType);
 
     void NavigateTo<T>() where T : ViewModelBase;
 
     bool CanGoBack();
-    Type? GoBack();
+    void GoBack();
 }
