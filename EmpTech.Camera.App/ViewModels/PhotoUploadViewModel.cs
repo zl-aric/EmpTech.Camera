@@ -11,6 +11,7 @@ using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Settings.PhotoPrint;
 using EmpTech.Camera.App.Settings.SlipPrint;
+using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Core.Exceptions;
 using EmpTech.HXWebService;
@@ -47,7 +48,7 @@ public partial class PhotoUploadViewModel : ViewModelBase
         ILogger<PhotoUploadViewModel> logger)
         : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
-        var key= HXWebServiceConstants.GetServiceKey(generalOption.CurrentValue.HXWebServiceRuntime);
+        var key = HXWebServiceConstants.GetServiceKey(generalOption.CurrentValue.HXWebServiceRuntime);
         _hxWebService = serviceProvider.GetRequiredKeyedService<IHXWebService>(key);
         this._entrySlipOption = entrySlipOption;
         this._photoPrintOption = photoPrintOption;
@@ -57,7 +58,8 @@ public partial class PhotoUploadViewModel : ViewModelBase
 
     protected override async Task OnAttachedToVisualTree()
     {
-        await UploadPhoto();
+        if (this.FlowData!.BusinessType == BusinessType.ExitAndEntry)
+            await UploadPhoto();
     }
 
     /// <summary>
