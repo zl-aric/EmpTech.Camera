@@ -77,7 +77,7 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
             case BusinessType.IDCard:
                 key = "BusinessType.IDCardDescription";
                 break;
-            case BusinessType.DrivingLicence:
+            case BusinessType.DriverLicense:
                 key = "BusinessType.DrivingLicenceDescription";
                 break;
             case BusinessType.SocialInsuranceCard:

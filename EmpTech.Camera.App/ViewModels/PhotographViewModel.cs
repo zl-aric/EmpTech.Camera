@@ -191,7 +191,7 @@ public partial class PhotographViewModel : ViewModelBase
 
                     var photoType = this.FlowData!.BusinessType switch
                     {
-                        BusinessType.DrivingLicence => "DrivingLicence",
+                        BusinessType.DriverLicense => "DriverLicense",
                         BusinessType.ExitAndEntry => "ExitAndEntry",
                         BusinessType.IDCard => "IDCard",
                         BusinessType.SocialInsuranceCard => "SocialInsuranceCard",

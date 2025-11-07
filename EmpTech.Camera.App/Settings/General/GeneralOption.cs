@@ -30,7 +30,7 @@ public class GeneralOption : BaseOption<GeneralOption>
     public GeneralOption()
     {
         this.DeviceType = IdentityDeviceType.IdCardReader;
-        this.BusinessType = BusinessType.ExitAndEntry | BusinessType.IDCard | BusinessType.DrivingLicence;
+        this.BusinessType = BusinessType.ExitAndEntry | BusinessType.IDCard | BusinessType.DriverLicense;
         this.DeviceNo = "EMP2931A-0001";
         this.BusinessNoType = BusinessNoType.Custom;
         this.AreaCode = "123456";

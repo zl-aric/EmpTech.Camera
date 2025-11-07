@@ -137,7 +137,7 @@
                     Text="{lang:LocalizationMarkUp BusinessType.DrivingLicence}"
                     Description="{lang:LocalizationMarkUp BusinessType.DrivingLicenceDescription}"
                     Command="{Binding SelectBusinessTypeCommand}"
-                    CommandParameter="{x:Static enum:BusinessType.DrivingLicence}">
+                    CommandParameter="{x:Static enum:BusinessType.DriverLicense}">
                     <controls:BusinessTypeSelectButton.Background>
                         <ImageBrush Stretch="UniformToFill"
                                     Source="avares://EmpTech.Camera.App/Assets/businesstype-driver-bk.png">

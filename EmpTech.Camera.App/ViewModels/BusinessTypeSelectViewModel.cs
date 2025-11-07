@@ -70,7 +70,7 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         if (this.GeneralOption == null) return;
         if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.ExitAndEntry))
             ShowExitAndEntry = true;
-        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.DrivingLicence))
+        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.DriverLicense))
             ShowDrivingLicence = true;
         if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.IDCard))
             ShowIDCard = true;
