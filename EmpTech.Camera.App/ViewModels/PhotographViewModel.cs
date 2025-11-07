@@ -164,7 +164,7 @@ public partial class PhotographViewModel : ViewModelBase
             await this._cts.CancelAsync();
     }
 
-    protected override async Task OnAttachedToVisualTree()
+    protected override async Task OnLoaded()
     {
         StartCountdown();
         await StartCapture();

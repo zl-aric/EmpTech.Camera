@@ -1,6 +1,7 @@
 ﻿using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Timer;
@@ -14,13 +15,13 @@ public class PageLayout : TemplatedControl
 
     #region 视觉树 附件和分离命令
 
-    public static readonly StyledProperty<ICommand?> AttachedToVisualTreeCommandProperty =
-        AvaloniaProperty.Register<PageLayout, ICommand?>(nameof(AttachedToVisualTreeCommand));
+    public static readonly StyledProperty<ICommand?> LoadedCommandProperty =
+        AvaloniaProperty.Register<PageLayout, ICommand?>(nameof(LoadedCommand));
 
-    public ICommand? AttachedToVisualTreeCommand
+    public ICommand? LoadedCommand
     {
-        get => GetValue(AttachedToVisualTreeCommandProperty);
-        set => SetValue(AttachedToVisualTreeCommandProperty, value);
+        get => GetValue(LoadedCommandProperty);
+        set => SetValue(LoadedCommandProperty, value);
     }
 
     public static readonly StyledProperty<ICommand?> DetachedFromVisualTreeCommandProperty =
@@ -50,12 +51,12 @@ public class PageLayout : TemplatedControl
         set => SetValue(DetachedFromVisualTreeCommandProperty, value);
     }
 
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    protected override void OnLoaded(RoutedEventArgs e)
     {
-        base.OnAttachedToVisualTree(e);
+        base.OnLoaded(e);
         if (ShowCountdown)
             StartCountdown();
-        AttachedToVisualTreeCommand?.Execute(null);
+        LoadedCommand?.Execute(null);
     }
     
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

@@ -21,7 +21,7 @@
                        SubHeaderText="{lang:LocalizationMarkUp EntrySlipPrinter.PrintedTitle}"
                        SubHeaderTip="{Binding SubHeaderTip}"
                        SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
-                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       LoadedCommand="{Binding LoadedCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        ShowBodyAction="False"
                        ShowManualCancel="False"

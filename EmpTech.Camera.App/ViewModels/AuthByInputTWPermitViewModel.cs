@@ -55,7 +55,7 @@ public partial class AuthByInputTWPermitViewModel : ViewModelBase
         SubHeaderText = localizationService.GetString("AuthInput.TWPermitSubTitle");
     }
 
-    protected override Task OnAttachedToVisualTree()
+    protected override Task OnLoaded()
     {
         AudioService?.PlayAsync("输入台胞证提示");
         return Task.CompletedTask;

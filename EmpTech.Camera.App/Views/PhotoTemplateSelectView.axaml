@@ -100,7 +100,7 @@
                        ManualCancelCommand="{Binding ManualCancelCommand}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        NextStepCommand="{Binding GoNextStepCommand}"
-                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       LoadedCommand="{Binding LoadedCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        SubHeaderText="{lang:LocalizationMarkUp PhotoTemplate.SubTitle}"
                        SubHeaderTip="{Binding SubHeaderTip}"

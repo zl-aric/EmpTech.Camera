@@ -19,7 +19,7 @@ public class AudioService(
 {
     private int _currentStream; // 保存当前播放的音频流
 
-    public async Task PlayAsync(string key, int delayTime = 500)
+    public async Task PlayAsync(string key, int delayTime = 100)
     {
         try
         {

@@ -157,7 +157,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         return builder.Build();
     }
 
-    protected override async Task OnAttachedToVisualTree()
+    protected override async Task OnLoaded()
     {
         AudioService?.PlayAsync("回执单领取提示");
         if (this.FlowData != null)

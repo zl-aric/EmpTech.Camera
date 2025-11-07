@@ -31,7 +31,7 @@
                        SDKVersion="{Binding SDKVersion}"
                        Countdown="60"
                        SubHeaderText="{lang:LocalizationMarkUp Finished.SubTitle}"
-                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       LoadedCommand="{Binding LoadedCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
                        ShowCountdown="False"
                        ShowManualCancel="False"

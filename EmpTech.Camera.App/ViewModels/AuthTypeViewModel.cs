@@ -35,7 +35,7 @@ public partial class AuthTypeViewModel : ViewModelBase
 
     [ObservableProperty] private bool _isIdCard;
 
-    protected override Task OnAttachedToVisualTree()
+    protected override Task OnLoaded()
     {
         AudioService?.PlayAsync("选择身份认证方式提示");
         return Task.CompletedTask;

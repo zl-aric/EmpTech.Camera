@@ -68,7 +68,7 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
         this.SelectedTemplate = this.Templates.FirstOrDefault(r => r.Template == PhotoTemplateType.SmallTemplate);
     }
 
-    protected override Task OnAttachedToVisualTree()
+    protected override Task OnLoaded()
     {
         AudioService?.PlayAsync("照片打印提示");
         return Task.CompletedTask;

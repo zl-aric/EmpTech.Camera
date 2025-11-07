@@ -85,7 +85,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         this._idCardReader = serviceProvider.GetRequiredKeyedService<IIdCardReader>(key);
     }
 
-    protected override async Task OnAttachedToVisualTree()
+    protected override async Task OnLoaded()
     {
         AudioService?.PlayAsync("刷身份证提示");
         await LedOperationAsync(true);

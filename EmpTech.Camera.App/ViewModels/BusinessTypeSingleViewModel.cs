@@ -60,7 +60,7 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
         this._entrySlipPrinter = serviceProvider.GetRequiredKeyedService<IPrinter>(entrySlipKey);
     }
 
-    protected override async Task OnAttachedToVisualTree()
+    protected override async Task OnLoaded()
     {
         await DescriptionUpdate();
     }

@@ -93,7 +93,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         }
     }
 
-    protected override async Task OnAttachedToVisualTree()
+    protected override async Task OnLoaded()
     {
         AudioService?.PlayAsync("照片领取提示");
         await LedOperationAsync(true);

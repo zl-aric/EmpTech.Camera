@@ -33,7 +33,7 @@ public partial class FinishedViewModel : ViewModelBase
     {
     }
 
-    protected override Task OnAttachedToVisualTree()
+    protected override Task OnLoaded()
     {
         AudioService?.PlayAsync("完成拍照提示");
         StartCountdown();

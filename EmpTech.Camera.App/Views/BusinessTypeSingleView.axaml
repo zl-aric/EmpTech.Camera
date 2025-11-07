@@ -138,7 +138,7 @@
                        SDKVersion="{Binding SDKVersion}"
                        SubHeaderText="{lang:LocalizationMarkUp BusinessType.SingleSubTitle}"
                        ShowSubHeaderPrefixText="False"
-                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       LoadedCommand="{Binding LoadedCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
                        ShowSubHeaderText="False"
                        ShowSubHeaderTip="False"

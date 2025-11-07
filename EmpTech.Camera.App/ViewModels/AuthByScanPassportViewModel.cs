@@ -84,7 +84,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         this._ocrReader = serviceProvider.GetRequiredKeyedService<IOCRReader>(key);
     }
 
-    protected override async Task OnAttachedToVisualTree()
+    protected override async Task OnLoaded()
     {
         AudioService?.PlayAsync("刷护照提示");
         await LedOperationAsync(true);

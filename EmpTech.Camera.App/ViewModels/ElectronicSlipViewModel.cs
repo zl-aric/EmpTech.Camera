@@ -79,7 +79,7 @@ public partial class ElectronicSlipViewModel : ViewModelBase
     [ObservableProperty] private string photoTime;
 
 
-    protected override Task OnAttachedToVisualTree()
+    protected override Task OnLoaded()
     {
         AudioService?.PlayAsync("电子回执单拍摄提示");
 

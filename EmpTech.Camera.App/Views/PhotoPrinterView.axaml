@@ -16,7 +16,7 @@
                        SubHeaderTip="{Binding SubHeaderTip}"
                        AutoCancelCommand="{Binding AutoCancelCommand}"
                        SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
-                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       LoadedCommand="{Binding LoadedCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        ShowManualCancel="False"
                        ShowSubHeaderPrefixText="True"

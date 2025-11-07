@@ -18,7 +18,7 @@
                        SubHeaderText="{lang:LocalizationMarkUp AuthInput.PassportSubTitle}"
                        AutoCancelCommand="{Binding AutoCancelCommand}"
                        ManualCancelCommand="{Binding ManualCancelCommand}"
-                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       LoadedCommand="{Binding LoadedCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        ShowSubHeaderPrefixText="False"
                        ShowSubHeaderTip="False">

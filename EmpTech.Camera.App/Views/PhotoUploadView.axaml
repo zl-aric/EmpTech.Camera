@@ -17,7 +17,7 @@
                        AutoCancelCommand="{Binding AutoCancelCommand}"
                        ManualCancelCommand="{Binding ManualCancelCommand}"
                        SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
-                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       LoadedCommand="{Binding LoadedCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        ShowCountdown="False"
                        ShowBodyAction="False"

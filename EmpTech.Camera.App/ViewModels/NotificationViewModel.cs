@@ -58,7 +58,7 @@ public partial class NotificationViewModel : ViewModelBase
         _timer = null;
     }
 
-    protected override Task OnAttachedToVisualTree()
+    protected override Task OnLoaded()
     {
         AudioService?.PlayAsync("请您仔细阅读照相须知");
         StartCountdown();

@@ -60,7 +60,7 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         SubHeaderText = localizationService.GetString("AuthInput.SubTitle");
     }
 
-    protected override Task OnAttachedToVisualTree()
+    protected override Task OnLoaded()
     {
         AudioService?.PlayAsync("输入身份证提示");
         return Task.CompletedTask;

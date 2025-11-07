@@ -56,10 +56,12 @@ public partial class PhotoUploadViewModel : ViewModelBase
     }
 
 
-    protected override async Task OnAttachedToVisualTree()
+    protected override async Task OnLoaded()
     {
         if (this.FlowData!.BusinessType == BusinessType.ExitAndEntry)
             await UploadPhoto();
+        else
+            GotoNext();
     }
 
     /// <summary>

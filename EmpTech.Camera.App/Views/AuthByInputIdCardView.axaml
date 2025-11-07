@@ -20,7 +20,7 @@
                        SubHeaderTextState="{Binding SubHeaderTextState,Mode=TwoWay }"
                        AutoCancelCommand="{Binding AutoCancelCommand}"
                        ManualCancelCommand="{Binding ManualCancelCommand}"
-                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       LoadedCommand="{Binding LoadedCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        ShowSubHeaderPrefixText="False"
                        ShowSubHeaderTip="False">

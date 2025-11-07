@@ -18,7 +18,7 @@
                        AutoCancelCommand="{Binding AutoCancelCommand}"
                        ManualCancelCommand="{Binding ManualCancelCommand}"
                        PreStepCommand="{Binding PrevStepCommand}"
-                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       LoadedCommand="{Binding LoadedCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
                        ShowSubHeaderPrefixText="False"
                        ShowNextStep="False"

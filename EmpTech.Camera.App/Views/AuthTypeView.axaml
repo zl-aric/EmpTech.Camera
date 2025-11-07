@@ -62,7 +62,7 @@
                        ManualCancelCommand="{Binding ManualCancelCommand}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        SubHeaderText="{lang:LocalizationMarkUp AuthType.SubTitle}"
-                       AttachedToVisualTreeCommand="{Binding AttachedToVisualTreeCommand}"
+                       LoadedCommand="{Binding LoadedCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        ShowNextStep="False"
                        ShowSubHeaderPrefixText="False"

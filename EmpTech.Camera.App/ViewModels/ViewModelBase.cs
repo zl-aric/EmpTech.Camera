@@ -192,16 +192,16 @@ public partial class ViewModelBase : ObservableObject
         GoHome();
     }
 
-    protected virtual Task OnAttachedToVisualTree()
+    protected virtual Task OnLoaded()
     {
         return Task.CompletedTask;
     }
 
     [RelayCommand]
-    public async Task AttachedToVisualTree()
+    public async Task Loaded()
     {
         SyncActivityContext();
-        await OnAttachedToVisualTree();
+        await OnLoaded();
     }
 
     protected virtual Task OnDetachedFromVisualTree()

@@ -137,7 +137,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         }
     }
 
-    protected override Task OnAttachedToVisualTree()
+    protected override Task OnLoaded()
     {
         AudioService?.PlayAsync(this.SelectedPhoto != null ? "选择照片提示" : "需要重拍提示");
         return Task.CompletedTask;
