@@ -33,11 +33,6 @@ namespace EmpTech.HXWebService
             _logger = logger;
             _factory = factory;
             _option = option;
-            _option.OnChange((newOptions =>
-            {
-                _logger.LogInformation("配置已变更: Url={Url}, Timeout={Timeout}",
-                    newOptions.Url, newOptions.Timeout);
-            }));
         }
 
         /// <summary>

@@ -240,14 +240,12 @@ public partial class PhotographViewModel : ViewModelBase
                                     //相机已关闭,此时隐藏视频流，显示处理中动画
                                     this.Logger?.LogInformation("照相服务响应：NotifyCameraClosed");
                                     _videoWSClient?.Dispose();
-                                    EmpTechUnity.RunOnUIThread(() => { CanTakePhoto = true; });
+                                    EmpTechUnity.RunOnUIThread(() => { CanTakePhoto = false; });
                                     MockPhotoHangding();
                                     break;
 
                                 case PhotoCaptureConstants.NotifyButtonStatus:
                                     this.Logger?.LogInformation("照相服务响应：NotifyButtonStatus");
-                                    //按钮控制,控制中止按钮状态，在初始化过程中和开始拍照后不可用，其余时间可用
-                                    EmpTechUnity.RunOnUIThread(() => { CanTakePhoto = true; });
                                     break;
 
                                 case PhotoCaptureConstants.NotifyMessage:
@@ -400,7 +398,14 @@ public partial class PhotographViewModel : ViewModelBase
                 onMessageReceived?.Invoke(videoItem["VideoFrame"].ToString());
                 //已经接受到视频流
                 if (this.State == CameraState.Opening)
-                    this.State = CameraState.Opened;
+                {
+                    EmpTechUnity.RunOnUIThread(() =>
+                    {
+                        this.State = CameraState.Opened;
+                        this.CanTakePhoto = true;
+                    });
+                  
+                }
             }
         }
     }

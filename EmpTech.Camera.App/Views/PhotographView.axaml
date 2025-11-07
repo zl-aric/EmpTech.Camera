@@ -125,8 +125,7 @@
                                 Content="{lang:LocalizationMarkUp Button.TakePhoto}"
                                 MinWidth="196" Height="80"
                                 Margin="0,0,20,20"
-                                Command="{Binding TakePhotoCommand}"
-                                IsVisible="{Binding !CanCancel}">
+                                Command="{Binding TakePhotoCommand}">
                         </Button>
                     </DockPanel>
                 </Grid>
