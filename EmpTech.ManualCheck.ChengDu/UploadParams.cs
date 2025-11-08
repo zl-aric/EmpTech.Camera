@@ -2,14 +2,15 @@
 {
     public class UploadParameters
     {
-        public string PeopleType { get; set; } = "R";
-        public int UseType { get; set; } = 0;
         public string FileName { get; set; } = @"";
-        public string PayId { get; set; } = "";
         public string Sfzhm { get; set; } = "";
-        public string Phone { get; set; } = "";
-        public string OptionInfo { get; set; } = "";
-        public int JustSendToServer { get; set; } = 0;
         public string FileBaseInfo { get; set; } = "";
+        
+        public static string PeopleType => "R";
+        public static int UseType => 2;
+        public static string PayId => "";
+        public static string Phone => "";
+        public static string OptionInfo => "CHINA";
+        public static int JustSendToServer => 0;
     }
 }

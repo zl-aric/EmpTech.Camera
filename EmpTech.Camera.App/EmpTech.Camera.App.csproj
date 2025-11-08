@@ -232,6 +232,7 @@
       <ProjectReference Include="..\EmpTech.DisPhotoCapture\EmpTech.DisPhotoCapture.csproj" />
       <ProjectReference Include="..\EmpTech.HXWebService\EmpTech.HXWebService.csproj" />
       <ProjectReference Include="..\EmpTech.LicenseVerification\EmpTech.LicenseVerification.csproj" />
+      <ProjectReference Include="..\EmpTech.ManualCheck.ChengDu\EmpTech.ManualCheck.ChengDu.csproj" />
       <ProjectReference Include="..\EmpTech.Printer.DisA4Print\EmpTech.Printer.DisA4Print.csproj" />
       <ProjectReference Include="..\EmpTech.Printer.DisEntrySlipPrint\EmpTech.Printer.DisEntrySlipPrint.csproj" />
       <ProjectReference Include="..\EmpTech.Printer.DisPhotoPrint\EmpTech.Printer.DisPhotoPrint.csproj" />

@@ -35,16 +35,16 @@ namespace EmpTech.ManualCheck.ChengDu
                 // 查询结果，直到完成或超时
                 var result = await QueryUntilCompleteAsync(fileId);
                 _logger.LogInformation("人工审核完成，FileId={FileId}", fileId);
-                return new(true, result);
+                return new ManualCheckResult(true, result,fileId);
             }
             catch (ManualCheckException ex)
             {
-                return new(false, ex.ErrorCode);
+                return new ManualCheckResult(false, ex.ErrorCode,string.Empty);
             }
             catch (Exception ex) when (ex is not ManualCheckException)
             {
                 _logger.LogError(ex, "上传或查询过程中发生未知错误");
-                return new(false, ManualCheckConstants.UnknownErrorCode);
+                return new ManualCheckResult(false, ManualCheckConstants.UnknownErrorCode,string.Empty);
             }
         }
 
@@ -58,14 +58,14 @@ namespace EmpTech.ManualCheck.ChengDu
                     ""UID"": ""{EscapeJsonString(_option.CurrentValue.UserId)}"",
                     ""DID"": ""{EscapeJsonString(_option.CurrentValue.DeviceId)}"",
                     ""PWD"": ""{EscapeJsonString(_option.CurrentValue.Password)}"",
-                    ""PEOPLE_TYPE"": ""{EscapeJsonString(args.PeopleType)}"",
-                    ""USE_TYPE"": {args.UseType},
+                    ""PEOPLE_TYPE"": ""{EscapeJsonString(UploadParameters.PeopleType)}"",
+                    ""USE_TYPE"": {UploadParameters.UseType},
                     ""FILE_NAME"": ""{EscapeJsonString(args.FileName)}"",
-                    ""PAY_ID"": ""{EscapeJsonString(args.PayId)}"",
+                    ""PAY_ID"": ""{EscapeJsonString(UploadParameters.PayId)}"",
                     ""SFZHM"": ""{EscapeJsonString(args.Sfzhm)}"",
-                    ""PHONE"": ""{EscapeJsonString(args.Phone)}"",
-                    ""OPTION_INFOR"": ""{EscapeJsonString(args.OptionInfo)}"",
-                    ""JUST_SEND_TO_SERVER"": {args.JustSendToServer.ToString().ToLower()},
+                    ""PHONE"": ""{EscapeJsonString(UploadParameters.Phone)}"",
+                    ""OPTION_INFOR"": ""{EscapeJsonString(UploadParameters.OptionInfo)}"",
+                    ""JUST_SEND_TO_SERVER"": {UploadParameters.JustSendToServer.ToString().ToLower()},
                     ""FILE_BASE_INFOR"": ""{EscapeJsonString(args.FileBaseInfo)}"",
                     ""FILE_RESULT_BASE_INFOR"": ""{EscapeJsonString(args.FileBaseInfo)}""
                 }}

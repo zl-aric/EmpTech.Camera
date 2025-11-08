@@ -211,7 +211,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
             {
                 new JObject()
                 {
-                    ["passed"] = "false",
+                    ["passed"] = "true",
                     ["photoPath_Org"] = path,
                     ["photoPath"] = path,
                     ["nopassReason"] = "错误1",
@@ -226,7 +226,7 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
                 },
                 new JObject()
                 {
-                    ["passed"] = "false",
+                    ["passed"] = "true",
                     ["photoPath_Org"] = path,
                     ["photoPath"] = path,
                     ["nopassReason"] = "错误2",

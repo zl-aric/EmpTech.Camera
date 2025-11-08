@@ -5,7 +5,6 @@ using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Settings.DisWebSocket;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
@@ -21,7 +20,7 @@ using Polly;
 using Polly.Retry;
 using Polly.Timeout;
 using System;
-using System.Diagnostics;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -33,16 +32,20 @@ using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Settings.General;
+using EmpTech.Camera.App.Settings.ManualCheck;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Service.Enums;
+using EmpTech.ManualCheck.ChengDu;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotographViewModel : ViewModelBase
 {
+    private readonly IOptionsMonitor<ManualCheckExtenOption>? _manualCheckOption;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IPhotoCaptureService? _photoCaptureService;
+    private readonly IManualCheckService? _manualCheckService;
     private ClientWebSocket? _videoWSClient;
     private MessengerCountdownTimer? _timer;
     private readonly ResiliencePipeline? _compositePipeline;
@@ -63,6 +66,7 @@ public partial class PhotographViewModel : ViewModelBase
         FlowData flowData,
         TakePhotoRecordService takePhotoRecordService,
         ILogger<PhotographViewModel> logger,
+        IOptionsMonitor<ManualCheckExtenOption> manualCheckOption,
         IOptionsMonitor<GeneralOption> generalOption,
         IDialogService dialogService)
         : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
@@ -72,6 +76,9 @@ public partial class PhotographViewModel : ViewModelBase
         this._photoRecordService = takePhotoRecordService;
         var key = PhotoCaptureConstants.GetServiceKey(option.CurrentValue.Runtime);
         this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);
+        this._manualCheckOption = manualCheckOption;
+        var manualCheckKey = ManualCheckConstants.GetServiceKey(manualCheckOption.CurrentValue.Runtime);
+        _manualCheckService = serviceProvider.GetRequiredKeyedService<IManualCheckService>(manualCheckKey);
         this.CanNextStep = false;
         this._compositePipeline = CreateCompositePipeline();
     }
@@ -269,6 +276,7 @@ public partial class PhotographViewModel : ViewModelBase
                             //拍照成功,进入下一步
                             EmpTechUnity.RunOnUIThread(() => { CanCancel = false; });
                             FlowData.Photos = [];
+                            List<PhotoItem> tempPhotos = [];
                             if (subReponse.Data["photos"] is JArray photos)
                             {
                                 foreach (var photo in photos)
@@ -279,7 +287,7 @@ public partial class PhotographViewModel : ViewModelBase
                                         OriginalPath = photo["photoPath_Org"].ToString(),
                                         Validated = bool.Parse(photo["passed"].ToString())
                                     };
-                                    
+
                                     //只有出入境才有母片
                                     if (this.FlowData!.BusinessType == BusinessType.ExitAndEntry)
                                         photoItem.MasterPhotoPath =
@@ -290,10 +298,48 @@ public partial class PhotographViewModel : ViewModelBase
                                     photoItem.PhotoPath = !string.IsNullOrEmpty(photoPath)
                                         ? photoPath
                                         : photoItem.OriginalPath;
-                                    FlowData.Photos.Add(photoItem);
+                                    photoItem.PhotoPathExists = !string.IsNullOrEmpty(photoPath);
+                                    tempPhotos.Add(photoItem);
                                 }
                             }
 
+                            //进行人检
+                            if (this._manualCheckOption!.CurrentValue.Enabled)
+                            {
+                                //先进行人检，将人检后的照片存储在本地
+                                //只将我们检测通过的照片进行人检;
+                                foreach (var photo in tempPhotos)
+                                {
+                                    if (!photo.Validated) continue;
+                                    if (!File.Exists(photo.PhotoPath)) continue;
+                                    var filename = Path.GetFileName(photo.PhotoPath);
+                                    var imageBytes = await File.ReadAllBytesAsync(photo.PhotoPath, token);
+                                    var imageBase64Str = Convert.ToBase64String(imageBytes);
+                                    var args = new UploadParameters
+                                    {
+                                        FileBaseInfo = imageBase64Str,
+                                        FileName = filename,
+                                        Sfzhm = FlowData.No
+                                    };
+                                    var result = await _manualCheckService!.UploadPhotoForCheckAsync(args);
+                                    if (result.Success)
+                                    {
+                                        //将文件保存到本地
+                                        var newPath = EmpTechUnity.SaveBase64Image(result.Content,
+                                            this._manualCheckOption!.CurrentValue.StoragePath, result.FileId);
+                                        photo.PhotoPath = newPath;
+                                    }
+                                    else
+                                    {
+                                        var reason =
+                                            this.LocalizationService!.GetErrorString("ManualCheckFailed");
+                                        photo.NotValidatedReason = reason;
+                                        photo.Validated = false;
+                                    }
+                                }
+                            }
+
+                            FlowData.Photos = tempPhotos;
                             //添加一个拍照成功的记录
                             if (FlowData is { Photos: not null } && FlowData.Photos.Any(r => r.Validated))
                             {
@@ -348,7 +394,7 @@ public partial class PhotographViewModel : ViewModelBase
         var progress = 0;
         while (progress < 100)
         {
-            int stageIndex = Math.Min(progress / 20, stageTips.Length - 1);
+            var stageIndex = Math.Min(progress / 20, stageTips.Length - 1);
             var stageText = stageTips[stageIndex];
             EmpTechUnity.RunOnUIThread(() =>
             {
@@ -356,7 +402,11 @@ public partial class PhotographViewModel : ViewModelBase
                 this.HandingSubText = stageText;
             });
             progress += 1;
-            await Task.Delay(100); // 控制速度 (约 10秒完成)
+
+            if (this._manualCheckOption!.CurrentValue.Enabled)
+                await Task.Delay(200); // 控制速度 (约 20秒完成)
+            else
+                await Task.Delay(100); // 控制速度 (约 10秒完成)
         }
 
         this.HandingText = LocalizationService?.GetString("Photograph.PhotoHandingDone");
@@ -404,7 +454,6 @@ public partial class PhotographViewModel : ViewModelBase
                         this.State = CameraState.Opened;
                         this.CanTakePhoto = true;
                     });
-                  
                 }
             }
         }

@@ -22,5 +22,6 @@
     /// </summary>
     /// <param name="Success"></param>
     /// <param name="Content"></param>
-    public record ManualCheckResult(bool Success, string Content);
+    /// <param name="FileId"></param>
+    public record ManualCheckResult(bool Success, string Content, string FileId);
 }

@@ -1,6 +1,8 @@
-﻿namespace EmpTech.ManualCheck.ChengDu
+﻿using EmpTech.Core.Option;
+
+namespace EmpTech.ManualCheck.ChengDu
 {
-    public class ManualCheckOption
+    public class ManualCheckOption:BaseOption<ManualCheckOption>
     {
         /// <summary>
         /// 最大查询次数

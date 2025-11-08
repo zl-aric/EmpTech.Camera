@@ -1,4 +1,5 @@
-﻿using Avalonia.Media.Imaging;
+﻿using System.Text.RegularExpressions;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using SkiaSharp;
 using ZXing;
@@ -11,7 +12,6 @@ namespace EmpTech.Camera.Utils
     /// </summary>
     public class EmpTechUnity
     {
- 
         /// <summary>
         /// 默认系统账号
         /// </summary>
@@ -228,14 +228,13 @@ namespace EmpTech.Camera.Utils
 
             var skBitmap = writer.Write(content);
             skBitmap = CropWhiteEdges(skBitmap);
-            
+
             using var image = SKImage.FromBitmap(skBitmap);
             using var data = image.Encode(SKEncodedImageFormat.Png, 100);
 
             using var ms = new MemoryStream(data.ToArray());
             return new Bitmap(ms);
         }
-
         
         public static Bitmap GenerateBarcode(string content, int width = 300, int height = 100)
         {
@@ -254,7 +253,7 @@ namespace EmpTech.Camera.Utils
 
             var skBitmap = writer.Write(content);
             skBitmap = CropWhiteEdges(skBitmap);
-            
+
             using var image = SKImage.FromBitmap(skBitmap);
             using var data = image.Encode(SKEncodedImageFormat.Png, 100);
 
@@ -269,7 +268,6 @@ namespace EmpTech.Camera.Utils
             else
                 Dispatcher.UIThread.Post(action);
         }
-
         
         private static SKBitmap CropWhiteEdges(SKBitmap bitmap)
         {
@@ -287,7 +285,12 @@ namespace EmpTech.Camera.Utils
                         break;
                     }
                 }
-                if (hasBlack) { top = y; break; }
+
+                if (hasBlack)
+                {
+                    top = y;
+                    break;
+                }
             }
 
             // 找底部边界
@@ -302,7 +305,12 @@ namespace EmpTech.Camera.Utils
                         break;
                     }
                 }
-                if (hasBlack) { bottom = y; break; }
+
+                if (hasBlack)
+                {
+                    bottom = y;
+                    break;
+                }
             }
 
             // 左右边界
@@ -317,7 +325,12 @@ namespace EmpTech.Camera.Utils
                         break;
                     }
                 }
-                if (hasBlack) { left = x; break; }
+
+                if (hasBlack)
+                {
+                    left = x;
+                    break;
+                }
             }
 
             for (int x = bitmap.Width - 1; x >= 0; x--)
@@ -331,7 +344,12 @@ namespace EmpTech.Camera.Utils
                         break;
                     }
                 }
-                if (hasBlack) { right = x; break; }
+
+                if (hasBlack)
+                {
+                    right = x;
+                    break;
+                }
             }
 
             int newWidth = right - left + 1;
@@ -344,6 +362,96 @@ namespace EmpTech.Camera.Utils
 
             return cropped;
         }
+        
+        /// <summary>
+        /// 根据Base64字符串检测图片格式
+        /// </summary>
+        private static string DetectImageFormat(string base64String)
+        {
+            if (string.IsNullOrEmpty(base64String))
+                return ".jpg";
 
+            // 检查Base64字符串开头的标识
+            if (base64String.StartsWith("/9j/") || base64String.StartsWith("iVBORw0KGgo"))
+                return ".jpg";
+            else if (base64String.StartsWith("iVBORw0KGgo"))
+                return ".png";
+            else if (base64String.StartsWith("R0lGODlh"))
+                return ".gif";
+            else if (base64String.StartsWith("Qk2"))
+                return ".bmp";
+            else
+                return ".jpg"; // 默认格式
+        }
+
+        /// <summary>
+        /// 保存Base64图片到本地
+        /// </summary>
+        /// <param name="base64String">Base64字符串</param>
+        /// <param name="directoryPath">保存目录</param>
+        /// <param name="fileName">文件名（不包含扩展名）</param>
+        /// <returns>保存的文件完整路径</returns>
+        public static string SaveBase64Image(string base64String, string directoryPath, string fileName = "")
+        {
+            try
+            {
+                // 清理Base64字符串
+                var cleanBase64 = CleanBase64String(base64String);
+
+                if (string.IsNullOrEmpty(cleanBase64))
+                    throw new ArgumentException("Base64字符串无效");
+
+                // 确保目录存在
+                if (!Directory.Exists(directoryPath))
+                    Directory.CreateDirectory(directoryPath);
+
+                // 生成文件名
+                if (string.IsNullOrEmpty(fileName))
+                    fileName = $"image_{DateTime.Now:yyyyMMddHHmmssfff}";
+
+                // 检测图片格式并添加扩展名
+                var fileExtension = DetectImageFormat(cleanBase64);
+                var filePath = Path.Combine(directoryPath, fileName + fileExtension);
+
+                // 避免文件名冲突
+                var counter = 1;
+                while (File.Exists(filePath))
+                {
+                    var tempFileName = $"{fileName}_{counter}{fileExtension}";
+                    filePath = Path.Combine(directoryPath, tempFileName);
+                    counter++;
+                }
+
+                // 转换为字节数组并保存
+                var imageBytes = Convert.FromBase64String(cleanBase64);
+                File.WriteAllBytes(filePath, imageBytes);
+
+                Console.WriteLine($"图片已保存到: {filePath}");
+                return filePath;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"保存图片时出错: {ex.Message}");
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// 清理Base64字符串，移除前缀和空格
+        /// </summary>
+        private static string CleanBase64String(string base64String)
+        {
+            if (string.IsNullOrEmpty(base64String))
+                return base64String;
+
+            // 移除data:image/*;base64,前缀
+            if (base64String.Contains(","))
+            {
+                base64String = base64String.Split(',')[1];
+            }
+
+            // 移除所有空白字符
+            return Regex.Replace(base64String, @"\s+", "");
+        }
     }
 }

@@ -22,6 +22,7 @@ using System;
 using System.IO;
 using EmpTech.DisOCRReader;
 using EmpTech.LicenseVerification.Extensions;
+using EmpTech.ManualCheck.ChengDu;
 using EmpTech.Printer.DisEntrySlipPrint;
 
 namespace EmpTech.Camera.App.Extensions
@@ -88,9 +89,8 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddA4Printer();
             collection.AddEntrySlipPrinter();
             collection.AddPhotoPrinter();
-
-      
-
+            collection.AddManualCheck();
+            
             // 注册数据层服务
             collection.AddDatabaseModule();
 

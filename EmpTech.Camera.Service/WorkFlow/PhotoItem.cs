@@ -16,6 +16,11 @@ public class PhotoItem
     /// 裁切之后的照片路径
     /// </summary>
     public string PhotoPath { get; set; }
+    
+    /// <summary>
+    /// 裁切图是否真的存在,不存在时，PhotoPath的值是 母片
+    /// </summary>
+    public bool PhotoPathExists { get; set; }
 
     /// <summary>
     /// 母片

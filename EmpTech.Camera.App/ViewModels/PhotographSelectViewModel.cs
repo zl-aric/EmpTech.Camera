@@ -212,7 +212,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
         {
             foreach (var photo in this.Photos)
             {
-                photo.IsSelectable = true;
+                if (photo.PhotoPathExists)
+                    photo.IsSelectable = true;
             }
         }
     }

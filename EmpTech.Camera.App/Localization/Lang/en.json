@@ -155,7 +155,8 @@
     "EntrySlipSetting": "Slip Print Config",
     "PhotoPrintSetting": "Photo Print Config",
     "TakePhotoSetting": "Camera Config",
-    "HXSetting": "HX Config"
+    "HXSetting": "HX Config",
+    "ManualCheckSetting": "ManualCheck Config"
   },
   "Photograph": {
     "Tip": "Requirements: clear, natural, no distortion",
@@ -218,6 +219,7 @@
     "14299606": "Printer cover open. Get an e-slip or contact staff."
   },
   "Error": {
+    "ManualCheckFailed": "Manual Check Failed",
     "ValidateLicenseFailed": "This device is not licensed. Please contact Emp Technology support to obtain formal authorization.",
     "TakePhotoFailed": "Photo capture failed, please try again",
     "SystemError": "System error, please contact staff for assistance",
