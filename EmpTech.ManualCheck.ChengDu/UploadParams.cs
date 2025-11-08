@@ -12,11 +12,4 @@
         public int JustSendToServer { get; set; } = 0;
         public string FileBaseInfo { get; set; } = "";
     }
-
-
-    public class QueryParameters
-    {
-        public string FILE_ID { get; set; } = "";
-    }
-
 }

@@ -3,6 +3,17 @@
     public class ManualCheckOption
     {
         /// <summary>
+        /// 最大查询次数
+        /// </summary>
+        public int MaxQueryAttempts { get; set; }
+
+        /// <summary>
+        /// 查询间隔时间秒
+        /// </summary>
+        public int QueryIntervalSeconds { get; set; }
+
+
+        /// <summary>
         /// 人检接口地址
         /// </summary>
         public string Url { get; set; }
@@ -28,6 +39,8 @@
             UserId = "default_user";
             Password = "default_password";
             DeviceId = "default_device";
+            MaxQueryAttempts = 10;
+            QueryIntervalSeconds = 2;
         }
     }
 }

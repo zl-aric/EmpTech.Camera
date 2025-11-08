@@ -1,8 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json.Linq;
-using System;
-using System.Net.Http;
 using System.Text;
 
 namespace EmpTech.ManualCheck.ChengDu
@@ -27,18 +25,39 @@ namespace EmpTech.ManualCheck.ChengDu
             return value?.Replace("\\", "\\\\").Replace("\"", "\\\"") ?? "";
         }
 
-
-        public async ValueTask<(bool result, string content)> UploadPhotoForCheck(UploadParameters args)
+        public async Task<ManualCheckResult> UploadPhotoForCheckAsync(UploadParameters args)
         {
-            #region 照片上传
+            try
+            {
+                _logger.LogInformation("开始上传人工审核照片, FileName={FileName}, BusinessNo={Sfzhm}", args.FileName, args.Sfzhm);
+                string fileId = await UploadAsync(args);
+                _logger.LogInformation("上传成功，FILE_ID={FileId}，开始轮询查询状态", fileId);
+                // 查询结果，直到完成或超时
+                var result = await QueryUntilCompleteAsync(fileId);
+                _logger.LogInformation("人工审核完成，FileId={FileId}", fileId);
+                return new(true, result);
+            }
+            catch (ManualCheckException ex)
+            {
+                return new(false, ex.ErrorCode);
+            }
+            catch (Exception ex) when (ex is not ManualCheckException)
+            {
+                _logger.LogError(ex, "上传或查询过程中发生未知错误");
+                return new(false, ManualCheckConstants.UnknownErrorCode);
+            }
+        }
+
+        private async Task<string> UploadAsync(UploadParameters args)
+        {
             var uploadClient = _factory.CreateClient("ManualCheck_Upload_Client");
 
             string jsonData = $@"{{
                 ""ACTION"": ""UPLOAD"",
                 ""DATA"": {{
-                    ""UID"": ""{EscapeJsonString(this._option.CurrentValue.UserId)}"",
-                    ""DID"": ""{EscapeJsonString(this._option.CurrentValue.DeviceId)}"",
-                    ""PWD"": ""{EscapeJsonString(this._option.CurrentValue.Password)}"",
+                    ""UID"": ""{EscapeJsonString(_option.CurrentValue.UserId)}"",
+                    ""DID"": ""{EscapeJsonString(_option.CurrentValue.DeviceId)}"",
+                    ""PWD"": ""{EscapeJsonString(_option.CurrentValue.Password)}"",
                     ""PEOPLE_TYPE"": ""{EscapeJsonString(args.PeopleType)}"",
                     ""USE_TYPE"": {args.UseType},
                     ""FILE_NAME"": ""{EscapeJsonString(args.FileName)}"",
@@ -46,75 +65,129 @@ namespace EmpTech.ManualCheck.ChengDu
                     ""SFZHM"": ""{EscapeJsonString(args.Sfzhm)}"",
                     ""PHONE"": ""{EscapeJsonString(args.Phone)}"",
                     ""OPTION_INFOR"": ""{EscapeJsonString(args.OptionInfo)}"",
-                    ""JUST_SEND_TO_SERVER"": {args.JustSendToServer},
+                    ""JUST_SEND_TO_SERVER"": {args.JustSendToServer.ToString().ToLower()},
                     ""FILE_BASE_INFOR"": ""{EscapeJsonString(args.FileBaseInfo)}"",
-                    ""FILE_RESULT_BASE_INFOR"": ""{EscapeJsonString(args.FileBaseInfo)}"",
+                    ""FILE_RESULT_BASE_INFOR"": ""{EscapeJsonString(args.FileBaseInfo)}""
                 }}
             }}";
 
             string encodedJson = Uri.EscapeDataString(jsonData);
             string requestBody = $"json={encodedJson}";
             var content = new StringContent(requestBody, Encoding.UTF8, "application/x-www-form-urlencoded");
-            content.Headers.ContentLength = requestBody.Length;
-            var response = await uploadClient.PostAsync(this._option.CurrentValue.Url, content);
-            response.EnsureSuccessStatusCode();
+
+            HttpResponseMessage response;
+            try
+            {
+                response = await uploadClient.PostAsync(_option.CurrentValue.Url, content);
+                response.EnsureSuccessStatusCode();
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "上传请求失败");
+                throw new ManualCheckException(ManualCheckConstants.UploadFailedErrorCode, "上传请求失败", ex);
+            }
 
             string uploadResultStr = await response.Content.ReadAsStringAsync();
-            var uploadObj = JObject.Parse(uploadResultStr);
-            if (uploadObj["RESULT"].ToString() != "0")
+            JObject uploadObj;
+
+            try
             {
-                return (false, uploadObj["MESSAGE"]?.ToString() ?? "上传失败");
+                uploadObj = JObject.Parse(uploadResultStr);
             }
-            var uploadDataObj = JObject.Parse(uploadObj["DATA"].ToString());
-            var fileId = uploadDataObj["FILE_ID"]?.ToString() ?? "";
+            catch (Exception ex)
+            {
+                this._logger.LogError("上传返回数据格式错误 无法进行Josn解析: {Response}", uploadResultStr);
+                throw new ManualCheckException(ManualCheckConstants.UploadResponseFormatErrorCode, "上传返回数据格式错误 无法进行Josn解析", ex);
+            }
 
-            #endregion
+            if (uploadObj["RESULT"]?.ToString() != "0")
+            {
+                this._logger.LogError("上传返回错误，Result不为0: {Response}", uploadResultStr);
+                var msg = uploadObj["MESSAGE"]?.ToString() ?? "上传失败";
+                throw new ManualCheckException(ManualCheckConstants.UploadResponseErrorCode, $"上传失败: {msg}");
+            }
 
-            #region  查询是否处理完成
-            //上传成功，开始查询
-            await Task.Delay(2000);//等2秒再查
+            var fileId = uploadObj["DATA"]?["FILE_ID"]?.ToString();
+            if (string.IsNullOrWhiteSpace(fileId))
+            {
+                this._logger.LogError("上传响应未返回 FILE_ID: {Response}", uploadResultStr);
+                throw new ManualCheckException(ManualCheckConstants.UploadResponseMissingFileIdErrorCode, "上传响应未返回 FILE_ID");
+            }
+            return fileId;
+        }
+
+        private async Task<string> QueryUntilCompleteAsync(string fileId)
+        {
             var queryClient = _factory.CreateClient("ManualCheck_Query_Client");
+            int attempt = 0;
 
-            var queryJson = $@"{{
+            while (attempt < _option.CurrentValue.MaxQueryAttempts)
+            {
+                attempt++;
+                await Task.Delay(_option.CurrentValue.QueryIntervalSeconds * 1000);
+
+                _logger.LogInformation("第 {Attempt} 次查询人工审核状态, FILE_ID={FileId}", attempt, fileId);
+
+                JObject queryObj;
+                try
+                {
+                    var queryJson = $@"{{
                 ""ACTION"": ""QUERY_STATE"",
                 ""DATA"": {{
-                    ""UID"": ""{EscapeJsonString(this._option.CurrentValue.UserId)}"",
-                    ""DID"": ""{EscapeJsonString(this._option.CurrentValue.DeviceId)}"",
-                    ""PWD"": ""{EscapeJsonString(this._option.CurrentValue.Password)}"",
+                    ""UID"": ""{EscapeJsonString(_option.CurrentValue.UserId)}"",
+                    ""DID"": ""{EscapeJsonString(_option.CurrentValue.DeviceId)}"",
+                    ""PWD"": ""{EscapeJsonString(_option.CurrentValue.Password)}"",
                     ""FILE_ID"": ""{EscapeJsonString(fileId)}""
                 }}
             }}";
 
-            string encodedQueryJson = Uri.EscapeDataString(queryJson);
-            string requestQueryBody = $"json={encodedQueryJson}";
+                    string encodedJson = Uri.EscapeDataString(queryJson);
+                    string requestBody = $"json={encodedJson}";
+                    var content = new StringContent(requestBody, Encoding.UTF8, "application/x-www-form-urlencoded");
 
-            var queryContent = new StringContent(requestQueryBody, Encoding.UTF8, "application/x-www-form-urlencoded");
-            queryContent.Headers.ContentLength = requestBody.Length;
+                    var response = await queryClient.PostAsync(_option.CurrentValue.Url, content);
+                    response.EnsureSuccessStatusCode();
 
-            var queryResponse = await queryClient.PostAsync(this._option.CurrentValue.Url, queryContent);
-            queryResponse.EnsureSuccessStatusCode();
+                    string queryResultStr = await response.Content.ReadAsStringAsync();
+                    queryObj = JObject.Parse(queryResultStr);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "查询请求异常 (第 {Attempt} 次): {Message}", attempt, ex.Message);
+                    throw new ManualCheckException(ManualCheckConstants.QueryFailedErrorCode, "查询请求异常", ex);
+                }
 
-            string queryResultStr = await queryResponse.Content.ReadAsStringAsync();
-            var queryObj = JObject.Parse(queryResultStr);
-            if (queryObj["RESULT"].ToString() != "0")
-            {
-                return (false, queryObj["MESSAGE"]?.ToString() ?? "查询失败");
+                // 校验接口业务返回
+                if (queryObj["RESULT"]?.ToString() != "0")
+                {
+                    var msg = queryObj["MESSAGE"]?.ToString() ?? "接口返回失败";
+                    _logger.LogWarning("查询请求返回错误: {Msg}", msg);
+                    //不抛异常，仅记录日志并继续尝试下一次
+                    continue;
+                }
+
+                var dataObj = queryObj["DATA"] as JObject;
+                if (dataObj == null)
+                {
+                    _logger.LogWarning("查询响应缺少 DATA 节点: {Response}", queryObj.ToString());
+                    continue;
+                }
+
+                string resultCode = dataObj["RESULT"]?.ToString() ?? "";
+                string fileState = dataObj["FILE_STATE"]?.ToString() ?? "";
+                string resultImg = dataObj["RESULT_IMG"]?.ToString() ?? "";
+
+                if (resultCode == "0" && fileState == "9")
+                {
+                    return resultImg;
+                }
+
+                _logger.LogInformation("查询状态未完成 (FILE_STATE={State})，等待下一次查询", fileState);
             }
 
-            var queryDataObj = JObject.Parse(queryObj["DATA"].ToString());
-            if (queryDataObj["RESULT"].ToString() != "0")
-            {
-                return (false, queryObj["ERROR_MSG"]?.ToString() ?? "查询失败");
-            }
-
-            string resultstatus = queryDataObj["FILE_STATE"].ToString();
-            if (resultstatus == "9")
-            {
-                return (true, queryDataObj["RESULT_IMG"].ToString());
-            }
-
-            return (false, "");
-            #endregion
+            // 超出最大查询次数仍未完成
+            _logger.LogWarning("超过最大查询次数 ({MaxAttempts})，仍未返回成功状态", _option.CurrentValue.MaxQueryAttempts);
+            throw new ManualCheckException(ManualCheckConstants.QueryTimeoutErrorCode, "查询超时或未返回成功状态");
         }
     }
 }
