@@ -1,5 +1,4 @@
-﻿using Avalonia.Threading;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
@@ -7,8 +6,6 @@ using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Settings.PhotoPrint;
-using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
@@ -19,9 +16,14 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Settings.General;
+using EmpTech.Camera.App.Settings.ManualCheck;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Utils;
+using EmpTech.Core.Exceptions;
+using EmpTech.ManualCheck.ChengDu;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -29,9 +31,9 @@ public partial class PhotographSelectViewModel : ViewModelBase
 {
     private MessengerCountdownTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
-    private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
-    private readonly IOptionsMonitor<EntrySlipExtenOption> _entrySlipOption;
     private readonly TakePhotoRecordService? _recordService;
+    private readonly IOptionsMonitor<ManualCheckExtenOption>? _manualCheckOption;
+    private readonly IManualCheckService? _manualCheckService;
     public ObservableCollection<PhotoItem> Photos { get; } = [];
 
     public PhotographSelectViewModel()
@@ -39,21 +41,24 @@ public partial class PhotographSelectViewModel : ViewModelBase
         this.DesignInit();
     }
 
-    public PhotographSelectViewModel(INavigationService navigationService,
+    public PhotographSelectViewModel(
+        IServiceProvider serviceProvider,
+        INavigationService navigationService,
         ILocalizationService localizationService,
         IAudioService audioService,
         TakePhotoRecordService recordService,
         FlowData flowData,
         IOptionsMonitor<TakePhotoOption> option,
-        IOptionsMonitor<PhotoPrinterExtenOption> photoPrintOption,
-        IOptionsMonitor<EntrySlipExtenOption> entrySlipOption,
         IOptionsMonitor<GeneralOption> generalOption,
+        IOptionsMonitor<ManualCheckExtenOption> manualCheckOption,
         IDialogService dialogService,
         ILogger<PhotographSelectViewModel> logger)
         : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
     {
-        this._entrySlipOption = entrySlipOption;
-        this._photoPrintOption = photoPrintOption;
+        this._manualCheckOption = manualCheckOption;
+        var manualCheckKey = ManualCheckConstants.GetServiceKey(manualCheckOption.CurrentValue.Runtime);
+        _manualCheckService = serviceProvider.GetRequiredKeyedService<IManualCheckService>(manualCheckKey);
+
         this._option = option;
         this._recordService = recordService;
         this.Init();
@@ -143,7 +148,6 @@ public partial class PhotographSelectViewModel : ViewModelBase
         return Task.CompletedTask;
     }
 
-
     [ObservableProperty] private bool canRetake;
     [ObservableProperty] private PhotoItem? selectedPhoto;
     [ObservableProperty] private string subTitleContent = string.Empty;
@@ -169,10 +173,15 @@ public partial class PhotographSelectViewModel : ViewModelBase
         this.Logger?.LogInformation("用户已经选择照片");
         if (this.SelectedPhoto == null) return;
         StopAutoSelectPhotoTimer();
+
         if (this.SelectedPhoto.Validated)
         {
-            this.Logger?.LogInformation("照片检测通过,进入下一步");
-            GotoNext();
+            var manualCheckResult = await GoManualCheckAsync();
+            if (manualCheckResult)
+            {
+                this.Logger?.LogInformation("照片检测通过,进入下一步");
+                GotoNext();
+            }
         }
         else
         {
@@ -188,6 +197,61 @@ public partial class PhotographSelectViewModel : ViewModelBase
                     GotoNext();
                 }
             }
+        }
+    }
+
+    private async Task<bool> GoManualCheckAsync()
+    {
+        //进行人检
+        if (!this._manualCheckOption!.CurrentValue.Enabled) return true;
+        var dialog = await DialogService!.ShowNonInteractiveDialogAsync<ManualCheckDialogModel>();
+        try
+        {
+            var filename = Path.GetFileName(SelectedPhoto.PhotoPath);
+            var imageBytes = await File.ReadAllBytesAsync(SelectedPhoto.PhotoPath);
+            var imageBase64Str = Convert.ToBase64String(imageBytes);
+            var args = new UploadParameters
+            {
+                FileBaseInfo = imageBase64Str,
+                FileName = filename,
+                Sfzhm = FlowData!.No
+            };
+            var result = await _manualCheckService!.UploadPhotoForCheckAsync(args);
+            if (result.Success)
+            {
+                //将文件保存到本地
+                var newPath = EmpTechUnity.SaveBase64Image(result.Content,
+                    this._manualCheckOption!.CurrentValue.StoragePath, result.FileId);
+                SelectedPhoto.PhotoPath = newPath;
+                dialog.CancelCommand?.Execute(null);
+                return true;
+            }
+            else
+            {
+                var errorMessage = result.Content;
+                var reason =
+                    this.LocalizationService!.GetErrorString("ManualCheckFailed");
+                SelectedPhoto.NotValidatedReason = string.IsNullOrEmpty(errorMessage) ? reason : errorMessage;
+                SelectedPhoto.Validated = false;
+                this.NavigationService!.Refresh();
+                dialog.CancelCommand?.Execute(null);
+                return false;
+            }
+        }
+        catch (EmpTechException ex)
+        {
+            var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService!.ShowErrorAsync(message!);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            this.Logger?.LogError(ex, ex.Message);
+            var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+            if (!string.IsNullOrEmpty(message))
+                await this.DialogService!.ShowErrorAsync(message!);
+            return false;
         }
     }
 
@@ -252,7 +316,12 @@ public partial class PhotographSelectViewModel : ViewModelBase
         {
             EmpTechUnity.RunOnUIThread(() => { SubTitleContent = string.Format(subTitle, remaining); });
         };
-        _autoSelectPhotoTimer.Expired += (_, _) => { NextStepCommand.Execute(typeof(PhotoUploadViewModel)); };
+        _autoSelectPhotoTimer.Expired += async (_, _) =>
+        {
+            var manualCheck = await GoManualCheckAsync();
+            if (manualCheck)
+                GotoNext();
+        };
         _autoSelectPhotoTimer.Start();
         EmpTechUnity.RunOnUIThread(() => { SubTitleContent = string.Format(subTitle, countdown); });
     }

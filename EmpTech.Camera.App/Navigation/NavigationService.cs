@@ -116,4 +116,26 @@ public partial class NavigationService(IServiceProvider serviceProvider, ILogger
             viewModel.SetActivity(newActivity);
         }
     }
+    
+    /// <summary>
+    /// 刷新当前视图模型
+    /// </summary>
+    public void Refresh()
+    {
+        if (CurrentViewModel == null) return;
+
+        var currentPageType = CurrentViewModel.GetType();
+        var provider = _currentFlowScope?.ServiceProvider ?? serviceProvider;
+        
+        // 创建新的视图模型实例
+        var newViewModel = (ViewModelBase)provider.GetRequiredService(currentPageType);
+        
+        // 保持相同的Activity上下文
+        newViewModel.SetActivity(CurrentViewModel.LocalActivity);
+        
+        logger.LogInformation($"刷新{currentPageType.Name}页面");
+        
+        // 替换当前视图模型
+        CurrentViewModel = newViewModel;
+    }
 }

@@ -41,11 +41,10 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotographViewModel : ViewModelBase
 {
-    private readonly IOptionsMonitor<ManualCheckExtenOption>? _manualCheckOption;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
     private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IPhotoCaptureService? _photoCaptureService;
-    private readonly IManualCheckService? _manualCheckService;
+
     private ClientWebSocket? _videoWSClient;
     private MessengerCountdownTimer? _timer;
     private readonly ResiliencePipeline? _compositePipeline;
@@ -66,7 +65,6 @@ public partial class PhotographViewModel : ViewModelBase
         FlowData flowData,
         TakePhotoRecordService takePhotoRecordService,
         ILogger<PhotographViewModel> logger,
-        IOptionsMonitor<ManualCheckExtenOption> manualCheckOption,
         IOptionsMonitor<GeneralOption> generalOption,
         IDialogService dialogService)
         : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
@@ -76,9 +74,7 @@ public partial class PhotographViewModel : ViewModelBase
         this._photoRecordService = takePhotoRecordService;
         var key = PhotoCaptureConstants.GetServiceKey(option.CurrentValue.Runtime);
         this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);
-        this._manualCheckOption = manualCheckOption;
-        var manualCheckKey = ManualCheckConstants.GetServiceKey(manualCheckOption.CurrentValue.Runtime);
-        _manualCheckService = serviceProvider.GetRequiredKeyedService<IManualCheckService>(manualCheckKey);
+
         this.CanNextStep = false;
         this._compositePipeline = CreateCompositePipeline();
     }
@@ -303,42 +299,6 @@ public partial class PhotographViewModel : ViewModelBase
                                 }
                             }
 
-                            //进行人检
-                            if (this._manualCheckOption!.CurrentValue.Enabled)
-                            {
-                                //先进行人检，将人检后的照片存储在本地
-                                //只将我们检测通过的照片进行人检;
-                                foreach (var photo in tempPhotos)
-                                {
-                                    if (!photo.Validated) continue;
-                                    if (!File.Exists(photo.PhotoPath)) continue;
-                                    var filename = Path.GetFileName(photo.PhotoPath);
-                                    var imageBytes = await File.ReadAllBytesAsync(photo.PhotoPath, token);
-                                    var imageBase64Str = Convert.ToBase64String(imageBytes);
-                                    var args = new UploadParameters
-                                    {
-                                        FileBaseInfo = imageBase64Str,
-                                        FileName = filename,
-                                        Sfzhm = FlowData.No
-                                    };
-                                    var result = await _manualCheckService!.UploadPhotoForCheckAsync(args);
-                                    if (result.Success)
-                                    {
-                                        //将文件保存到本地
-                                        var newPath = EmpTechUnity.SaveBase64Image(result.Content,
-                                            this._manualCheckOption!.CurrentValue.StoragePath, result.FileId);
-                                        photo.PhotoPath = newPath;
-                                    }
-                                    else
-                                    {
-                                        var reason =
-                                            this.LocalizationService!.GetErrorString("ManualCheckFailed");
-                                        photo.NotValidatedReason = reason;
-                                        photo.Validated = false;
-                                    }
-                                }
-                            }
-
                             FlowData.Photos = tempPhotos;
                             //添加一个拍照成功的记录
                             if (FlowData is { Photos: not null } && FlowData.Photos.Any(r => r.Validated))
@@ -403,10 +363,7 @@ public partial class PhotographViewModel : ViewModelBase
             });
             progress += 1;
 
-            if (this._manualCheckOption!.CurrentValue.Enabled)
-                await Task.Delay(200); // 控制速度 (约 20秒完成)
-            else
-                await Task.Delay(100); // 控制速度 (约 10秒完成)
+            await Task.Delay(100); // 控制速度 (约 10秒完成)
         }
 
         this.HandingText = LocalizationService?.GetString("Photograph.PhotoHandingDone");

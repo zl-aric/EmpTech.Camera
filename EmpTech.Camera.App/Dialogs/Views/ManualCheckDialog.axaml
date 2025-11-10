@@ -1,0 +1,27 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
+             xmlns:localization="clr-namespace:EmpTech.Camera.App.Localization"
+             mc:Ignorable="d" d:DesignWidth="870" d:DesignHeight="560"
+             Width="870" Height="560"
+             MinWidth="870" MinHeight="560"
+             x:Class="EmpTech.Camera.App.Dialogs.Views.ManualCheckDialog">
+    <Border
+        CornerRadius="25"
+        Background="#FFFFFF"
+        HorizontalAlignment="Stretch"
+        VerticalAlignment="Stretch"
+        Width="870" Height="560">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="60">
+            <gif:GifImage Width="256" Height="290"
+                          Opacity="0.99"
+                          OpacityMask="#FFFFFF"
+                          Source="avares://EmpTech.Camera.App/Assets/ManualChecking.gif" Stretch="Uniform" />
+            <TextBlock FontSize="44"
+                       Text="{localization:LocalizationMarkUp PhotographSelect.ManualCheckTip}">
+            </TextBlock>
+        </StackPanel>
+    </Border>
+</UserControl>

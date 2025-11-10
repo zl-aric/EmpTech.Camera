@@ -35,6 +35,8 @@
         <layout:PageLayout.SubBodyContent>
             <!-- 图片选择器 -->
             <ListBox Background="#FFFFFF"
+                     RelativePanel.AlignHorizontalCenterWithPanel="True"
+                     RelativePanel.AlignVerticalCenterWithPanel="True"
                      ItemsSource="{Binding Photos}"
                      SelectedItem="{Binding SelectedPhoto}"
                      SelectionMode="Single">

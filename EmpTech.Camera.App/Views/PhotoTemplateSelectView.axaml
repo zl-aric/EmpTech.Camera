@@ -105,6 +105,7 @@
                        SubHeaderText="{lang:LocalizationMarkUp PhotoTemplate.SubTitle}"
                        SubHeaderTip="{Binding SubHeaderTip}"
                        SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                       ShowPreStep="False"
                        ShowSubHeaderPrefixText="True" ShowSubHeaderTip="True"
                        NextStepText="{lang:LocalizationMarkUp Button.Print}">
         <layout:PageLayout.SubBodyContent>

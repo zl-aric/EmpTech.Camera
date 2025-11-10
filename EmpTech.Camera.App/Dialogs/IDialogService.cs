@@ -37,4 +37,10 @@ public interface IDialogService
         string NoButtonText = "");
 
     Task<DialogResult> ShowPhotoManualAsync(string message);
+
+    /// <summary>
+    /// 显示无交互按钮的对话框
+    /// </summary>
+    /// <returns>返回对话框模型实例，可用于关闭对话框</returns>
+    Task<DialogModelBase> ShowNonInteractiveDialogAsync<T>() where T : DialogModelBase;
 }

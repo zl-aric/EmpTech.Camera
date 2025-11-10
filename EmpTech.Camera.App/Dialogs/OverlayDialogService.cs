@@ -7,7 +7,6 @@ using EmpTech.Camera.App.Dialogs.Views;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Timer;
-using EmpTech.Camera.Utils;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.Dialogs
@@ -239,6 +238,49 @@ namespace EmpTech.Camera.App.Dialogs
                 overlay.IsVisible = false;
                 WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
                 return result;
+            });
+        }
+
+        public async Task<DialogModelBase> ShowNonInteractiveDialogAsync<T>() where T : DialogModelBase
+        {
+            if (_owner == null)
+                throw new InvalidOperationException("Owner window is not set.");
+
+            return await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                //倒计时暂停
+                WeakReferenceMessenger.Default.Send(new PauseCountdownMessage());
+                var viewModel = rootProvider.GetRequiredService<T>();
+                var name = typeof(T).FullName!
+                    .Replace("ViewModel", "View", StringComparison.Ordinal)
+                    .Replace("DialogModel", "Dialog", StringComparison.Ordinal);
+                var type = Type.GetType(name);
+                var control = (Control)Activator.CreateInstance(type)!;
+                control.DataContext = viewModel;
+                var overlay = _owner.FindControl<Grid>("Overlay");
+                var overlayContent = _owner.FindControl<ContentControl>("OverlayContent");
+                if (overlay == null || overlayContent == null)
+                    throw new InvalidOperationException(
+                        "Overlay or OverlayContent not found. Please ensure that the main window has added Overlay.");
+                overlayContent.Content = control;
+                overlay.IsVisible = true;
+
+                // 订阅对话框关闭事件
+                if (viewModel is IDialogResultProvider provider)
+                {
+                    _ = provider.Result.ContinueWith(task =>
+                    {
+                        Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+                        {
+                            overlayContent.Content = null;
+                            overlay.IsVisible = false;
+                            WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
+                        });
+                    });
+                }
+
+                // 返回viewModel实例，调用者可以通过viewModel.Close()来关闭对话框
+                return viewModel;
             });
         }
     }

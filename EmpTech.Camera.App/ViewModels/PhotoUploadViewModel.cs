@@ -33,6 +33,7 @@ public partial class PhotoUploadViewModel : ViewModelBase
 
     public PhotoUploadViewModel()
     {
+        CacheEnable = false;
     }
 
     public PhotoUploadViewModel(
@@ -53,6 +54,7 @@ public partial class PhotoUploadViewModel : ViewModelBase
         this._entrySlipOption = entrySlipOption;
         this._photoPrintOption = photoPrintOption;
         this._compositePipeline = CreateCompositePipeline();
+        CacheEnable = false;
     }
 
 

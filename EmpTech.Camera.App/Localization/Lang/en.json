@@ -78,7 +78,7 @@
     "Cancel": "Cancel",
     "CancelApplication": "Cancel",
     "Read2": "I have read the notice",
-    "Read": "I have read the notice({0}S)",
+    "Read": "I have read the notice({0} seconds)",
     "BackHome": "Home",
     "ReTake": "Retake",
     "StopTake": "Stop",
@@ -87,7 +87,7 @@
     "Confirm": "Confirm",
     "ClearAll": "Clear",
     "GetSlip": "I have taken the electronic receipt",
-    "GetSlip2": "I have taken the electronic receipt({0}S)",
+    "GetSlip2": "I have taken the electronic receipt({0} seconds)",
     "GetPhoto": "I have received the photo",
     "Print": "Print",
     "BeginTakePhotoText": "Tap to Take Photo"
@@ -137,7 +137,7 @@
     "Tip8": "Sit/stand straight"
   },
   "PhotoPrinter": {
-    "SubTitle": "Printing in progress with an estimated time of 10s"
+    "SubTitle": "Printing in progress with an estimated time of 10seconds"
   },
   "Notification": {
     "SubTitle": "Please read the photo guidelines carefully",
@@ -175,10 +175,11 @@
     "CameraReadingTip3": "Look Forward"
   },
   "PhotographSelect": {
-    "SubTitle": "Select a photo within {0}s",
+    "SubTitle": "Select a photo within {0} seconds",
     "NoQalifiedPhotoSubTitle": "No qualified photos, please retake",
     "LimitedTipText": "Not satisfied? {0} retakes left",
-    "NoLimitedTipText": "Not satisfied? Please retake"
+    "NoLimitedTipText": "Not satisfied? Please retake",
+    "ManualCheckTip": "Manual check in progress, 10 seconds"
   },
   "PhotoTemplate": {
     "SubTitle": "Select photo print size",
@@ -275,6 +276,12 @@
     "14903102": "Photo printing failed, please contact staff for assistance (Error Code: 14903102)",
     "14903004": "Photo printing failed, please contact staff for assistance (Error Code: 14903004)",
     "14903007": "Photo printing failed, please contact staff for assistance (Error Code: 14903007)",
-    "14903008": "Photo printing failed, please contact staff for assistance (Error Code: 14903008)"
+    "14903008": "Photo printing failed, please contact staff for assistance (Error Code: 14903008)",
+    "MC0001": "Manual check failed. Please contact support. (Error Code: MC0001)",
+    "MC0002": "Manual check failed. Please contact support. (Error Code: MC0002)",
+    "MC0003": "Manual check failed. Please contact support. (Error Code: MC0003)",
+    "MC0004": "Manual check failed. Please contact support. (Error Code: MC0004)",
+    "MC0010": "Manual check failed. Please contact support. (Error Code: MC0010)",
+    "MC0011": "Manual check failed. Please contact support. (Error Code: MC0011)"
   }
 }

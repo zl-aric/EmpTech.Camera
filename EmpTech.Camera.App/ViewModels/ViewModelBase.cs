@@ -20,7 +20,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class ViewModelBase : ObservableObject
 {
-    protected Activity? LocalActivity;
+    public Activity? LocalActivity;
     public bool CacheEnable { get; set; } = true;
 
     protected IOptionsMonitor<GeneralOption>? GeneralOption { get; private set; }

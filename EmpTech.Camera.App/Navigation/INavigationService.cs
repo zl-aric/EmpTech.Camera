@@ -17,4 +17,9 @@ public interface INavigationService
 
     bool CanGoBack();
     void GoBack();
+    
+    /// <summary>
+    /// 刷新当前视图模型
+    /// </summary>
+    void Refresh();
 }
