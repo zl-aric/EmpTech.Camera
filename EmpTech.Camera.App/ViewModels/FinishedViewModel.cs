@@ -68,8 +68,8 @@ public partial class FinishedViewModel : ViewModelBase
         {
             EmpTechUnity.RunOnUIThread(() =>
             {
-                var readText = GetLocalizedString("Button.BackHome");
-                BtnContent = $"{readText} ({remaining}s)";
+                var readText = GetLocalizedString("Button.BackHome2");
+                BtnContent = string.Format(readText, countdown); 
             });
         };
         _timer.Expired += (_, _) =>
@@ -85,8 +85,8 @@ public partial class FinishedViewModel : ViewModelBase
         _timer.Start();
         EmpTechUnity.RunOnUIThread(() =>
         {
-            var initialText = GetLocalizedString("Button.BackHome");
-            BtnContent = $"{initialText} ({countdown}s)";
+            var initialText = GetLocalizedString("Button.BackHome2");
+            BtnContent = string.Format(initialText, countdown); 
         });
     }
 }
