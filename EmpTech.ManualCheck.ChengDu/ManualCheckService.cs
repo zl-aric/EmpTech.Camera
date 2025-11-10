@@ -29,22 +29,22 @@ namespace EmpTech.ManualCheck.ChengDu
         {
             try
             {
-                _logger.LogInformation("开始上传人工审核照片, FileName={FileName}, BusinessNo={Sfzhm}", args.FileName, args.Sfzhm);
-                string fileId = await UploadAsync(args);
+                _logger.LogInformation("开始上传人工审核照片, FileName={FileName}, BusinessNo={Sfzhm}", args.FileName,
+                    args.Sfzhm);
+                var fileId = await UploadAsync(args);
                 _logger.LogInformation("上传成功，FILE_ID={FileId}，开始轮询查询状态", fileId);
-                // 查询结果，直到完成或超时
-                var result = await QueryUntilCompleteAsync(fileId);
+                var (result, content) = await QueryUntilCompleteAsync(fileId);
                 _logger.LogInformation("人工审核完成，FileId={FileId}", fileId);
-                return new ManualCheckResult(true, result,fileId);
+                return new ManualCheckResult(result, content, fileId);
             }
             catch (ManualCheckException ex)
             {
-                return new ManualCheckResult(false, ex.ErrorCode,string.Empty);
+                return new ManualCheckResult(false, ex.ErrorCode, string.Empty);
             }
             catch (Exception ex) when (ex is not ManualCheckException)
             {
                 _logger.LogError(ex, "上传或查询过程中发生未知错误");
-                return new ManualCheckResult(false, ManualCheckConstants.UnknownErrorCode,string.Empty);
+                return new ManualCheckResult(false, ManualCheckConstants.UnknownErrorCode, string.Empty);
             }
         }
 
@@ -97,7 +97,8 @@ namespace EmpTech.ManualCheck.ChengDu
             catch (Exception ex)
             {
                 this._logger.LogError("上传返回数据格式错误 无法进行Josn解析: {Response}", uploadResultStr);
-                throw new ManualCheckException(ManualCheckConstants.UploadResponseFormatErrorCode, "上传返回数据格式错误 无法进行Josn解析", ex);
+                throw new ManualCheckException(ManualCheckConstants.UploadResponseFormatErrorCode,
+                    "上传返回数据格式错误 无法进行Josn解析", ex);
             }
 
             if (uploadObj["RESULT"]?.ToString() != "0")
@@ -111,12 +112,14 @@ namespace EmpTech.ManualCheck.ChengDu
             if (string.IsNullOrWhiteSpace(fileId))
             {
                 this._logger.LogError("上传响应未返回 FILE_ID: {Response}", uploadResultStr);
-                throw new ManualCheckException(ManualCheckConstants.UploadResponseMissingFileIdErrorCode, "上传响应未返回 FILE_ID");
+                throw new ManualCheckException(ManualCheckConstants.UploadResponseMissingFileIdErrorCode,
+                    "上传响应未返回 FILE_ID");
             }
+
             return fileId;
         }
 
-        private async Task<string> QueryUntilCompleteAsync(string fileId)
+        private async Task<(bool result, string content)> QueryUntilCompleteAsync(string fileId)
         {
             var queryClient = _factory.CreateClient("ManualCheck_Query_Client");
             int attempt = 0;
@@ -160,10 +163,9 @@ namespace EmpTech.ManualCheck.ChengDu
                 // 校验接口业务返回
                 if (queryObj["RESULT"]?.ToString() != "0")
                 {
-                    var msg = queryObj["MESSAGE"]?.ToString() ?? "接口返回失败";
-                    _logger.LogWarning("查询请求返回错误: {Msg}", msg);
-                    //不抛异常，仅记录日志并继续尝试下一次
-                    continue;
+                    var msg = queryObj["MSG"]?.ToString() ?? "接口返回失败";
+                    _logger.LogWarning("查询请求返回错误: {msg}", msg);
+                    return (false, msg);
                 }
 
                 var dataObj = queryObj["DATA"] as JObject;
@@ -173,20 +175,28 @@ namespace EmpTech.ManualCheck.ChengDu
                     continue;
                 }
 
-                string resultCode = dataObj["RESULT"]?.ToString() ?? "";
-                string fileState = dataObj["FILE_STATE"]?.ToString() ?? "";
-                string resultImg = dataObj["RESULT_IMG"]?.ToString() ?? "";
+                var resultCode = dataObj["RESULT"]?.ToString() ?? "";
+                var fileState = dataObj["FILE_STATE"]?.ToString() ?? "";
+                var resultImg = dataObj["RESULT_IMG"]?.ToString() ?? "";
 
                 if (resultCode == "0" && fileState == "9")
                 {
-                    return resultImg;
+                    return (true, resultImg);
+                }
+                else
+                {
+                    if (resultCode != "0")
+                    {
+                        var errorMsg = dataObj["ERROR_MSG"]?.ToString() ?? "";
+                        return (false, errorMsg);
+                    }
                 }
 
                 _logger.LogInformation("查询状态未完成 (FILE_STATE={State})，等待下一次查询", fileState);
             }
 
             // 超出最大查询次数仍未完成
-            _logger.LogWarning("超过最大查询次数 ({MaxAttempts})，仍未返回成功状态", _option.CurrentValue.MaxQueryAttempts);
+            _logger.LogError("超过最大查询次数 ({MaxAttempts})，仍未返回成功状态", _option.CurrentValue.MaxQueryAttempts);
             throw new ManualCheckException(ManualCheckConstants.QueryTimeoutErrorCode, "查询超时或未返回成功状态");
         }
     }
