@@ -120,6 +120,10 @@ public partial class MainViewModel : ViewModelBase
 
     protected override async Task OnLoaded()
     {
+        var validateResult = await ValidateLicenseAsync();
+        if (!validateResult)
+            return;
+
         await MakeSureDISServerAsync();
 
         var initResult = await MakeSureCameraInitAsync();
