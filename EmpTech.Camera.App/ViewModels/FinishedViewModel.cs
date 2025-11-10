@@ -69,7 +69,7 @@ public partial class FinishedViewModel : ViewModelBase
             EmpTechUnity.RunOnUIThread(() =>
             {
                 var readText = GetLocalizedString("Button.BackHome2");
-                BtnContent = string.Format(readText, countdown); 
+                BtnContent = string.Format(readText, remaining); 
             });
         };
         _timer.Expired += (_, _) =>
