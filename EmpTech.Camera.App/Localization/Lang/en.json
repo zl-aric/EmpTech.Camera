@@ -15,7 +15,7 @@
     "PassportTip": "No passport? Click",
     "InputPassportButtonText": "Enter Passport Number",
     "PassportChangeAuthButtonTip": "Mainland residents, overseas Chinese, HK/Macao/TW entry",
-    "ChangeAuthButtonText": "Other Verification"
+    "ChangeAuthButtonText": "其他认证方式"
   },
   "CancelBusiness": {
     "Tip": "Are you sure you want to cancel the service?",

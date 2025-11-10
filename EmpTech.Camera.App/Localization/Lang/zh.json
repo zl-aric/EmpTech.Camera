@@ -7,7 +7,7 @@
   "FooterTip": "深圳市雄帝科技股份有限公司",
   "CancelTip": "您确认要取消吗？",
   "AuthScan": {
-    "SubTitle": "请扫描身份证",
+    "SubTitle": "请刷身份证",
     "InputIdCardTip": "未带身份证，请点击",
     "InputIdCardButtonText": "输入身份证号",
     "ChangeAuthButtonTip": "外国人、华侨、港澳台居民认证入口",
@@ -15,7 +15,7 @@
     "PassportTip": "未带护照，请点击",
     "InputPassportButtonText": "输入护照号",
     "PassportChangeAuthButtonTip": "内地居民、华侨、港澳台居民认证入口",
-    "ChangeAuthButtonText": "其他认证方式"
+    "ChangeAuthButtonText": "Other Auth Methods"
   },
   "MessageDialog": {
     "NoText": "取消",

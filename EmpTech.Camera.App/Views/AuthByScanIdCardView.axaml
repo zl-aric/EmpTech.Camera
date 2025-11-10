@@ -12,6 +12,13 @@
     <Design.DataContext>
         <vm:AuthByScanIdCardViewModel />
     </Design.DataContext>
+    <UserControl.Styles>
+        <Style Selector="Border.emp-border">
+            <Setter Property="CornerRadius" Value="15"></Setter>
+            <Setter Property="Background" Value="#FFFFFF"></Setter>
+            <Setter Property="BoxShadow" Value="0 0 20 0 #1E5B7AAC"></Setter>
+        </Style>
+    </UserControl.Styles>
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        SDKVersion="{Binding SDKVersion}"
@@ -23,21 +30,9 @@
                        ShowSubHeaderPrefixText="False"
                        ShowSubHeaderTip="False">
         <layout:PageLayout.SubBodyContent>
-            <StackPanel Orientation="Vertical" Spacing="30">
-                <StackPanel Orientation="Horizontal" Spacing="15" Margin="0,14,0,0"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center">
-                    <TextBlock Text="{lang:LocalizationMarkUp AuthScan.InputIdCardTip}"
-                               Foreground="#E58A22" FontSize="34" LineHeight="60">
-                    </TextBlock>
-                    <Button Content="{lang:LocalizationMarkUp AuthScan.InputIdCardButtonText}"
-                            Command="{Binding NextStepCommand}"
-                            CommandParameter="{x:Type vm:AuthByInputIdCardViewModel}"
-                            Classes="Btn-Danger"
-                            Height="60"
-                            FontSize="30">
-                    </Button>
-                </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="50"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
                 <gif:GifImage
                     Opacity="0.99"
                     OpacityMask="#FFFFFF"
@@ -45,6 +40,57 @@
                     Width="636"
                     Height="530"
                     Stretch="Uniform" />
+
+                <StackPanel Orientation="Vertical" Spacing="40"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <Border Classes="emp-border">
+                        <StackPanel Spacing="20" Margin="30">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" Spacing="10">
+                                <Image Width="103" Height="65"
+                                       Source="avares://EmpTech.Camera.App/Assets/IdCardTip.png">
+                                </Image>
+                                <TextBlock Text="{lang:LocalizationMarkUp AuthScan.InputIdCardTip}"
+                                           Foreground="#E58A22" FontSize="30" LineHeight="60">
+                                </TextBlock>
+                            </StackPanel>
+                            <Button Content="{lang:LocalizationMarkUp AuthScan.InputIdCardButtonText}"
+                                    Command="{Binding NextStepCommand}"
+                                    CommandParameter="{x:Type vm:AuthByInputIdCardViewModel}"
+                                    Classes="Btn-Danger"
+                                    Width="424"
+                                    Height="80"
+                                    FontSize="34">
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                    
+                    <Border Classes="emp-border"  IsVisible="{Binding OtherAuthTypeEnable}">
+                        <StackPanel Spacing="20" Margin="30">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" Spacing="30">
+                                <Image Width="110" Height="110"
+                                       Source="avares://EmpTech.Camera.App/Assets/PassportTip.png">
+                                </Image>
+                                <Image Width="110" Height="110"
+                                       Source="avares://EmpTech.Camera.App/Assets/HKHomeTip.png">
+                                </Image>
+                                <Image Width="110" Height="110"
+                                       Source="avares://EmpTech.Camera.App/Assets/TWHomeTip.png">
+                                </Image>
+                            </StackPanel>
+                            <Button Classes="Btn-Primary"
+                                    Width="424"
+                                    Height="80"
+                                    FontSize="34"
+                                    Command="{Binding NextStepCommand}"
+                                    CommandParameter="{x:Type vm:AuthTypeViewModel}"
+                                    Content="{lang:LocalizationMarkUp AuthScan.ChangeAuthButtonText}">
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </StackPanel>
         </layout:PageLayout.SubBodyContent>
         <layout:PageLayout.BodyActionContent>
@@ -65,35 +111,6 @@
                                    HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
-
-                <Button Classes="Btn-Primary"
-                        IsVisible="{Binding OtherAuthTypeEnable}"
-                        DockPanel.Dock="Right"
-                        Foreground="#FFFFFF"
-                        MaxWidth="350"
-                        MinWidth="253"
-                        HorizontalAlignment="Right"
-                        Margin="10,0,20,0"
-                        Command="{Binding NextStepCommand}"
-                        CommandParameter="{x:Type vm:AuthTypeViewModel}"
-                        Content="{lang:LocalizationMarkUp AuthScan.ChangeAuthButtonText}">
-                </Button>
-                <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29"
-                              IsVisible="{Binding OtherAuthTypeEnable}"
-                              OpacityMask="#FFFFFF"
-                              Opacity="0.99"
-                              Source="avares://EmpTech.Camera.App/Assets/arrows.gif" Stretch="Uniform" />
-                <TextBlock DockPanel.Dock="Right"
-                           IsVisible="{Binding OtherAuthTypeEnable}"
-                           TextAlignment="Right"
-                           VerticalAlignment="Center"
-                           HorizontalAlignment="Right"
-                           Foreground="#0068FE"
-                           FontSize="34"
-                           Padding="0,0,20,0"
-                           Text="{lang:LocalizationMarkUp AuthScan.ChangeAuthButtonTip}">
-
-                </TextBlock>
             </DockPanel>
         </layout:PageLayout.BodyActionContent>
     </layout:PageLayout>
