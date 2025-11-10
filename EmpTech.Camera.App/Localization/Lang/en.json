@@ -77,7 +77,8 @@
     "Next": "Next",
     "Cancel": "Cancel",
     "CancelApplication": "Cancel",
-    "Read": "I have read the notice",
+    "Read2": "I have read the notice",
+    "Read": "I have read the notice({0}S)",
     "BackHome": "Home",
     "ReTake": "Retake",
     "StopTake": "Stop",
@@ -86,6 +87,7 @@
     "Confirm": "Confirm",
     "ClearAll": "Clear",
     "GetSlip": "I have taken the electronic receipt",
+    "GetSlip2": "I have taken the electronic receipt({0}S)",
     "GetPhoto": "I have received the photo",
     "Print": "Print",
     "BeginTakePhotoText": "Tap to Take Photo"

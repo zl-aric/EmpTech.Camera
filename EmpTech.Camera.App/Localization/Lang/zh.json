@@ -72,7 +72,8 @@
     "Next": "下一步",
     "Cancel": "取消",
     "CancelApplication": "取消办理",
-    "Read": "我已阅读并理解须知",
+    "Read2": "我已阅读并理解须知",
+    "Read": "我已阅读并理解须知({0}秒)",
     "BackHome": "返回首页",
     "ReTake": "重拍",
     "StopTake": "中止拍照",
@@ -81,6 +82,7 @@
     "Confirm": "确认",
     "ClearAll": "清空",
     "GetSlip": "我已拍摄电子回执",
+    "GetSlip2": "我已拍摄电子回执({0}秒)",
     "GetPhoto": "我已获取照片",
     "Print": "打印",
     "BeginTakePhotoText": "点击开始拍照"

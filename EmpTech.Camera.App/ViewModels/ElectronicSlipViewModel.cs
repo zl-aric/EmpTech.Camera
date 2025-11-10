@@ -134,14 +134,14 @@ public partial class ElectronicSlipViewModel : ViewModelBase
             EmpTechUnity.RunOnUIThread(() =>
             {
                 var readText = GetLocalizedString("Button.GetSlip");
-                ButtonReadContent = $"{readText} ({remaining}s)";
+                ButtonReadContent = string.Format(readText, remaining);
             });
         };
         _timer.Expired += (_, _) =>
         {
             EmpTechUnity.RunOnUIThread(() =>
             {
-                var readText = GetLocalizedString("Button.GetSlip");
+                var readText = GetLocalizedString("Button.GetSlip2");
                 ButtonReadContent = readText;
                 CanNextStep = true;
             });
@@ -150,8 +150,8 @@ public partial class ElectronicSlipViewModel : ViewModelBase
         _timer.Start();
         EmpTechUnity.RunOnUIThread(() =>
         {
-            var initialText = GetLocalizedString("Button.Read");
-            ButtonReadContent = $"{initialText} ({countdown}s)";
+            var readText = GetLocalizedString("Button.GetSlip");
+            ButtonReadContent = string.Format(readText, countdown);
         });
     }
 

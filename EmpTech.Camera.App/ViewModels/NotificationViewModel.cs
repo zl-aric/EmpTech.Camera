@@ -74,7 +74,7 @@ public partial class NotificationViewModel : ViewModelBase
         // 更新按钮文本
         if (CanNextStep)
         {
-            ButtonReadContent = GetLocalizedString("Button.Read");
+            ButtonReadContent = GetLocalizedString("Button.Read2");
         }
     }
 
@@ -92,14 +92,14 @@ public partial class NotificationViewModel : ViewModelBase
             EmpTechUnity.RunOnUIThread(() =>
             {
                 var readText = GetLocalizedString("Button.Read");
-                ButtonReadContent = $"{readText} ({remaining}s)";
+                ButtonReadContent = string.Format(readText, remaining);
             });
         };
         _timer.Expired += (_, _) =>
         {
             EmpTechUnity.RunOnUIThread(() =>
             {
-                var readText = GetLocalizedString("Button.Read");
+                var readText = GetLocalizedString("Button.Read2");
                 ButtonReadContent = readText;
                 CanNextStep = true;
             });
@@ -112,7 +112,7 @@ public partial class NotificationViewModel : ViewModelBase
         EmpTechUnity.RunOnUIThread(() =>
         {
             var initialText = GetLocalizedString("Button.Read");
-            ButtonReadContent = $"{initialText} ({countdown}s)";
+            ButtonReadContent = string.Format(initialText, countdown);
         });
     }
 }
