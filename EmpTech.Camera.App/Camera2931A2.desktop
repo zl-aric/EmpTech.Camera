@@ -1,5 +1,5 @@
 [Desktop Entry]
-Exec=/opt/Emperor/bin/Camera2931A2/start.sh
+Exec=/opt/Emperor/bin/XDUP/RunXDUP.sh
 Name=雄帝自助照相系统
 Icon=/opt/Emperor/bin/Camera2931A2/icon.png
 StartupNotify=false
