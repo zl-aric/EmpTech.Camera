@@ -223,7 +223,16 @@ public partial class MainViewModel : ViewModelBase
         }
         catch (EmpTechException ex)
         {
-            UpdateProgress("相机初始化", "相机初始化出现错误", true);
+            switch (ex.ErrorCode)
+            {
+                case "1024":
+                    UpdateProgress("相机初始化", "照相检测未授权", true);
+                    break;
+                default:
+                    UpdateProgress("相机初始化", "相机初始化出现错误", true);
+                    break;
+            }
+
             await Task.Delay(300); // 错误信息显示更长时间
             this.Logger?.LogError(ex.ToString());
             return false;
