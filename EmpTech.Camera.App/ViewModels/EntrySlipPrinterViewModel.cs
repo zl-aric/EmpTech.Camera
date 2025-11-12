@@ -205,7 +205,6 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         {
             if (this._printer != null && _compositePipeline != null)
             {
-                this.Logger?.LogDebug("打印Json：{str}", JsonConvert.SerializeObject(dto));
                 await _compositePipeline.ExecuteAsync(
                     async token => await this._printer!.PrintByEclAsync(dto, cancellationToken: token),
                     _cts?.Token ?? CancellationToken.None);

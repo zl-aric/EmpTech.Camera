@@ -139,8 +139,13 @@ namespace EmpTech.ManualCheck.ChengDu
                     var response = await queryClient.PostAsync(_option.CurrentValue.Url, content);
                     response.EnsureSuccessStatusCode();
 
-                    string queryResultStr = await response.Content.ReadAsStringAsync();
-                    this._logger.LogDebug(queryResultStr);
+                    var queryResultStr = await response.Content.ReadAsStringAsync();
+                    if (!string.IsNullOrEmpty(queryResultStr))
+                    {
+                        var logText = queryResultStr.Length > 200 ? queryResultStr[..200] : queryResultStr;
+                        this._logger.LogDebug("人检返回：{logText}", logText);
+                    }
+
                     queryObj = JObject.Parse(queryResultStr);
                 }
                 catch (Exception ex)
