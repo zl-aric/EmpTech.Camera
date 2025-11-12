@@ -180,7 +180,7 @@
     "NoQalifiedPhotoSubTitle": "No qualified photos, please retake",
     "LimitedTipText": "Not satisfied? {0} retakes left",
     "NoLimitedTipText": "Not satisfied? Please retake",
-    "ManualCheckTip": "Manual check in progress, 10 seconds"
+    "ManualCheckTip": "MManual Review in Progress, Please Wait..."
   },
   "PhotoTemplate": {
     "SubTitle": "Select photo print size",

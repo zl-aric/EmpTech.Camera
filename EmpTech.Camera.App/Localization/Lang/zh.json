@@ -180,7 +180,7 @@
     "NoQalifiedPhotoSubTitle": "无合格的照片，请重拍",
     "LimitedTipText": "对照片不满意？您还有{0}次重拍机会",
     "NoLimitedTipText": "对照片不满意？请重拍",
-    "ManualCheckTip": "正在进行人工检查，预计耗时10秒"
+    "ManualCheckTip": "人工复核中，请稍后..."
   },
   "PhotoTemplate": {
     "SubTitle": "请选择照片打印尺寸",

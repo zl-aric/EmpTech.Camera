@@ -1,9 +1,0 @@
-[Desktop Entry]
-Exec=/opt/Emperor/bin/Camera2931A2/start.sh
-Name=雄帝自助照相系统
-Icon=/opt/Emperor/bin/Camera2931A2/icon.png
-StartupNotify=false
-Type=Application
-Terminal=false
-Categories=Graphics;Photography;Utility;
-StartupWMClass=EmpTech.Camera.App

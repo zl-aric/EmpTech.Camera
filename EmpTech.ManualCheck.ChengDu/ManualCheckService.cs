@@ -27,25 +27,13 @@ namespace EmpTech.ManualCheck.ChengDu
 
         public async Task<ManualCheckResult> UploadPhotoForCheckAsync(UploadParameters args)
         {
-            try
-            {
-                _logger.LogInformation("开始上传人工审核照片, FileName={FileName}, BusinessNo={Sfzhm}", args.FileName,
-                    args.Sfzhm);
-                var fileId = await UploadAsync(args);
-                _logger.LogInformation("上传成功，FILE_ID={FileId}，开始轮询查询状态", fileId);
-                var (result, content) = await QueryUntilCompleteAsync(fileId);
-                _logger.LogInformation("人工审核完成，FileId={FileId}", fileId);
-                return new ManualCheckResult(result, content, fileId);
-            }
-            catch (ManualCheckException ex)
-            {
-                return new ManualCheckResult(false, ex.ErrorCode, string.Empty);
-            }
-            catch (Exception ex) when (ex is not ManualCheckException)
-            {
-                _logger.LogError(ex, "上传或查询过程中发生未知错误");
-                return new ManualCheckResult(false, ManualCheckConstants.UnknownErrorCode, string.Empty);
-            }
+            _logger.LogInformation("开始上传人工审核照片, FileName={FileName}, BusinessNo={Sfzhm}", args.FileName,
+                args.Sfzhm);
+            var fileId = await UploadAsync(args);
+            _logger.LogInformation("上传成功，FILE_ID={FileId}，开始轮询查询状态", fileId);
+            var (result, content) = await QueryUntilCompleteAsync(fileId);
+            _logger.LogInformation("人工审核完成，FileId={FileId}", fileId);
+            return new ManualCheckResult(result, content, fileId);
         }
 
         private async Task<string> UploadAsync(UploadParameters args)
@@ -152,6 +140,7 @@ namespace EmpTech.ManualCheck.ChengDu
                     response.EnsureSuccessStatusCode();
 
                     string queryResultStr = await response.Content.ReadAsStringAsync();
+                    this._logger.LogDebug(queryResultStr);
                     queryObj = JObject.Parse(queryResultStr);
                 }
                 catch (Exception ex)
@@ -185,7 +174,7 @@ namespace EmpTech.ManualCheck.ChengDu
                 }
                 else
                 {
-                    if (resultCode != "0")
+                    if (fileState == "-1" || resultCode != "0")
                     {
                         var errorMsg = dataObj["ERROR_MSG"]?.ToString() ?? "";
                         return (false, errorMsg);

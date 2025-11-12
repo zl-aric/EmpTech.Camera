@@ -29,6 +29,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.DisIOControl;
+using Newtonsoft.Json;
 using PredicateBuilder = Polly.PredicateBuilder;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -204,6 +205,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         {
             if (this._printer != null && _compositePipeline != null)
             {
+                this.Logger?.LogDebug("打印Json：{str}", JsonConvert.SerializeObject(dto));
                 await _compositePipeline.ExecuteAsync(
                     async token => await this._printer!.PrintByEclAsync(dto, cancellationToken: token),
                     _cts?.Token ?? CancellationToken.None);

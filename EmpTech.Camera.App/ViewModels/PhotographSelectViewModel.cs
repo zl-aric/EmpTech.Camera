@@ -228,8 +228,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
             }
             else
             {
-                var errorCode = result.Content;
-                var errorMessage = this.LocalizationService!.GetErrorString(errorCode);
+                var errorMessage = result.Content;
                 var reason = this.LocalizationService!.GetErrorString("ManualCheckFailed");
                 SelectedPhoto.NotValidatedReason = string.IsNullOrEmpty(errorMessage) ? reason : errorMessage;
                 SelectedPhoto.Validated = false;
@@ -240,6 +239,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         }
         catch (EmpTechException ex)
         {
+            this.Logger?.LogError(ex, ex.Message);
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService!.ShowErrorAsync(message!);
