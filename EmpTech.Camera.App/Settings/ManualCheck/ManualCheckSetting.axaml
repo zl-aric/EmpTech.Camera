@@ -42,14 +42,14 @@
 
             <forms:FormItem Label="最大查询次数">
                 <NumericUpDown Minimum="1"
-                               Maximum="30"
+                               Maximum="100"
                                Increment="1"
                                Value="{Binding MaxQueryAttempts}" />
             </forms:FormItem>
 
             <forms:FormItem Label="每次查询间隔时间(秒)">
                 <NumericUpDown Minimum="1"
-                               Maximum="30"
+                               Maximum="100"
                                Increment="1"
                                Value="{Binding QueryIntervalSeconds}" />
             </forms:FormItem>

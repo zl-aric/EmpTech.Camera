@@ -228,9 +228,9 @@ public partial class PhotographSelectViewModel : ViewModelBase
             }
             else
             {
-                var errorMessage = result.Content;
-                var reason =
-                    this.LocalizationService!.GetErrorString("ManualCheckFailed");
+                var errorCode = result.Content;
+                var errorMessage = this.LocalizationService!.GetErrorString(errorCode);
+                var reason = this.LocalizationService!.GetErrorString("ManualCheckFailed");
                 SelectedPhoto.NotValidatedReason = string.IsNullOrEmpty(errorMessage) ? reason : errorMessage;
                 SelectedPhoto.Validated = false;
                 this.NavigationService!.Refresh();
