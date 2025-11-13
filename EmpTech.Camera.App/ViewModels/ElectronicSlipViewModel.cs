@@ -51,7 +51,8 @@ public partial class ElectronicSlipViewModel : ViewModelBase
         PhotoTypeName = "出入境";
         PhotoSerialNumber = "1293132131";
         PicPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "testphoto.jpg");
-        Barcode = EmpTechUnity.GenerateQRCode(PhotoSerialNumber, 150, 150);
+        Barcode = EmpTechUnity.GenerateBarcode(PhotoSerialNumber, 300, 150);
+        QrCode = EmpTechUnity.GenerateQRCode(PhotoSerialNumber, 150, 150);
         PhotoTime = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
     }
 
@@ -76,6 +77,7 @@ public partial class ElectronicSlipViewModel : ViewModelBase
     [ObservableProperty] private string picPath;
     [ObservableProperty] private string name;
     [ObservableProperty] private Bitmap barcode;
+    [ObservableProperty] private Bitmap qrCode;
     [ObservableProperty] private string photoTime;
 
 
@@ -163,7 +165,8 @@ public partial class ElectronicSlipViewModel : ViewModelBase
         PhotoTypeName = dto.PhotoTypeName;
         PhotoSerialNumber = dto.PhotoSerialNumber;
         PicPath = dto.PicPath;
-        Barcode = EmpTechUnity.GenerateQRCode(dto.PhotoBusinessNo, 150, 150);
+        Barcode = EmpTechUnity.GenerateBarcode(PhotoSerialNumber, 300, 150);
+        QrCode = EmpTechUnity.GenerateQRCode(PhotoSerialNumber, 150, 150);
         PhotoTime = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
     }
 }

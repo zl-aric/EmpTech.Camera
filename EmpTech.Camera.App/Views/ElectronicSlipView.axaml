@@ -21,25 +21,25 @@
         </Style>
         <Style Selector="Border.slipborder">
             <Setter Property="Width" Value="480"></Setter>
-            <Setter Property="Height" Value="600"></Setter>
+            <Setter Property="Height" Value="630"></Setter>
             <Setter Property="CornerRadius" Value="10"></Setter>
             <Setter Property="BoxShadow" Value="0 0 20 0 #1E5B7AAC"></Setter>
             <Setter Property="Background" Value="#FFFFFF"></Setter>
-            <Setter Property="Padding" Value="50,0"></Setter>
+            <Setter Property="Padding" Value="10,0"></Setter>
         </Style>
         <Style Selector="TextBlock">
             <Setter Property="FontWeight" Value="Bold"></Setter>
             <Setter Property="VerticalAlignment" Value="Center"></Setter>
         </Style>
         <Style Selector="TextBlock.text-title">
-            <Setter Property="Margin" Value="20"></Setter>
             <Setter Property="FontSize" Value="32"></Setter>
             <Setter Property="LineHeight" Value="47"></Setter>
             <Setter Property="FontWeight" Value="Bold"></Setter>
             <Setter Property="TextAlignment" Value="Center"></Setter>
         </Style>
         <Style Selector="TextBlock.text-header">
-            <Setter Property="Width" Value="100"></Setter>
+            <Setter Property="Margin" Value="30,0,0,0"></Setter>
+            <Setter Property="Width" Value="120"></Setter>
             <Setter Property="FontSize" Value="22"></Setter>
             <Setter Property="LineHeight" Value="33"></Setter>
             <Setter Property="TextAlignment" Value="Left"></Setter>
@@ -67,15 +67,18 @@
                        ShowSubHeaderTip="True">
         <layout:PageLayout.SubBodyContent>
             <Border Classes="slipborder">
-                <Grid RowDefinitions="*,Auto,*,*,*,*,*,*" 
+                <Grid RowDefinitions="*,Auto,Auto,*,*,*,*,*,*"
                       ColumnDefinitions="Auto,*"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Center">
                     <TextBlock Classes="text-title" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
                                Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipTitle}">
                     </TextBlock>
-                    <Grid Grid.Row="1" Grid.Column="0" 
-                          Margin="0,30,0,42"
+                    <Image Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Width="400" Height="100" Stretch="Fill"
+                           HorizontalAlignment="Center"
+                           Source="{Binding Barcode}">
+                    </Image>
+                    <Grid Grid.Row="2" Grid.Column="0"
                           Grid.ColumnSpan="2" ColumnDefinitions="183*,143*"
                           RowDefinitions="*,*">
                         <TextBlock Classes="text-header" Grid.Row="0" Grid.Column="0"
@@ -87,43 +90,43 @@
                                    TextAlignment="Center">
                         </TextBlock>
                         <Image Grid.Row="1" Grid.Column="0" Width="183.67" Height="183.67" Stretch="Fill"
-                               HorizontalAlignment="Left"
-                               Source="{Binding Barcode}">
+                               HorizontalAlignment="Center"
+                               Source="{Binding QrCode}">
                         </Image>
                         <Image Grid.Row="1" Grid.Column="1" Width="143.27" Height="183.67"
-                               HorizontalAlignment="Left"
+                               HorizontalAlignment="Center"
                                Source="{Binding PicPath,Converter={StaticResource StringToBitmapConverter}}">
                         </Image>
                     </Grid>
-                    <TextBlock Classes="text-header" Grid.Row="2" Grid.Column="0"
+                    <TextBlock Classes="text-header" Grid.Row="3" Grid.Column="0"
                                Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipPhotoNo}">
                     </TextBlock>
-                    <TextBlock Classes="text-content" Grid.Row="2" Grid.Column="1"
+                    <TextBlock Classes="text-content" Grid.Row="3" Grid.Column="1"
                                Text="{Binding PhotoSerialNumber}">
                     </TextBlock>
-                    <TextBlock Classes="text-header" Grid.Row="3" Grid.Column="0"
+                    <TextBlock Classes="text-header" Grid.Row="4" Grid.Column="0"
                                Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipDeviceNo}">
                     </TextBlock>
-                    <TextBlock Classes="text-content" Grid.Row="3" Grid.Column="1"
+                    <TextBlock Classes="text-content" Grid.Row="4" Grid.Column="1"
                                Text="{Binding DeviceId}">
                     </TextBlock>
-                    <TextBlock Classes="text-header" Grid.Row="4" Grid.Column="0"
+                    <TextBlock Classes="text-header" Grid.Row="5" Grid.Column="0"
                                Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipPhotoType}">
                     </TextBlock>
-                    <TextBlock Classes="text-content" Grid.Row="4" Grid.Column="1"
+                    <TextBlock Classes="text-content" Grid.Row="5" Grid.Column="1"
                                Text="{Binding PhotoTypeName}">
                     </TextBlock>
-                    <TextBlock Classes="text-header" Grid.Row="5" Grid.Column="0"
+                    <TextBlock Classes="text-header" Grid.Row="6" Grid.Column="0"
                                Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipTakeUser}">
                     </TextBlock>
-                    <TextBlock Classes="text-content" Grid.Row="5" Grid.Column="1" Text="{Binding Name}"></TextBlock>
-                    <TextBlock Classes="text-header" Grid.Row="6" Grid.Column="0"
+                    <TextBlock Classes="text-content" Grid.Row="6" Grid.Column="1" Text="{Binding Name}"></TextBlock>
+                    <TextBlock Classes="text-header" Grid.Row="7" Grid.Column="0"
                                Text="{lang:LocalizationMarkUp EntrySlipPrinter.SlipTakeTime}">
                     </TextBlock>
-                    <TextBlock Classes="text-content" Grid.Row="6" Grid.Column="1"
+                    <TextBlock Classes="text-content" Grid.Row="7" Grid.Column="1"
                                Text="{Binding PhotoTime}">
                     </TextBlock>
-                    <TextBlock Classes="text-content" Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2"
+                    <TextBlock Classes="text-content" Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2"
                                Text="{Binding Organization}" TextAlignment="Center">
                     </TextBlock>
                 </Grid>
