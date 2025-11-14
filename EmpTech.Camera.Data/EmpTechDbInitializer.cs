@@ -1,6 +1,4 @@
-﻿using EmpTech.Camera.Data.Enities;
-
-namespace EmpTech.Camera.Data
+﻿namespace EmpTech.Camera.Data
 {
     public static class EmpTechDbInitializer
     {

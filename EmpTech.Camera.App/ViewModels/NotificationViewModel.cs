@@ -17,7 +17,9 @@ using System.Globalization;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Timer;
+using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -31,22 +33,14 @@ public partial class NotificationViewModel : ViewModelBase
     {
     }
 
-    public NotificationViewModel(INavigationService navigationService,
-        IDialogService dialogService,
-        ILocalizationService localizationService,
-        IAudioService audioService,
-        IOptionsMonitor<TakePhotoOption> option,
-        IOptionsMonitor<GeneralOption> generalOption,
-        FlowData flowData,
-        ILogger<NotificationViewModel> logger)
-        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public NotificationViewModel(IServiceProvider provider) : base(provider)
     {
-        this._option = option;
+        this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
         // 根据 FlowData 初始化 Tip
         Tip = new TipViewModel
         {
-            Age = flowData.Age,
-            Sex = flowData.Sex
+            Age = this.FlowData!.Age,
+            Sex = this.FlowData!.Sex
         };
     }
 

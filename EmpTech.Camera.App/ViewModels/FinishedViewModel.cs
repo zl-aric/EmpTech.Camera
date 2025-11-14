@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Audio;
@@ -7,6 +8,7 @@ using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Timer;
+using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using Microsoft.Extensions.Logging;
@@ -22,14 +24,7 @@ public partial class FinishedViewModel : ViewModelBase
     {
     }
 
-    public FinishedViewModel(INavigationService navigationService,
-        ILocalizationService localizationService,
-        IAudioService audioService,
-        FlowData flowData,
-        IDialogService dialogService,
-        IOptionsMonitor<GeneralOption> generalOption,
-        ILogger<FinishedViewModel> logger) :
-        base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public FinishedViewModel(IServiceProvider provider) : base(provider)
     {
     }
 
@@ -49,9 +44,10 @@ public partial class FinishedViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    protected void BackHome()
+    protected async Task BackHome()
     {
         SyncActivityContext();
+        await BusinessFlowService!.FinishFlowAsync(this.FlowData!.FlowId!.Value);
         GoHome();
     }
 
@@ -69,16 +65,17 @@ public partial class FinishedViewModel : ViewModelBase
             EmpTechUnity.RunOnUIThread(() =>
             {
                 var readText = GetLocalizedString("Button.BackHome2");
-                BtnContent = string.Format(readText, remaining); 
+                BtnContent = string.Format(readText, remaining);
             });
         };
-        _timer.Expired += (_, _) =>
+        _timer.Expired += async (_, _) =>
         {
             EmpTechUnity.RunOnUIThread(() =>
             {
                 var readText = GetLocalizedString("Button.BackHome");
                 BtnContent = readText;
             });
+            await BusinessFlowService!.FinishFlowAsync(this.FlowData!.FlowId!.Value);
             GoHome();
         };
 
@@ -86,7 +83,7 @@ public partial class FinishedViewModel : ViewModelBase
         EmpTechUnity.RunOnUIThread(() =>
         {
             var initialText = GetLocalizedString("Button.BackHome2");
-            BtnContent = string.Format(initialText, countdown); 
+            BtnContent = string.Format(initialText, countdown);
         });
     }
 }

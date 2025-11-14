@@ -1,6 +1,6 @@
 ﻿using EmpTech.Camera.Data.Base;
 
-namespace EmpTech.Camera.Data.Enities;
+namespace EmpTech.Camera.Data.Entities;
 
 /// <summary>
 /// 拍照记录

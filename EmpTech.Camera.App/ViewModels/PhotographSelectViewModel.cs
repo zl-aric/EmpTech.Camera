@@ -31,7 +31,6 @@ public partial class PhotographSelectViewModel : ViewModelBase
 {
     private MessengerCountdownTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
-    private readonly TakePhotoRecordService? _recordService;
     private readonly IOptionsMonitor<ManualCheckExtenOption>? _manualCheckOption;
     private readonly IManualCheckService? _manualCheckService;
     public ObservableCollection<PhotoItem> Photos { get; } = [];
@@ -41,26 +40,13 @@ public partial class PhotographSelectViewModel : ViewModelBase
         this.DesignInit();
     }
 
-    public PhotographSelectViewModel(
-        IServiceProvider serviceProvider,
-        INavigationService navigationService,
-        ILocalizationService localizationService,
-        IAudioService audioService,
-        TakePhotoRecordService recordService,
-        FlowData flowData,
-        IOptionsMonitor<TakePhotoOption> option,
-        IOptionsMonitor<GeneralOption> generalOption,
-        IOptionsMonitor<ManualCheckExtenOption> manualCheckOption,
-        IDialogService dialogService,
-        ILogger<PhotographSelectViewModel> logger)
-        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public PhotographSelectViewModel(IServiceProvider provider) : base(provider)
     {
-        this._manualCheckOption = manualCheckOption;
-        var manualCheckKey = ManualCheckConstants.GetServiceKey(manualCheckOption.CurrentValue.Runtime);
-        _manualCheckService = serviceProvider.GetRequiredKeyedService<IManualCheckService>(manualCheckKey);
+        this._manualCheckOption = provider.GetRequiredService<IOptionsMonitor<ManualCheckExtenOption>>();
+        var manualCheckKey = ManualCheckConstants.GetServiceKey(_manualCheckOption.CurrentValue.Runtime);
+        _manualCheckService = provider.GetRequiredKeyedService<IManualCheckService>(manualCheckKey);
 
-        this._option = option;
-        this._recordService = recordService;
+        this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
         this.Init();
     }
 
@@ -113,7 +99,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
             //有合格的照片
             if (this.SelectedPhoto != null)
             {
-                var records = this._recordService!
+                var records = this.TakePhotoRecordService!
                     .GetLastRecordCountAsync(this.FlowData!.No, this._option!.CurrentValue.IntervalTime)
                     .GetAwaiter().GetResult();
                 this.FlowData!.ReTakeTimes = Math.Max(0, this._option!.CurrentValue.TakePhotoTimes - records);

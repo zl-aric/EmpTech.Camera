@@ -41,28 +41,19 @@ public partial class MainViewModel : ViewModelBase
 
     public MainViewModel()
     {
+        NeedRecorded = false;
         CacheEnable = false;
     }
 
-    public MainViewModel(
-        IServiceProvider serviceProvider,
-        IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
-        IOptionsMonitor<GeneralOption> generalOption,
-        IOptionsMonitor<TakePhotoOption> takePhotoOption,
-        INavigationService navigationService,
-        ILocalizationService localizationService,
-        ILicenseValidator licenseValidator,
-        IDialogService dialogService,
-        ILogger<MainViewModel> logger)
-        : base(option: generalOption, navigationService: navigationService, localizationService: localizationService,
-            dialogService: dialogService, logger: logger)
+    public MainViewModel(IServiceProvider provider) : base(provider)
     {
+        NeedRecorded = false;
         CacheEnable = false;
-        this._licenseValidator = licenseValidator;
-        this._disWebSocketOption = disWebSocketOption;
-        this._takePhotoOption = takePhotoOption;
-        var key = PhotoCaptureConstants.GetServiceKey(takePhotoOption.CurrentValue.Runtime);
-        this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);
+        this._licenseValidator = provider.GetRequiredService<ILicenseValidator>();
+        this._disWebSocketOption = provider.GetRequiredService<IOptionsMonitor<DisWebSocketExtenOption>>();
+        this._takePhotoOption = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
+        var key = PhotoCaptureConstants.GetServiceKey(_takePhotoOption.CurrentValue.Runtime);
+        this._photoCaptureService = provider.GetRequiredKeyedService<IPhotoCaptureService>(key);
         this._compositePipeline = CreateCompositePipeline();
     }
 

@@ -1,4 +1,4 @@
-﻿using EmpTech.Camera.Service.Enums;
+﻿using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Service.Lifetime;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Enums;
@@ -11,6 +11,8 @@ namespace EmpTech.Camera.Service.WorkFlow;
 /// </summary>
 public class FlowData : IScopedService
 {
+    public long? FlowId { get; set; }
+
     /// <summary>
     /// 业务编号是否也证件号码的标识 false 是。true 不是
     /// </summary>
@@ -21,7 +23,7 @@ public class FlowData : IScopedService
         this.BusinessNo = businessNo;
         this.Flag = flag;
     }
-    
+
     /// <summary>
     /// 业务编号
     /// </summary>

@@ -1,4 +1,4 @@
-﻿namespace EmpTech.Camera.Service.Enums;
+﻿namespace EmpTech.Camera.Data.Enums;
 
 /// <summary>
 /// 认证方式的类型

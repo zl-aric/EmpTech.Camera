@@ -1,5 +1,5 @@
 ﻿using EmpTech.Camera.App.Enums;
-using EmpTech.Camera.Service.Enums;
+using EmpTech.Camera.Data.Enums;
 using EmpTech.Core;
 using EmpTech.Core.Enums;
 using EmpTech.Core.Extension;

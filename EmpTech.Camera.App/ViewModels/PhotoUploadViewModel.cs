@@ -11,7 +11,8 @@ using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Settings.PhotoPrint;
 using EmpTech.Camera.App.Settings.SlipPrint;
-using EmpTech.Camera.Service.Enums;
+using EmpTech.Camera.Data.Enums;
+using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Core.Exceptions;
 using EmpTech.HXWebService;
@@ -26,7 +27,7 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class PhotoUploadViewModel : ViewModelBase
 {
     private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
-    private readonly IOptionsMonitor<EntrySlipExtenOption> _entrySlipOption;
+    private readonly IOptionsMonitor<EntrySlipExtenOption>? _entrySlipOption;
     private readonly IHXWebService? _hxWebService;
     private readonly ResiliencePipeline? _compositePipeline;
 
@@ -36,23 +37,12 @@ public partial class PhotoUploadViewModel : ViewModelBase
         CacheEnable = false;
     }
 
-    public PhotoUploadViewModel(
-        IServiceProvider serviceProvider,
-        INavigationService navigationService,
-        ILocalizationService localizationService,
-        IAudioService audioService,
-        FlowData flowData,
-        IOptionsMonitor<PhotoPrinterExtenOption> photoPrintOption,
-        IOptionsMonitor<EntrySlipExtenOption> entrySlipOption,
-        IOptionsMonitor<GeneralOption> generalOption,
-        IDialogService dialogService,
-        ILogger<PhotoUploadViewModel> logger)
-        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public PhotoUploadViewModel(IServiceProvider provider) : base(provider)
     {
-        var key = HXWebServiceConstants.GetServiceKey(generalOption.CurrentValue.HXWebServiceRuntime);
-        _hxWebService = serviceProvider.GetRequiredKeyedService<IHXWebService>(key);
-        this._entrySlipOption = entrySlipOption;
-        this._photoPrintOption = photoPrintOption;
+        var hXKey = HXWebServiceConstants.GetServiceKey(GeneralOption!.CurrentValue.HXWebServiceRuntime);
+        _hxWebService = provider.GetRequiredKeyedService<IHXWebService>(hXKey);
+        this._entrySlipOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
+        this._photoPrintOption = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();;
         this._compositePipeline = CreateCompositePipeline();
         CacheEnable = false;
     }

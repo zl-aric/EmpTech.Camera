@@ -4,7 +4,7 @@ using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Enums;
-using EmpTech.Camera.Service.Enums;
+using EmpTech.Camera.Data.Enums;
 using EmpTech.Core.Enums;
 
 namespace EmpTech.Camera.App.Settings.General;

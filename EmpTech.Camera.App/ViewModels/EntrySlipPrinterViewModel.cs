@@ -28,6 +28,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
+using EmpTech.Camera.Service.Logic;
 using EmpTech.DisIOControl;
 using Newtonsoft.Json;
 using PredicateBuilder = Polly.PredicateBuilder;
@@ -51,29 +52,20 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         this.CanNextStep = false;
     }
 
-    public EntrySlipPrinterViewModel(INavigationService navigationService,
-        ILocalizationService localizationService,
-        IServiceProvider serviceProvider,
-        IOptionsMonitor<EntrySlipExtenOption> option,
-        IOptionsMonitor<GeneralOption> generalOption,
-        IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
-        IAudioService audioService,
-        FlowData flowData,
-        IDialogService dialogService,
-        ILogger<EntrySlipPrinterViewModel> logger)
-        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public EntrySlipPrinterViewModel(IServiceProvider provider)
+        : base(provider)
     {
         this._cts = new CancellationTokenSource();
-        this._disWebSocketOption = disWebSocketOption;
+        this._disWebSocketOption = provider.GetRequiredService<IOptionsMonitor<DisWebSocketExtenOption>>();
         this.CanNextStep = false;
-        this._option = option;
+        this._option = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
         this._compositePipeline = CreateCompositePipeline();
 
-        var ioKey = IOControlConstants.GetServiceKey(generalOption.CurrentValue.IOControlRuntime);
-        this._ioControl = serviceProvider.GetRequiredKeyedService<IIOControl>(ioKey);
+        var ioKey = IOControlConstants.GetServiceKey(GeneralOption!.CurrentValue.IOControlRuntime);
+        this._ioControl = provider.GetRequiredKeyedService<IIOControl>(ioKey);
 
-        var key = EntrySlipPrinterConstants.GetEntrySlipServiceKey(option.CurrentValue.Runtime);
-        this._printer = serviceProvider.GetRequiredKeyedService<IPrinter>(key);
+        var key = EntrySlipPrinterConstants.GetEntrySlipServiceKey(_option.CurrentValue.Runtime);
+        this._printer = provider.GetRequiredKeyedService<IPrinter>(key);
     }
 
     [ObservableProperty] private string deviceId;

@@ -32,6 +32,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Timer;
+using EmpTech.Camera.Service.Logic;
 using EmpTech.DisIOControl;
 using PredicateBuilder = Polly.PredicateBuilder;
 
@@ -56,18 +57,11 @@ public partial class ElectronicSlipViewModel : ViewModelBase
         PhotoTime = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
     }
 
-    public ElectronicSlipViewModel(INavigationService navigationService,
-        ILocalizationService localizationService,
-        IOptionsMonitor<GeneralOption> generalOption,
-        IOptionsMonitor<EntrySlipExtenOption> slipOption,
-        IAudioService audioService,
-        FlowData flowData,
-        IDialogService dialogService,
-        ILogger<EntrySlipPrinterViewModel> logger)
-        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public ElectronicSlipViewModel(IServiceProvider provider)
+        : base(provider)
     {
         this.CanNextStep = false;
-        this._option = slipOption;
+        this._option = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
     }
 
     [ObservableProperty] private string deviceId;

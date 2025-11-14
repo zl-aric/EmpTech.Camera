@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using EmpTech.Camera.App.Settings.General;
 using Microsoft.Extensions.Options;
 using EmpTech.Camera.App.Settings.WorkTime;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -22,16 +23,11 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly DispatcherTimer _workTimeCheckTimer;
     private DispatcherTimer? _longPressedTimer;
 
-    public MainWindowViewModel(INavigationService navigationService,
-        IDialogService dialogService,
-        ILocalizationService localizationService,
-        ILogger<MainWindowViewModel> logger,
-        IOptionsMonitor<GeneralOption> generalOption,
-        IOptionsMonitor<WorkTimeOption> workTimeOptions)
-        : base(generalOption, navigationService, localizationService, null, null, logger, dialogService)
+    public MainWindowViewModel(INavigationService navigationService, IServiceProvider provider)
+        : base(provider)
     {
         NavigationService = navigationService;
-        _workTimeOptions = workTimeOptions;
+        _workTimeOptions = provider.GetRequiredService<IOptionsMonitor<WorkTimeOption>>();
 
         // 初始化工作时间检查定时器
         _workTimeCheckTimer = new DispatcherTimer();
@@ -39,7 +35,6 @@ public partial class MainWindowViewModel : ViewModelBase
         _workTimeCheckTimer.Tick += OnWorkTimeCheckTimerTick!;
         _workTimeCheckTimer.Start();
         NavigationService?.NavigateTo<MainViewModel>();
-        // GoHome();
         CheckAndLockScreenIfNeeded();
     }
 
@@ -118,7 +113,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (!_workTimeOptions.CurrentValue.IsInWorkTime() &&
             _workTimeOptions.CurrentValue.Enable &&
-            (NavigationService.CurrentViewModel?.GetType() == typeof(BusinessTypeSelectViewModel) || 
+            (NavigationService.CurrentViewModel?.GetType() == typeof(BusinessTypeSelectViewModel) ||
              NavigationService.CurrentViewModel?.GetType() == typeof(BusinessTypeSingleViewModel)))
         {
             NavigationService.NavigateTo<LockScreenViewModel>();

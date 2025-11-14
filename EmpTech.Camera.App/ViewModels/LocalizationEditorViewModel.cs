@@ -15,19 +15,16 @@ namespace EmpTech.Camera.App.ViewModels;
 /// </summary>
 public partial class LocalizationEditorViewModel : ViewModelBase
 {
-    private readonly ILocalizationService _localizationService;
 
     public LocalizationEditorViewModel()
     {
         // 仅用于设计时
+        NeedRecorded = false;
     }
 
-    public LocalizationEditorViewModel(
-        INavigationService navigationService,
-        ILocalizationService localizationService)
-        : base(navigationService: navigationService, localizationService: localizationService)
+    public LocalizationEditorViewModel(IServiceProvider provider): base(provider)
     {
-        _localizationService = localizationService;
+        NeedRecorded = false;
         InitializeLanguages();
         LoadLocalizationData();
     }
@@ -64,8 +61,8 @@ public partial class LocalizationEditorViewModel : ViewModelBase
 
     private void InitializeLanguages()
     {
-        AvailableLanguages = new ObservableCollection<CultureInfo>(_localizationService.AvailableLanguages);
-        SelectedLanguage = _localizationService.CurrentCulture;
+        AvailableLanguages = new ObservableCollection<CultureInfo>(LocalizationService.AvailableLanguages);
+        SelectedLanguage = LocalizationService.CurrentCulture;
     }
 
     private void LoadLocalizationData()
@@ -73,9 +70,9 @@ public partial class LocalizationEditorViewModel : ViewModelBase
         if (SelectedLanguage == null) return;
         // 获取默认语言数据(中文)
         var defaultCulture = CultureInfo.GetCultureInfo("zh");
-        var defaultData = _localizationService.GetLanguageData(defaultCulture);
+        var defaultData = LocalizationService.GetLanguageData(defaultCulture);
         // 获取选中语言的数据
-        var translatedData = _localizationService.GetLanguageData(SelectedLanguage);
+        var translatedData = LocalizationService.GetLanguageData(SelectedLanguage);
         // 创建对比数据
         var items = defaultData.Select(kvp => new LocalizationComparisonItem
         (
@@ -100,11 +97,11 @@ public partial class LocalizationEditorViewModel : ViewModelBase
         // 更新所有修改过的项
         foreach (var item in LocalizationItems.Where(x => x.IsModified))
         {
-            _localizationService.UpdateString(SelectedLanguage, item.Key, item.TranslatedText);
+            LocalizationService.UpdateString(SelectedLanguage, item.Key, item.TranslatedText);
         }
 
         // 保存到文件
-        _localizationService.SaveLanguageFile(SelectedLanguage);
+        LocalizationService.SaveLanguageFile(SelectedLanguage);
 
         // 显示保存成功的消息
         // 在实际应用中，这里会显示一个消息框或状态提示

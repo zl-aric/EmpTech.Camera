@@ -28,6 +28,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
+using EmpTech.Camera.Service.Logic;
 using EmpTech.DisIOControl;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -48,28 +49,18 @@ public partial class PhotoPrinterViewModel : ViewModelBase
     {
     }
 
-    public PhotoPrinterViewModel(INavigationService navigationService,
-        IDialogService dialogService,
-        ILocalizationService localizationService,
-        IServiceProvider serviceProvider,
-        IOptionsMonitor<PhotoPrinterExtenOption> option,
-        IOptionsMonitor<GeneralOption> generalOption,
-        IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
-        IAudioService audioService,
-        FlowData flowData,
-        ILogger<PhotoTemplateSelectViewModel> logger)
-        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public PhotoPrinterViewModel(IServiceProvider provider) : base(provider)
     {
         this._cts = new CancellationTokenSource();
-        _option = option;
-        _disWebSocketOption = disWebSocketOption;
+        _option = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();
+        _disWebSocketOption = provider.GetRequiredService<IOptionsMonitor<DisWebSocketExtenOption>>();;
         _compositePipeline = CreateCompositePipeline();
 
-        var ioKey = IOControlConstants.GetServiceKey(generalOption.CurrentValue.IOControlRuntime);
-        this._ioControl = serviceProvider.GetRequiredKeyedService<IIOControl>(ioKey);
+        var ioKey = IOControlConstants.GetServiceKey(GeneralOption.CurrentValue.IOControlRuntime);
+        this._ioControl = provider.GetRequiredKeyedService<IIOControl>(ioKey);
 
-        var key = PhotoPrinterConstants.GetPhotoServiceKey(option.CurrentValue.Runtime);
-        this._printer = serviceProvider.GetRequiredKeyedService<IPrinter>(key);
+        var key = PhotoPrinterConstants.GetPhotoServiceKey(_option.CurrentValue.Runtime);
+        this._printer = provider.GetRequiredKeyedService<IPrinter>(key);
     }
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(GotToNextCommand))]

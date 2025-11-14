@@ -4,7 +4,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:general="clr-namespace:EmpTech.Camera.App.Settings.General"
              xmlns:forms="clr-namespace:EmpTech.Camera.App.Controls.Forms"
-             xmlns:enums="clr-namespace:EmpTech.Camera.Service.Enums;assembly=EmpTech.Camera.Service"
              xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="EmpTech.Camera.App.Settings.General.GeneralSetting"

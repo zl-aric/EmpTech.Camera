@@ -8,12 +8,12 @@ using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.General;
-using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.SlipPrint;
+using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
 using EmpTech.HXWebService;
@@ -27,41 +27,30 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class BusinessTypeSelectViewModel : ViewModelBase
 {
     private readonly IPrinter? _entrySlipPrinter;
-    private readonly BusinessNoRecordService? _noRecordService;
     private readonly IHXWebService? _hxWebService;
-    private readonly ILicenseValidator? _licenseValidator;
+    private readonly BusinessNoRecordService? _noRecordService;
+    
+    protected IOptionsMonitor<EntrySlipExtenOption>? EntrySlipExtenOption { get; private set; }
 
     public BusinessTypeSelectViewModel()
     {
+        NeedRecorded = false;
         ShowExitAndEntry = true;
         ShowIDCard = true;
         ShowSocialInsuranceCard = true;
         ShowDrivingLicence = true;
     }
 
-    public BusinessTypeSelectViewModel(
-        ILicenseValidator licenseValidator,
-        IServiceProvider serviceProvider,
-        IDialogService dialogService,
-        INavigationService navigationService,
-        ILocalizationService localizationService,
-        IOptionsMonitor<GeneralOption> option,
-        IOptionsMonitor<EntrySlipExtenOption> entrySlipExtenOption,
-        BusinessNoRecordService businessNoRecordService,
-        ILogger<BusinessTypeSelectViewModel> logger,
-        FlowData flowData,
-        IAudioService audioService) :
-        base(option, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public BusinessTypeSelectViewModel(IServiceProvider provider) : base(provider)
     {
-        this._licenseValidator = licenseValidator;
-
-        var key = HXWebServiceConstants.GetServiceKey(option.CurrentValue.HXWebServiceRuntime);
-        _hxWebService = serviceProvider.GetRequiredKeyedService<IHXWebService>(key);
-
-        var entrySlipKey = EntrySlipPrinterConstants.GetEntrySlipServiceKey(entrySlipExtenOption.CurrentValue.Runtime);
-        this._entrySlipPrinter = serviceProvider.GetRequiredKeyedService<IPrinter>(entrySlipKey);
-
-        _noRecordService = businessNoRecordService;
+        NeedRecorded = false;
+        EntrySlipExtenOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
+        var hXKey = HXWebServiceConstants.GetServiceKey(GeneralOption!.CurrentValue.HXWebServiceRuntime);
+        _hxWebService = provider.GetRequiredKeyedService<IHXWebService>(hXKey);
+        var entrySlipKey = EntrySlipPrinterConstants.GetEntrySlipServiceKey(EntrySlipExtenOption.CurrentValue.Runtime);
+        this._entrySlipPrinter = provider.GetRequiredKeyedService<IPrinter>(entrySlipKey);
+        _noRecordService = provider.GetRequiredService<BusinessNoRecordService>();
+        
         ChangeBusinessType();
     }
 
@@ -110,12 +99,12 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
 
         this.Logger?.LogInformation("用户选择: {S}", type.ToString());
         this.FlowData!.BusinessType = type;
+        this.FlowData!.FlowId = await this.BusinessFlowService!.StartFlowAsync(AuthType.None, type);
 
         //生成唯一的业务编号
         var (successed, businessNo) = await GenBusinessNo();
         this.FlowData!.SetBusinessNo(successed, businessNo);
         EmpTechUnity.RunOnUIThread(() => { CanNextStep = true; });
-
         if (LocalizationService!.CurrentCulture.Name == "zh")
         {
             this.NavigationService!.NavigateTo(

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-namespace EmpTech.Camera.Service.Enums;
+namespace EmpTech.Camera.Data.Enums;
 
 /// <summary>
 /// 业务类型

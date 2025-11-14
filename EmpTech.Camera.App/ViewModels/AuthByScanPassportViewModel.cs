@@ -7,7 +7,6 @@ using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.DisWebSocket;
 using EmpTech.Camera.App.Settings.OCR;
 using EmpTech.Camera.App.Settings.TakePhoto;
-using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
@@ -26,20 +25,20 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
+using EmpTech.Camera.Data.Enums;
 using EmpTech.DisIOControl;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class AuthByScanPassportViewModel : ViewModelBase
 {
-    private readonly IOCRReader? _ocrReader;
-    private readonly IOptionsMonitor<OCROption>? _option;
-    private readonly IOptionsMonitor<DisWebSocketExtenOption>? _disWebSocketOption;
-    private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
-    private readonly TakePhotoRecordService? _photoRecordService;
     private readonly ResiliencePipeline? _compositePipeline;
-    private readonly IIOControl? _ioControl;
-    private CancellationTokenSource? _cts;
+    private readonly CancellationTokenSource? _cts;
+
+    protected IOptionsMonitor<OCROption>? OCROption { get; private set; }
+    protected IOptionsMonitor<TakePhotoOption>? TakePhotoOption { get; private set; }
+    protected IIOControl? IIOControl { get; private set; }
+    protected IOCRReader? IOCRReader { get; private set; }
 
     [ObservableProperty] private bool otherAuthTypeEnable;
 
@@ -51,37 +50,23 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         this.OtherAuthTypeEnable = true;
     }
 
-    public AuthByScanPassportViewModel(IServiceProvider serviceProvider,
-        INavigationService navigationService,
-        ILocalizationService localizationService,
-        IAudioService audioService,
-        FlowData flowData,
-        ILogger<AuthByScanIdCardViewModel> logger,
-        IOptionsMonitor<OCROption> option,
-        IOptionsMonitor<GeneralOption> generalOption,
-        IOptionsMonitor<DisWebSocketExtenOption> disWebSocketOption,
-        IOptionsMonitor<TakePhotoOption> takePhotoOption,
-        TakePhotoRecordService takePhotoRecordService,
-        IDialogService dialogService)
-        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public AuthByScanPassportViewModel(IServiceProvider provider)
+        : base(provider)
     {
+        TakePhotoOption = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
+        OCROption = provider.GetRequiredService<IOptionsMonitor<OCROption>>();
+
+        var ioKey = IOControlConstants.GetServiceKey(this.GeneralOption!.CurrentValue.IOControlRuntime);
+        IIOControl = provider.GetRequiredKeyedService<IIOControl>(ioKey);
+        var oCRKey = OCRConstants.GetServiceKey(OCROption.CurrentValue.Runtime);
+        IOCRReader = provider.GetRequiredKeyedService<IOCRReader>(oCRKey);
+
         this._cts = new CancellationTokenSource();
-        this._photoRecordService = takePhotoRecordService;
-        this._takePhotoOption = takePhotoOption;
-        this._disWebSocketOption = disWebSocketOption;
-        this._option = option;
         this.CanNextStep = true;
         this._compositePipeline = CreateCompositePipeline();
 
-        if (flowData.BusinessType == BusinessType.ExitAndEntry)
+        if (this.FlowData!.BusinessType == BusinessType.ExitAndEntry)
             this.OtherAuthTypeEnable = false;
-
-        var ioKey = IOControlConstants.GetServiceKey(generalOption.CurrentValue.IOControlRuntime);
-        this._ioControl = serviceProvider.GetRequiredKeyedService<IIOControl>(ioKey);
-
-        var key = OCRConstants.GetServiceKey(option.CurrentValue.Runtime);
-        ;
-        this._ocrReader = serviceProvider.GetRequiredKeyedService<IOCRReader>(key);
     }
 
     protected override async Task OnLoaded()
@@ -105,13 +90,13 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
     {
         try
         {
-            var ledIndex = _option?.CurrentValue.LedIndex;
+            var ledIndex = OCROption?.CurrentValue.LedIndex;
             if (ledIndex == null) return;
-            if (_ioControl == null) return;
+            if (IIOControl == null) return;
             if (on)
-                await this._ioControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+                await this.IIOControl.OpenLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
             else
-                await this._ioControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
+                await this.IIOControl.CloseLedAsync([new LedOperationModel() { Index = ledIndex.Value }]);
         }
         catch (Exception e)
         {
@@ -121,23 +106,23 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
 
     private async Task ReadPassportAsync(CancellationToken token = default)
     {
-        if (this._ocrReader != null)
+        if (this.IOCRReader != null)
         {
             this.Logger?.LogInformation("开始执行OCR读取流程");
-            _ = await this._ocrReader.OpenAsync(null, token);
+            _ = await this.IOCRReader.OpenAsync(null, token);
 
             this.Logger?.LogInformation("打开OCR阅读器成功，开始读取数据");
-            var documentInfo = await this._ocrReader.ReadAsync(null, token);
+            var documentInfo = await this.IOCRReader.ReadAsync(null, token);
             if (documentInfo != null)
             {
                 this.Logger?.LogInformation("读取证件证信息成功");
                 var documentNo = documentInfo["zjhm"].ToString();
                 //校验是否可以继续拍照
-                if (_takePhotoOption!.CurrentValue.RestrictionEnable)
+                if (TakePhotoOption!.CurrentValue.RestrictionEnable)
                 {
-                    var counts = await _photoRecordService!.GetLastRecordCountAsync(documentNo,
-                        _takePhotoOption.CurrentValue.IntervalTime);
-                    if (counts >= _takePhotoOption.CurrentValue.TakePhotoTimes)
+                    var counts = await TakePhotoRecordService!.GetLastRecordCountAsync(documentNo,
+                        TakePhotoOption.CurrentValue.IntervalTime);
+                    if (counts >= TakePhotoOption.CurrentValue.TakePhotoTimes)
                     {
                         throw new TakePhotoLimitedException();
                     }
@@ -145,6 +130,8 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
 
                 this.FlowData!.AuthType = AuthType.AuthByScanPassport;
                 this.FlowData!.No = documentNo;
+                await BusinessFlowService!.UpdateAuthTypeAsync(this.FlowData!.FlowId!.Value,
+                    AuthType.AuthByScanPassport);
                 this.NavigationService?.NavigateTo<NotificationViewModel>();
             }
             else
@@ -186,9 +173,9 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
     {
         try
         {
-            if (_ocrReader != null)
+            if (IOCRReader != null)
             {
-                await _ocrReader.StopAsync();
+                await IOCRReader.StopAsync();
             }
         }
         catch (Exception e)
@@ -200,14 +187,14 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
     private ResiliencePipeline CreateCompositePipeline()
     {
         var builder = new ResiliencePipelineBuilder();
-        if (_option!.CurrentValue.RetryTimes <= 0) return builder.Build();
+        if (OCROption!.CurrentValue.RetryTimes <= 0) return builder.Build();
 
         builder.AddRetry(new RetryStrategyOptions //重试2次
         {
             ShouldHandle = new PredicateBuilder()
                 .Handle<HttpRequestException>()
                 .Handle<WebSocketException>(),
-            MaxRetryAttempts = _option!.CurrentValue.RetryTimes,
+            MaxRetryAttempts = OCROption!.CurrentValue.RetryTimes,
             OnRetry = async (args) =>
             {
                 switch (args.Outcome.Exception)
@@ -217,15 +204,15 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                         //重启DIS服务
                         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
                         {
-                            ProcessHelper.ReStartDisServiceOnLinux(_disWebSocketOption!.CurrentValue.DisAppName);
-                            if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
-                                await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
+                            ProcessHelper.ReStartDisServiceOnLinux(DisWebSocketExtenOption!.CurrentValue.DisAppName);
+                            if (DisWebSocketExtenOption.CurrentValue.RestartDelayMs > 0)
+                                await Task.Delay(DisWebSocketExtenOption.CurrentValue.RestartDelayMs * 1000);
                         }
                         else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                         {
-                            ProcessHelper.ReStartDisServiceOnWindows(_disWebSocketOption!.CurrentValue.DisAppName);
-                            if (_disWebSocketOption.CurrentValue.RestartDelayMs > 0)
-                                await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
+                            ProcessHelper.ReStartDisServiceOnWindows(DisWebSocketExtenOption!.CurrentValue.DisAppName);
+                            if (DisWebSocketExtenOption.CurrentValue.RestartDelayMs > 0)
+                                await Task.Delay(DisWebSocketExtenOption.CurrentValue.RestartDelayMs * 1000);
                         }
 
                         this.Logger?.LogWarning("OCR阅读器读取失败，重启DIS服务");

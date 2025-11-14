@@ -1,6 +1,6 @@
 ﻿using EmpTech.Camera.Data.Base;
 
-namespace EmpTech.Camera.Data.Enities;
+namespace EmpTech.Camera.Data.Entities;
 
 public class BusinessNoRecord : BaseEntity
 {

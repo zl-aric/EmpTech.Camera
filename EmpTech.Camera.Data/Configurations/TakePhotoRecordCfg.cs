@@ -1,5 +1,5 @@
 ﻿using EmpTech.Camera.Data.Base;
-using EmpTech.Camera.Data.Enities;
+using EmpTech.Camera.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

@@ -7,7 +7,6 @@ using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.TakePhoto;
-using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
@@ -15,14 +14,15 @@ using Microsoft.Extensions.Options;
 using System;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
+using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Utils;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class AuthByInputHKPermitViewModel : ViewModelBase
 {
-    private readonly TakePhotoRecordService? _photoRecordService;
-    private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
+    protected IOptionsMonitor<TakePhotoOption>? TakePhotoOption { get; private set; }
 
     [ObservableProperty] private bool? isValid = null;
 
@@ -38,21 +38,12 @@ public partial class AuthByInputHKPermitViewModel : ViewModelBase
         SubHeaderText = "请输入回乡证号码";
     }
 
-    public AuthByInputHKPermitViewModel(INavigationService navigationService,
-        ILocalizationService localizationService,
-        IAudioService audioService,
-        FlowData flowData,
-        IOptionsMonitor<TakePhotoOption> takePhotoOption,
-        IOptionsMonitor<GeneralOption> generalOption,
-        TakePhotoRecordService takePhotoRecordService,
-        IDialogService dialogService,
-        ILogger<AuthByInputIdCardViewModel> logger)
-        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public AuthByInputHKPermitViewModel(IServiceProvider provider)
+        : base(provider)
     {
-        _takePhotoOption = takePhotoOption;
-        _photoRecordService = takePhotoRecordService;
+        TakePhotoOption = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
         CanGoToNext = false;
-        SubHeaderText = localizationService.GetString("AuthInput.HKPermitSubTitle");
+        SubHeaderText = this.LocalizationService!.GetString("AuthInput.HKPermitSubTitle");
     }
 
     protected override Task OnLoaded()
@@ -102,12 +93,12 @@ public partial class AuthByInputHKPermitViewModel : ViewModelBase
     public async Task ValidateTakePhotoLimited()
     {
         //校验是否可以继续拍照
-        if (_takePhotoOption is { CurrentValue.RestrictionEnable: true })
+        if (TakePhotoOption is { CurrentValue.RestrictionEnable: true })
         {
             var counts =
-                await _photoRecordService?.GetLastRecordCountAsync(this.No,
-                    _takePhotoOption.CurrentValue.IntervalTime)!;
-            if (counts >= _takePhotoOption.CurrentValue.TakePhotoTimes)
+                await TakePhotoRecordService?.GetLastRecordCountAsync(this.No,
+                    TakePhotoOption.CurrentValue.IntervalTime)!;
+            if (counts >= TakePhotoOption.CurrentValue.TakePhotoTimes)
             {
                 var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.TakePhotoLimitedError);
                 await this.DialogService?.ShowErrorAsync(message!)!;
@@ -123,10 +114,11 @@ public partial class AuthByInputHKPermitViewModel : ViewModelBase
         }
     }
 
-    protected override Task OnNextStep(Type viewModelType)
+    protected override async Task OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = AuthType.AuthByInputHKPermit;
         this.FlowData!.No = this.No;
-        return Task.CompletedTask;
+
+        await BusinessFlowService!.UpdateAuthTypeAsync(this.FlowData!.FlowId!.Value, AuthType.AuthByInputHKPermit);
     }
 }

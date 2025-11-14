@@ -11,55 +11,110 @@ using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Settings.DisWebSocket;
 using EmpTech.Camera.App.Settings.General;
+using EmpTech.Camera.App.Settings.IdCard;
+using EmpTech.Camera.App.Settings.OCR;
+using EmpTech.Camera.App.Settings.SlipPrint;
+using EmpTech.Camera.App.Settings.TakePhoto;
+using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.DisIDCardReader;
+using EmpTech.DisIOControl;
+using EmpTech.DisOCRReader;
+using EmpTech.HXWebService;
+using EmpTech.Printer.Abstractions;
+using EmpTech.Printer.DisEntrySlipPrint;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Polly;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class ViewModelBase : ObservableObject
 {
     public Activity? LocalActivity;
+
+    /// <summary>
+    /// 是否可以被导航记录
+    /// </summary>
     public bool CacheEnable { get; set; } = true;
 
+    /// <summary>
+    /// 是否需要被统计
+    /// </summary>
+    public bool NeedRecorded { get; set; } = true;
+
+    /// <summary>
+    /// 页面ID
+    /// </summary>
+    protected long PageId { get; private set; }
+
+    protected IServiceProvider? ServiceProvider { get; private set; }
+
+    #region 配置项
+
     protected IOptionsMonitor<GeneralOption>? GeneralOption { get; private set; }
-    protected IDialogService? DialogService { get; private set; }
+    protected IOptionsMonitor<DisWebSocketExtenOption>? DisWebSocketExtenOption { get; private set; }
+
+    #endregion
+
+    #region 业务服务
 
     protected ILogger? Logger { get; private set; }
-
     protected IAudioService? AudioService { get; private set; }
-
+    protected IDialogService? DialogService { get; private set; }
     protected INavigationService? NavigationService { get; private set; }
     protected ILocalizationService? LocalizationService { get; private set; }
     protected FlowData? FlowData { get; private set; }
+
+    protected BusinessFlowService? BusinessFlowService { get; private set; }
+
+    protected TakePhotoRecordService? TakePhotoRecordService { get; private set; }
+
+    #endregion
 
     public void SetActivity(Activity? activity)
     {
         this.LocalActivity = activity;
     }
 
-    protected ViewModelBase(
-        IOptionsMonitor<GeneralOption>? option = null,
-        INavigationService? navigationService = null,
-        ILocalizationService? localizationService = null,
-        IAudioService? audioService = null,
-        FlowData? flowData = null,
-        ILogger? logger = null,
-        IDialogService? dialogService = null)
+    protected ViewModelBase(IServiceProvider? provider = null)
     {
-        NavigationService = navigationService;
-        LocalizationService = localizationService;
-        AudioService = audioService;
-        FlowData = flowData;
-        Logger = logger;
-        DialogService = dialogService;
-        GeneralOption = option;
-        InitializeLocalization();
-        InitializeFlowData();
+        if (provider != null)
+        {
+            ServiceProvider = provider;
+
+            #region 配置
+
+            GeneralOption = provider.GetRequiredService<IOptionsMonitor<GeneralOption>>();
+
+            DisWebSocketExtenOption = provider.GetRequiredService<IOptionsMonitor<DisWebSocketExtenOption>>();
+
+            #endregion
+
+            #region 业务服务
+
+            NavigationService = provider.GetRequiredService<INavigationService>();
+            LocalizationService = provider.GetRequiredService<ILocalizationService>();
+            AudioService = provider.GetRequiredService<IAudioService>();
+            DialogService = provider.GetRequiredService<IDialogService>();
+            BusinessFlowService = provider.GetRequiredService<BusinessFlowService>();
+            Logger = provider.GetRequiredService<ILoggerFactory>().CreateLogger(GetType());
+            FlowData = provider.GetRequiredService<FlowData>();
+            TakePhotoRecordService = provider.GetRequiredService<TakePhotoRecordService>();
+
+            #endregion
+
+            InitializeLocalization();
+            InitializeFlowData();
+        }
+
         var path = Path.Combine(AppContext.BaseDirectory, "VersionInfo.ini");
         SDKVersion = File.ReadAllText(path);
     }
+
 
     private void InitializeLocalization()
     {
@@ -127,7 +182,6 @@ public partial class ViewModelBase : ObservableObject
         SyncActivityContext();
         await OnPrevStep();
         NavigationService?.GoBack();
-
     }
 
     public void GoHome()
@@ -176,7 +230,10 @@ public partial class ViewModelBase : ObservableObject
             noText, yesText,
             MessageDialogButtonType.YesOrNo);
         if (result == DialogResult.No)
+        {
+            await BusinessFlowService!.CancelFlowAsync(this.FlowData!.FlowId!.Value, true);
             GoHome();
+        }
     }
 
     protected virtual Task OnAutoCancel()
@@ -188,6 +245,7 @@ public partial class ViewModelBase : ObservableObject
     public async Task AutoCancel()
     {
         SyncActivityContext();
+        await BusinessFlowService!.CancelFlowAsync(this.FlowData!.FlowId!.Value, false);
         await OnAutoCancel();
         GoHome();
     }
@@ -201,6 +259,12 @@ public partial class ViewModelBase : ObservableObject
     public async Task Loaded()
     {
         SyncActivityContext();
+        if (NeedRecorded && this.FlowData != null && this.FlowData!.FlowId.HasValue)
+        {
+            var pageName = this.GetType().Name;
+            this.PageId = await BusinessFlowService!.RecordPageEnterAsync(this.FlowData!.FlowId.Value, pageName);
+        }
+
         await OnLoaded();
     }
 
@@ -213,6 +277,9 @@ public partial class ViewModelBase : ObservableObject
     public async Task DetachedFromVisualTree()
     {
         SyncActivityContext();
+        if (PageId != 0)
+            await BusinessFlowService!.UpdatePageLeaveAsync(PageId);
+
         await OnDetachedFromVisualTree();
     }
 

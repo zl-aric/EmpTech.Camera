@@ -7,7 +7,7 @@
         x:Class="EmpTech.Camera.App.Views.MianWindowView"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/icon.png"
-        Topmost="True"
+        Topmost="False"
         SystemDecorations="None"
         WindowState="FullScreen">
     <Grid>

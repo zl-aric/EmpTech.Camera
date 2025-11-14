@@ -29,11 +29,7 @@ public partial class SettingViewModel : ViewModelBase
         InitMenuItems();
     }
 
-    public SettingViewModel(
-        IOptionsMonitor<GeneralOption> generalOption,
-        INavigationService navigationService,
-        ILocalizationService localizationService)
-        : base(generalOption, navigationService: navigationService, localizationService: localizationService)
+    public SettingViewModel(IServiceProvider provider) : base(provider)
     {
         CacheEnable = false;
         InitMenuItems();

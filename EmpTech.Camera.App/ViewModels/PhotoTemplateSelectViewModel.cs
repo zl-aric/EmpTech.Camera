@@ -17,6 +17,8 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
+using EmpTech.Camera.Service.Logic;
+using Microsoft.Extensions.DependencyInjection;
 using Path = System.IO.Path;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -41,19 +43,9 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
         this.SelectedTemplate = this.Templates.FirstOrDefault(r => r.Template == PhotoTemplateType.SmallTemplate);
     }
 
-    public PhotoTemplateSelectViewModel(INavigationService navigationService,
-        IDialogService dialogService,
-        ILocalizationService localizationService,
-        IOptionsMonitor<PhotoPrinterExtenOption> option,
-        IOptionsMonitor<GeneralOption> generalOption,
-        IAudioService audioService,
-        FlowData flowData,
-        ILogger<PhotoTemplateSelectViewModel> logger)
-        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public PhotoTemplateSelectViewModel(IServiceProvider provider) : base(provider)
     {
-        _option = option;
-
-        var key = PhotoPrinterConstants.GetPhotoServiceKey(option.CurrentValue.Runtime);
+        _option = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();
 
         this.Templates.Add(new TemplateItem()
         {

@@ -1,5 +1,5 @@
 ﻿using EmpTech.Camera.Data;
-using EmpTech.Camera.Data.Enities;
+using EmpTech.Camera.Data.Entities;
 using EmpTech.Camera.Service.Lifetime;
 using Microsoft.EntityFrameworkCore;
 

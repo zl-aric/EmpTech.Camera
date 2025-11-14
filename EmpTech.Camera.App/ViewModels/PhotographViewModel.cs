@@ -34,7 +34,7 @@ using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Settings.ManualCheck;
 using EmpTech.Camera.App.Timer;
-using EmpTech.Camera.Service.Enums;
+using EmpTech.Camera.Data.Enums;
 using EmpTech.ManualCheck.ChengDu;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -42,7 +42,6 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class PhotographViewModel : ViewModelBase
 {
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
-    private readonly TakePhotoRecordService? _photoRecordService;
     private readonly IPhotoCaptureService? _photoCaptureService;
 
     private ClientWebSocket? _videoWSClient;
@@ -57,23 +56,12 @@ public partial class PhotographViewModel : ViewModelBase
         this.CanNextStep = false;
     }
 
-    public PhotographViewModel(IServiceProvider serviceProvider,
-        IOptionsMonitor<TakePhotoOption> option,
-        INavigationService navigationService,
-        ILocalizationService localizationService,
-        IAudioService audioService,
-        FlowData flowData,
-        TakePhotoRecordService takePhotoRecordService,
-        ILogger<PhotographViewModel> logger,
-        IOptionsMonitor<GeneralOption> generalOption,
-        IDialogService dialogService)
-        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public PhotographViewModel(IServiceProvider provider) : base(provider)
     {
         this._cts = new CancellationTokenSource();
-        this._option = option;
-        this._photoRecordService = takePhotoRecordService;
-        var key = PhotoCaptureConstants.GetServiceKey(option.CurrentValue.Runtime);
-        this._photoCaptureService = serviceProvider.GetRequiredKeyedService<IPhotoCaptureService>(key);
+        this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
+        var key = PhotoCaptureConstants.GetServiceKey(_option.CurrentValue.Runtime);
+        this._photoCaptureService = provider.GetRequiredKeyedService<IPhotoCaptureService>(key);
 
         this.CanNextStep = false;
         this._compositePipeline = CreateCompositePipeline();
@@ -304,7 +292,7 @@ public partial class PhotographViewModel : ViewModelBase
                             if (FlowData is { Photos: not null } && FlowData.Photos.Any(r => r.Validated))
                             {
                                 this.Logger?.LogInformation("拍照成功,添加拍照记录");
-                                await this._photoRecordService?.AddAsync(FlowData.No)!;
+                                await this.TakePhotoRecordService?.AddAsync(FlowData.No)!;
                             }
 
                             this.NavigationService!.NavigateTo<PhotographSelectViewModel>();

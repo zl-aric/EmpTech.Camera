@@ -8,13 +8,13 @@ using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.General;
-using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Settings.SlipPrint;
+using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;
@@ -31,33 +31,23 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     private readonly IPrinter? _entrySlipPrinter;
     private readonly BusinessNoRecordService? _noRecordService;
     private readonly IHXWebService? _hxWebService;
-    private readonly ILicenseValidator? _licenseValidator;
+
+    protected IOptionsMonitor<EntrySlipExtenOption>? EntrySlipExtenOption { get; private set; }
 
     public BusinessTypeSingleViewModel()
     {
+        NeedRecorded = false;
     }
 
-    public BusinessTypeSingleViewModel(IServiceProvider serviceProvider,
-        ILicenseValidator licenseValidator,
-        IDialogService dialogService,
-        INavigationService navigationService,
-        ILocalizationService localizationService,
-        IOptionsMonitor<GeneralOption> option,
-        IOptionsMonitor<EntrySlipExtenOption> entrySlipExtenOption,
-        BusinessNoRecordService businessNoRecordService,
-        ILogger<BusinessTypeSingleViewModel> logger,
-        FlowData flowData,
-        IAudioService audioService) :
-        base(option, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public BusinessTypeSingleViewModel(IServiceProvider provider) : base(provider)
     {
-        this._licenseValidator = licenseValidator;
-        
-        var key= HXWebServiceConstants.GetServiceKey(option.CurrentValue.HXWebServiceRuntime);
-        _hxWebService = serviceProvider.GetRequiredKeyedService<IHXWebService>(key);
-        _noRecordService = businessNoRecordService;
-        
-        var entrySlipKey = EntrySlipPrinterConstants.GetEntrySlipServiceKey(entrySlipExtenOption.CurrentValue.Runtime);
-        this._entrySlipPrinter = serviceProvider.GetRequiredKeyedService<IPrinter>(entrySlipKey);
+        NeedRecorded = false;
+        EntrySlipExtenOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
+        var hXKey = HXWebServiceConstants.GetServiceKey(GeneralOption!.CurrentValue.HXWebServiceRuntime);
+        _hxWebService = provider.GetRequiredKeyedService<IHXWebService>(hXKey);
+        var entrySlipKey = EntrySlipPrinterConstants.GetEntrySlipServiceKey(EntrySlipExtenOption.CurrentValue.Runtime);
+        this._entrySlipPrinter = provider.GetRequiredKeyedService<IPrinter>(entrySlipKey);
+        _noRecordService = provider.GetRequiredService<BusinessNoRecordService>();
     }
 
     protected override async Task OnLoaded()
@@ -97,7 +87,7 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     private async Task SelectBusinessType()
     {
         SyncActivityContext();
-        
+
         //凭条打印机前置检查
         var (checkResult, errorCode) = await _entrySlipPrinter!.HealthCheckAsync();
         if (checkResult)
@@ -116,14 +106,17 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
             if (result == DialogResult.No)
                 return;
         }
-        
+
         this.Logger?.LogInformation("用户选择: {S}", this.GeneralOption!.CurrentValue.BusinessType.ToString());
         this.FlowData!.BusinessType = this.GeneralOption!.CurrentValue.BusinessType;
+        this.FlowData!.FlowId =
+            await this.BusinessFlowService!.StartFlowAsync(AuthType.None,
+                this.GeneralOption!.CurrentValue.BusinessType);
         //生成唯一的业务编号
         var (successed, businessNo) = await GenBusinessNo();
         this.FlowData!.SetBusinessNo(successed, businessNo);
         EmpTechUnity.RunOnUIThread(() => { CanNextStep = true; });
-      
+
         if (LocalizationService!.CurrentCulture.Name == "zh")
         {
             this.NavigationService!.NavigateTo(
@@ -133,7 +126,6 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
         }
         else
         {
-         
             if (this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.OCRReader)
             {
                 //非中文条件下，有护照阅读器 进入护照阅读器页面

@@ -7,7 +7,6 @@ using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.TakePhoto;
-using EmpTech.Camera.Service.Enums;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
@@ -18,14 +17,15 @@ using System;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Settings.IdCard;
+using EmpTech.Camera.Data.Enums;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class AuthByInputIdCardViewModel : ViewModelBase
 {
-    private readonly TakePhotoRecordService? _photoRecordService;
-    private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
-    private readonly IOptionsMonitor<IdCardOption>? _option;
+    protected IOptionsMonitor<IdCardOption>? IdCardOption { get; private set; }
+    protected IOptionsMonitor<TakePhotoOption>? TakePhotoOption { get; private set; }
 
     [ObservableProperty] private bool? isIdCardValid = null;
 
@@ -41,23 +41,13 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         SubHeaderText = "请输入18位数身份证号码";
     }
 
-    public AuthByInputIdCardViewModel(INavigationService navigationService,
-        ILocalizationService localizationService,
-        IAudioService audioService,
-        FlowData flowData,
-        IOptionsMonitor<TakePhotoOption> takePhotoOption,
-        TakePhotoRecordService takePhotoRecordService,
-        IDialogService dialogService,
-        IOptionsMonitor<IdCardOption> option,
-        IOptionsMonitor<GeneralOption> generalOption,
-        ILogger<AuthByInputIdCardViewModel> logger)
-        : base(generalOption, navigationService, localizationService, audioService, flowData, logger, dialogService)
+    public AuthByInputIdCardViewModel(IServiceProvider provider)
+        : base(provider)
     {
-        _option = option;
-        _takePhotoOption = takePhotoOption;
-        _photoRecordService = takePhotoRecordService;
+        TakePhotoOption = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
+        IdCardOption = provider.GetRequiredService<IOptionsMonitor<IdCardOption>>();
         CanGoToNext = false;
-        SubHeaderText = localizationService.GetString("AuthInput.SubTitle");
+        SubHeaderText = this.LocalizationService!.GetString("AuthInput.SubTitle");
     }
 
     protected override Task OnLoaded()
@@ -107,7 +97,7 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
     public async Task ValidateTakePhotoLimited()
     {
         var (age, isMan) = EmpTechUnity.Parse(this.IdCardNo);
-        if (this._option!.CurrentValue.MinAge > 0 && age < this._option!.CurrentValue.MinAge)
+        if (this.IdCardOption!.CurrentValue.MinAge > 0 && age < this.IdCardOption!.CurrentValue.MinAge)
         {
             this.Logger?.LogInformation("身份证年龄限制");
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.IdCardAgeLimitedError);
@@ -116,12 +106,12 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         }
 
         //校验是否可以继续拍照
-        if (_takePhotoOption is { CurrentValue.RestrictionEnable: true })
+        if (TakePhotoOption is { CurrentValue.RestrictionEnable: true })
         {
             var counts =
-                await _photoRecordService?.GetLastRecordCountAsync(this.IdCardNo,
-                    _takePhotoOption.CurrentValue.IntervalTime)!;
-            if (counts >= _takePhotoOption.CurrentValue.TakePhotoTimes)
+                await TakePhotoRecordService?.GetLastRecordCountAsync(this.IdCardNo,
+                    TakePhotoOption.CurrentValue.IntervalTime)!;
+            if (counts >= TakePhotoOption.CurrentValue.TakePhotoTimes)
             {
                 var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.TakePhotoLimitedError);
                 await this.DialogService?.ShowErrorAsync(message!)!;
@@ -137,13 +127,13 @@ public partial class AuthByInputIdCardViewModel : ViewModelBase
         }
     }
 
-    protected override Task OnNextStep(Type viewModelType)
+    protected override async Task OnNextStep(Type viewModelType)
     {
         this.FlowData!.AuthType = AuthType.AuthByInputIdCard;
         this.FlowData!.No = this.IdCardNo;
         var (age, isMan) = EmpTechUnity.Parse(this.IdCardNo);
         this.FlowData!.Age = age;
         this.FlowData.Sex = isMan ? SexType.Man : SexType.Women;
-        return Task.CompletedTask;
+        await BusinessFlowService!.UpdateAuthTypeAsync(this.FlowData!.FlowId!.Value, AuthType.AuthByInputIdCard);
     }
 }

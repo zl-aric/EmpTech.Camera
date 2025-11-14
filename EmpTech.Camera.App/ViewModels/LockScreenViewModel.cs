@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.Utils;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -26,6 +27,7 @@ public partial class LockScreenViewModel : ViewModelBase
 
     public LockScreenViewModel()
     {
+        NeedRecorded = false;
         CacheEnable = false;
         // 启动定时器更新时间显示
         _timeTimer = new DispatcherTimer();
@@ -40,17 +42,11 @@ public partial class LockScreenViewModel : ViewModelBase
         _checkUnlockTimer.Start();
     }
 
-    public LockScreenViewModel(
-        INavigationService navigationService,
-        IDialogService dialogService,
-        ILocalizationService localizationService,
-        IOptionsMonitor<WorkTimeOption> workTimeOptions,
-        IOptionsMonitor<GeneralOption> generalOption,
-        ILogger<LockScreenViewModel> logger)
-        : base(generalOption, navigationService, localizationService, null, null, logger, dialogService)
+    public LockScreenViewModel(IServiceProvider provider) : base(provider)
     {
+        NeedRecorded = false;
         CacheEnable = false;
-        _workTimeOptions = workTimeOptions;
+        _workTimeOptions = provider.GetRequiredService<IOptionsMonitor<WorkTimeOption>>();
 
         // 启动定时器更新时间显示
         _timeTimer = new DispatcherTimer();
