@@ -32,6 +32,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class AuthByScanPassportViewModel : ViewModelBase
 {
+    private long _eventId;
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly CancellationTokenSource? _cts;
 
@@ -146,17 +147,25 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
     {
         try
         {
-            await _compositePipeline!.ExecuteAsync(async token => { await ReadPassportAsync(token); },
+            await _compositePipeline!.ExecuteAsync(async token =>
+                {
+                    _eventId = await BusinessFlowService!.RecordEventStartAsync(this.PageId, "ReadPassportAsync");
+                    await ReadPassportAsync(token);
+                    await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
+                },
                 _cts?.Token ?? CancellationToken.None);
         }
         catch (OperationCanceledException)
         {
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Canceled);
             this.Logger?.LogInformation("离开页面，OCR阅读器指令被取消,请忽略");
         }
         catch (EmpTechException ex)
         {
             this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ex.ErrorCode, message);
+            await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ex.ErrorCode, ex.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService!.ShowErrorAsync(message!);
         }
@@ -164,6 +173,10 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         {
             this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ErrorCodeUnity.SystemError,
+                message);
+            await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ErrorCodeUnity.SystemError,
+                ex.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService!.ShowErrorAsync(message!);
         }
@@ -219,6 +232,8 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                         break;
                 }
 
+                await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
+                    errorMessage: "DIS无法连接,已经重启DIS");
                 this.Logger?.LogWarning("OCR阅读器读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
                 await ValueTask.CompletedTask;
             }

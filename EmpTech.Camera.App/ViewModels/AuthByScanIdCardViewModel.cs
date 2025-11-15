@@ -34,6 +34,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class AuthByScanIdCardViewModel : ViewModelBase
 {
+    private long _eventId;
     private const int TimeOut = 220000;
     private readonly ResiliencePipeline? _compositePipeline;
     private readonly CancellationTokenSource? _cts;
@@ -139,6 +140,8 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                         break;
                 }
 
+                await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
+                    errorMessage: "DIS无法连接,已经重启DIS");
                 this.Logger?.LogWarning("身份证读取失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
                 await ValueTask.CompletedTask;
             }
@@ -152,7 +155,6 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         {
             this.Logger?.LogInformation("开始执行身份证读取流程");
             _ = await this.IIdCardReader.OpenAsync(TimeOut, token);
-
             this.Logger?.LogInformation("打开身份证阅读器成功，开始读取数据");
             var idCardInfo = await this.IIdCardReader.ReadAsync(TimeOut, token);
             await IIdCardReader.CloseAsync(TimeOut, token);
@@ -193,7 +195,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 this.FlowData.Name = idCardInfo.Name;
                 this.FlowData!.Age = age;
                 this.FlowData.Sex = isMan ? SexType.Man : SexType.Women;
-                
+
                 await BusinessFlowService!.UpdateAuthTypeAsync(this.FlowData!.FlowId!.Value, AuthType.AuthByScanIdCard);
                 this.NavigationService?.NavigateTo<NotificationViewModel>();
             }
@@ -209,17 +211,25 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     {
         try
         {
-            await _compositePipeline!.ExecuteAsync(async token => { await ReadIdCardAsync(token); },
+            await _compositePipeline!.ExecuteAsync(async token =>
+                {
+                    _eventId = await BusinessFlowService!.RecordEventStartAsync(this.PageId, "ReadIdCardAsync");
+                    await ReadIdCardAsync(token);
+                    await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
+                },
                 this._cts?.Token ?? CancellationToken.None);
         }
         catch (OperationCanceledException)
         {
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Canceled);
             this.Logger?.LogInformation("离开页面，身份证阅读器指令被取消,请忽略");
         }
         catch (EmpTechException ex)
         {
             this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ex.ErrorCode, message);
+            await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ex.ErrorCode, ex.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }
@@ -227,6 +237,10 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         {
             this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ErrorCodeUnity.SystemError,
+                message);
+            await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ErrorCodeUnity.SystemError,
+                ex.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }

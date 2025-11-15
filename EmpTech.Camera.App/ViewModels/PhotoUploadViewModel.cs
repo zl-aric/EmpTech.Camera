@@ -26,6 +26,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotoUploadViewModel : ViewModelBase
 {
+    private long _eventId;
     private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
     private readonly IOptionsMonitor<EntrySlipExtenOption>? _entrySlipOption;
     private readonly IHXWebService? _hxWebService;
@@ -42,7 +43,8 @@ public partial class PhotoUploadViewModel : ViewModelBase
         var hXKey = HXWebServiceConstants.GetServiceKey(GeneralOption!.CurrentValue.HXWebServiceRuntime);
         _hxWebService = provider.GetRequiredKeyedService<IHXWebService>(hXKey);
         this._entrySlipOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
-        this._photoPrintOption = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();;
+        this._photoPrintOption = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();
+        ;
         this._compositePipeline = CreateCompositePipeline();
         CacheEnable = false;
     }
@@ -69,7 +71,11 @@ public partial class PhotoUploadViewModel : ViewModelBase
                 .Handle<HttpRequestException>()
                 .Handle<WebSocketException>()
                 .Handle<EmpTechException>(),
-            MaxRetryAttempts = 3
+            MaxRetryAttempts = 3,
+            OnRetry = async (args) =>
+            {
+                await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, "航信接口上传失败");
+            }
         });
         return builder.Build();
     }
@@ -107,7 +113,11 @@ public partial class PhotoUploadViewModel : ViewModelBase
             watch.Start();
 
             await this._compositePipeline!.ExecuteAsync(async (token) =>
-                await this._hxWebService!.SavePaperPhotoAsync(model));
+            {
+                _eventId = await BusinessFlowService!.RecordEventStartAsync(this.PageId, "UploadPhotoToHX");
+                await this._hxWebService!.SavePaperPhotoAsync(model);
+                await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
+            });
 
             watch.Stop();
             //该页面至少要停留4s
@@ -124,8 +134,9 @@ public partial class PhotoUploadViewModel : ViewModelBase
             this.Logger?.LogError(e, "照片上传失败");
             if (AudioService != null)
                 await AudioService.PlayAsync("照片上传失败提示");
-
             var message = this.LocalizationService?.GetErrorString(e.ErrorCode);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, e.ErrorCode, message);
+            await BusinessFlowService.FailFlowAsync(this.FlowData!.FlowId!.Value, e.ErrorCode, e.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }
@@ -136,7 +147,12 @@ public partial class PhotoUploadViewModel : ViewModelBase
                 await AudioService.PlayAsync("照片上传失败提示");
 
             var message =
-                this.LocalizationService?.GetErrorString(EmpTech.Camera.App.Exceptions.ErrorCodeUnity.SystemError);
+                this.LocalizationService?.GetErrorString(Exceptions.ErrorCodeUnity.SystemError);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
+                Exceptions.ErrorCodeUnity.SystemError,
+                message);
+            await BusinessFlowService.FailFlowAsync(this.FlowData!.FlowId!.Value, Exceptions.ErrorCodeUnity.SystemError,
+                e.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }

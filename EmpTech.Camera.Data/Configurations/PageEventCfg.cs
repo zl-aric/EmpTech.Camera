@@ -15,7 +15,9 @@ public class PageEventCfg : BaseEntityTypeConfiguration<PageEvent>
         builder.Property(r => r.EventState).IsRequired().HasComment("事件状态");
         builder.Property(r => r.Duration).IsRequired().HasComment("事件时长");
         builder.Property(r => r.PageId).IsRequired().HasComment("页面ID");
-
+        builder.Property(r => r.ErrorCode).IsRequired(false).HasMaxLength(50).HasComment("错误码");
+        builder.Property(r => r.ErrorMessage).IsRequired(false).HasColumnType("TEXT").HasComment("错误信息");
+        
         builder.HasOne(r => r.PageVisit)
             .WithMany(r => r.PageEvents)
             .HasForeignKey(r => r.PageId)

@@ -38,7 +38,7 @@ public class BusinessFlowService(IDbContextFactory<EmpTechDbContext> contextFact
         await context.SaveChangesAsync();
         return newBusinessFlow.Id;
     }
-    
+
     /// <summary>
     /// 更新认证方式
     /// </summary>
@@ -64,7 +64,7 @@ public class BusinessFlowService(IDbContextFactory<EmpTechDbContext> contextFact
     {
         var context = await contextFactory.CreateDbContextAsync();
         var flowItem = await context.BusinessFlows.FirstOrDefaultAsync(r => r.Id == flowId);
-        if (flowItem != null)
+        if (flowItem is { FlowState: FlowStates.InProgress })
         {
             flowItem.EndTime = DateTime.Now;
             flowItem.Duration = (flowItem.EndTime - flowItem.StartTime).TotalSeconds;
@@ -81,11 +81,32 @@ public class BusinessFlowService(IDbContextFactory<EmpTechDbContext> contextFact
     {
         var context = await contextFactory.CreateDbContextAsync();
         var flowItem = await context.BusinessFlows.FirstOrDefaultAsync(r => r.Id == flowId);
-        if (flowItem != null)
+        if (flowItem is { FlowState: FlowStates.InProgress })
         {
             flowItem.EndTime = DateTime.Now;
             flowItem.Duration = (flowItem.EndTime - flowItem.StartTime).TotalSeconds;
             flowItem.FlowState = FlowStates.Completed;
+            await context.SaveChangesAsync();
+        }
+    }
+
+    /// <summary>
+    /// 流程失败
+    /// </summary>
+    /// <param name="flowId"></param>
+    /// <param name="errorCode"></param>
+    /// <param name="errorMessage"></param>
+    public async Task FailFlowAsync(long flowId, string errorCode, string errorMessage)
+    {
+        var context = await contextFactory.CreateDbContextAsync();
+        var flowItem = await context.BusinessFlows.FirstOrDefaultAsync(r => r.Id == flowId);
+        if (flowItem is { FlowState: FlowStates.InProgress })
+        {
+            flowItem.EndTime = DateTime.Now;
+            flowItem.Duration = (flowItem.EndTime - flowItem.StartTime).TotalSeconds;
+            flowItem.FlowState = FlowStates.Failed;
+            flowItem.ErrorCode = errorCode;
+            flowItem.ErrorMessage = errorMessage;
             await context.SaveChangesAsync();
         }
     }
@@ -131,12 +152,14 @@ public class BusinessFlowService(IDbContextFactory<EmpTechDbContext> contextFact
     /// <summary>
     /// 记录事件开始时间
     /// </summary>
+    /// <param name="pageId"></param>
     /// <param name="eventName"></param>
     /// <returns></returns>
-    public async Task<long> RecordEventStartAsync(string eventName)
+    public async Task<long> RecordEventStartAsync(long pageId, string eventName)
     {
         var context = await contextFactory.CreateDbContextAsync();
         var pageEvent = new PageEvent();
+        pageEvent.PageId = pageId;
         pageEvent.EventName = eventName;
         pageEvent.EventEndTime = pageEvent.EventStartTime = DateTime.Now;
         pageEvent.EventState = EventState.InProgress;
@@ -151,7 +174,10 @@ public class BusinessFlowService(IDbContextFactory<EmpTechDbContext> contextFact
     /// </summary>
     /// <param name="eventId"></param>
     /// <param name="state"></param>
-    public async Task UpdateEventEndAsync(long eventId, EventState state)
+    /// <param name="errorCode"></param>
+    /// <param name="errorMessage"></param>
+    public async Task UpdateEventEndAsync(long eventId, EventState state, string? errorCode = null,
+        string? errorMessage = null)
     {
         var context = await contextFactory.CreateDbContextAsync();
         var eventItem = await context.PageEvents.FirstOrDefaultAsync(r => r.Id == eventId);
@@ -160,6 +186,8 @@ public class BusinessFlowService(IDbContextFactory<EmpTechDbContext> contextFact
             eventItem.EventState = state;
             eventItem.EventEndTime = DateTime.Now;
             eventItem.Duration = (eventItem.EventEndTime - eventItem.EventStartTime).TotalSeconds;
+            eventItem.ErrorCode = errorCode;
+            eventItem.ErrorMessage = errorMessage;
             await context.SaveChangesAsync();
         }
     }

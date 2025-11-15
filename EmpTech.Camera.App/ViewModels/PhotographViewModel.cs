@@ -41,6 +41,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotographViewModel : ViewModelBase
 {
+    private long _eventId;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
     private readonly IPhotoCaptureService? _photoCaptureService;
 
@@ -132,7 +133,8 @@ public partial class PhotographViewModel : ViewModelBase
 
                         break;
                 }
-
+                await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
+                    errorMessage: "重启照相服务");
                 this.Logger?.LogWarning("拍照失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
                 await ValueTask.CompletedTask;
             }
@@ -169,17 +171,15 @@ public partial class PhotographViewModel : ViewModelBase
             {
                 if (this._photoCaptureService != null)
                 {
+                    _eventId = await BusinessFlowService!.RecordEventStartAsync(this.PageId, "StartCapture");
                     _ = await this._photoCaptureService.InitAsync(cancellationToken: token);
                     this.Logger?.LogInformation("照相服务初始化完成");
                     var video_url = await this._photoCaptureService.OpenAsync(cancellationToken: token);
                     this.Logger?.LogInformation("照相服务打开完成,发送拍照指令");
-
                     //母片的类型 CSJOrgPhoto
-
                     var lang = "zh-CN";
                     if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
                         lang = "en";
-
                     var photoType = this.FlowData!.BusinessType switch
                     {
                         BusinessType.DriverLicense => "DriverLicense",
@@ -197,6 +197,7 @@ public partial class PhotographViewModel : ViewModelBase
 
                     if (this.FlowData.BusinessType == BusinessType.ExitAndEntry)
                         photoType += ",CSJOrgPhoto";
+
                     var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
                     {
                         PhotoType = photoType,
@@ -295,11 +296,14 @@ public partial class PhotographViewModel : ViewModelBase
                                 await this.TakePhotoRecordService?.AddAsync(FlowData.No)!;
                             }
 
+                            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
                             this.NavigationService!.NavigateTo<PhotographSelectViewModel>();
                         }
                         else
                         {
                             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.TakePhotoFailed);
+                            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
+                                errorMessage: message);
                             await this.DialogService?.ShowErrorAsync(message);
                         }
                     }
@@ -308,12 +312,15 @@ public partial class PhotographViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Canceled);
             this.Logger?.LogDebug("离开页面，拍照被取消,请忽略");
         }
         catch (EmpTechException ex)
         {
             this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ex.ErrorCode, message);
+            await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ex.ErrorCode, ex.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }
@@ -321,6 +328,10 @@ public partial class PhotographViewModel : ViewModelBase
         {
             this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ErrorCodeUnity.SystemError,
+                message);
+            await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ErrorCodeUnity.SystemError,
+                ex.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }

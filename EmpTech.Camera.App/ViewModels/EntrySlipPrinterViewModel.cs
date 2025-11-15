@@ -28,6 +28,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
+using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.DisIOControl;
 using Newtonsoft.Json;
@@ -37,6 +38,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class EntrySlipPrinterViewModel : ViewModelBase
 {
+    private long _eventId;
     private readonly IPrinter? _printer;
     private readonly IOptionsMonitor<EntrySlipExtenOption>? _option;
     private readonly ResiliencePipeline? _compositePipeline;
@@ -128,12 +130,16 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
                                 await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
                         }
 
+                        await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
+                            errorMessage: "DIS无法连接,已经重启DIS");
                         this.Logger?.LogWarning("凭条打印失败，原因是DIS服务链接异常,已经重启DIS服务,将再次尝试");
                         break;
                     case EmpTechException exception:
+                        var message = LocalizationService?.GetErrorString(exception.ErrorCode) ?? exception.Message;
+                        await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
+                            exception.ErrorCode, message);
                         if (enableManualErrors.Contains(exception.ErrorCode))
                         {
-                            var message = LocalizationService?.GetErrorString(exception.ErrorCode) ?? exception.Message;
                             var result = await DialogService?.ShowRetryAsync(message, MessageDialogType.Error);
                             if (result != DialogResult.Yes) //跳过凭条打印
                                 throw new SkipException();
@@ -146,7 +152,6 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
                 await ValueTask.CompletedTask;
             }
         });
-
         return builder.Build();
     }
 
@@ -197,8 +202,12 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         {
             if (this._printer != null && _compositePipeline != null)
             {
-                await _compositePipeline.ExecuteAsync(
-                    async token => await this._printer!.PrintByEclAsync(dto, cancellationToken: token),
+                await _compositePipeline.ExecuteAsync(async token =>
+                    {
+                        _eventId = await BusinessFlowService!.RecordEventStartAsync(this.PageId, "SlipPrint");
+                        await this._printer!.PrintByEclAsync(dto, cancellationToken: token);
+                        await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
+                    },
                     _cts?.Token ?? CancellationToken.None);
             }
 
@@ -209,6 +218,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Canceled);
             this.Logger?.LogInformation("凭条打印失败，指令被取消,请忽略");
             this.NavigationService!.NavigateTo<ElectronicSlipViewModel>();
         }
@@ -221,6 +231,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         {
             this.Logger?.LogError(ex, "凭条打印失败");
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ex.ErrorCode, message);
             if (!string.IsNullOrEmpty(message) && this.DialogService != null)
                 await this.DialogService.ShowErrorAsync(message);
             this.NavigationService!.NavigateTo<ElectronicSlipViewModel>();
@@ -229,6 +240,8 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         {
             this.Logger?.LogError(ex, "凭条打印失败");
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ErrorCodeUnity.SystemError,
+                message);
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
             this.NavigationService!.NavigateTo<ElectronicSlipViewModel>();

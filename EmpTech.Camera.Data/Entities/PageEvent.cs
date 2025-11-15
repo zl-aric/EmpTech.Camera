@@ -28,6 +28,16 @@ public class PageEvent : BaseEntity
     public double Duration { get; set; }
     
     /// <summary>
+    /// 错误编码
+    /// </summary>
+    public string? ErrorCode { get; set; }
+
+    /// <summary>
+    /// 异常信息
+    /// </summary>
+    public string? ErrorMessage { get; set; }
+    
+    /// <summary>
     /// 页面ID
     /// </summary>
     public long PageId { get; set; }

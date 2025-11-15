@@ -44,6 +44,15 @@ namespace EmpTech.Camera.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasComment("结束时间");
 
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT")
+                        .HasComment("错误码");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("TEXT")
+                        .HasComment("错误信息");
+
                     b.Property<int>("FlowState")
                         .HasColumnType("INTEGER")
                         .HasComment("流程状态");
@@ -106,6 +115,15 @@ namespace EmpTech.Camera.Data.Migrations
                     b.Property<double>("Duration")
                         .HasColumnType("REAL")
                         .HasComment("事件时长");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT")
+                        .HasComment("错误码");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("TEXT")
+                        .HasComment("错误信息");
 
                     b.Property<DateTime>("EventEndTime")
                         .HasColumnType("TEXT")

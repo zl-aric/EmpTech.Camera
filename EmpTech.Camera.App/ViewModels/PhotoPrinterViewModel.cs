@@ -28,6 +28,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.General;
+using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.DisIOControl;
 
@@ -35,6 +36,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotoPrinterViewModel : ViewModelBase
 {
+    private long _eventId;
     private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _option;
     private readonly IPrinter? _printer;
     private readonly ResiliencePipeline? _compositePipeline;
@@ -100,10 +102,14 @@ public partial class PhotoPrinterViewModel : ViewModelBase
             {
                 await _compositePipeline.ExecuteAsync(async token =>
                 {
-                    var model = new PhotoPrinterModel();
-                    model.PicPath = this.FlowData!.SelectedPhoto.PhotoPath;
+                    var model = new PhotoPrinterModel
+                    {
+                        PicPath = this.FlowData!.SelectedPhoto.PhotoPath
+                    };
                     model.SetPhotoTemplate(this.FlowData.TemplateType!.Value);
+                    _eventId = await BusinessFlowService!.RecordEventStartAsync(this.PageId, "PhotoPrint");
                     await _printer.PrintByEclAsync(model, cancellationToken: token);
+                    await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
                 }, _cts?.Token ?? CancellationToken.None);
                 if (_option!.CurrentValue.PrintTime > 0)
                     await Task.Delay(_option!.CurrentValue.PrintTime * 1000);
@@ -111,6 +117,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Canceled);
             this.Logger?.LogInformation("照片打印失败,指令被取消,继续下一步");
         }
         catch (SkipException)
@@ -122,6 +129,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         {
             this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ex.ErrorCode, message);
             if (!string.IsNullOrEmpty(message) && this.DialogService != null)
                 await this.DialogService.ShowErrorAsync(message);
         }
@@ -129,6 +137,8 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         {
             this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ErrorCodeUnity.SystemError,
+                message);
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }
@@ -183,18 +193,22 @@ public partial class PhotoPrinterViewModel : ViewModelBase
                                 await Task.Delay(_disWebSocketOption.CurrentValue.RestartDelayMs * 1000);
                         }
 
+                        await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
+                            errorMessage: "DIS无法连接,已经重启DIS");
                         this.Logger?.LogWarning("照片打印失败，原因是DIS服务链接异常,已经重启DIS服务,将再次尝试");
                         break;
 
                     case EmpTechException exception:
+                        var message = LocalizationService?.GetErrorString(exception.ErrorCode) ?? exception.Message;
+                        await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
+                            exception.ErrorCode, message);
+                        
                         if (enableManualErrors.Contains(exception.ErrorCode))
                         {
-                            var message = LocalizationService?.GetErrorString(exception.ErrorCode) ?? exception.Message;
                             var result = await DialogService?.ShowRetryAsync(message, MessageDialogType.Error);
                             if (result != DialogResult.Yes) //跳过凭条打印
                                 throw new SkipException();
                         }
-
                         break;
                 }
 

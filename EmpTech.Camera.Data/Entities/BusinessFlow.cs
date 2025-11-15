@@ -39,6 +39,16 @@ public class BusinessFlow : BaseEntity
     public FlowStates FlowState { get; set; }
 
     /// <summary>
+    /// 错误编码
+    /// </summary>
+    public string? ErrorCode { get; set; }
+
+    /// <summary>
+    /// 异常信息
+    /// </summary>
+    public string? ErrorMessage { get; set; }
+    
+    /// <summary>
     /// 页面访问记录
     /// </summary>
     public List<PageVisit> PageVisits { get; set; } = [];

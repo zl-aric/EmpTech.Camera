@@ -20,6 +20,7 @@ using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Settings.ManualCheck;
 using EmpTech.Camera.App.Timer;
+using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;
 using EmpTech.ManualCheck.ChengDu;
@@ -29,6 +30,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class PhotographSelectViewModel : ViewModelBase
 {
+    private long _eventId;
     private MessengerCountdownTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
     private readonly IOptionsMonitor<ManualCheckExtenOption>? _manualCheckOption;
@@ -168,6 +170,10 @@ public partial class PhotographSelectViewModel : ViewModelBase
                 this.Logger?.LogInformation("照片检测通过,进入下一步");
                 GotoNext();
             }
+            else
+            {
+                //流程异常
+            }
         }
         else
         {
@@ -202,7 +208,9 @@ public partial class PhotographSelectViewModel : ViewModelBase
                 FileName = filename,
                 Sfzhm = FlowData!.No
             };
+            _eventId = await BusinessFlowService!.RecordEventStartAsync(PageId, "ManualCheck");
             var result = await _manualCheckService!.UploadPhotoForCheckAsync(args);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
             if (result.Success)
             {
                 //将文件保存到本地
@@ -210,6 +218,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
                     this._manualCheckOption!.CurrentValue.StoragePath, result.FileId);
                 SelectedPhoto.PhotoPath = newPath;
                 dialog.CancelCommand?.Execute(null);
+               
                 return true;
             }
             else
@@ -227,6 +236,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
         {
             this.Logger?.LogError(ex, ex.Message);
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ex.ErrorCode, message);
+            await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ex.ErrorCode, ex.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService!.ShowErrorAsync(message!);
             return false;
@@ -235,6 +246,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
         {
             this.Logger?.LogError(ex, ex.Message);
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ErrorCodeUnity.SystemError, message);
+            await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ErrorCodeUnity.SystemError, ex.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService!.ShowErrorAsync(message!);
             return false;
