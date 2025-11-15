@@ -228,8 +228,17 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         {
             this.Logger?.LogError(ex.ToString());
             var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
-            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ex.ErrorCode, message);
-            await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ex.ErrorCode, ex.ToString());
+            //这种不记录为流程失败
+            if (ex is TakePhotoLimitedException or IdCardExpiredException)
+            {
+                await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success, ex.ErrorCode, message);
+            }
+            else
+            {
+                await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ex.ErrorCode, message);
+                await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ex.ErrorCode, ex.ToString());
+            }
+
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }
