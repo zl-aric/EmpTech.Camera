@@ -159,7 +159,8 @@
     "PhotoPrintSetting": "照片打印机配置",
     "TakePhotoSetting": "拍照配置",
     "HXSetting": "航信接口配置",
-    "ManualCheckSetting": "人检接口配置"
+    "ManualCheckSetting": "人检接口配置",
+    "StatisticsSetting": "统计信息"
   },
   "Photograph": {
     "Tip": "照片要求：人像清晰，层次丰富，神态自然，无明显畸变",

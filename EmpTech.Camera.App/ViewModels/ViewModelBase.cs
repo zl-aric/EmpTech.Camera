@@ -45,7 +45,7 @@ public partial class ViewModelBase : ObservableObject
     /// 是否需要被统计
     /// </summary>
     public bool NeedRecorded { get; set; } = true;
-
+    
     /// <summary>
     /// 页面ID
     /// </summary>

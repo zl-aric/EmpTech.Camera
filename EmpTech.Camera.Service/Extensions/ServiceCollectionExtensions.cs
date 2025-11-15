@@ -1,4 +1,5 @@
 ﻿using EmpTech.Camera.Service.Lifetime;
+using EmpTech.Camera.Service.Logic;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.Service.Extensions

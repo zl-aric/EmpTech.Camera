@@ -1,0 +1,192 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:statistics="clr-namespace:EmpTech.Camera.App.Settings.Statistics"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="650"
+             x:Class="EmpTech.Camera.App.Settings.Statistics.StatisticsSetting"
+             x:DataType="statistics:StatisticsSettingModel"
+             x:Name="Root">
+    <Design.DataContext>
+        <statistics:StatisticsSettingModel />
+    </Design.DataContext>
+
+    <ScrollViewer>
+        <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
+            <!-- 时间范围选择 -->
+            <TextBlock Text="选择时间范围" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
+
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <ToggleButton Content="今日"
+                              IsChecked="{Binding SelectedDateRange, Converter={x:Static statistics:DateRangeConverter.Instance}, ConverterParameter=Today}"
+                              Command="{Binding SelectDateRangeCommand}"
+                              CommandParameter="Today" />
+
+                <ToggleButton Content="近一周"
+                              IsChecked="{Binding SelectedDateRange, Converter={x:Static statistics:DateRangeConverter.Instance}, ConverterParameter=LastWeek}"
+                              Command="{Binding SelectDateRangeCommand}"
+                              CommandParameter="LastWeek" />
+
+                <ToggleButton Content="近一月"
+                              IsChecked="{Binding SelectedDateRange, Converter={x:Static statistics:DateRangeConverter.Instance}, ConverterParameter=LastMonth}"
+                              Command="{Binding SelectDateRangeCommand}"
+                              CommandParameter="LastMonth" />
+
+                <ToggleButton Content="自定义"
+                              IsChecked="{Binding SelectedDateRange, Converter={x:Static statistics:DateRangeConverter.Instance}, ConverterParameter=Custom}"
+                              Command="{Binding SelectDateRangeCommand}"
+                              CommandParameter="Custom" />
+            </StackPanel>
+
+            <!-- 自定义日期范围 -->
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0"
+                        IsVisible="{Binding SelectedDateRange, Converter={x:Static statistics:DateRangeConverter.Instance}, ConverterParameter=Custom}">
+                <TextBlock Text="自定义日期范围:" VerticalAlignment="Center" />
+                <DatePicker SelectedDate="{Binding CustomStartDate}" MinWidth="120" />
+                <TextBlock Text="至" VerticalAlignment="Center" />
+                <DatePicker SelectedDate="{Binding CustomEndDate}" MinWidth="120" />
+                <Button Content="刷新"
+                        Command="{Binding RefreshStatisticsCommand}"
+                        Margin="10,0,0,0" />
+            </StackPanel>
+
+            <!-- 聚合统计数据展示 -->
+            <Expander Header="流程统计" IsExpanded="True" Margin="0,20,0,0">
+                <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="5" Padding="15" Margin="0,10,0,15">
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="Auto,Auto" MinWidth="1000">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="总流程数" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="完成数" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="失败数" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="取消数" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="完成率" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="5" Text="取消率" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="6" Text="平均时长" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding AggregatedStatistics.FlowStats.Total}"
+                                   HorizontalAlignment="Center" Margin="5" />
+                        <TextBlock Grid.Row="1" Grid.Column="1"
+                                   Text="{Binding AggregatedStatistics.FlowStats.Completed}"
+                                   HorizontalAlignment="Center" Margin="5" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding AggregatedStatistics.FlowStats.Failed}"
+                                   HorizontalAlignment="Center" Margin="5" />
+                        <TextBlock Grid.Row="1" Grid.Column="3"
+                                   Text="{Binding AggregatedStatistics.FlowStats.Cancelled}"
+                                   HorizontalAlignment="Center" Margin="5" />
+                        <TextBlock Grid.Row="1" Grid.Column="4"
+                                   Text="{Binding AggregatedStatistics.FlowStats.CompletionRate, StringFormat='{}{0:F2}%'}"
+                                   HorizontalAlignment="Center" Margin="5" />
+                        <TextBlock Grid.Row="1" Grid.Column="5"
+                                   Text="{Binding AggregatedStatistics.FlowStats.CancellationRate, StringFormat='{}{0:F2}%'}"
+                                   HorizontalAlignment="Center" Margin="5" />
+                        <TextBlock Grid.Row="1" Grid.Column="6"
+                                   Text="{Binding AggregatedStatistics.FlowStats.AvgDuration, StringFormat='{}{0:F2}秒'}"
+                                   HorizontalAlignment="Center" Margin="5" />
+                    </Grid>
+                </Border>
+            </Expander>
+
+            <Expander Header="页面统计" IsExpanded="True" Margin="0,0,0,0">
+                <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="5" Padding="15" Margin="0,10,0,15">
+                    <Grid ColumnDefinitions="*,*,*,*,*" RowDefinitions="Auto,Auto" MinWidth="1000">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="页面名称" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="访问次数" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="最大时长" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="最小时长" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="平均时长" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+
+                        <!-- 页面统计数据列表 -->
+                        <ItemsControl Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5" 
+                                      ItemsSource="{Binding AggregatedStatistics.PageStats}"
+                                      Margin="0,10,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,*,*,*,*" RowDefinitions="Auto" MinWidth="800">
+                                        <TextBlock Grid.Column="0" Text="{Binding PageName, Converter={x:Static statistics:PageNameConverter.Instance}}" HorizontalAlignment="Center" Margin="5"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding VisitCount}" HorizontalAlignment="Center" Margin="5"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding MaxDuration, StringFormat='{}{0:F2}秒'}" HorizontalAlignment="Center" Margin="5"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding MinDuration, StringFormat='{}{0:F2}秒'}" HorizontalAlignment="Center" Margin="5"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding AvgDuration, StringFormat='{}{0:F2}秒'}" HorizontalAlignment="Center" Margin="5"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 如果没有页面数据 -->
+                        <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5"
+                                   Text="暂无页面统计数据"
+                                   IsVisible="{Binding AggregatedStatistics.PageStats.Count, Converter={x:Static statistics:EmptyListToBoolConverter.Instance}}"
+                                   HorizontalAlignment="Center" Margin="0,10,0,0" />
+                    </Grid>
+                </Border>
+            </Expander>
+
+            <Expander Header="事件统计" IsExpanded="True" Margin="0,0,0,0">
+                <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="5" Padding="15" Margin="0,10,0,15">
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="Auto,Auto" MinWidth="1000">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="事件名称" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="事件次数" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="成功次数" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="失败次数" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="成功率" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="5" Text="最大时长" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="6" Text="平均时长" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+
+                        <!-- 事件统计数据列表 -->
+                        <ItemsControl Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="7"
+                                      ItemsSource="{Binding AggregatedStatistics.EventStats}"
+                                      Margin="0,10,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="Auto" MinWidth="1000">
+                                        <TextBlock Grid.Column="0" Text="{Binding EventName, Converter={x:Static statistics:EventNameConverter.Instance}}"
+                                                   HorizontalAlignment="Center" Margin="5" />
+                                        <TextBlock Grid.Column="1" Text="{Binding EventCount}"
+                                                   HorizontalAlignment="Center" Margin="5" />
+                                        <TextBlock Grid.Column="2" Text="{Binding SuccessCount}"
+                                                   HorizontalAlignment="Center" Margin="5" />
+                                        <TextBlock Grid.Column="3" Text="{Binding FailureCount}"
+                                                   HorizontalAlignment="Center" Margin="5" />
+                                        <TextBlock Grid.Column="4"
+                                                   Text="{Binding SuccessRate, StringFormat='{}{0:F2}%'}"
+                                                   HorizontalAlignment="Center" Margin="5" />
+                                        <TextBlock Grid.Column="5"
+                                                   Text="{Binding MaxDuration, StringFormat='{}{0:F2}秒'}"
+                                                   HorizontalAlignment="Center" Margin="5" />
+                                        <TextBlock Grid.Column="6"
+                                                   Text="{Binding AvgDuration, StringFormat='{}{0:F2}秒'}"
+                                                   HorizontalAlignment="Center" Margin="5" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 如果没有事件数据 -->
+                        <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="7"
+                                   Text="暂无事件统计数据"
+                                   IsVisible="{Binding AggregatedStatistics.EventStats.Count, Converter={x:Static statistics:EmptyListToBoolConverter.Instance}}"
+                                   HorizontalAlignment="Center" Margin="0,10,0,0" />
+                    </Grid>
+                </Border>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -46,7 +46,6 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
     public PhotoTemplateSelectViewModel(IServiceProvider provider) : base(provider)
     {
         _option = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();
-
         this.Templates.Add(new TemplateItem()
         {
             PhotoPath = this.FlowData!.SelectedPhoto.PhotoPath,

@@ -159,7 +159,8 @@
     "PhotoPrintSetting": "Photo Print Config",
     "TakePhotoSetting": "Camera Config",
     "HXSetting": "HX Config",
-    "ManualCheckSetting": "ManualCheck Config"
+    "ManualCheckSetting": "ManualCheck Config",
+    "StatisticsSetting": "Statistics"
   },
   "Photograph": {
     "Tip": "Requirements: clear, natural, no distortion",
