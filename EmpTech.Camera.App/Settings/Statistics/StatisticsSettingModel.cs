@@ -13,6 +13,7 @@ using AggregatedStatistics = EmpTech.Camera.Service.Logic.AggregatedStatistics;
 using FlowStatistics = EmpTech.Camera.Service.Logic.FlowStatistics;
 using PageDurationStats = EmpTech.Camera.Service.Logic.PageDurationStats;
 using EventDurationStats = EmpTech.Camera.Service.Logic.EventDurationStats;
+using AuthBusinessTypeStatistics = EmpTech.Camera.Service.Logic.AuthBusinessTypeStatistics;
 
 namespace EmpTech.Camera.App.Settings.Statistics
 {
