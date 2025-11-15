@@ -278,11 +278,11 @@
     "14903004": "Photo printing failed, please contact staff for assistance (Error Code: 14903004)",
     "14903007": "Photo printing failed, please contact staff for assistance (Error Code: 14903007)",
     "14903008": "Photo printing failed, please contact staff for assistance (Error Code: 14903008)",
-    "MC0001": "Manual check failed. Please contact support. (Error Code: MC0001)",
-    "MC0002": "Manual check failed. Please contact support. (Error Code: MC0002)",
-    "MC0003": "Manual check failed. Please contact support. (Error Code: MC0003)",
-    "MC0004": "Manual check failed. Please contact support. (Error Code: MC0004)",
-    "MC0010": "Manual check failed. Please contact support. (Error Code: MC0010)",
-    "MC0011": "Manual check failed. Please contact support. (Error Code: MC0011)"
+    "MC0001": "Manual check failed,Upload network exception,Please contact support. (Error Code: MC0001)",
+    "MC0002": "Manual check failed, Please contact support. (Error Code: MC0002)",
+    "MC0003": "Manual check failed, Please contact support. (Error Code: MC0003)",
+    "MC0004": "Manual check failed, Please contact support. (Error Code: MC0004)",
+    "MC0010": "Manual check failed, Query network exception, Please contact support. (Error Code: MC0010)",
+    "MC0011": "Manual check failed, Query timeout, Please contact support. (Error Code: MC0011)"
   }
 }
