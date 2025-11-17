@@ -121,6 +121,7 @@ public partial class PhotographViewModel : ViewModelBase
                             {
                                 ProcessHelper.RunLinuxShellSync(_option!.CurrentValue.PhotoServerStopPath);
                                 ProcessHelper.RunLinuxShellDetached(_option!.CurrentValue.PhotoServerStartPath, "&");
+                                this._photoCaptureService!.HasInit = false;
                                 await Task.Delay(2000);
                                 this.Logger?.LogInformation("已经重新照相服务完成，并等待2秒");
                             }
