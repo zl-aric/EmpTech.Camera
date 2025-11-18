@@ -14,12 +14,11 @@
                        SDKVersion="{Binding SDKVersion}"
                        SubHeaderText="{lang:LocalizationMarkUp PhotoUpload.SubTitle}"
                        SubHeaderTip="{Binding SubHeaderTip}"
-                       AutoCancelCommand="{Binding AutoCancelCommand}"
-                       ManualCancelCommand="{Binding ManualCancelCommand}"
                        SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
                        LoadedCommand="{Binding LoadedCommand}"
                        DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand }"
                        ShowCountdown="False"
+                       ShowManualCancel="False"
                        ShowBodyAction="False"
                        ShowSubHeaderPrefixText="True"
                        ShowSubHeaderTip="True">

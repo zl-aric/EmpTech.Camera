@@ -62,8 +62,6 @@
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
                        SDKVersion="{Binding SDKVersion}"
                        ShowCountdown="False"
-                       AutoCancelCommand="{Binding AutoCancelCommand}"
-                       ManualCancelCommand="{Binding ManualCancelCommand}"
                        PreStepCommand="{Binding PrevStepCommand}"
                        SubHeaderText="{lang:LocalizationMarkUp EntrySlipPrinter.ElectronicSlipTitle}"
                        SubHeaderTip="{Binding SubHeaderTip}"
