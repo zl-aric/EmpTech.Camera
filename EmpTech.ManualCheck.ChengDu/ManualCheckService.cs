@@ -47,7 +47,7 @@ namespace EmpTech.ManualCheck.ChengDu
                     ""DID"": ""{EscapeJsonString(_option.CurrentValue.DeviceId)}"",
                     ""PWD"": ""{EscapeJsonString(_option.CurrentValue.Password)}"",
                     ""PEOPLE_TYPE"": ""{EscapeJsonString(UploadParameters.PeopleType)}"",
-                    ""USE_TYPE"": {UploadParameters.UseType},
+                    ""USE_TYPE"": {args.UseType},
                     ""FILE_NAME"": ""{EscapeJsonString(args.FileName)}"",
                     ""PAY_ID"": ""{EscapeJsonString(UploadParameters.PayId)}"",
                     ""SFZHM"": ""{EscapeJsonString(args.Sfzhm)}"",

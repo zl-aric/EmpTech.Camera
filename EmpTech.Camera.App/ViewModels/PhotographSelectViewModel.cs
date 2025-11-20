@@ -199,7 +199,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         var dialog = await DialogService!.ShowNonInteractiveDialogAsync<ManualCheckDialogModel>();
         try
         {
-            var filename = Path.GetFileName(SelectedPhoto.PhotoPath);
+            var filename = Path.GetFileName(SelectedPhoto!.PhotoPath);
             var imageBytes = await File.ReadAllBytesAsync(SelectedPhoto.PhotoPath);
             var imageBase64Str = Convert.ToBase64String(imageBytes);
             var args = new UploadParameters
@@ -208,6 +208,16 @@ public partial class PhotographSelectViewModel : ViewModelBase
                 FileName = filename,
                 Sfzhm = FlowData!.No
             };
+
+            //照片使用类型：成都只有出入境业务，身份证，驾驶证其实用不上
+            args.UseType = this.FlowData.BusinessType switch
+            {
+                BusinessType.ExitAndEntry => _option!.CurrentValue.PhotoBackgroundIsBlue ? 1 : 2,
+                BusinessType.IDCard => 0,
+                BusinessType.DriverLicense => 4,
+                _ => args.UseType
+            };
+
             _eventId = await BusinessFlowService!.RecordEventStartAsync(PageId, "ManualCheck");
             var result = await _manualCheckService!.UploadPhotoForCheckAsync(args);
             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
@@ -218,7 +228,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
                     this._manualCheckOption!.CurrentValue.StoragePath, result.FileId);
                 SelectedPhoto.PhotoPath = newPath;
                 dialog.CancelCommand?.Execute(null);
-               
+
                 return true;
             }
             else
@@ -246,8 +256,10 @@ public partial class PhotographSelectViewModel : ViewModelBase
         {
             this.Logger?.LogError(ex, ex.Message);
             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
-            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ErrorCodeUnity.SystemError, message);
-            await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ErrorCodeUnity.SystemError, ex.ToString());
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ErrorCodeUnity.SystemError,
+                message);
+            await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ErrorCodeUnity.SystemError,
+                ex.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService!.ShowErrorAsync(message!);
             return false;
