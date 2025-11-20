@@ -1,12 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EmpTech.Camera.App.Audio;
-using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Exceptions;
-using EmpTech.Camera.App.Localization;
-using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.TakePhoto;
-using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;
@@ -31,11 +26,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Enums;
-using EmpTech.Camera.App.Settings.General;
-using EmpTech.Camera.App.Settings.ManualCheck;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Data.Enums;
-using EmpTech.ManualCheck.ChengDu;
 
 namespace EmpTech.Camera.App.ViewModels;
 

@@ -1,17 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using EmpTech.Camera.App.Audio;
-using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Enums;
-using EmpTech.Camera.App.Localization;
-using EmpTech.Camera.App.Navigation;
-using EmpTech.Camera.App.Settings.General;
-using EmpTech.Camera.Service.WorkFlow;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using System;
 using System.Threading.Tasks;
 using EmpTech.Camera.Data.Enums;
-using EmpTech.Camera.Service.Logic;
 
 namespace EmpTech.Camera.App.ViewModels;
 

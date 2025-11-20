@@ -1,7 +1,4 @@
-﻿using System.Globalization;
-using System.Threading.Tasks;
-
-namespace EmpTech.Camera.App.Audio;
+﻿namespace EmpTech.Audio;
 
 public interface IAudioService
 {
@@ -10,7 +7,8 @@ public interface IAudioService
     /// </summary>
     /// <param name="key"></param>
     /// <param name="delayTime">延迟播放时间 ms</param>
-    Task PlayAsync(string key, int delayTime = 500);
+    /// <param name="AudioDirectory">语音文件目录</param>
+    Task PlayAsync(string key, int delayTime = 500, string AudioDirectory = "Audio");
 
     /// <summary>
     /// 停止播报

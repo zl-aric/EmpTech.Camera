@@ -1,23 +1,16 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
-using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Models;
-using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.PhotoPrint;
-using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Core.Enums;
-using EmpTech.Printer.DisPhotoPrint;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
-using EmpTech.Camera.App.Settings.General;
-using EmpTech.Camera.Service.Logic;
 using Microsoft.Extensions.DependencyInjection;
 using Path = System.IO.Path;
 

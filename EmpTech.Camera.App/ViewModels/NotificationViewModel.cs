@@ -1,23 +1,14 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Controls;
-using EmpTech.Camera.App.Dialogs;
-using EmpTech.Camera.App.Localization;
-using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Settings.TakePhoto;
-using EmpTech.Camera.Service.WorkFlow;
 using EmpTech.Core.Enums;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
 using System.Globalization;
 using System.Threading.Tasks;
-using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.App.Timer;
-using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
 using Microsoft.Extensions.DependencyInjection;
 

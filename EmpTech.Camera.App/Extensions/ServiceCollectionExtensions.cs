@@ -1,5 +1,4 @@
 ﻿using Avalonia.Controls;
-using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Localization;
@@ -20,6 +19,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using System;
 using System.IO;
+using EmpTech.Audio;
 using EmpTech.DisOCRReader;
 using EmpTech.LicenseVerification.Extensions;
 using EmpTech.ManualCheck.ChengDu;

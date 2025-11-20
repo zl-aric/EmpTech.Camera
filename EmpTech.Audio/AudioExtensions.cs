@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace EmpTech.Camera.App.Audio;
+namespace EmpTech.Audio;
 
 public static class AudioExtensions
 {

@@ -31,7 +31,9 @@ public class LocalizationService : ILocalizationService
         {
             _currentCulture = value;
             CultureInfo.CurrentUICulture = value;
-            Thread.CurrentThread.CurrentUICulture = value;
+            CultureInfo.CurrentCulture = value;
+            CultureInfo.DefaultThreadCurrentCulture = value;
+            CultureInfo.DefaultThreadCurrentUICulture = value;
         }
     }
 
@@ -51,7 +53,9 @@ public class LocalizationService : ILocalizationService
         var defaultCulture = GetDefaultCulture();
         _currentCulture = defaultCulture;
         CultureInfo.CurrentUICulture = defaultCulture;
-        Thread.CurrentThread.CurrentUICulture = defaultCulture;
+        CultureInfo.CurrentCulture = defaultCulture;
+        CultureInfo.DefaultThreadCurrentCulture = defaultCulture;
+        CultureInfo.DefaultThreadCurrentUICulture = defaultCulture;
 
         _logger.LogInformation(
             "LanguageService initialized with culture: {DefaultCultureName}, Cache: {CacheEnabled}, Fallback: {FallbackToDefault}",

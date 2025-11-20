@@ -27,12 +27,6 @@
         <None Update="Localization\Lang\default.json">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Update="bass.dll">
-          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </None>
-        <None Update="libbass.so">
-          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </None>
         <None Update="icon.png">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
@@ -202,7 +196,6 @@
         <PackageReference Include="Avalonia.Xaml.Interactions" Version="11.3.0.6" />
         <PackageReference Include="Avalonia.Xaml.Interactivity" Version="11.3.0.6" />
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-        <PackageReference Include="ManagedBass" Version="4.0.2" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.10">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -222,6 +215,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\EmpTech.Audio\EmpTech.Audio.csproj" />
       <ProjectReference Include="..\EmpTech.Camera.Data\EmpTech.Camera.Data.csproj" />
       <ProjectReference Include="..\EmpTech.Camera.Service\EmpTech.Camera.Service.csproj" />
       <ProjectReference Include="..\EmpTech.Camera.Utils\EmpTech.Camera.Utils.csproj" />

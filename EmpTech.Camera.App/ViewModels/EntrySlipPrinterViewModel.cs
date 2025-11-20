@@ -1,11 +1,8 @@
 ﻿using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
-using EmpTech.Camera.App.Audio;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Exceptions;
-using EmpTech.Camera.App.Localization;
-using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Print;
 using EmpTech.Camera.App.Settings.DisWebSocket;
 using EmpTech.Camera.App.Settings.SlipPrint;
@@ -27,11 +24,8 @@ using System.Net.WebSockets;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
-using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.Data.Enums;
-using EmpTech.Camera.Service.Logic;
 using EmpTech.DisIOControl;
-using Newtonsoft.Json;
 using PredicateBuilder = Polly.PredicateBuilder;
 
 namespace EmpTech.Camera.App.ViewModels;
