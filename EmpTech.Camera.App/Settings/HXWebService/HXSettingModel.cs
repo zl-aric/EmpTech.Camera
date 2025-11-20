@@ -17,6 +17,8 @@ public partial class HXSettingModel : SettingModelBase<HXWebServiceOption>
     [ObservableProperty] private int _sessionIdTimeout;
 
     [ObservableProperty] private string? _certUrl;
+    
+    [ObservableProperty] private string _certStartPath;
 
     [ObservableProperty] private string? _userName;
 

@@ -40,7 +40,7 @@ namespace EmpTech.HXWebService
         /// </summary>
         /// <returns></returns>
         /// <exception cref="HXGetCertException"></exception>
-        private async Task<string> GetCertAsync(CancellationToken cancellationToken = default)
+        public async Task<string> GetCertAsync(CancellationToken cancellationToken = default)
         {
             try
             {

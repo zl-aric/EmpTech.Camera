@@ -2,6 +2,11 @@
 
 public class HXMockWebService : IHXWebService
 {
+    public Task<string> GetCertAsync(CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult("TestCertificate");
+    }
+
     public Task<string> GetBusinessNoAsync(string prefix, string areaCode)
     {
         var no = new Random().Next(0, 9999);

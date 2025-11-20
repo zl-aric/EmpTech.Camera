@@ -2,6 +2,7 @@
 
 public interface IHXWebService
 {
+    Task<string> GetCertAsync(CancellationToken cancellationToken = default);
     Task<string> GetBusinessNoAsync(string prefix, string areaCode);
 
     Task SavePaperPhotoAsync(PhotoUploadModel model);

@@ -16,4 +16,10 @@
     <ProjectReference Include="..\EmpTech.Core\EmpTech.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Reference Include="Polly.Core">
+      <HintPath>..\..\..\..\packages\polly.core\8.6.4\lib\net8.0\Polly.Core.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
 </Project>

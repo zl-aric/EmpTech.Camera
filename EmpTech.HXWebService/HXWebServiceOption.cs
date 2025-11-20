@@ -13,6 +13,7 @@ namespace EmpTech.HXWebService
             this.Timeout = 100000;
             this.SessionType = HXGetSessionType.ByCert;
             this.SessionIdTimeout = 15;
+            this.CertStartPath = "/home/it0/LinuxCertificateTool/start.sh";
             this.CertUrl = "http://127.0.0.1:7788/GetCertificateInfoPKCS7";
             this.UserName = "test1234";
             this.Password = "test1234";
@@ -39,6 +40,11 @@ namespace EmpTech.HXWebService
         /// </summary>
         public int SessionIdTimeout { get; set; } 
 
+        /// <summary>
+        /// 探针启动路径
+        /// </summary>
+        public string CertStartPath { get; set; }
+        
         /// <summary>
         /// // 当SessionType 为ByCert 时有效，获取证书的URL
         /// </summary>

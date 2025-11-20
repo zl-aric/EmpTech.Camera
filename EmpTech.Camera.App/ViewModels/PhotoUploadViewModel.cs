@@ -3,10 +3,12 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Net.WebSockets;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Settings.PhotoPrint;
 using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.Data.Enums;
+using EmpTech.Camera.Utils;
 using EmpTech.Core.Exceptions;
 using EmpTech.HXWebService;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +22,7 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class PhotoUploadViewModel : ViewModelBase
 {
     private long _eventId;
+    private readonly IOptionsMonitor<HXWebServiceOption> _hXWebServiceOption;
     private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
     private readonly IOptionsMonitor<EntrySlipExtenOption>? _entrySlipOption;
     private readonly IHXWebService? _hxWebService;
@@ -37,7 +40,7 @@ public partial class PhotoUploadViewModel : ViewModelBase
         _hxWebService = provider.GetRequiredKeyedService<IHXWebService>(hXKey);
         this._entrySlipOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
         this._photoPrintOption = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();
-        ;
+        this._hXWebServiceOption = provider.GetRequiredService<IOptionsMonitor<HXWebServiceOption>>();
         this._compositePipeline = CreateCompositePipeline();
         CacheEnable = false;
     }
@@ -46,7 +49,7 @@ public partial class PhotoUploadViewModel : ViewModelBase
     protected override async Task OnLoaded()
     {
         if (this.FlowData!.BusinessType == BusinessType.ExitAndEntry)
-            await UploadPhoto();
+            await UploadPhotoAsync();
         else
             GotoNext();
     }
@@ -58,22 +61,35 @@ public partial class PhotoUploadViewModel : ViewModelBase
     private ResiliencePipeline CreateCompositePipeline()
     {
         var builder = new ResiliencePipelineBuilder();
-        builder.AddRetry(new RetryStrategyOptions //重试3次
+        builder.AddRetry(new RetryStrategyOptions //重试2次
         {
             ShouldHandle = new PredicateBuilder()
                 .Handle<HttpRequestException>()
                 .Handle<WebSocketException>()
                 .Handle<EmpTechException>(),
-            MaxRetryAttempts = 3,
+            MaxRetryAttempts = 2,
             OnRetry = async (args) =>
             {
+                switch (args.Outcome.Exception)
+                {
+                    case EmpTechException and HXGetCertException:
+                        //启动探针服务
+                        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                        {
+                            ProcessHelper.RunLinuxShellDetached(_hXWebServiceOption.CurrentValue.CertStartPath);
+                            await Task.Delay(500);
+                            this.Logger?.LogInformation("获取证书失败,启动探针服务");
+                        }
+                        break;
+                }
+
                 await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, "航信接口上传失败");
             }
         });
         return builder.Build();
     }
 
-    private async Task UploadPhoto()
+    private async Task UploadPhotoAsync()
     {
         try
         {

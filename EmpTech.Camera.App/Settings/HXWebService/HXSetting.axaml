@@ -48,6 +48,11 @@
                                Value="{Binding SessionIdTimeout}" />
             </forms:FormItem>
           
+            <forms:FormItem Label="探针启动路径">
+                <TextBox Text="{Binding CertStartPath}">
+                </TextBox>
+            </forms:FormItem>
+            
             <forms:FormItem Label="获取证书的地址" Tip="获取Session的方式为‘通过证书’时使用">
                 <TextBox Text="{Binding CertUrl}">
                 </TextBox>
