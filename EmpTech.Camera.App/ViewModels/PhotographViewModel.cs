@@ -126,6 +126,7 @@ public partial class PhotographViewModel : ViewModelBase
 
                         break;
                 }
+
                 await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
                     errorMessage: "重启照相服务");
                 this.Logger?.LogWarning("拍照失败，正在进行第 {RetryAttempt} 次重试", args.AttemptNumber + 1);
@@ -141,7 +142,7 @@ public partial class PhotographViewModel : ViewModelBase
         TipText = GetLocalizedString("Photograph.Tip");
     }
 
-    protected override async Task OnDetachedFromVisualTree()
+    protected override async Task OnPageClosingAsync()
     {
         _timer?.Stop();
         _timer = null;
@@ -290,14 +291,14 @@ public partial class PhotographViewModel : ViewModelBase
                             }
 
                             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
-                            this.NavigationService!.NavigateTo<PhotographSelectViewModel>();
+                            await this.NavigationService!.NavigateToAsync<PhotographSelectViewModel>();
                         }
                         else
                         {
                             var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.TakePhotoFailed);
                             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
                                 errorMessage: message);
-                            await this.DialogService?.ShowErrorAsync(message);
+                            await this.DialogService!.ShowErrorAsync(message);
                         }
                     }
                 }

@@ -26,7 +26,7 @@ public partial class FinishedViewModel : ViewModelBase
         return Task.CompletedTask;
     }
 
-    protected override async Task OnDetachedFromVisualTree()
+    protected override async Task OnPageClosingAsync()
     {
         if (AudioService != null)
             await AudioService.StopAsync();
@@ -39,7 +39,8 @@ public partial class FinishedViewModel : ViewModelBase
     {
         SyncActivityContext();
         await BusinessFlowService!.FinishFlowAsync(this.FlowData!.FlowId!.Value);
-        GoHome();
+        NavigationService!.FinishCurrentFlow();
+        await GoHomeAsync();
     }
 
     [ObservableProperty] private string btnContent;
@@ -61,13 +62,15 @@ public partial class FinishedViewModel : ViewModelBase
         };
         _timer.Expired += async (_, _) =>
         {
+            SyncActivityContext();
             EmpTechUnity.RunOnUIThread(() =>
             {
                 var readText = GetLocalizedString("Button.BackHome");
                 BtnContent = readText;
             });
             await BusinessFlowService!.FinishFlowAsync(this.FlowData!.FlowId!.Value);
-            GoHome();
+            NavigationService!.FinishCurrentFlow();
+            await GoHomeAsync();
         };
 
         _timer.Start();

@@ -28,14 +28,14 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         NavigationService = navigationService;
         _workTimeOptions = provider.GetRequiredService<IOptionsMonitor<WorkTimeOption>>();
-
-        // 初始化工作时间检查定时器
-        _workTimeCheckTimer = new DispatcherTimer();
-        _workTimeCheckTimer.Interval = TimeSpan.FromMinutes(1); // 每分钟检查一次
+        _workTimeCheckTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMinutes(1) // 每分钟检查一次
+        };
         _workTimeCheckTimer.Tick += OnWorkTimeCheckTimerTick!;
         _workTimeCheckTimer.Start();
-        NavigationService?.NavigateTo<MainViewModel>();
-        CheckAndLockScreenIfNeeded();
+        _ = NavigationService!.NavigateToAsync<MainViewModel>();
+        _ = CheckAndLockScreenIfNeededAsync();
     }
 
     [RelayCommand]
@@ -89,11 +89,11 @@ public partial class MainWindowViewModel : ViewModelBase
             {
                 _longPressedTimer.Stop();
                 this.Logger?.LogInformation("正在打开配置页面");
-                var result = await this.DialogService?.ShowDialogAsync<AdminConfirmDialogModel>();
+                var result = await this.DialogService!.ShowDialogAsync<AdminConfirmDialogModel>();
                 this.Logger?.LogInformation($"密码验证结果:{result}", result.ToString());
                 if (result == DialogResult.Yes)
                 {
-                    NavigationService.NavigateTo<Settings.SettingViewModel>();
+                    await NavigationService.NavigateToAsync<Settings.SettingViewModel>();
                 }
             };
         }
@@ -103,20 +103,20 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     // 工作时间检查定时器回调
-    private void OnWorkTimeCheckTimerTick(object? sender, EventArgs e)
+    private async void OnWorkTimeCheckTimerTick(object? sender, EventArgs e)
     {
-        CheckAndLockScreenIfNeeded();
+        await CheckAndLockScreenIfNeededAsync();
     }
 
     // 检查是否需要锁屏
-    private void CheckAndLockScreenIfNeeded()
+    private async Task CheckAndLockScreenIfNeededAsync()
     {
         if (!_workTimeOptions.CurrentValue.IsInWorkTime() &&
             _workTimeOptions.CurrentValue.Enable &&
             (NavigationService.CurrentViewModel?.GetType() == typeof(BusinessTypeSelectViewModel) ||
              NavigationService.CurrentViewModel?.GetType() == typeof(BusinessTypeSingleViewModel)))
         {
-            NavigationService.NavigateTo<LockScreenViewModel>();
+            await NavigationService.NavigateToAsync<LockScreenViewModel>();
         }
     }
 }

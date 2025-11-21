@@ -69,7 +69,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
         await StartReading();
     }
 
-    protected override async Task OnDetachedFromVisualTree()
+    protected override async Task OnPageClosingAsync()
     {
         if (AudioService != null)
             await AudioService.StopAsync();
@@ -125,7 +125,7 @@ public partial class AuthByScanPassportViewModel : ViewModelBase
                 this.FlowData!.No = documentNo;
                 await BusinessFlowService!.UpdateAuthTypeAsync(this.FlowData!.FlowId!.Value,
                     AuthType.AuthByScanPassport);
-                this.NavigationService?.NavigateTo<NotificationViewModel>();
+                await this.NavigationService!.NavigateToAsync<NotificationViewModel>();
             }
             else
             {

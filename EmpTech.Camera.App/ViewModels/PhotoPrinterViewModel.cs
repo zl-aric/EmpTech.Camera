@@ -49,7 +49,8 @@ public partial class PhotoPrinterViewModel : ViewModelBase
     {
         this._cts = new CancellationTokenSource();
         _option = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();
-        _disWebSocketOption = provider.GetRequiredService<IOptionsMonitor<DisWebSocketExtenOption>>();;
+        _disWebSocketOption = provider.GetRequiredService<IOptionsMonitor<DisWebSocketExtenOption>>();
+        ;
         _compositePipeline = CreateCompositePipeline();
 
         var ioKey = IOControlConstants.GetServiceKey(GeneralOption.CurrentValue.IOControlRuntime);
@@ -141,7 +142,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         CanGoToNext = true;
     }
 
-    protected override async Task OnDetachedFromVisualTree()
+    protected override async Task OnPageClosingAsync()
     {
         if (AudioService != null)
             await AudioService.StopAsync();
@@ -196,13 +197,14 @@ public partial class PhotoPrinterViewModel : ViewModelBase
                         var message = LocalizationService?.GetErrorString(exception.ErrorCode) ?? exception.Message;
                         await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
                             exception.ErrorCode, message);
-                        
+
                         if (enableManualErrors.Contains(exception.ErrorCode))
                         {
                             var result = await DialogService?.ShowRetryAsync(message, MessageDialogType.Error);
                             if (result != DialogResult.Yes) //跳过凭条打印
                                 throw new SkipException();
                         }
+
                         break;
                 }
 
@@ -215,7 +217,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
     }
 
     [RelayCommand(CanExecute = nameof(CanGoToNext))]
-    public void GotToNext()
+    public async Task GotToNext()
     {
         if (this._option!.CurrentValue.Enabled)
         {
@@ -227,7 +229,7 @@ public partial class PhotoPrinterViewModel : ViewModelBase
         else
         {
             this.Logger?.LogInformation("凭条打印未开启");
-            this.NavigationService?.NavigateTo<FinishedViewModel>();
+            await this.NavigationService!.NavigateToAsync<FinishedViewModel>();
         }
     }
 }

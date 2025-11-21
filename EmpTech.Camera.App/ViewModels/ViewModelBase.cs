@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Numerics;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -24,6 +25,7 @@ namespace EmpTech.Camera.App.ViewModels;
 
 public partial class ViewModelBase : ObservableObject
 {
+    private int _isClosed = 0;
     public Activity? LocalActivity;
 
     /// <summary>
@@ -35,7 +37,7 @@ public partial class ViewModelBase : ObservableObject
     /// 是否需要被统计
     /// </summary>
     public bool NeedRecorded { get; set; } = true;
-    
+
     /// <summary>
     /// 页面ID
     /// </summary>
@@ -57,13 +59,36 @@ public partial class ViewModelBase : ObservableObject
     protected IDialogService? DialogService { get; private set; }
     protected INavigationService? NavigationService { get; private set; }
     protected ILocalizationService? LocalizationService { get; private set; }
-    protected FlowData? FlowData { get; private set; }
+    protected FlowData? FlowData { get; set; }
 
     protected BusinessFlowService? BusinessFlowService { get; private set; }
 
     protected TakePhotoRecordService? TakePhotoRecordService { get; private set; }
 
     #endregion
+
+    /// <summary>
+    /// 页面真正关闭前执行（资源释放、停止任务、关闭摄像头等）
+    /// </summary>
+    /// <returns></returns>
+    protected virtual Task OnPageClosingAsync() => Task.CompletedTask;
+
+    internal async Task InvokeClosingAsync()
+    {
+        if (Interlocked.Exchange(ref _isClosed, 1) == 1) return;
+        await OnPageClosingAsync();
+        if (PageId != 0) await BusinessFlowService!.UpdatePageLeaveAsync(PageId);
+        Logger?.LogInformation("页面 {Name} 关闭", GetType().Name);
+
+        LocalActivity?.Stop();
+        LocalActivity?.Dispose();
+        LocalActivity = null;
+    }
+
+    internal void ResetLifecycle()
+    {
+        _isClosed = 0;
+    }
 
     public void SetActivity(Activity? activity)
     {
@@ -171,21 +196,20 @@ public partial class ViewModelBase : ObservableObject
     {
         SyncActivityContext();
         await OnPrevStep();
-        NavigationService?.GoBack();
+        NavigationService?.GoBackAsync();
     }
 
-    public void GoHome()
+    public async Task GoHomeAsync()
     {
         var isSingle = false;
         if (this.GeneralOption == null) return;
         var businessType = this.GeneralOption.CurrentValue.BusinessType;
         if (BitOperations.PopCount((uint)businessType) == 1)
             isSingle = true;
-        NavigationService?.StartNewFlow();
         if (isSingle)
-            NavigationService?.NavigateTo<BusinessTypeSingleViewModel>();
+            await NavigationService!.NavigateToAsync<BusinessTypeSingleViewModel>();
         else
-            NavigationService?.NavigateTo<BusinessTypeSelectViewModel>();
+            await NavigationService!.NavigateToAsync<BusinessTypeSelectViewModel>();
     }
 
     protected virtual Task OnNextStep(Type viewModelType)
@@ -199,7 +223,7 @@ public partial class ViewModelBase : ObservableObject
     {
         SyncActivityContext();
         await OnNextStep(viewModelType);
-        NavigationService?.NavigateTo(viewModelType);
+        await NavigationService!.NavigateToAsync(viewModelType);
     }
 
     protected virtual Task OnManualCancel()
@@ -222,7 +246,8 @@ public partial class ViewModelBase : ObservableObject
         if (result == DialogResult.No)
         {
             await BusinessFlowService!.CancelFlowAsync(this.FlowData!.FlowId!.Value, true);
-            GoHome();
+            await GoHomeAsync();
+            NavigationService!.CancelCurrentFlow(1);
         }
     }
 
@@ -237,7 +262,8 @@ public partial class ViewModelBase : ObservableObject
         SyncActivityContext();
         await BusinessFlowService!.CancelFlowAsync(this.FlowData!.FlowId!.Value, false);
         await OnAutoCancel();
-        GoHome();
+        await GoHomeAsync();
+        NavigationService!.CancelCurrentFlow(2);
     }
 
     protected virtual Task OnLoaded()
@@ -267,10 +293,9 @@ public partial class ViewModelBase : ObservableObject
     public async Task DetachedFromVisualTree()
     {
         SyncActivityContext();
-        if (PageId != 0)
-            await BusinessFlowService!.UpdatePageLeaveAsync(PageId);
-
         await OnDetachedFromVisualTree();
+        //保底操作
+        await InvokeClosingAsync();
     }
 
     protected virtual void Dispose(bool disposing)

@@ -13,6 +13,7 @@ using System.Linq;
 using EmpTech.Camera.App.Settings.General;
 using Microsoft.Extensions.Options;
 using System.Reflection;
+using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.Settings
@@ -53,9 +54,9 @@ namespace EmpTech.Camera.App.Settings
         }
 
         [RelayCommand]
-        public void Close()
+        public async Task Close()
         {
-            GoHome();
+           await GoHomeAsync();
         }
 
         private Control? CreatePageControl(SettingMenuItem item)

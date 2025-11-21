@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using EmpTech.Camera.App.ViewModels;
+using EmpTech.Camera.Service.WorkFlow;
 
 namespace EmpTech.Camera.App.Navigation;
 
@@ -9,17 +12,21 @@ public interface INavigationService
 {
     ViewModelBase? CurrentViewModel { get; }
 
-    Activity? StartNewFlow();
+    (Activity, FlowData) StartNewFlow([CallerMemberName] string name = "");
 
-    void NavigateTo(Type viewModelType);
+    void CancelCurrentFlow(int type);
+    
+    void FinishCurrentFlow();
+    
+    Task NavigateToAsync(Type viewModelType);
 
-    void NavigateTo<T>() where T : ViewModelBase;
+    Task NavigateToAsync<T>() where T : ViewModelBase;
 
     bool CanGoBack();
-    void GoBack();
-    
+    Task GoBackAsync();
+
     /// <summary>
     /// 刷新当前视图模型
     /// </summary>
-    void Refresh();
+    Task RefreshAsync();
 }

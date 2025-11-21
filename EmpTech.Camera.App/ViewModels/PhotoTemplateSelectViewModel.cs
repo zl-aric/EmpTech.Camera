@@ -58,7 +58,7 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
         return Task.CompletedTask;
     }
 
-    protected override async Task OnDetachedFromVisualTree()
+    protected override async Task OnPageClosingAsync()
     {
         if (AudioService != null)
             await AudioService.StopAsync();
@@ -80,12 +80,12 @@ public partial class PhotoTemplateSelectViewModel : ViewModelBase
                 return;
         }
 
-        GotToNext();
+        await GotToNextAsync();
     }
 
-    private void GotToNext()
+    private async Task GotToNextAsync()
     {
         this.FlowData!.TemplateType = this.SelectedTemplate!.Template;
-        this.NavigationService?.NavigateTo<PhotoPrinterViewModel>();
+        await this.NavigationService!.NavigateToAsync<PhotoPrinterViewModel>();
     }
 }

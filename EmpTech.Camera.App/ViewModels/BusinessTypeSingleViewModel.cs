@@ -79,6 +79,7 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     [RelayCommand]
     private async Task SelectBusinessType()
     {
+        (this.LocalActivity, this.FlowData) = this.NavigationService!.StartNewFlow();
         SyncActivityContext();
 
         //凭条打印机前置检查
@@ -112,7 +113,7 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
 
         if (LocalizationService!.CurrentCulture.Name == "zh")
         {
-            this.NavigationService!.NavigateTo(
+            await this.NavigationService!.NavigateToAsync(
                 this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.IdCardReader
                     ? typeof(AuthByScanIdCardViewModel)
                     : typeof(AuthByScanPassportViewModel));
@@ -122,12 +123,12 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
             if (this.GeneralOption!.CurrentValue.DeviceType == IdentityDeviceType.OCRReader)
             {
                 //非中文条件下，有护照阅读器 进入护照阅读器页面
-                this.NavigationService!.NavigateTo<AuthByScanPassportViewModel>();
+                await this.NavigationService!.NavigateToAsync<AuthByScanPassportViewModel>();
             }
             else
             {
                 //非中文条件下，无护照阅读器，直接进入 其他认证方式选择页面
-                this.NavigationService!.NavigateTo<AuthTypeViewModel>();
+                await this.NavigationService!.NavigateToAsync<AuthTypeViewModel>();
             }
         }
     }

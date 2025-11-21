@@ -49,7 +49,7 @@ public partial class LocalizationEditorViewModel : ViewModelBase
         }
     }
 
-    partial void OnSearchTextChanged(string oldValue, string newValue)
+    partial void OnSearchTextChanged(string? oldValue, string newValue)
     {
         RefreshFilteredItems();
     }

@@ -123,7 +123,7 @@ public partial class MainViewModel : ViewModelBase
 
         // 初始化完成
         IsInitializing = false;
-        GoHome();
+        await GoHomeAsync();
     }
 
     private async Task<bool> ValidateLicenseAsync()

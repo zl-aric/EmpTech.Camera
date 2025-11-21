@@ -138,12 +138,12 @@ public partial class PhotographSelectViewModel : ViewModelBase
     [ObservableProperty] private SubHeaderTextState subHeaderTextState;
 
     [RelayCommand]
-    public void ReTake()
+    public async Task ReTake()
     {
         SyncActivityContext();
         this.Logger?.LogInformation("用户选择重拍");
         StopAutoSelectPhotoTimer();
-        this.NavigationService?.NavigateTo(typeof(PhotographViewModel));
+        await this.NavigationService!.NavigateToAsync(typeof(PhotographViewModel));
     }
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(ConfirmCommand))]
@@ -232,7 +232,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
                 var reason = this.LocalizationService!.GetErrorString("ManualCheckFailed");
                 SelectedPhoto.NotValidatedReason = string.IsNullOrEmpty(errorMessage) ? reason : errorMessage;
                 SelectedPhoto.Validated = false;
-                this.NavigationService!.Refresh();
+                this.NavigationService!.RefreshAsync();
                 dialog.CancelCommand?.Execute(null);
                 return false;
             }
@@ -288,7 +288,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         }
     }
 
-    protected override async Task OnDetachedFromVisualTree()
+    protected override async Task OnPageClosingAsync()
     {
         if (AudioService != null)
             await AudioService.StopAsync();

@@ -7,9 +7,9 @@ namespace EmpTech.Camera.App.Settings.Statistics;
 
 public class EmptyListToBoolConverter : IValueConverter
 {
-    public static readonly EmptyListToBoolConverter Instance = new EmptyListToBoolConverter();
+    public static readonly EmptyListToBoolConverter Instance = new();
 
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is int count)
         {
@@ -20,7 +20,7 @@ public class EmptyListToBoolConverter : IValueConverter
         return true;
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         throw new NotImplementedException();
     }

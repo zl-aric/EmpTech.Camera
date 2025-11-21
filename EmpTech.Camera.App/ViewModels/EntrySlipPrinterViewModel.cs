@@ -160,7 +160,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
         }
     }
 
-    protected override async Task OnDetachedFromVisualTree()
+    protected override async Task OnPageClosingAsync()
     {
         if (AudioService != null)
             await AudioService.StopAsync();
@@ -208,18 +208,18 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             if (_option!.CurrentValue.PrintTime > 0)
                 await Task.Delay(_option!.CurrentValue.PrintTime * 1000);
             //打印成功跳转到完成页面
-            this.NavigationService!.NavigateTo<FinishedViewModel>();
+            await this.NavigationService!.NavigateToAsync<FinishedViewModel>();
         }
         catch (OperationCanceledException)
         {
             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Canceled);
             this.Logger?.LogInformation("凭条打印失败，指令被取消,请忽略");
-            this.NavigationService!.NavigateTo<ElectronicSlipViewModel>();
+            await this.NavigationService!.NavigateToAsync<ElectronicSlipViewModel>();
         }
         catch (SkipException)
         {
             this.Logger?.LogInformation("凭条打印失败,跳过打印,继续下一步");
-            this.NavigationService!.NavigateTo<ElectronicSlipViewModel>();
+            await this.NavigationService!.NavigateToAsync<ElectronicSlipViewModel>();
         }
         catch (EmpTechException ex)
         {
@@ -228,7 +228,7 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ex.ErrorCode, message);
             if (!string.IsNullOrEmpty(message) && this.DialogService != null)
                 await this.DialogService.ShowErrorAsync(message);
-            this.NavigationService!.NavigateTo<ElectronicSlipViewModel>();
+            await this.NavigationService!.NavigateToAsync<ElectronicSlipViewModel>();
         }
         catch (Exception ex)
         {
@@ -237,8 +237,8 @@ public partial class EntrySlipPrinterViewModel : ViewModelBase
             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, ErrorCodeUnity.SystemError,
                 message);
             if (!string.IsNullOrEmpty(message))
-                await this.DialogService?.ShowErrorAsync(message);
-            this.NavigationService!.NavigateTo<ElectronicSlipViewModel>();
+                await this.DialogService!.ShowErrorAsync(message);
+            await this.NavigationService!.NavigateToAsync<ElectronicSlipViewModel>();
         }
     }
 }

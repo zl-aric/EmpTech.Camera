@@ -35,7 +35,7 @@ public partial class NotificationViewModel : ViewModelBase
         };
     }
 
-    protected override async Task OnDetachedFromVisualTree()
+    protected override async Task OnPageClosingAsync()
     {
         if (AudioService != null)
             await AudioService.StopAsync();

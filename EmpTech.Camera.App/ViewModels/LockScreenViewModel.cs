@@ -38,7 +38,7 @@ public partial class LockScreenViewModel : ViewModelBase
         // 启动定时检查解锁的定时器，每30秒检查一次
         _checkUnlockTimer = new DispatcherTimer();
         _checkUnlockTimer.Interval = TimeSpan.FromMinutes(1);
-        _checkUnlockTimer.Tick += (sender, args) => { CheckUnlock(); };
+        _checkUnlockTimer.Tick += async (sender, args) => { await CheckUnlock(); };
         _checkUnlockTimer.Start();
     }
 
@@ -60,7 +60,7 @@ public partial class LockScreenViewModel : ViewModelBase
         // 启动定时检查解锁的定时器，每30秒检查一次
         _checkUnlockTimer = new DispatcherTimer();
         _checkUnlockTimer.Interval = TimeSpan.FromSeconds(30);
-        _checkUnlockTimer.Tick += (sender, args) => { CheckUnlock(); };
+        _checkUnlockTimer.Tick += async (sender, args) => { await CheckUnlock(); };
         _checkUnlockTimer.Start();
     }
 
@@ -72,17 +72,17 @@ public partial class LockScreenViewModel : ViewModelBase
     }
 
     // 检查是否可以解锁（在工作时间内）
-    private void CheckUnlock()
+    private async Task CheckUnlock()
     {
         if (IsInWorkTime())
         {
-            Unlock();
+            await Unlock();
         }
     }
 
-    public void Unlock()
+    public async Task Unlock()
     {
-        GoHome();
+        await GoHomeAsync();
     }
 
     private bool IsInWorkTime()
@@ -131,10 +131,10 @@ public partial class LockScreenViewModel : ViewModelBase
     private async void OnLongPressTimerTick(object? sender, EventArgs e)
     {
         _longPressTimer?.Stop();
-        var result = await this.DialogService.ShowDialogAsync<AdminConfirmDialogModel>();
+        var result = await this.DialogService!.ShowDialogAsync<AdminConfirmDialogModel>();
         if (result == DialogResult.Yes)
         {
-            GoHome();
+           await GoHomeAsync();
         }
     }
 }

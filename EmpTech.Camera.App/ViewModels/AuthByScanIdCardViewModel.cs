@@ -19,12 +19,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.Data.Enums;
 using EmpTech.DisIOControl;
-using Newtonsoft.Json;
 
 namespace EmpTech.Camera.App.ViewModels;
 
 public partial class AuthByScanIdCardViewModel : ViewModelBase
 {
+    private Task? _readTask;
     private long _eventId;
     private const int TimeOut = 220000;
     private readonly ResiliencePipeline? _compositePipeline;
@@ -66,7 +66,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
     {
         AudioService?.PlayAsync("刷身份证提示");
         await LedOperationAsync(true);
-        await StartReading();
+        _readTask = StartReading();
     }
 
     public async Task LedOperationAsync(bool on)
@@ -87,7 +87,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         }
     }
 
-    protected override async Task OnDetachedFromVisualTree()
+    protected override async Task OnPageClosingAsync()
     {
         if (AudioService != null)
             await AudioService.StopAsync();
@@ -95,6 +95,8 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
         await LedOperationAsync(false);
         if (_cts != null)
             await this._cts.CancelAsync();
+        if (_readTask != null)
+            await _readTask;
     }
 
     private ResiliencePipeline CreateCompositePipeline()
@@ -188,7 +190,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
                 this.FlowData.Sex = isMan ? SexType.Man : SexType.Women;
 
                 await BusinessFlowService!.UpdateAuthTypeAsync(this.FlowData!.FlowId!.Value, AuthType.AuthByScanIdCard);
-                this.NavigationService?.NavigateTo<NotificationViewModel>();
+                await this.NavigationService!.NavigateToAsync<NotificationViewModel>();
             }
             else
             {
@@ -231,7 +233,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
             }
 
             if (!string.IsNullOrEmpty(message))
-                await this.DialogService?.ShowErrorAsync(message);
+                await this.DialogService!.ShowErrorAsync(message);
         }
         catch (Exception ex)
         {
@@ -242,7 +244,7 @@ public partial class AuthByScanIdCardViewModel : ViewModelBase
             await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ErrorCodeUnity.SystemError,
                 ex.ToString());
             if (!string.IsNullOrEmpty(message))
-                await this.DialogService?.ShowErrorAsync(message);
+                await this.DialogService!.ShowErrorAsync(message);
         }
     }
 
