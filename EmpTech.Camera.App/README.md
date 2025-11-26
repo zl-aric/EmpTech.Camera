@@ -48,7 +48,7 @@ graph TD
 2. **ViewModel层**: 实现 MVVM 模式中的 ViewModel 部分，处理界面逻辑和数据转换
 3. **业务服务层**: 实现核心业务逻辑，协调数据访问层、外部服务层和设备服务层
 4. **数据访问层**: 负责数据持久化操作，基于 Entity Framework Core 实现
-5. **外部服务层**: 与外部系统交互的服务，包括航信WebService、许可证验证服务、音频服务等
+5. **其他服务层**: 与外部系统交互的服务，包括航信WebService、许可证验证服务、音频服务等
 6. **设备服务层**: 与本地硬件设备交互的服务，包括身份证读卡器、护照OCR识别、照相设备、IO控制设备、打印机设备等
 7. **SQLite数据库**: 系统的主要数据存储
 8. **外部系统**: 航信WebService、许可证验证服务、音频服务等外部依赖
@@ -139,6 +139,91 @@ EmpTech.Camera.App/
    - 流程生命周期控制
    - 页面缓存管理
    - 活动追踪集成
+
+## 开发规范
+
+### ViewModel 规范
+
+1. 所有 ViewModel 必须继承自 [ViewModelBase](ViewModels/ViewModelBase.cs)
+2. 使用属性通知机制实现数据绑定
+3. 业务逻辑应封装在服务层，ViewModel 只负责界面逻辑
+4. 异步操作应使用 async/await 模式
+5. 命令应使用 RelayCommand 或相关实现
+6. 页面生命周期方法：
+   - `OnLoaded()` - 页面加载时执行
+   - `OnPageClosingAsync()` - 页面关闭前执行
+   - `OnPrevStep()` - 上一步操作
+   - `OnNextStep()` - 下一步操作
+   - `OnManualCancel()` - 手动取消操作
+   - `OnAutoCancel()` - 自动取消操作
+
+### View 规范
+
+1. 使用动态绑定 `{Binding XXX}` 而不是静态绑定 `{x:Static lang:Resources.XXX}`
+2. 在 DataTemplate 中使用 `$parent` 绑定到父级 ViewModel 属性
+3. 多语言文本使用标记扩展方式实现：`{lang:Localize AppName}`
+4. 避免在每个 ViewModel 中重复定义多语言属性
+5. 控件命名应具有描述性且符合 Avalonia 命名规范
+
+### 多语言实现规范
+
+1. 语言资源文件位于 [Localization/Lang/](Localization/Lang/) 目录下
+2. 支持 zh.json 和 en.json 两种语言
+3. 使用 [LocalizationService](Localization/LocalizationService.cs) 进行语言管理
+4. 运行时可动态修改语言文本和切换界面文本
+5. 支持参数化文本格式化
+6. 支持语言文件缓存和动态更新
+
+### 自定义控件规范
+
+1. 控件文件应放在 [Controls/](Controls/) 目录下
+2. 控件命名应具有描述性，以 Control 结尾
+3. 控件应提供合理的依赖属性和事件
+4. 控件样式应定义在对应的样式文件中
+5. 控件应继承自合适的基类（如 UserControl、 TemplatedControl 等）
+
+### 音频文件放置规范
+
+1. 音频文件按语言分类放置在 [Audio/](Audio/) 目录下
+2. 中文音频文件放在 [Audio/zh/](Audio/zh/) 目录
+3. 英文音频文件放在 [Audio/en/](Audio/en/) 目录
+4. 文件命名应具有描述性，使用 .wav 格式
+5. 音频文件通过 [IAudioService](../EmpTech.Audio/IAudioService.cs) 进行播放管理
+
+### 导航服务使用规范
+
+1. 使用 [INavigationService](Navigation/INavigationService.cs) 进行页面导航
+2. 通过依赖注入获取导航服务实例
+3. 页面跳转应通过导航服务统一管理
+4. 支持带参数的页面导航
+5. 支持页面返回和流程管理
+6. 页面缓存可通过 CacheEnable 属性控制
+
+### 对话框规范
+
+1. 对话框实现位于 [Dialogs/](Dialogs/) 目录下
+2. 使用 [IDialogService](Dialogs/IDialogService.cs) 进行对话框管理
+3. 对话框分为视图模型和视图两部分
+4. 支持多种对话框类型（消息框、确认框、自定义框等）
+5. 对话框支持模态和非模态显示
+6. 对话框结果通过 DialogResult 返回
+
+### 打印模板放置规范
+
+1. 打印模板模型定义在 [Print/](Print/) 目录下
+2. 模板文件应按打印机类型分类
+3. 模板路径应通过配置文件管理
+4. 支持 ECL 模板格式
+5. 模板文件在编译时复制到输出目录
+
+### 设置配置页规范
+
+1. 设置页面位于 [Settings/](Settings/) 目录下
+2. 每个设置项应有对应的选项模型和视图
+3. 设置项应按功能模块分类
+4. 使用统一的设置管理服务
+5. 设置模型应继承自 [SettingModelBase](Settings/SettingModelBase.cs)
+6. 设置保存通过 SaveSettings 命令触发
 
 ## 依赖关系
 
