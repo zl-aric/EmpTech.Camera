@@ -7,23 +7,13 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="Avalonia" Version="11.3.9" />
+      <PackageReference Include="Serilog" Version="4.3.0" />
       <PackageReference Include="ZXing.Net.Bindings.SkiaSharp" Version="0.16.21" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\EmpTech.Core\EmpTech.Core.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Reference Include="Avalonia.Base">
-        <HintPath>..\..\..\..\packages\avalonia\11.3.3\ref\net8.0\Avalonia.Base.dll</HintPath>
-      </Reference>
-      <Reference Include="Microsoft.Extensions.Configuration.Abstractions">
-        <HintPath>..\..\..\..\packages\microsoft.extensions.configuration.abstractions\9.0.8\lib\net8.0\Microsoft.Extensions.Configuration.Abstractions.dll</HintPath>
-      </Reference>
-      <Reference Include="Serilog">
-        <HintPath>..\..\..\..\packages\serilog\4.3.0\lib\net8.0\Serilog.dll</HintPath>
-      </Reference>
     </ItemGroup>
 
 </Project>

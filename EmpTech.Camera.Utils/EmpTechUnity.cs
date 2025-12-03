@@ -274,90 +274,74 @@ namespace EmpTech.Camera.Utils
             int top = 0, bottom = bitmap.Height - 1, left = 0, right = bitmap.Width - 1;
 
             // 找顶部边界
-            for (int y = 0; y < bitmap.Height; y++)
+            for (var y = 0; y < bitmap.Height; y++)
             {
-                bool hasBlack = false;
-                for (int x = 0; x < bitmap.Width; x++)
+                var hasBlack = false;
+                for (var x = 0; x < bitmap.Width; x++)
                 {
-                    if (bitmap.GetPixel(x, y).Red < 255)
-                    {
-                        hasBlack = true;
-                        break;
-                    }
-                }
-
-                if (hasBlack)
-                {
-                    top = y;
+                    if (bitmap.GetPixel(x, y).Red >= 255) continue;
+                    hasBlack = true;
                     break;
                 }
+
+                if (!hasBlack) continue;
+                top = y;
+                break;
             }
 
             // 找底部边界
-            for (int y = bitmap.Height - 1; y >= 0; y--)
+            for (var y = bitmap.Height - 1; y >= 0; y--)
             {
-                bool hasBlack = false;
-                for (int x = 0; x < bitmap.Width; x++)
+                var hasBlack = false;
+                for (var x = 0; x < bitmap.Width; x++)
                 {
-                    if (bitmap.GetPixel(x, y).Red < 255)
-                    {
-                        hasBlack = true;
-                        break;
-                    }
-                }
-
-                if (hasBlack)
-                {
-                    bottom = y;
+                    if (bitmap.GetPixel(x, y).Red >= 255) continue;
+                    hasBlack = true;
                     break;
                 }
+
+                if (!hasBlack) continue;
+                bottom = y;
+                break;
             }
 
             // 左右边界
-            for (int x = 0; x < bitmap.Width; x++)
+            for (var x = 0; x < bitmap.Width; x++)
             {
-                bool hasBlack = false;
-                for (int y = 0; y < bitmap.Height; y++)
+                var hasBlack = false;
+                for (var y = 0; y < bitmap.Height; y++)
                 {
-                    if (bitmap.GetPixel(x, y).Red < 255)
-                    {
-                        hasBlack = true;
-                        break;
-                    }
-                }
-
-                if (hasBlack)
-                {
-                    left = x;
+                    if (bitmap.GetPixel(x, y).Red >= 255) continue;
+                    hasBlack = true;
                     break;
                 }
+
+                if (!hasBlack) continue;
+                left = x;
+                break;
             }
 
-            for (int x = bitmap.Width - 1; x >= 0; x--)
+            for (var x = bitmap.Width - 1; x >= 0; x--)
             {
-                bool hasBlack = false;
-                for (int y = 0; y < bitmap.Height; y++)
+                var hasBlack = false;
+                for (var y = 0; y < bitmap.Height; y++)
                 {
-                    if (bitmap.GetPixel(x, y).Red < 255)
-                    {
-                        hasBlack = true;
-                        break;
-                    }
-                }
-
-                if (hasBlack)
-                {
-                    right = x;
+                    if (bitmap.GetPixel(x, y).Red >= 255) continue;
+                    hasBlack = true;
                     break;
                 }
+
+                if (!hasBlack) continue;
+                right = x;
+                break;
             }
 
-            int newWidth = right - left + 1;
-            int newHeight = bottom - top + 1;
+            var newWidth = right - left + 1;
+            var newHeight = bottom - top + 1;
 
-            SKBitmap cropped = new SKBitmap(newWidth, newHeight);
+            var cropped = new SKBitmap(newWidth, newHeight);
 
-            SKRectI subset = new SKRectI(left, top, right + 1, bottom + 1);
+            var subset = new SKRectI(left, top, right + 1, bottom + 1);
             bitmap.ExtractSubset(cropped, subset);
 
             return cropped;
