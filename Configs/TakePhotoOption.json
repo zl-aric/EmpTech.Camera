@@ -1,0 +1,14 @@
+{
+  "TipReadTime": 5,
+  "AutoSkipEnabled": true,
+  "PhotoServerStopPath": "D:\\EmpDIS_ToZhangLong\\bin\\EmpDIS.exe",
+  "PhotoServerStartPath": "D:\\EmpDIS_ToZhangLong\\bin\\EmpDIS.exe",
+  "PhotoBackgroundIsBlue": false,
+  "Runtime": 0,
+  "RestrictionEnable": true,
+  "TakePhotoTimes": 3,
+  "IntervalTime": 10,
+  "ShowReTakeButton": true,
+  "ForcepassEnable": true,
+  "AutoSelectPhotoTime": 15
+}

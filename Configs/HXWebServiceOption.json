@@ -1,0 +1,11 @@
+{
+  "Url": "http://127.0.0.1:8080/eecmisws/services/eecmisws.eecmiswsHttpSoap11Endpoint/",
+  "Timeout": 100000,
+  "SessionType": 0,
+  "SessionIdTimeout": 15,
+  "CertStartPath": "/home/it0/LinuxCertificateTool/start.sh",
+  "CertUrl": "http://127.0.0.1:7788/GetCertificateInfoPKCS7",
+  "UserName": "test1234",
+  "Password": "test1234",
+  "MasterUploadEnabled": true
+}
