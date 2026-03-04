@@ -1,5 +1,4 @@
 ﻿using System.Net.Http.Json;
-using System.Text;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using EmpTech.PhotoStore.Interfaces;
