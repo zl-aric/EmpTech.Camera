@@ -6,22 +6,17 @@
 public class UploadPhotoArgs
 {
     /// <summary>
-    /// 文件路径
-    /// </summary>
-    public string FilePath { get; set; }
-
-    /// <summary>
-    /// base64格式的文件内容
-    /// </summary>
-    public string Base64Content { get; set; }
-    
-    /// <summary>
     /// 身份证号码
     /// </summary>
     public string IdCardNo { get; set; }
 
     /// <summary>
-    /// 类型
+    /// 照片路径
     /// </summary>
-    public string Type { get; set; }
+    public string PhotoPath { get; set; }
+
+    /// <summary>
+    /// 流水号
+    /// </summary>
+    public string SerialNumber { get; set; }
 }
