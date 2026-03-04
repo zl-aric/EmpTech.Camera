@@ -45,6 +45,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.ManualCheck.TestApp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.Audio", "EmpTech.Audio\EmpTech.Audio.csproj", "{DADF40A0-2BC6-42B1-85C6-5BBAE22E8F20}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmpTech.PhotoStore", "EmpTech.PhotoStore\EmpTech.PhotoStore.csproj", "{16348644-AA99-3D33-6AAC-E94FDCB385A5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -135,6 +137,10 @@ Global
 		{DADF40A0-2BC6-42B1-85C6-5BBAE22E8F20}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DADF40A0-2BC6-42B1-85C6-5BBAE22E8F20}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DADF40A0-2BC6-42B1-85C6-5BBAE22E8F20}.Release|Any CPU.Build.0 = Release|Any CPU
+		{16348644-AA99-3D33-6AAC-E94FDCB385A5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{16348644-AA99-3D33-6AAC-E94FDCB385A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{16348644-AA99-3D33-6AAC-E94FDCB385A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{16348644-AA99-3D33-6AAC-E94FDCB385A5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
