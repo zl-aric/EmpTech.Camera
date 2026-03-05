@@ -3,7 +3,7 @@
 namespace EmpTech.PhotoStore.Implementations.CSJ
 {
     /// <summary>
-    /// 安徽统一照片库平台配置项
+    /// 长三角照片库配置项
     /// </summary>
     public class PluginOption : BaseOption<PluginOption>
     {

@@ -102,7 +102,9 @@ namespace EmpTech.PhotoStore.Implementations.CSJ
             }
             catch (Exception e)
             {
-                return new EmpTechResult(false, e.ToString());
+                var message = $"{this.PluginMetadata.Description}照片对比失败,错误明细:{e}";
+                this.Logger.LogError(message);
+                return new EmpTechResult(false, message);
             }
         }
 
@@ -121,7 +123,9 @@ namespace EmpTech.PhotoStore.Implementations.CSJ
             }
             catch (Exception e)
             {
-                return new EmpTechResult(false, e.ToString());
+                var message = $"{this.PluginMetadata.Description}照片上传失败,错误明细:{e}";
+                this.Logger.LogError(message);
+                return new EmpTechResult(false, message);
             }
         }
 

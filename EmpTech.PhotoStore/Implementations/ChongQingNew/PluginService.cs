@@ -166,7 +166,9 @@ public class PluginService : IPhotoStorePlugin
         }
         catch (Exception e)
         {
-            return new EmpTechGenericityResult<int>(false, e.ToString(), -999);
+            var message = $"{this.PluginMetadata.Description}照片查询失败,错误明细:{e}";
+            this.Logger.LogError(message);
+            return new EmpTechGenericityResult<int>(false, message, -999);
         }
     }
 
@@ -229,6 +231,7 @@ public class PluginService : IPhotoStorePlugin
         catch (Exception ex)
         {
             var message = $"{this.PluginMetadata.Description}照片上传失败,,错误明细:{ex}";
+            this.Logger.LogError(message);
             return new EmpTechGenericityResult<string>(false, message);
         }
     }

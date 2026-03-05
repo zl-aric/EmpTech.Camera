@@ -103,21 +103,23 @@ public class PluginService : IPhotoStorePlugin
                 {
                     case "-1":
                         var errorMsg = joRet["DATA"]["ERROR_MSG"].ToString(); //错误描述 
-                        return new EmpTechGenericityResult<int>(false, errorMsg,-1);
+                        return new EmpTechGenericityResult<int>(false, errorMsg, -1);
                     case "0":
-                        return new EmpTechGenericityResult<int>(false, "人工坐席繁忙",0);
+                        return new EmpTechGenericityResult<int>(false, "人工坐席繁忙", 0);
                     case "9":
                         return new EmpTechGenericityResult<int>(true);
                     default:
-                        return new EmpTechGenericityResult<int>(false, "未知的状态码",int.Parse(FILE_STATE));
+                        return new EmpTechGenericityResult<int>(false, "未知的状态码", int.Parse(FILE_STATE));
                 }
             }
 
-            return new EmpTechGenericityResult<int>(false, joRet["MSG"].ToString(),-99);
+            return new EmpTechGenericityResult<int>(false, joRet["MSG"].ToString(), -99);
         }
         catch (Exception e)
         {
-            return new EmpTechGenericityResult<int>(false, e.ToString(), -999);
+            var message = $"{this.PluginMetadata.Description}照片查询失败,,错误明细:{e}";
+            this.Logger.LogError(message);
+            return new EmpTechGenericityResult<int>(false, message, -999);
         }
     }
 
@@ -179,6 +181,7 @@ public class PluginService : IPhotoStorePlugin
         catch (Exception ex)
         {
             var message = $"{this.PluginMetadata.Description}照片上传失败,,错误明细:{ex}";
+            this.Logger.LogError(message);
             return new EmpTechResult(false, message);
         }
     }

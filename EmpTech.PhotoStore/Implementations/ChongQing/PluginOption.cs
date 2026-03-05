@@ -2,6 +2,9 @@
 
 namespace EmpTech.PhotoStore.Implementations.ChongQing;
 
+/// <summary>
+/// 重庆质检平台配置项
+/// </summary>
 public class PluginOption : BaseOption<PluginOption>
 {
     /// <summary>

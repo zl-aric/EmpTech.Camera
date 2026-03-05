@@ -2,9 +2,6 @@
 
 namespace EmpTech.PhotoStore.Implementations.CRJ
 {
-    /// <summary>
-    /// 安徽统一照片库平台配置项
-    /// </summary>
     public class PluginOption : BaseOption<PluginOption>
     {
         /// <summary>

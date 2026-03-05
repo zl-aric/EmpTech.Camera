@@ -144,6 +144,7 @@ namespace EmpTech.PhotoStore.Implementations.AnHui
             catch (Exception ex)
             {
                 var message = $"{this.PluginMetadata.Description}照片上传失败,,错误明细:{ex}";
+                this.Logger.LogError(message);
                 return new EmpTechResult(false, message);
             }
         }
