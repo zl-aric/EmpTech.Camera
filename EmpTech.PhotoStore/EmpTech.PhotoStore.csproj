@@ -15,8 +15,4 @@
     <ProjectReference Include="..\EmpTech.Core\EmpTech.Core.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Implementations\CSJ\" />
-  </ItemGroup>
-
 </Project>

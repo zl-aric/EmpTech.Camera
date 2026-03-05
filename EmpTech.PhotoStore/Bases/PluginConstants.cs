@@ -8,6 +8,7 @@ public class PluginConstants
 {
     public const string QueryPhotoFunc = "QueryPhoto";
     public const string UploadPhotoFunc = "UploadPhoto";
+    public const string ComparePhotoFunc = "ComparePhoto";
 
 
     public static string ConvertImageToJpegBase64(string sourceImagePath)
