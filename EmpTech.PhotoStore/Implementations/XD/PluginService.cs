@@ -50,11 +50,14 @@ public class PluginService : IPhotoStorePlugin
     {
         return func switch
         {
+            PluginConstants.ManagerUploadFunc => await UploadManagerAsync(args as string),
+            PluginConstants.ConfirmPhotoFunc => await ConfirmPhotoAsync(args as string),
             PluginConstants.QueryPhotoFunc => await QueryPhotoAsync(args as QueryPhotoArgs),
             PluginConstants.UploadPhotoFunc => await UploadPhotoAsync(args as CommonArgs),
             _ => throw new NotImplementedException($"{this.PluginMetadata.Description}不支持{func}"),
         };
     }
+
 
     public async Task<EmpTechResult> UploadPhotoAsync(CommonArgs? args)
     {
@@ -275,5 +278,30 @@ public class PluginService : IPhotoStorePlugin
             "ExitAndEntry_Foreigner" => this._option.CurrentValue.ForeignerStrategyID,
             _ => -1
         };
+    }
+
+    public async Task<EmpTechResult> ConfirmPhotoAsync(string? photoId = null)
+    {
+        var currentPhotoId = string.IsNullOrEmpty(photoId) ? this._photo_id : photoId;
+        if (string.IsNullOrEmpty(currentPhotoId))
+        {
+            return new EmpTechResult(false, "photo_id为0，请先检测照片");
+        }
+        else
+        {
+            return await _wrapper.ConfirmResults(currentPhotoId);
+        }
+    }
+
+    private async Task<EmpTechResult> UploadManagerAsync(string? photoId = null)
+    {
+        var currentPhotoId = string.IsNullOrEmpty(photoId) ? this._photo_id : photoId;
+        if (string.IsNullOrEmpty(currentPhotoId))
+        {
+            return new EmpTechResult(false, "photo_id为0，请先检测照片");
+        }
+
+        var result = await _wrapper.UploadManager(currentPhotoId);
+        return result.Successed ? new EmpTechResult(true) : new EmpTechResult(false, "管理员强制修改状态调用失败");
     }
 }

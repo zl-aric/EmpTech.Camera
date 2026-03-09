@@ -261,6 +261,28 @@ public class XdPhotoServiceWrapper
     }
 
 
+    public async Task<EmpTechResult> ConfirmResults(string photo_id)
+    {
+        var data = new
+        {
+            photo_id = photo_id,
+            result_code = 0
+        };
+        return await CommandInvokeAsync(115, data);
+    }
+
+
+    public async Task<EmpTechResult> UploadManager(string photo_id)
+    {
+        var data = new
+        {
+            photo_id = photo_id,
+        };
+
+        var result = await CommandInvokeAsync<PhotoQcItem>(116, data);
+        return result;
+    }
+
     private static int GetTimeStamp()
     {
         var ts = DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, 0);
