@@ -53,18 +53,18 @@ public class PluginService : IPhotoStorePlugin
             PluginConstants.ManagerUploadFunc => await UploadManagerAsync(args as string),
             PluginConstants.ConfirmPhotoFunc => await ConfirmPhotoAsync(args as string),
             PluginConstants.QueryPhotoFunc => await QueryPhotoAsync(args as QueryPhotoArgs),
-            PluginConstants.UploadPhotoFunc => await UploadPhotoAsync(args as CommonArgs),
+            PluginConstants.UploadPhotoFunc => await UploadPhotoAsync(args as UploadPhotoArgs),
             _ => throw new NotImplementedException($"{this.PluginMetadata.Description}不支持{func}"),
         };
     }
 
 
-    public async Task<EmpTechResult> UploadPhotoAsync(CommonArgs? args)
+    public async Task<EmpTechResult> UploadPhotoAsync(UploadPhotoArgs? args)
     {
         try
         {
-            var photoPath = args.Photo_PhotoPath;
-            var orgPhotoPath = args.Photo_OrigPhotoPath;
+            var photoPath = args!.PhotoPath;
+            var orgPhotoPath = args.OrigPhotoPath;
 
             if (!photoPath.EndsWith("jpg") && !photoPath.EndsWith("jpeg"))
                 return new EmpTechResult(false, $"{photoPath}错误的图片格式,只支持jpg,jpeg格式");
@@ -83,8 +83,8 @@ public class PluginService : IPhotoStorePlugin
             }
 
             var mpContent = string.Empty;
-            if (!string.IsNullOrEmpty(args.Photo_MPPath) && File.Exists(args.Photo_MPPath))
-                mpContent = PluginConstants.ConvertImageToBase64(args.Photo_MPPath);
+            if (!string.IsNullOrEmpty(args.PhotoMPPath) && File.Exists(args.PhotoMPPath))
+                mpContent = PluginConstants.ConvertImageToBase64(args.PhotoMPPath);
 
             //先登录
             var loginResult = await _wrapper.LoginAsync(this._option.CurrentValue.UserName,
@@ -95,9 +95,9 @@ public class PluginService : IPhotoStorePlugin
                 return loginResult;
 
 
-            var idCardNumber = !string.IsNullOrEmpty(args.IdCard_Number) ? args.IdCard_Number : args.Passport_Number;
+            var idCardNumber = !string.IsNullOrEmpty(args.IdCardNo) ? args.IdCardNo : args.PassportNo;
 
-            var isTj = args.Photo_PhotoType switch
+            var isTj = args.PhotoType switch
             {
                 "ExitAndEntry_Reentry" => this._option.CurrentValue.ReentryPermitIsSpecial,
                 "ExitAndEntry_Foreigner" => this._option.CurrentValue.ForeignerIsSpecial,
@@ -111,9 +111,9 @@ public class PluginService : IPhotoStorePlugin
                 tjyy = "设备端管理员强制合格";
             }
 
-            var stdId = this.GetStdId(args.Photo_PhotoType);
+            var stdId = this.GetStdId(args.PhotoType);
             var uploadResult = await _wrapper.UploadAsync(stdId, content, orgContent, idCardNumber,
-                args.IdCard_Name, "", mpContent, "0",
+                args.IdCardName, "", mpContent, "0",
                 isTj ? 1 : 0, tjyy);
 
 

@@ -3,6 +3,7 @@ using System.Web;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using EmpTech.PhotoStore.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
@@ -12,18 +13,21 @@ namespace EmpTech.PhotoStore.Implementations.GuiLin;
 
 public class PluginService : IPhotoStorePlugin
 {
+    private readonly IServiceProvider _serviceProvider;
     private readonly IOptionsMonitor<PluginOption> _option;
     private string _fileId;
 
     /// <summary>
     /// 
     /// </summary>
+    /// <param name="serviceProvider"></param>
     /// <param name="logger"></param>
     /// <param name="factory"></param>
     /// <param name="option"></param>
-    public PluginService(ILogger<PluginService> logger, IHttpClientFactory factory,
+    public PluginService(IServiceProvider serviceProvider, ILogger<PluginService> logger, IHttpClientFactory factory,
         IOptionsMonitor<PluginOption> option)
     {
+        this._serviceProvider = serviceProvider;
         this.Logger = logger;
         this.HttpClientFactory = factory;
         this._option = option;
@@ -59,6 +63,13 @@ public class PluginService : IPhotoStorePlugin
     {
         try
         {
+            // if (args!.PhotoType != "IDCard")
+            // {
+            //     //走雄帝检测平台
+            //     var xdService = _serviceProvider.GetKeyedService<IPhotoStorePlugin>("XDPlugin");
+            //     return await xdService!.InvokeAsync(PluginConstants.QueryPhotoFunc, args);
+            // }
+            
             var joArgs = new JObject
             {
                 ["ACTION"] = "QUERY_STATE"
@@ -93,7 +104,7 @@ public class PluginService : IPhotoStorePlugin
 
             var joRet = (JObject)JsonConvert.DeserializeObject(responseResult);
 
-            var result = new ChongQingNew.InspectorResult();
+            var result = new DetectResult();
 
             if (joRet["RESULT"].ToString() == "0") //成功
             {
@@ -102,18 +113,18 @@ public class PluginService : IPhotoStorePlugin
                 switch (FILE_STATE)
                 {
                     case "-1":
-                        result.DetectResult = ChongQingNew.DetectResult.NG;
+                        result.DetectType = DetectType.NG;
                         result.Message = joRet["DATA"]["ERROR_MSG"].ToString(); //错误描述
-                        return new EmpTechGenericityResult<ChongQingNew.InspectorResult>(false, "", result);
+                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
                     case "5":
-                        result.DetectResult = ChongQingNew.DetectResult.NG;
+                        result.DetectType = DetectType.NG;
                         result.Message = "机检不合格。" + joRet["DATA"]["S_MSG"].ToString();
-                        return new EmpTechGenericityResult<ChongQingNew.InspectorResult>(false, "", result);
+                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
                     case "0":
-                        result.DetectResult = ChongQingNew.DetectResult.Detecting;
-                        return new EmpTechGenericityResult<ChongQingNew.InspectorResult>(false, "", result);
+                        result.DetectType = DetectType.Detecting;
+                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
                     case "9":
-                        result.DetectResult = ChongQingNew.DetectResult.OK;
+                        result.DetectType =DetectType.OK;
                         result.UsePltCode = true;
                         result.PhotoReceiveNumber = "";
                         if (this._option.CurrentValue.EnableDownloadPhoto)
@@ -159,16 +170,16 @@ public class PluginService : IPhotoStorePlugin
                             result.UsePltPhoto = false;
                         }
 
-                        return new EmpTechGenericityResult<ChongQingNew.InspectorResult>(true, "", result);
+                        return new EmpTechGenericityResult<DetectResult>(true, "", result);
                     default:
-                        result.DetectResult = ChongQingNew.DetectResult.Detecting;
+                        result.DetectType = DetectType.Detecting;
                         result.Message = joRet["DATA"]["ERROR_MSG"].ToString(); //错误描述
-                        return new EmpTechGenericityResult<ChongQingNew.InspectorResult>(false, "", result);
+                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
                 }
             }
 
             result.Message = joRet["MSG"].ToString();
-            return new EmpTechGenericityResult<ChongQingNew.InspectorResult>(false, "", result);
+            return new EmpTechGenericityResult<DetectResult>(false, "", result);
         }
         catch (Exception e)
         {
@@ -182,6 +193,13 @@ public class PluginService : IPhotoStorePlugin
     {
         try
         {
+            if (args!.PhotoType != "IDCard")
+            {
+                //走雄帝检测平台
+                var xdService = _serviceProvider.GetKeyedService<IPhotoStorePlugin>("XDPlugin");
+                return await xdService!.InvokeAsync(PluginConstants.UploadPhotoFunc, args);
+            }
+
             var joArgs = new JObject
             {
                 ["ACTION"] = "UPLOAD"

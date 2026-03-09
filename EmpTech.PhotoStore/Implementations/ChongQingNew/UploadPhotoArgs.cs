@@ -1,4 +1,6 @@
-﻿namespace EmpTech.PhotoStore.Implementations.ChongQingNew;
+﻿using EmpTech.PhotoStore.Bases;
+
+namespace EmpTech.PhotoStore.Implementations.ChongQingNew;
 
 public class UploadPhotoArgs
 {
@@ -26,23 +28,4 @@ public class UploadPhotoArgs
     /// 照片类型
     /// </summary>
     public string PhotoType { get; set; }
-}
-
-public enum DetectResult
-{
-    Detecting = 0,
-    OK = 1,
-    NG = 2
-}
-
-public class InspectorResult
-{
-    public string PhotoReceiveNumber { get; set; } = "";
-    public string PhotoReceivePath { get; set; } = "";
-    public DetectResult DetectResult { get; set; } = DetectResult.Detecting;
-    public string Message { get; set; } = "";
-    public bool UsePltCode { get; set; } = false;
-    public bool UsePltPhoto { get; set; } = false;
-    public string errPhoto { get; set; } = "";
-    public string compositePhoto { get; set; } = "";
 }

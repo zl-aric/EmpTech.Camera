@@ -89,7 +89,7 @@ public class PluginService : IPhotoStorePlugin
 
             var joRet = (JObject)JsonConvert.DeserializeObject(responseResult);
 
-            var result = new InspectorResult();
+            var result = new DetectResult();
 
             if (joRet["RESULT"].ToString() == "0") //成功
             {
@@ -98,18 +98,18 @@ public class PluginService : IPhotoStorePlugin
                 switch (FILE_STATE)
                 {
                     case "-1":
-                        result.DetectResult = DetectResult.NG;
+                        result.DetectType = DetectType.NG;
                         result.Message = joRet["DATA"]["ERROR_MSG"].ToString(); //错误描述
-                        return new EmpTechGenericityResult<InspectorResult>(false, "", result);
+                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
                     case "5":
-                        result.DetectResult = DetectResult.NG;
+                        result.DetectType = DetectType.NG;
                         result.Message = "机检不合格。" + joRet["DATA"]["S_MSG"].ToString();
-                        return new EmpTechGenericityResult<InspectorResult>(false, "", result);
+                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
                     case "0":
-                        result.DetectResult = DetectResult.Detecting;
-                        return new EmpTechGenericityResult<InspectorResult>(false, "", result);
+                        result.DetectType = DetectType.Detecting;
+                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
                     case "9":
-                        result.DetectResult = DetectResult.OK;
+                        result.DetectType = DetectType.OK;
                         result.UsePltCode = true;
                         result.PhotoReceiveNumber = "";
                         if (this._option.CurrentValue.EnableDownloadPhoto)
@@ -153,16 +153,16 @@ public class PluginService : IPhotoStorePlugin
                             result.UsePltPhoto = false;
                         }
 
-                        return new EmpTechGenericityResult<InspectorResult>(true, "", result);
+                        return new EmpTechGenericityResult<DetectResult>(true, "", result);
                     default:
-                        result.DetectResult = DetectResult.Detecting;
+                        result.DetectType = DetectType.Detecting;
                         result.Message = joRet["DATA"]["ERROR_MSG"].ToString(); //错误描述
-                        return new EmpTechGenericityResult<InspectorResult>(false, "", result);
+                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
                 }
             }
 
             result.Message = joRet["MSG"].ToString();
-            return new EmpTechGenericityResult<InspectorResult>(false, "", result);
+            return new EmpTechGenericityResult<DetectResult>(false, "", result);
         }
         catch (Exception e)
         {

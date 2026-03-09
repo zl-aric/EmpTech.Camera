@@ -11,7 +11,7 @@ public class PluginOption : BaseOption<PluginOption>
     /// 地址信息
     /// </summary>
     public string Url { get; set; }
-    
+
     /// <summary>
     /// 查询接口地址
     /// </summary>
@@ -31,12 +31,12 @@ public class PluginOption : BaseOption<PluginOption>
     /// 操作秘钥
     /// </summary>
     public string PWD { get; set; }
-    
+
     /// <summary>
     /// 是否可以下载图片
     /// </summary>
     public bool EnableDownloadPhoto { get; set; }
-    
+
     /// <summary>
     /// 图片下载存储位置
     /// </summary>
