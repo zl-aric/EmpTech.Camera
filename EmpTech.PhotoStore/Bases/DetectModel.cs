@@ -1,6 +1,6 @@
 ﻿namespace EmpTech.PhotoStore.Bases;
 
-public class DetectResult
+public class DetectModel
 {
     public string PhotoReceiveNumber { get; set; } = "";
     public string PhotoReceivePath { get; set; } = "";

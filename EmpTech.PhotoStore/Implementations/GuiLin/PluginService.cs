@@ -13,9 +13,11 @@ namespace EmpTech.PhotoStore.Implementations.GuiLin;
 
 public class PluginService : IPhotoStorePlugin
 {
-    private readonly IServiceProvider _serviceProvider;
+    private readonly IPhotoStorePlugin _xdPlugin;
     private readonly IOptionsMonitor<PluginOption> _option;
-    private string _fileId;
+    private string _fileId = "";
+    private string _uploadOrgPhoto = "";
+    private string _uploadCropPhoto = "";
 
     /// <summary>
     /// 
@@ -27,7 +29,7 @@ public class PluginService : IPhotoStorePlugin
     public PluginService(IServiceProvider serviceProvider, ILogger<PluginService> logger, IHttpClientFactory factory,
         IOptionsMonitor<PluginOption> option)
     {
-        this._serviceProvider = serviceProvider;
+        this._xdPlugin = serviceProvider.GetKeyedService<IPhotoStorePlugin>("XDPlugin")!;
         this.Logger = logger;
         this.HttpClientFactory = factory;
         this._option = option;
@@ -53,23 +55,21 @@ public class PluginService : IPhotoStorePlugin
     {
         return func switch
         {
-            PluginConstants.QueryPhotoFunc => await QueryPhotoAsync(args as ChongQingNew.QueryPhotoArgs),
-            PluginConstants.UploadPhotoFunc => await UploadPhotoAsync(args as ChongQingNew.UploadPhotoArgs),
+            PluginConstants.QueryPhotoFunc => await QueryPhotoAsync(args as QueryPhotoArgs),
+            PluginConstants.UploadPhotoFunc => await UploadPhotoAsync(args as UploadPhotoArgs),
             _ => throw new NotImplementedException($"{this.PluginMetadata.Description}不支持{func}"),
         };
     }
 
-    public async Task<EmpTechResult> QueryPhotoAsync(ChongQingNew.QueryPhotoArgs? args)
+    public async Task<EmpTechResult> QueryPhotoAsync(QueryPhotoArgs? args)
     {
         try
         {
-            // if (args!.PhotoType != "IDCard")
-            // {
-            //     //走雄帝检测平台
-            //     var xdService = _serviceProvider.GetKeyedService<IPhotoStorePlugin>("XDPlugin");
-            //     return await xdService!.InvokeAsync(PluginConstants.QueryPhotoFunc, args);
-            // }
-            
+            if (args!.PhotoType != "IDCard")
+            {
+                return await _xdPlugin!.InvokeAsync(PluginConstants.QueryPhotoFunc, args);
+            }
+
             var joArgs = new JObject
             {
                 ["ACTION"] = "QUERY_STATE"
@@ -104,27 +104,31 @@ public class PluginService : IPhotoStorePlugin
 
             var joRet = (JObject)JsonConvert.DeserializeObject(responseResult);
 
-            var result = new DetectResult();
+            var result = new DetectModel();
 
             if (joRet["RESULT"].ToString() == "0") //成功
             {
                 //检测结果（ ）主要判断-1照片不合格、0未分配、9合格
                 var FILE_STATE = joRet["DATA"]["FILE_STATE"].ToString();
+                var errMsg = joRet["DATA"]["ERROR_MSG"].ToString();
+                var sMsg = joRet["DATA"]["S_MSG"].ToString();
                 switch (FILE_STATE)
                 {
                     case "-1":
                         result.DetectType = DetectType.NG;
-                        result.Message = joRet["DATA"]["ERROR_MSG"].ToString(); //错误描述
-                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
+                        result.Message = errMsg; //错误描述
+                        SaveFailedPhoto(errMsg);
+                        return new EmpTechGenericityResult<DetectModel>(false, "", result);
                     case "5":
                         result.DetectType = DetectType.NG;
-                        result.Message = "机检不合格。" + joRet["DATA"]["S_MSG"].ToString();
-                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
+                        result.Message = "机检不合格。" + sMsg;
+                        SaveFailedPhoto(errMsg);
+                        return new EmpTechGenericityResult<DetectModel>(false, "", result);
                     case "0":
                         result.DetectType = DetectType.Detecting;
-                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
+                        return new EmpTechGenericityResult<DetectModel>(false, "", result);
                     case "9":
-                        result.DetectType =DetectType.OK;
+                        result.DetectType = DetectType.OK;
                         result.UsePltCode = true;
                         result.PhotoReceiveNumber = "";
                         if (this._option.CurrentValue.EnableDownloadPhoto)
@@ -154,6 +158,55 @@ public class PluginService : IPhotoStorePlugin
                                     case "9":
                                         var base64Img = downLoadObj["DATA"]["FILE_BASE_INFOR"].ToString(); //照片base64 
                                         PluginConstants.SaveBase64AsImage(base64Img, downLoadPath);
+                                        result.UsePltPhoto = true;
+                                        result.PhotoReceivePath = downLoadPath;
+                                        //户政查询以及下载成功，传XD平台
+                                        var uploadResult =
+                                            await _xdPlugin.InvokeAsync(PluginConstants.UploadPhotoFunc, args);
+                                        if (!uploadResult.Successed)
+                                        {
+                                            result.DetectType = DetectType.NG;
+                                            result.Message = uploadResult.ErrorMessage;
+                                            return new EmpTechGenericityResult<DetectModel>(false, "照片检测失败", result);
+                                        }
+                                        else
+                                        {
+                                            //上传XD成功，进行结果查询
+                                            var querycount = 0;
+                                            var querycountlimit = 10;
+                                            while (querycount < querycountlimit)
+                                            {
+                                                querycount++;
+                                                var queryXdResult =
+                                                    await _xdPlugin.InvokeAsync(PluginConstants.QueryPhotoFunc, args);
+                                                if (queryXdResult.Successed)
+                                                {
+                                                    var detectResult =
+                                                        queryXdResult as EmpTechGenericityResult<DetectModel>;
+
+                                                    switch (detectResult!.Data!.DetectType)
+                                                    {
+                                                        case DetectType.Detecting:
+                                                            await Task.Delay(1000);
+                                                            continue;
+                                                        case DetectType.NG:
+                                                            return detectResult;
+                                                        case DetectType.OK:
+                                                        {
+                                                            if (detectResult.Data.UsePltCode)
+                                                                result.PhotoReceiveNumber =
+                                                                    detectResult.Data.PhotoReceiveNumber;
+                                                            break;
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    return queryXdResult;
+                                                }
+                                            }
+                                        }
+
                                         break;
                                     default:
                                         return new EmpTechResult(false,
@@ -170,16 +223,16 @@ public class PluginService : IPhotoStorePlugin
                             result.UsePltPhoto = false;
                         }
 
-                        return new EmpTechGenericityResult<DetectResult>(true, "", result);
+                        return new EmpTechGenericityResult<DetectModel>(true, "", result);
                     default:
                         result.DetectType = DetectType.Detecting;
                         result.Message = joRet["DATA"]["ERROR_MSG"].ToString(); //错误描述
-                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
+                        return new EmpTechGenericityResult<DetectModel>(false, "", result);
                 }
             }
 
             result.Message = joRet["MSG"].ToString();
-            return new EmpTechGenericityResult<DetectResult>(false, "", result);
+            return new EmpTechGenericityResult<DetectModel>(false, "", result);
         }
         catch (Exception e)
         {
@@ -189,15 +242,14 @@ public class PluginService : IPhotoStorePlugin
         }
     }
 
-    public async Task<EmpTechResult> UploadPhotoAsync(ChongQingNew.UploadPhotoArgs? args)
+    public async Task<EmpTechResult> UploadPhotoAsync(UploadPhotoArgs? args)
     {
         try
         {
             if (args!.PhotoType != "IDCard")
             {
                 //走雄帝检测平台
-                var xdService = _serviceProvider.GetKeyedService<IPhotoStorePlugin>("XDPlugin");
-                return await xdService!.InvokeAsync(PluginConstants.UploadPhotoFunc, args);
+                return await _xdPlugin!.InvokeAsync(PluginConstants.UploadPhotoFunc, args);
             }
 
             var joArgs = new JObject
@@ -205,6 +257,8 @@ public class PluginService : IPhotoStorePlugin
                 ["ACTION"] = "UPLOAD"
             };
 
+            _uploadOrgPhoto = args.OrigPhotoPath;
+            _uploadCropPhoto = args.PhotoPath;
             var idCardNo = string.IsNullOrEmpty(args.IdCardNo) ? args.PassportNo : args.IdCardNo;
             var joParams = new JObject
             {
@@ -220,7 +274,7 @@ public class PluginService : IPhotoStorePlugin
                 ["SFZHM"] = idCardNo,
                 ["PHONE"] = "",
                 ["FILE_NAME"] = idCardNo + ".jpg",
-                ["FILE_BASE_INFOR"] = PluginConstants.ConvertImageToJpegBase64(args.OriginalPhotoPath),
+                ["FILE_BASE_INFOR"] = PluginConstants.ConvertImageToJpegBase64(args.OrigPhotoPath),
                 ["FILE_RESULT_BASE_INFOR"] = PluginConstants.ConvertImageToBase64(args.PhotoPath),
             };
             joArgs["DATA"] = joParams;
@@ -258,5 +312,22 @@ public class PluginService : IPhotoStorePlugin
             this.Logger.LogError(message);
             return new EmpTechGenericityResult<string>(false, message);
         }
+    }
+
+    private void SaveFailedPhoto(string errMsg)
+    {
+        if (!this._option.CurrentValue.EnableSaveFailedPhoto) return;
+        var SavePath = "D:\\spc_photos\\GLERROR\\" + DateTime.Now.ToString("yyyyMMdd");
+        var OrgPath = SavePath + "\\Org\\";
+        var CropPath = SavePath + "\\Crop\\";
+        if (!Directory.Exists(OrgPath))
+            Directory.CreateDirectory(OrgPath);
+        if (!Directory.Exists(CropPath))
+            Directory.CreateDirectory(CropPath);
+
+        var orgFile = OrgPath + this._fileId + "_" + errMsg + ".jpg";
+        var cropFile = CropPath + this._fileId + "_" + errMsg + ".jpg";
+        File.Copy(_uploadOrgPhoto, orgFile);
+        File.Copy(_uploadCropPhoto, cropFile);
     }
 }

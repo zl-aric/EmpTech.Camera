@@ -168,12 +168,12 @@ public class PluginService : IPhotoStorePlugin
                 resultCode = 5;
             else if (resultCode == 1 && queryResult.Data!.ps_status == "0")
                 resultCode = 4;
-            var detectResult = new DetectResult();
+            var detectResult = new DetectModel();
             switch (resultCode)
             {
                 case 3 or 0:
                     detectResult.Message = "检测中";
-                    return new EmpTechGenericityResult<DetectResult>(true, "", detectResult);
+                    return new EmpTechGenericityResult<DetectModel>(true, "", detectResult);
                 case 1 or 4 or 5:
                 {
                     detectResult.DetectType = DetectType.OK;
@@ -206,7 +206,7 @@ public class PluginService : IPhotoStorePlugin
                         {
                             detectResult.compositePhoto = compImgFile;
                             detectResult.errPhoto = errImgFile;
-                            return new EmpTechGenericityResult<DetectResult>(true, "", detectResult);
+                            return new EmpTechGenericityResult<DetectModel>(true, "", detectResult);
                         }
                     }
 
@@ -219,7 +219,7 @@ public class PluginService : IPhotoStorePlugin
                         }
                     }
 
-                    return new EmpTechGenericityResult<DetectResult>(true, "", detectResult);
+                    return new EmpTechGenericityResult<DetectModel>(true, "", detectResult);
                 }
                 default:
                     detectResult.DetectType = DetectType.NG;
@@ -255,7 +255,7 @@ public class PluginService : IPhotoStorePlugin
                         }
                     }
 
-                    return new EmpTechGenericityResult<DetectResult>(true, "", detectResult);
+                    return new EmpTechGenericityResult<DetectModel>(true, "", detectResult);
             }
         }
         catch (Exception e)

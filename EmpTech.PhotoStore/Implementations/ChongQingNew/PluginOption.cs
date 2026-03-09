@@ -41,4 +41,9 @@ public class PluginOption : BaseOption<PluginOption>
     /// 图片下载存储位置
     /// </summary>
     public string DownloadPhotoPath { get; set; }
+
+    /// <summary>
+    /// 是否保存错误图片
+    /// </summary>
+    public bool EnableSaveFailedPhoto { get; set; }
 }

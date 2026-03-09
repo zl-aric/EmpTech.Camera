@@ -22,7 +22,7 @@ public class UploadPhotoArgs
     /// <summary>
     /// 原始照片
     /// </summary>
-    public string OriginalPhotoPath { get; set; }
+    public string OrigPhotoPath { get; set; }
 
     /// <summary>
     /// 照片类型

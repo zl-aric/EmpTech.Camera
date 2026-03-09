@@ -89,25 +89,27 @@ public class PluginService : IPhotoStorePlugin
 
             var joRet = (JObject)JsonConvert.DeserializeObject(responseResult);
 
-            var result = new DetectResult();
+            var result = new DetectModel();
 
             if (joRet["RESULT"].ToString() == "0") //成功
             {
                 //检测结果（ ）主要判断-1照片不合格、0未分配、9合格
                 var FILE_STATE = joRet["DATA"]["FILE_STATE"].ToString();
+                var errMsg = joRet["DATA"]["ERROR_MSG"].ToString();
+                var sMsg = joRet["DATA"]["S_MSG"].ToString();
                 switch (FILE_STATE)
                 {
                     case "-1":
                         result.DetectType = DetectType.NG;
-                        result.Message = joRet["DATA"]["ERROR_MSG"].ToString(); //错误描述
-                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
+                        result.Message = errMsg; //错误描述
+                        return new EmpTechGenericityResult<DetectModel>(false, "", result);
                     case "5":
                         result.DetectType = DetectType.NG;
-                        result.Message = "机检不合格。" + joRet["DATA"]["S_MSG"].ToString();
-                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
+                        result.Message = "机检不合格。" + sMsg;
+                        return new EmpTechGenericityResult<DetectModel>(false, "", result);
                     case "0":
                         result.DetectType = DetectType.Detecting;
-                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
+                        return new EmpTechGenericityResult<DetectModel>(false, "", result);
                     case "9":
                         result.DetectType = DetectType.OK;
                         result.UsePltCode = true;
@@ -153,16 +155,16 @@ public class PluginService : IPhotoStorePlugin
                             result.UsePltPhoto = false;
                         }
 
-                        return new EmpTechGenericityResult<DetectResult>(true, "", result);
+                        return new EmpTechGenericityResult<DetectModel>(true, "", result);
                     default:
                         result.DetectType = DetectType.Detecting;
                         result.Message = joRet["DATA"]["ERROR_MSG"].ToString(); //错误描述
-                        return new EmpTechGenericityResult<DetectResult>(false, "", result);
+                        return new EmpTechGenericityResult<DetectModel>(false, "", result);
                 }
             }
 
             result.Message = joRet["MSG"].ToString();
-            return new EmpTechGenericityResult<DetectResult>(false, "", result);
+            return new EmpTechGenericityResult<DetectModel>(false, "", result);
         }
         catch (Exception e)
         {
@@ -171,7 +173,7 @@ public class PluginService : IPhotoStorePlugin
             return new EmpTechGenericityResult<int>(false, message, -999);
         }
     }
-
+    
     public async Task<EmpTechResult> UploadPhotoAsync(UploadPhotoArgs? args)
     {
         try
@@ -196,7 +198,7 @@ public class PluginService : IPhotoStorePlugin
                 ["SFZHM"] = idCardNo,
                 ["PHONE"] = "",
                 ["FILE_NAME"] = idCardNo + ".jpg",
-                ["FILE_BASE_INFOR"] = PluginConstants.ConvertImageToJpegBase64(args.OriginalPhotoPath),
+                ["FILE_BASE_INFOR"] = PluginConstants.ConvertImageToJpegBase64(args.OrigPhotoPath),
                 ["FILE_RESULT_BASE_INFOR"] = PluginConstants.ConvertImageToBase64(args.PhotoPath),
             };
             joArgs["DATA"] = joParams;
