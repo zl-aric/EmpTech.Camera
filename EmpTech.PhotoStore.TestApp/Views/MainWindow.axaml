@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EmpTech.PhotoStore.TestApp.ViewModels"
+        xmlns:controls="using:EmpTech.PhotoStore.Control.Controls"
+        mc:Ignorable="d"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        x:Class="EmpTech.PhotoStore.TestApp.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="900" MinWidth="700"
+        Height="780" MinHeight="600">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel />
+    </Design.DataContext>
+
+    <ScrollViewer>
+        <StackPanel Margin="16" Spacing="16">
+            <TextBlock Text="照片存储插件测试工具"
+                       FontSize="20" FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,8" />
+
+            <!-- 第一步：选择插件 -->
+            <TextBlock Text="第一步：选择插件" FontSize="13" Foreground="#555" />
+            <controls:PluginSelectorControl x:Name="SelectorCtrl" />
+
+            <Separator Margin="0,4" />
+
+            <!-- 第二步：配置插件 -->
+            <TextBlock Text="第二步：配置插件选项" FontSize="13" Foreground="#555" />
+            <controls:PluginOptionControl x:Name="OptionCtrl" />
+
+            <Separator Margin="0,4" />
+
+            <!-- 第三步：调用插件 -->
+            <TextBlock Text="第三步：调用插件功能" FontSize="13" Foreground="#555" />
+            <controls:PluginInvokeControl x:Name="InvokeCtrl" />
+        </StackPanel>
+    </ScrollViewer>
+</Window>

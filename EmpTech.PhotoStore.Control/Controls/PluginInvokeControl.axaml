@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EmpTech.PhotoStore.Control.ViewModels"
+             x:Class="EmpTech.PhotoStore.Control.Controls.PluginInvokeControl"
+             x:DataType="vm:PluginInvokeViewModel">
+
+    <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12">
+        <StackPanel Spacing="10">
+            <TextBlock Text="{Binding PluginName, StringFormat='调用插件：{0}'}"
+                       FontWeight="SemiBold" FontSize="14" />
+
+            <TextBlock Text="请先在上方选择插件" Foreground="#888"
+                       IsVisible="{Binding !HasPlugin}" />
+
+            <StackPanel IsVisible="{Binding HasPlugin}" Spacing="8">
+                <!-- 功能选择 -->
+                <Grid ColumnDefinitions="80,*">
+                    <TextBlock Text="功能：" VerticalAlignment="Center" Grid.Column="0" />
+                    <ComboBox ItemsSource="{Binding SupportedFunctions}"
+                              SelectedItem="{Binding SelectedFunc}"
+                              HorizontalAlignment="Stretch"
+                              Grid.Column="1" />
+                </Grid>
+
+                <!-- Args JSON 编辑器 -->
+                <Grid ColumnDefinitions="80,*">
+                    <TextBlock Text="参数(JSON)：" VerticalAlignment="Top"
+                               Margin="0,4,0,0" Grid.Column="0" />
+                    <TextBox Text="{Binding ArgsJson}"
+                             AcceptsReturn="True"
+                             FontFamily="Consolas,Courier New,monospace"
+                             FontSize="12"
+                             MinHeight="120"
+                             MaxHeight="300"
+                             TextWrapping="Wrap"
+                             Grid.Column="1" />
+                </Grid>
+
+                <!-- 调用按钮 -->
+                <Button Content="执行调用"
+                        Command="{Binding InvokeCommand}"
+                        IsEnabled="{Binding !IsBusy}"
+                        HorizontalAlignment="Left"
+                        Padding="18,8" />
+
+                <!-- 结果输出 -->
+                <TextBlock Text="调用结果：" FontWeight="SemiBold" />
+                <TextBox Text="{Binding ResultText}"
+                         IsReadOnly="True"
+                         AcceptsReturn="True"
+                         MinHeight="80"
+                         MaxHeight="200"
+                         TextWrapping="Wrap"
+                         FontFamily="Consolas,Courier New,monospace"
+                         FontSize="12" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

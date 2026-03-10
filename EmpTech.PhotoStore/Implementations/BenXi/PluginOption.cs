@@ -1,4 +1,5 @@
-﻿using EmpTech.Core.Option;
+using EmpTech.Core.Option;
+using EmpTech.PhotoStore.Bases;
 
 namespace EmpTech.PhotoStore.Implementations.BenXi;
 
@@ -10,5 +11,6 @@ public class PluginOption : BaseOption<PluginOption>
     /// <summary>
     /// 地址信息
     /// </summary>
+    [OptionDisplay("服务地址")]
     public string Url { get; set; }
 }

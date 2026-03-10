@@ -51,7 +51,7 @@ public sealed class PluginMetadataAttribute : Attribute
     /// <summary>
     /// 将 Attribute 转换为 <see cref="PluginMetadata"/> 对象
     /// </summary>
-    internal PluginMetadata ToMetadata() => new()
+    public PluginMetadata ToMetadata() => new()
     {
         Name = Name,
         Version = Version,

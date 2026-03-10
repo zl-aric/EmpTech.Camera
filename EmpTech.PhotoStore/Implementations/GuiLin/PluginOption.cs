@@ -1,4 +1,5 @@
-﻿using EmpTech.Core.Option;
+using EmpTech.Core.Option;
+using EmpTech.PhotoStore.Bases;
 
 namespace EmpTech.PhotoStore.Implementations.GuiLin;
 
@@ -10,40 +11,48 @@ public class PluginOption : BaseOption<PluginOption>
     /// <summary>
     /// 地址信息
     /// </summary>
+    [OptionDisplay("上传接口地址")]
     public string Url { get; set; }
 
     /// <summary>
     /// 查询接口地址
     /// </summary>
+    [OptionDisplay("查询接口地址")]
     public string QueryUrl { get; set; }
 
     /// <summary>
     /// 系统分配的用户ID
     /// </summary>
+    [OptionDisplay("系统用户ID")]
     public string UID { get; set; }
 
     /// <summary>
     /// 系统分配的终端ID
     /// </summary>
+    [OptionDisplay("系统终端ID")]
     public string DID { get; set; }
 
     /// <summary>
     /// 操作秘钥
     /// </summary>
+    [OptionDisplay("操作秘钥")]
     public string PWD { get; set; }
 
     /// <summary>
     /// 是否可以下载图片
     /// </summary>
+    [OptionDisplay("允许下载图片")]
     public bool EnableDownloadPhoto { get; set; }
 
     /// <summary>
     /// 图片下载存储位置
     /// </summary>
+    [OptionDisplay("图片下载目录")]
     public string DownloadPhotoPath { get; set; }
 
     /// <summary>
     /// 是否保存质检失败的图片
     /// </summary>
+    [OptionDisplay("保存质检失败图片")]
     public bool EnableSaveFailedPhoto { get; set; }
 }

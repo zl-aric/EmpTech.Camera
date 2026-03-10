@@ -1,4 +1,5 @@
-﻿using EmpTech.Core.Option;
+using EmpTech.Core.Option;
+using EmpTech.PhotoStore.Bases;
 
 namespace EmpTech.PhotoStore.Implementations.AnHui
 {
@@ -10,11 +11,13 @@ namespace EmpTech.PhotoStore.Implementations.AnHui
         /// <summary>
         /// 地址信息
         /// </summary>
+        [OptionDisplay("服务地址")]
         public string Url { get; set; }
 
         /// <summary>
         /// 组织机构
         /// </summary>
+        [OptionDisplay("组织机构代码")]
         public string Organization { get; set; }
     }
 }
