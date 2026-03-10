@@ -1,4 +1,4 @@
-﻿using EmpTech.Core;
+using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using EmpTech.PhotoStore.Interfaces;
 using Microsoft.Extensions.Logging;
@@ -7,9 +7,12 @@ using Newtonsoft.Json.Linq;
 
 namespace EmpTech.PhotoStore.Implementations.AnHui
 {
-    /// <summary>
-    /// 安徽统一照片库平台
-    /// </summary>
+    [PluginMetadata(
+        name: "AnHuiPlugin",
+        version: "1.21.0907.1",
+        description: "安徽统一照片库平台",
+        functions: [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
+        photoTypes: [])]
     public class PluginService : IPhotoStorePlugin
     {
         private readonly IOptionsMonitor<PluginOption> _option;
@@ -31,15 +34,7 @@ namespace EmpTech.PhotoStore.Implementations.AnHui
 
         public IHttpClientFactory HttpClientFactory { get; init; }
         public ILogger Logger { get; init; }
-
-        public PluginMetadata PluginMetadata { get; } = new()
-        {
-            Name = "AnHuiPlugin",
-            Description = "安徽统一照片库平台",
-            Version = "1.21.0907.1",
-            Functions = [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
-            PhotoTypes = []
-        };
+        public PluginMetadata PluginMetadata => IPhotoStorePlugin.GetMetadata<PluginService>();
 
         public async Task<EmpTechResult> InvokeAsync(string func, object args)
         {

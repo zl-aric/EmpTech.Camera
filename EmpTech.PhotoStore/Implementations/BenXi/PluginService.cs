@@ -1,4 +1,4 @@
-﻿using EmpTech.Core;
+using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using EmpTech.PhotoStore.Interfaces;
 using Microsoft.Extensions.Logging;
@@ -8,13 +8,16 @@ using Newtonsoft.Json.Linq;
 
 namespace EmpTech.PhotoStore.Implementations.BenXi;
 
+[PluginMetadata(
+    name: "BenXiPlugin",
+    version: "1.23.929.1",
+    description: "本溪照相设备照片保存接口",
+    functions: [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
+    photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
 {
     private readonly IOptionsMonitor<PluginOption> _option;
 
-    /// <summary>
-    /// 
-    /// </summary>
     /// <param name="logger"></param>
     /// <param name="factory"></param>
     /// <param name="option"></param>
@@ -28,16 +31,7 @@ public class PluginService : IPhotoStorePlugin
 
     public IHttpClientFactory HttpClientFactory { get; init; }
     public ILogger Logger { get; init; }
-
-    public PluginMetadata PluginMetadata { get; } = new()
-    {
-        Name = "BenXiPlugin",
-        Description = "本溪照相设备照片保存接口",
-        Version = "1.23.929.1",
-        Functions = [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
-        PhotoTypes = []
-    };
-
+    public PluginMetadata PluginMetadata => IPhotoStorePlugin.GetMetadata<PluginService>();
 
     public async Task<EmpTechResult> InvokeAsync(string func, object args)
     {

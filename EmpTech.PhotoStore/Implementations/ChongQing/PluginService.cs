@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using EmpTech.PhotoStore.Interfaces;
@@ -9,6 +9,12 @@ using Newtonsoft.Json.Linq;
 
 namespace EmpTech.PhotoStore.Implementations.ChongQing;
 
+[PluginMetadata(
+    name: "ChongQingPlugin",
+    version: "1.21.0628.1",
+    description: "重庆质检平台",
+    functions: [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
+    photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
 {
     private readonly IOptionsMonitor<PluginOption> _option;
@@ -30,15 +36,7 @@ public class PluginService : IPhotoStorePlugin
 
     public IHttpClientFactory HttpClientFactory { get; init; }
     public ILogger Logger { get; init; }
-
-    public PluginMetadata PluginMetadata { get; } = new()
-    {
-        Name = "ChongQingPlugin",
-        Description = "重庆质检平台",
-        Version = "1.21.0628.1",
-        Functions = [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
-        PhotoTypes = []
-    };
+    public PluginMetadata PluginMetadata => IPhotoStorePlugin.GetMetadata<PluginService>();
 
     public async Task<EmpTechResult> InvokeAsync(string func, object args)
     {

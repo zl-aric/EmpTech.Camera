@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Web;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -11,6 +11,12 @@ using Newtonsoft.Json.Linq;
 
 namespace EmpTech.PhotoStore.Implementations.GuiLin;
 
+[PluginMetadata(
+    name: "GuiLinPlugin",
+    version: "1.24.0425.1",
+    description: "桂林质检平台",
+    functions: [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
+    photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "IDCard", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner", "DriverLicense"])]
 public class PluginService : IPhotoStorePlugin
 {
     private readonly IPhotoStorePlugin _xdPlugin;
@@ -37,19 +43,7 @@ public class PluginService : IPhotoStorePlugin
 
     public IHttpClientFactory HttpClientFactory { get; init; }
     public ILogger Logger { get; init; }
-
-    public PluginMetadata PluginMetadata { get; } = new()
-    {
-        Name = "GuiLinPlugin",
-        Description = "桂林质检平台",
-        Version = "1.24.0425.1",
-        Functions = [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
-        PhotoTypes =
-        [
-            "ExitAndEntry", "ExitAndEntry_Blue", "IDCard", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner",
-            "DriverLicense"
-        ]
-    };
+    public PluginMetadata PluginMetadata => IPhotoStorePlugin.GetMetadata<PluginService>();
 
     public async Task<EmpTechResult> InvokeAsync(string func, object args)
     {

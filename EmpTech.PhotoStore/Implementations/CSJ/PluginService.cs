@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -11,8 +11,14 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.CSJ
 {
     /// <summary>
-    /// 安徽统一照片库平台
+    /// 长三角照片库上传接口
     /// </summary>
+    [PluginMetadata(
+        name: "CSJPlugin",
+        version: "1.23.0616.1",
+        description: "长三角照片库上传接口",
+        functions: [PluginConstants.UploadPhotoFunc, PluginConstants.ComparePhotoFunc],
+        photoTypes: ["CSJOrgPhoto"])]
     public class PluginService : IPhotoStorePlugin
     {
         private readonly IOptionsMonitor<PluginOption> _option;
@@ -33,15 +39,7 @@ namespace EmpTech.PhotoStore.Implementations.CSJ
 
         public IHttpClientFactory HttpClientFactory { get; init; }
         public ILogger Logger { get; init; }
-
-        public PluginMetadata PluginMetadata { get; } = new()
-        {
-            Name = "CSJPlugin",
-            Description = "长三角照片库上传接口",
-            Version = "1.23.0616.1",
-            Functions = [PluginConstants.UploadPhotoFunc, PluginConstants.ComparePhotoFunc],
-            PhotoTypes = ["CSJOrgPhoto"]
-        };
+        public PluginMetadata PluginMetadata => IPhotoStorePlugin.GetMetadata<PluginService>();
 
         public async Task<EmpTechResult> InvokeAsync(string func, object args)
         {

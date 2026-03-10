@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using EmpTech.PhotoStore.Interfaces;
@@ -12,6 +12,12 @@ namespace EmpTech.PhotoStore.Implementations.CRJ
     /// <summary>
     /// 出入境管控平台配置项
     /// </summary>
+    [PluginMetadata(
+        name: "CRJPlugin",
+        version: "1.21.0106.1",
+        description: "出入境管控平台",
+        functions: [PluginConstants.UploadPhotoFunc],
+        photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue"])]
     public class PluginService : IPhotoStorePlugin
     {
         private readonly IOptionsMonitor<PluginOption> _option;
@@ -33,15 +39,7 @@ namespace EmpTech.PhotoStore.Implementations.CRJ
 
         public IHttpClientFactory HttpClientFactory { get; init; }
         public ILogger Logger { get; init; }
-
-        public PluginMetadata PluginMetadata { get; } = new()
-        {
-            Name = "CRJPlugin",
-            Description = "出入境管控平台",
-            Version = "1.21.0106.1",
-            Functions = [PluginConstants.UploadPhotoFunc],
-            PhotoTypes = ["ExitAndEntry", "ExitAndEntry_Blue"]
-        };
+        public PluginMetadata PluginMetadata => IPhotoStorePlugin.GetMetadata<PluginService>();
 
         public async Task<EmpTechResult> InvokeAsync(string func, object args)
         {

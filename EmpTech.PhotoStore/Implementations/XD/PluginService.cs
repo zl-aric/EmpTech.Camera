@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Web;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -13,6 +13,12 @@ using SixLabors.ImageSharp.Processing;
 
 namespace EmpTech.PhotoStore.Implementations.XD;
 
+[PluginMetadata(
+    name: "XDPlugin",
+    version: "1.24.0613.1",
+    description: "雄帝照片检测平台",
+    functions: [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
+    photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
 {
     private readonly XdPhotoServiceWrapper _wrapper;
@@ -36,15 +42,7 @@ public class PluginService : IPhotoStorePlugin
 
     public IHttpClientFactory HttpClientFactory { get; init; }
     public ILogger Logger { get; init; }
-
-    public PluginMetadata PluginMetadata { get; } = new()
-    {
-        Name = "XDPlugin",
-        Description = "雄帝照片检测平台",
-        Version = "1.24.0613.1",
-        Functions = [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
-        PhotoTypes = []
-    };
+    public PluginMetadata PluginMetadata => IPhotoStorePlugin.GetMetadata<PluginService>();
 
     public async Task<EmpTechResult> InvokeAsync(string func, object args)
     {

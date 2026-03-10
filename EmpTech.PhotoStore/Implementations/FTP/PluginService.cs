@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using EmpTech.PhotoStore.Interfaces;
@@ -11,8 +11,14 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.FTP
 {
     /// <summary>
-    /// 安徽统一照片库平台
+    /// FTP上传插件
     /// </summary>
+    [PluginMetadata(
+        name: "FTPPlugin",
+        version: "1.21.0430.1",
+        description: "FTP上传插件",
+        functions: [PluginConstants.UploadPhotoFunc],
+        photoTypes: [])]
     public class PluginService : IPhotoStorePlugin
     {
         private readonly IOptionsMonitor<PluginOption> _option;
@@ -34,15 +40,7 @@ namespace EmpTech.PhotoStore.Implementations.FTP
 
         public IHttpClientFactory HttpClientFactory { get; init; }
         public ILogger Logger { get; init; }
-
-        public PluginMetadata PluginMetadata { get; } = new()
-        {
-            Name = "FTPPlugin",
-            Description = "FTP上传插件",
-            Version = "1.21.0430.1",
-            Functions = [PluginConstants.UploadPhotoFunc],
-            PhotoTypes = []
-        };
+        public PluginMetadata PluginMetadata => IPhotoStorePlugin.GetMetadata<PluginService>();
 
         public async Task<EmpTechResult> InvokeAsync(string func, object args)
         {

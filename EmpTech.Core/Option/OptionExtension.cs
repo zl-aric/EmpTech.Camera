@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -32,7 +32,7 @@ public static class OptionExtension
         }
     }
 
-    private static void RegisterOption(IServiceCollection services, Type optionType)
+    public static void RegisterOption(IServiceCollection services, Type optionType)
     {
         var genericBase = typeof(BaseOption<>).MakeGenericType(optionType);
         var loadMethod = genericBase.GetMethod("LoadFromFile", BindingFlags.Public | BindingFlags.Static)
