@@ -121,11 +121,7 @@ public sealed class DisWebSocketWrapper : IDisposable
                 } while (!result.EndOfMessage);
 
                 var message = Encoding.UTF8.GetString(memoryStream.ToArray());
-                if (message.Contains("1031"))
-                    _logger.LogDebug("Received message: {Message}", message);
-                else
-                    _logger.LogInformation("Received message: {Message}", message);
-
+                _logger.LogDebug("Received message: {Message}", message);
                 var responseModel = JsonConvert.DeserializeObject<DisResponseModel>(message);
                 if (responseModel != null && responseModel.IsValid())
                 {
@@ -319,7 +315,7 @@ public sealed class DisWebSocketWrapper : IDisposable
     #endregion
 
     #region 便捷请求封装
-    
+
     public async Task<DisResponseModel> RequestAsync(
         string deviceName,
         string cmd,
