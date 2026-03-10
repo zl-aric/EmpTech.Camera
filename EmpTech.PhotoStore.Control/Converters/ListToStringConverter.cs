@@ -15,7 +15,7 @@ public class ListToStringConverter : IValueConverter
         if (value is IEnumerable<string> list)
         {
             var items = list.ToList();
-            return items.Count == 0 ? "支持所有类型" : string.Join("、", items);
+            return items.Count == 0 ? "未知" : string.Join("、", items);
         }
         return string.Empty;
     }
