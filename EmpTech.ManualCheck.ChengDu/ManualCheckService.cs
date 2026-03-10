@@ -27,8 +27,7 @@ namespace EmpTech.ManualCheck.ChengDu
 
         public async Task<ManualCheckResult> UploadPhotoForCheckAsync(UploadParameters args)
         {
-            _logger.LogInformation("开始上传人工审核照片, FileName={FileName}, BusinessNo={Sfzhm}", args.FileName,
-                args.Sfzhm);
+            _logger.LogInformation("开始上传人工审核照片, FileName={FileName}", args.FileName);
             var fileId = await UploadAsync(args);
             _logger.LogInformation("上传成功，FILE_ID={FileId}，开始轮询查询状态", fileId);
             var (result, content) = await QueryUntilCompleteAsync(fileId);
