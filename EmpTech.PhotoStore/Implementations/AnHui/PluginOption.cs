@@ -11,13 +11,13 @@ namespace EmpTech.PhotoStore.Implementations.AnHui
         /// <summary>
         /// 地址信息
         /// </summary>
-        [OptionDisplay("服务地址")]
+        [OptionDisplay("地址信息")]
         public string Url { get; set; }
 
         /// <summary>
         /// 组织机构
         /// </summary>
-        [OptionDisplay("组织机构代码")]
+        [OptionDisplay("组织机构")]
         public string Organization { get; set; }
     }
 }

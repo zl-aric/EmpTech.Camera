@@ -11,7 +11,7 @@ public class PluginOption : BaseOption<PluginOption>
     /// <summary>
     /// 地址信息
     /// </summary>
-    [OptionDisplay("上传接口地址")]
+    [OptionDisplay("地址信息")]
     public string Url { get; set; }
 
     /// <summary>
@@ -23,13 +23,13 @@ public class PluginOption : BaseOption<PluginOption>
     /// <summary>
     /// 系统分配的用户ID
     /// </summary>
-    [OptionDisplay("系统用户ID")]
+    [OptionDisplay("系统分配的用户ID")]
     public string UID { get; set; }
 
     /// <summary>
     /// 系统分配的终端ID
     /// </summary>
-    [OptionDisplay("系统终端ID")]
+    [OptionDisplay("系统分配的终端ID")]
     public string DID { get; set; }
 
     /// <summary>
@@ -41,18 +41,18 @@ public class PluginOption : BaseOption<PluginOption>
     /// <summary>
     /// 是否可以下载图片
     /// </summary>
-    [OptionDisplay("允许下载图片")]
+    [OptionDisplay("是否可以下载图片")]
     public bool EnableDownloadPhoto { get; set; }
 
     /// <summary>
     /// 图片下载存储位置
     /// </summary>
-    [OptionDisplay("图片下载目录")]
+    [OptionDisplay("图片下载存储位置")]
     public string DownloadPhotoPath { get; set; }
 
     /// <summary>
     /// 是否保存质检失败的图片
     /// </summary>
-    [OptionDisplay("保存质检失败图片")]
+    [OptionDisplay("是否保存质检失败的图片")]
     public bool EnableSaveFailedPhoto { get; set; }
 }

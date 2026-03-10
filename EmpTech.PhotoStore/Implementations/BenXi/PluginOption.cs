@@ -11,6 +11,6 @@ public class PluginOption : BaseOption<PluginOption>
     /// <summary>
     /// 地址信息
     /// </summary>
-    [OptionDisplay("服务地址")]
+    [OptionDisplay("地址信息")]
     public string Url { get; set; }
 }

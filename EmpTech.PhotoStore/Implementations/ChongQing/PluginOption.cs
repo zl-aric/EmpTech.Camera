@@ -11,7 +11,7 @@ public class PluginOption : BaseOption<PluginOption>
     /// <summary>
     /// 地址信息
     /// </summary>
-    [OptionDisplay("上传接口地址")]
+    [OptionDisplay("地址信息")]
     public string Url { get; set; }
 
     /// <summary>
@@ -23,12 +23,12 @@ public class PluginOption : BaseOption<PluginOption>
     /// <summary>
     /// 自助设备接入全国系统的账号
     /// </summary>
-    [OptionDisplay("登录账号")]
+    [OptionDisplay("自助设备接入全国系统的账号")]
     public string LoginUserName { get; set; }
 
     /// <summary>
     /// 自助设备接口全国系统账号的密码
     /// </summary>
-    [OptionDisplay("登录密码")]
+    [OptionDisplay("自助设备接口全国系统账号的密码")]
     public string LoginPassWord { get; set; }
 }

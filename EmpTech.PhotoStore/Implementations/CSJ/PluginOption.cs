@@ -11,7 +11,7 @@ namespace EmpTech.PhotoStore.Implementations.CSJ
         /// <summary>
         /// 地址信息
         /// </summary>
-        [OptionDisplay("服务地址")]
+        [OptionDisplay("地址信息")]
         public string Url { get; set; }
 
         /// <summary>
@@ -41,7 +41,7 @@ namespace EmpTech.PhotoStore.Implementations.CSJ
         /// <summary>
         /// 所属窗口业务
         /// </summary>
-        [OptionDisplay("窗口业务类型")]
+        [OptionDisplay("所属窗口业务")]
         public string BusinessType { get; set; }
 
         /// <summary>

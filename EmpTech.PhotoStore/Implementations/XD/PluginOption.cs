@@ -11,7 +11,7 @@ public class PluginOption : BaseOption<PluginOption>
     /// <summary>
     /// 地址信息
     /// </summary>
-    [OptionDisplay("服务地址")]
+    [OptionDisplay("地址信息")]
     public string Url { get; set; }
 
     /// <summary>
@@ -83,13 +83,13 @@ public class PluginOption : BaseOption<PluginOption>
     /// <summary>
     /// 是否允许下载图片
     /// </summary>
-    [OptionDisplay("允许下载平台图片")]
+    [OptionDisplay("是否允许下载图片")]
     public bool EnableDownload { get; set; }
 
     /// <summary>
     /// 是否使用平台编号作为照片条码
     /// </summary>
-    [OptionDisplay("使用平台编号作条码")]
+    [OptionDisplay("是否使用平台编号作为照片条码")]
     public bool IsUsePltPhotoCode { get; set; }
 
     /// <summary>
