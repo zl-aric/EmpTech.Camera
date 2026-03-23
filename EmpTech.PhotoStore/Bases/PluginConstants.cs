@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 
@@ -11,6 +11,7 @@ public class PluginConstants
     public const string QueryPhotoFunc = "QueryPhoto";
     public const string UploadPhotoFunc = "UploadPhoto";
     public const string ComparePhotoFunc = "ComparePhoto";
+    public const string UploadHCInfoFunc = "UploadHCInfo";
 
 
     public static string ConvertImageToJpegBase64(string sourceImagePath)
