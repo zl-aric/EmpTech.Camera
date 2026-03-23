@@ -12,12 +12,12 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.ZhengZhou;
 
 /// <summary>
-/// 郑州出入境照片上传插�?/// OAuth2 密码模式获取 Token，Token 有效期内复用
-/// 上传使用 form-urlencoded + MD5 签名（username+sfzh+(timestamp+20)�?/// </summary>
+/// 郑州出入境照片上传插件"/// OAuth2 密码模式获取 Token，Token 有效期内复用
+/// 上传使用 form-urlencoded + MD5 签名（username+sfzh+(timestamp+20)/// </summary>
 [PluginMetadata(
     name: "ZhengZhouPlugin",
     version: "1.24.0926.1",
-    description: "郑州出入境照片上传插�?,
+    description: "郑州出入境照片上传插件",
     functions: [PluginConstants.UploadPhotoFunc, PluginConstants.UploadHCInfoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -25,7 +25,7 @@ public class PluginService : IPhotoStorePlugin
     private readonly IOptionsMonitor<PluginOption> _option;
 
     /// <summary>
-    /// 缓存�?Access Token
+    /// 缓存Access Token
     /// </summary>
     private string _token = "";
 
@@ -170,13 +170,13 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 确保 Token 有效（有效期内复用，否则重新获取�?    /// </summary>
+    /// 确保 Token 有效（有效期内复用，否则重新获取    /// </summary>
     private async Task<(bool, string)> EnsureTokenAsync()
     {
         var now = GetUnixTimestamp();
         if (!string.IsNullOrEmpty(_token) && _tokenTimestamp + _tokenExpiresIn > now)
         {
-            Logger.LogDebug("{PluginDescription}Token 有效期内，复�?, this.PluginMetadata.Description);
+            Logger.LogDebug("{PluginDescription}Token 有效期内，无需重新获取", this.PluginMetadata.Description);
             return (true, "");
         }
 
@@ -241,14 +241,14 @@ public class PluginService : IPhotoStorePlugin
 
     private static string GetZZErrorInfo(string code) => code switch
     {
-        "301" => "参数有缺�?,
-        "302" => "Sign�?参数有误�?,
+        "301" => "参数有缺",
+        "302" => "Sign参数有误",
         "303" => "该用户无权在该时间段访问接口",
-        "305" => "token已过期，请重新获�?,
-        "306" => "该用户无访问此接口权�?,
-        "401" => "数据库访问失�?,
+        "305" => "token已过期，请重新获",
+        "306" => "该用户无访问此接口权",
+        "401" => "数据库访问失",
         "402" => "查无数据",
-        "403" => "token值或username值有�?,
+        "403" => "token值或username值有",
         _ => $"错误代码：{code}"
     };
 }

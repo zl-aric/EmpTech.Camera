@@ -1,4 +1,4 @@
-﻿namespace EmpTech.PhotoStore.Bases;
+namespace EmpTech.PhotoStore.Bases;
 
 public enum DetectType
 {

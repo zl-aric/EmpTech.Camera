@@ -1,4 +1,4 @@
-﻿namespace EmpTech.PhotoStore.Implementations.BenXi;
+namespace EmpTech.PhotoStore.Implementations.BenXi;
 
 public class UploadPhotoArgs
 {

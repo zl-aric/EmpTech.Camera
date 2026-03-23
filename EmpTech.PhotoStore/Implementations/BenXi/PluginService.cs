@@ -49,21 +49,21 @@ public class PluginService : IPhotoStorePlugin
             case "10":
                 return "成功";
             case "11":
-                return "照片大小不规�?;
+                return "照片大小不规";
             case "12":
-                return "门楼牌为�?;
+                return "门楼牌为";
             case "20":
                 return "查无此人";
             case "30":
-                return "错误�?0，请前往窗口咨询";
+                return "错误0，请前往窗口咨询";
             case "40":
-                return "有即时提示信�?;
+                return "有即时提示信";
             case "50":
-                return "重错�?;
+                return "重错";
             case "60":
-                return "上次办证未结�?;
+                return "上次办证未结";
             case "61":
-                return "证件未分发不能领�?;
+                return "证件未分发不能领";
             case "70":
                 return "调用失败未接参数";
             case "100":
@@ -77,7 +77,7 @@ public class PluginService : IPhotoStorePlugin
     {
         try
         {
-            #region 先检�?
+            #region 先检查
 
             var joCheckArgs = new JObject();
             joCheckArgs["flag"] = "1";
@@ -110,7 +110,7 @@ public class PluginService : IPhotoStorePlugin
 
             #endregion
 
-            #region 在上�?
+            #region 在上传
 
             var joPhotoArgs = new JObject();
             joPhotoArgs["flag"] = "2";
@@ -140,7 +140,7 @@ public class PluginService : IPhotoStorePlugin
 
             if (jPhotoResult["bs"].ToString() != "10") //10成功 其他失败
             {
-                return new EmpTechResult(false, "照片保存接口结果失败，失败错误码�? + GetErrorInfo(jPhotoResult["bs"].ToString()));
+                return new EmpTechResult(false, "照片保存接口结果失败，失败错误码" + GetErrorInfo(jPhotoResult["bs"].ToString()));
             }
 
             return new EmpTechResult(true);
@@ -153,5 +153,6 @@ public class PluginService : IPhotoStorePlugin
             this.Logger.LogError(message);
             return new EmpTechResult(false, message);
         }
+        
     }
 }

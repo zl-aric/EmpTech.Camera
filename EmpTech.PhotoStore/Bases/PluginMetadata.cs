@@ -1,4 +1,4 @@
-﻿namespace EmpTech.PhotoStore.Bases
+namespace EmpTech.PhotoStore.Bases
 {
     /// <summary>
     /// 插件信息

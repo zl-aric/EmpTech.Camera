@@ -1,4 +1,4 @@
-﻿using EmpTech.PhotoStore.Bases;
+using EmpTech.PhotoStore.Bases;
 
 namespace EmpTech.PhotoStore.Implementations.ChongQingNew;
 

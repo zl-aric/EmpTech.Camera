@@ -15,7 +15,7 @@ namespace EmpTech.PhotoStore.Implementations.CRJ
     [PluginMetadata(
         name: "CRJPlugin",
         version: "1.21.0106.1",
-        description: "出入境管控平�?,
+        description: "出入境管控平台",
         functions: [PluginConstants.UploadPhotoFunc],
         photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue"])]
     public class PluginService : IPhotoStorePlugin

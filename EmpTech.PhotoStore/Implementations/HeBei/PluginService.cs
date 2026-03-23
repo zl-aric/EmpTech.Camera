@@ -8,14 +8,14 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.HeBei;
 
 /// <summary>
-/// 河北出入境照片上传插�?/// 旧版通过 CrjWsDllWrapper DLL 包装调用，新版改为直�?HTTP POST JSON 数组
-/// 上传参数：JSON 数组 [{"sfzh":"...","zjzp":"..."}]，调�?PIYW 函数
-/// 响应中不�?error 字段表示成功
+/// 河北出入境照片上传插件"/// 旧版通过 CrjWsDllWrapper DLL 包装调用，新版改为直HTTP POST JSON 数组
+/// 上传参数：JSON 数组 [{"sfzh":"...","zjzp":"..."}]，调PIYW 函数
+/// 响应中不error 字段表示成功
 /// </summary>
 [PluginMetadata(
     name: "HBUploader",
     version: "1.21.0607.1",
-    description: "河北出入境照片上传插�?,
+    description: "河北出入境照片上传插件",
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -55,7 +55,7 @@ public class PluginService : IPhotoStorePlugin
 
             var base64Photo = PluginConstants.ConvertImageToBase64(args.PhotoPath);
 
-            // 构�?JSON 数组参数：[{"sfzh":"...","zjzp":"..."}]
+            // 构JSON 数组参数：[{"sfzh":"...","zjzp":"..."}]
             var jaParam = new JArray
             {
                 new JObject
@@ -74,7 +74,7 @@ public class PluginService : IPhotoStorePlugin
                 ["key"] = option.Key
             };
 
-            Logger.LogDebug("{PluginDescription}照片上传，身份证�?{IdCardNo}", this.PluginMetadata.Description, args.IdCardNo);
+            Logger.LogDebug("{PluginDescription}照片上传，身份证{IdCardNo}", this.PluginMetadata.Description, args.IdCardNo);
 
             var client = this.HttpClientFactory.CreateClient(this.PluginMetadata.Name);
             using var content = new StringContent(joBody.ToString(Newtonsoft.Json.Formatting.None),

@@ -9,13 +9,13 @@ using Microsoft.Extensions.Options;
 namespace EmpTech.PhotoStore.Implementations.HXUpload;
 
 /// <summary>
-/// 航信大集中系�?/// 通过 SOAP 调用 HXUpload.Service.SavePaperPhoto 方法
-/// 支持 UseIdCardNo/UsePassport 编号策略和采集站点编�?cjzdbm)
+/// 航信大集中系统"/// 通过 SOAP 调用 HXUpload.Service.SavePaperPhoto 方法
+/// 支持 UseIdCardNo/UsePassport 编号策略和采集站点编cjzdbm)
 /// </summary>
 [PluginMetadata(
     name: "HXUploadPlugin",
     version: "1.21.0430.1",
-    description: "航信大集中系�?,
+    description: "航信大集中系统",
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner"])]
 public class PluginService : IPhotoStorePlugin
@@ -74,7 +74,7 @@ public class PluginService : IPhotoStorePlugin
 
             if (success)
             {
-                Logger.LogDebug("{PluginDescription}照片上传成功，编�?{sn}", this.PluginMetadata.Description, uploadSerialNumber);
+                Logger.LogDebug("{PluginDescription}照片上传成功，编{sn}", this.PluginMetadata.Description, uploadSerialNumber);
                 return new EmpTechGenericityResult<object>(true, "", new { PhotoReceiveNumber = uploadSerialNumber });
             }
             else

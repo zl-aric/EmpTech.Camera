@@ -1,4 +1,4 @@
-﻿namespace EmpTech.PhotoStore.Implementations.GuiLin;
+namespace EmpTech.PhotoStore.Implementations.GuiLin;
 
 public class QueryPhotoArgs : XD.QueryPhotoArgs
 {

@@ -23,7 +23,7 @@ public class PluginService : IPhotoStorePlugin
     private readonly IOptionsMonitor<PluginOption> _option;
 
     /// <summary>
-    /// 上传后的照片编号，用于后续查�?    /// </summary>
+    /// 上传后的照片编号，用于后续查    /// </summary>
     private string _xpbh = "";
 
     /// <param name="logger"></param>
@@ -75,7 +75,8 @@ public class PluginService : IPhotoStorePlugin
             var xp = PluginConstants.ConvertImageToBase64(args.PhotoPath);
             var scrq = DateTime.Now.ToString("yyyyMMddHHmmss");
 
-            // 母片优先使用 PhotoMPPath，其次使用原始照�?            string mp;
+            // 母片优先使用 PhotoMPPath，其次使用原始照
+            string mp;
             if (!string.IsNullOrEmpty(args.PhotoMPPath) && File.Exists(args.PhotoMPPath))
             {
                 Logger.LogDebug("{PluginDescription}使用母片替代原图", this.PluginMetadata.Description);
@@ -115,7 +116,7 @@ public class PluginService : IPhotoStorePlugin
             if (rescode != "90")
             {
                 var resdesc = GetUploadErrorDesc(rescode);
-                var message = $"{this.PluginMetadata.Description}照片上传失败：{resdesc}（错误码：{rescode}�?;
+                var message = $"{this.PluginMetadata.Description}照片上传失败：{resdesc}（错误码：{rescode}";
                 this.Logger.LogWarning(message);
                 return new EmpTechResult(false, message);
             }
@@ -159,7 +160,7 @@ public class PluginService : IPhotoStorePlugin
             switch (querycode)
             {
                 case "3000":
-                    // 检测成�?                    detectResult.DetectType = DetectType.OK;
+                    // 检测成                    detectResult.DetectType = DetectType.OK;
                     detectResult.UsePltCode = false;
                     detectResult.PhotoReceiveNumber = _xpbh;
                     return new EmpTechGenericityResult<DetectModel>(true, "", detectResult);
@@ -172,7 +173,7 @@ public class PluginService : IPhotoStorePlugin
                 case "3090":
                     // 不合格（有详细描述）
                     detectResult.DetectType = DetectType.NG;
-                    detectResult.Message = responseObj["resmsg"]?.ToString() ?? "照片质检不合�?;
+                    detectResult.Message = responseObj["resmsg"]?.ToString() ?? "照片质检不合";
                     return new EmpTechGenericityResult<DetectModel>(false, "", detectResult);
 
                 case "3001":
@@ -187,7 +188,7 @@ public class PluginService : IPhotoStorePlugin
 
                 case "3004":
                     detectResult.DetectType = DetectType.NG;
-                    detectResult.Message = "未查询到相片检测记�?;
+                    detectResult.Message = "未查询到相片检测记";
                     return new EmpTechGenericityResult<DetectModel>(false, detectResult.Message, detectResult);
 
                 default:
@@ -205,7 +206,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 生成照片编号（基于设备IP + GUID�?    /// </summary>
+    /// 生成照片编号（基于设备IP + GUID    /// </summary>
     private static string GenerateXpbh(string ip)
     {
         var ipPart = ip.Replace(".", "");
@@ -231,9 +232,9 @@ public class PluginService : IPhotoStorePlugin
         "2005" => "请求参数[公民身份号码]为空",
         "2006" => "请求参数[公民身份号码]无效",
         "2007" => "请求参数[部门ID]为空",
-        "2008" => "参数的授权文件为�?,
+        "2008" => "参数的授权文件为",
         "2010" => "请求参数[上传时间]为空",
-        "2011" => "参数的相片条码为�?,
+        "2011" => "参数的相片条码为",
         "1008" => "请求参数[授权文件ID号]为空",
         "2012" => "请求参数[相片类型]为空",
         "2014" => "请求参数[母片]为空",

@@ -53,7 +53,7 @@ public class PluginService : IPhotoStorePlugin
         {
             var option = _option.CurrentValue;
 
-            // 确保已登�?            if (string.IsNullOrEmpty(_sessionId))
+            // 确保已登            if (string.IsNullOrEmpty(_sessionId))
             {
                 var (loginOk, loginMsg) = await LoginAsync(option);
                 if (!loginOk)
@@ -62,7 +62,7 @@ public class PluginService : IPhotoStorePlugin
 
             var base64Photo = PluginConstants.ConvertImageToBase64(args!.PhotoPath);
 
-            // 构�?uploadPhoto 参数
+            // 构uploadPhoto 参数
             var joArgs = new JObject
             {
                 ["idcard"] = args.IdCardNo,
@@ -96,7 +96,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 调用 eecmisws login 方法，获�?sessionID
+    /// 调用 eecmisws login 方法，获sessionID
     /// </summary>
     private async Task<(bool, string)> LoginAsync(PluginOption option)
     {
@@ -136,7 +136,7 @@ public class PluginService : IPhotoStorePlugin
                 await Task.Delay(200);
             }
 
-            return (false, "多次尝试登录均失�?);
+            return (false, "多次尝试登录均失败");
         }
         finally
         {
@@ -189,7 +189,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 构�?SOAP 1.1 Envelope
+    /// 构SOAP 1.1 Envelope
     /// </summary>
     private static string BuildSoapEnvelope(string methodName, string bodyContent)
     {
@@ -206,7 +206,8 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 解析 SOAP 响应，获�?return 节点�?    /// </summary>
+    /// 解析 SOAP 响应，获return 节点
+    /// </summary>
     private static string ParseSoapResponse(string soapXml, string responseName, string returnNode)
     {
         try

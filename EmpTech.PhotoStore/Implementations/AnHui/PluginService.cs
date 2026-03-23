@@ -10,7 +10,7 @@ namespace EmpTech.PhotoStore.Implementations.AnHui
     [PluginMetadata(
         name: "AnHuiPlugin",
         version: "1.21.0907.1",
-        description: "安徽统一照片库平�?,
+        description: "安徽统一照片库平台",
         functions: [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
         photoTypes: [])]
     public class PluginService : IPhotoStorePlugin
@@ -70,7 +70,7 @@ namespace EmpTech.PhotoStore.Implementations.AnHui
                 {
                     if (obj["data"] == null)
                     {
-                        return new EmpTechResult(false, "响应码成�?但是数据为空");
+                        return new EmpTechResult(false, "响应码成但是数据为空");
                     }
 
                     var photos = JObject.Parse(obj["data"].ToString());
@@ -84,7 +84,7 @@ namespace EmpTech.PhotoStore.Implementations.AnHui
                 }
                 else
                 {
-                    var message = $"{this.PluginMetadata.Description}查询照片失败,错误�?{obj["code"]},错误明细:{obj["msg"]}";
+                    var message = $"{this.PluginMetadata.Description}查询照片失败,错误{obj["code"]},错误明细:{obj["msg"]}";
                     this.Logger.LogWarning(message);
                     return new EmpTechResult(false, message);
                 }
@@ -106,12 +106,12 @@ namespace EmpTech.PhotoStore.Implementations.AnHui
                 // 创建 multipart/form-data 内容
                 using var content = new MultipartFormDataContent();
                 var httpClient = this.HttpClientFactory.CreateClient(this.PluginMetadata.Name);
-                // 1. 添加文件（从 Base64 解码�?
+                // 1. 添加文件（从 Base64 解码
                 var fileBytes = Convert.FromBase64String(args.Base64Content);
                 using var fileStream = new MemoryStream(fileBytes);
                 using var fileContent = new StreamContent(fileStream);
                 fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
-                // 将文件添加到 multipart 内容�?
+                // 将文件添加到 multipart 内容
                 content.Add(fileContent, "file", args.FilePath);
                 // 2. 添加其他表单参数
                 content.Add(new StringContent(args.Base64Content), "img");
@@ -119,7 +119,7 @@ namespace EmpTech.PhotoStore.Implementations.AnHui
                 content.Add(new StringContent(args.Type), "type");
                 content.Add(new StringContent(DateTime.Now.ToString("yyyyMMdd HH:mm:ss")), "cjsj");
                 content.Add(new StringContent(_option.CurrentValue.Organization), "cjd");
-                // 3. 发送请�?
+                // 3. 发送请
                 using var response = await httpClient.PostAsync(url, content);
                 response.EnsureSuccessStatusCode();
                 // 4. 读取响应
@@ -132,7 +132,7 @@ namespace EmpTech.PhotoStore.Implementations.AnHui
                     return new EmpTechResult(true);
                 }
 
-                var message = $"{this.PluginMetadata.Description}照片上传失败,错误�?{retobj["code"]},错误明细:{retobj["msg"]}";
+                var message = $"{this.PluginMetadata.Description}照片上传失败,错误{retobj["code"]},错误明细:{retobj["msg"]}";
                 this.Logger.LogWarning(message);
                 return new EmpTechResult(false, message);
             }

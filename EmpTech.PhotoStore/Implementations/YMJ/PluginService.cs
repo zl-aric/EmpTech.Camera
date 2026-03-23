@@ -51,8 +51,9 @@ public class PluginService : IPhotoStorePlugin
         {
             var option = this._option.CurrentValue;
 
-            // 测试模式：直接返回成�?            if (option.IsTest)
-                return new EmpTechResult(true, "测试模式，直接返回成�?);
+            // 测试模式：直接返回成功
+            if (option.IsTest)
+                return new EmpTechResult(true, "测试模式，直接返回成功");
 
             // 确定上传编号
             var uploadSerialNumber = args!.SerialNumber;
@@ -89,7 +90,7 @@ public class PluginService : IPhotoStorePlugin
 
             if (success)
             {
-                Logger.LogDebug("{PluginDescription}照片上传成功，编�?{sn}", this.PluginMetadata.Description, uploadSerialNumber);
+                Logger.LogDebug("{PluginDescription}照片上传成功，编{sn}", this.PluginMetadata.Description, uploadSerialNumber);
                 return new EmpTechGenericityResult<object>(true, "", new { PhotoReceiveNumber = uploadSerialNumber });
             }
             else

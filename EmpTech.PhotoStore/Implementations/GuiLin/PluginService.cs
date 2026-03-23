@@ -89,7 +89,7 @@ public class PluginService : IPhotoStorePlugin
             // 创建请求内容
             using var content = new StringContent(strArgs, Encoding.UTF8, "application/x-www-form-urlencoded");
 
-            // 发送请�?
+            // 发送请
             using var response = await client.PostAsync(this._option.CurrentValue.QueryUrl, content);
             response.EnsureSuccessStatusCode();
             var responseResult = await response.Content.ReadAsStringAsync();
@@ -102,7 +102,7 @@ public class PluginService : IPhotoStorePlugin
 
             if (joRet["RESULT"].ToString() == "0") //成功
             {
-                //检测结果（ ）主要判�?1照片不合格�?未分配�?合格
+                //检测结果（ ）主要判1照片不合格未分配合格
                 var FILE_STATE = joRet["DATA"]["FILE_STATE"].ToString();
                 var errMsg = joRet["DATA"]["ERROR_MSG"].ToString();
                 var sMsg = joRet["DATA"]["S_MSG"].ToString();
@@ -115,7 +115,7 @@ public class PluginService : IPhotoStorePlugin
                         return new EmpTechGenericityResult<DetectModel>(false, "", result);
                     case "5":
                         result.DetectType = DetectType.NG;
-                        result.Message = "机检不合格�? + sMsg;
+                        result.Message = "机检不合格 + sMsg";
                         SaveFailedPhoto(errMsg);
                         return new EmpTechGenericityResult<DetectModel>(false, "", result);
                     case "0":
@@ -146,7 +146,7 @@ public class PluginService : IPhotoStorePlugin
                             var downLoadObj = (JObject)JsonConvert.DeserializeObject(downLoadResponseStr);
                             if (downLoadObj["RESULT"].ToString() == "0") //成功
                             {
-                                FILE_STATE = downLoadObj["DATA"]["FILE_STATE"].ToString(); //检测结果（ ）主要判�?1照片不合格�?未分配�?合格
+                                FILE_STATE = downLoadObj["DATA"]["FILE_STATE"].ToString(); //检测结果（ ）主要判1照片不合格未分配合格
                                 switch (FILE_STATE)
                                 {
                                     case "9":
@@ -161,11 +161,11 @@ public class PluginService : IPhotoStorePlugin
                                         {
                                             result.DetectType = DetectType.NG;
                                             result.Message = uploadResult.ErrorMessage;
-                                            return new EmpTechGenericityResult<DetectModel>(false, "照片检测失�?, result);
+                                            return new EmpTechGenericityResult<DetectModel>(false, "照片检测失败", result);
                                         }
                                         else
                                         {
-                                            //上传XD成功，进行结果查�?
+                                            //上传XD成功，进行结果查
                                             var querycount = 0;
                                             var querycountlimit = 10;
                                             while (querycount < querycountlimit)
@@ -242,7 +242,7 @@ public class PluginService : IPhotoStorePlugin
         {
             if (args!.PhotoType != "IDCard")
             {
-                //走雄帝检测平�?
+                //走雄帝检测平
                 return await _xdPlugin!.InvokeAsync(PluginConstants.UploadPhotoFunc, args);
             }
 
@@ -282,7 +282,7 @@ public class PluginService : IPhotoStorePlugin
             // 创建请求内容
             using var content = new StringContent(strArgs, Encoding.UTF8, "application/x-www-form-urlencoded");
 
-            // 发送请�?
+            // 发送请
             using var response = await client.PostAsync(this._option.CurrentValue.Url, content);
             response.EnsureSuccessStatusCode();
             var result = await response.Content.ReadAsStringAsync();
@@ -296,7 +296,7 @@ public class PluginService : IPhotoStorePlugin
                 return new EmpTechGenericityResult<string>(true, "", joRet["DATA"].ToString());
             }
 
-            var message = $"{this.PluginMetadata.Description}照片上传失败,错误�?{joRet["RESULT"]},错误明细:{joRet["MSG"]}";
+            var message = $"{this.PluginMetadata.Description}照片上传失败,错误{joRet["RESULT"]},错误明细:{joRet["MSG"]}";
             this.Logger.LogWarning(message);
             return new EmpTechGenericityResult<string>(false, message);
         }

@@ -1,4 +1,4 @@
-﻿namespace EmpTech.PhotoStore.Implementations.AnHui;
+namespace EmpTech.PhotoStore.Implementations.AnHui;
 
 public class QueryPhotoArgs
 {

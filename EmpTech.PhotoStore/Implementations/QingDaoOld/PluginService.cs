@@ -11,11 +11,11 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.QingDaoOld;
 
 /// <summary>
-/// 青岛统一照片库（旧版�?/// REST JSON 接口，直接登录获�?Token（无 SesUrl），然后上传（code=502�?/// 401 时自动重�?Login�?81 时重�?/// </summary>
+/// 青岛统一照片库（旧版）"/// REST JSON 接口，直接登录获Token（无 SesUrl），然后上传（code=502/// 401 时自动重Login81 时重/// </summary>
 [PluginMetadata(
     name: "QingDaoUnitePhotoOldStore",
     version: "1.21.1101.1",
-    description: "青岛统一照片库（旧版�?,
+    description: "青岛统一照片库（旧版）",
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -84,7 +84,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 调用青岛旧版接口，自动处�?Token 刷新
+    /// 调用青岛旧版接口，自动处Token 刷新
     /// </summary>
     private async Task<JToken?> CallApiAsync(string param, bool isRetry = false)
     {

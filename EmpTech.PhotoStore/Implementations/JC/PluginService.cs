@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Implementations.JC;
 
 /// <summary>
 /// 金诚上传插件
-/// POST form-urlencoded，返�?XML，解�?//fhjg �?//fhms
+/// POST form-urlencoded，返XML，解//fhjg //fhms
 /// </summary>
 [PluginMetadata(
     name: "JCUploader",
@@ -52,7 +52,8 @@ public class PluginService : IPhotoStorePlugin
             var option = this._option.CurrentValue;
 
             var base64Photo = PluginConstants.ConvertImageToBase64(args!.PhotoPath);
-            // URL 编码 Base64 字符串（对应旧代�?Util.UrlEncode�?            var urlEncodedPhoto = Uri.EscapeDataString(base64Photo);
+            // URL 编码 Base64 字符串（对应旧代Util.UrlEncode）
+            var urlEncodedPhoto = Uri.EscapeDataString(base64Photo);
 
             // form body
             var formBody = new StringBuilder();
@@ -76,7 +77,7 @@ public class PluginService : IPhotoStorePlugin
             Logger.LogDebug("{PluginDescription}返回结果：{ret}", this.PluginMetadata.Description, ret);
 
             if (string.IsNullOrEmpty(ret))
-                return new EmpTechResult(false, $"{this.PluginMetadata.Description}照片上传接口无返回，请检查网络连�?);
+                return new EmpTechResult(false, $"{this.PluginMetadata.Description}照片上传接口无返回，请检查网络连接");
 
             var xmlDoc = new XmlDocument();
             xmlDoc.LoadXml(ret);
@@ -95,7 +96,7 @@ public class PluginService : IPhotoStorePlugin
         {
             var message = $"{this.PluginMetadata.Description}接口上传异常，错误明细：{ex}";
             this.Logger.LogError(message);
-            return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口上传异常，请重试或者联系窗口工作人�?);
+            return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口上传异常，请重试或者联系窗口工作人员");
         }
     }
 }

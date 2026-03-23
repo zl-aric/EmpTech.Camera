@@ -13,7 +13,7 @@ namespace EmpTech.PhotoStore.Implementations.WuXi;
 
 /// <summary>
 /// 无锡大屏照片上传接口
-/// 使用 HTTP Basic Auth，上传后可选触发叫号流�?/// </summary>
+/// 使用 HTTP Basic Auth，上传后可选触发叫号流/// </summary>
 [PluginMetadata(
     name: "WuXiPlugin",
     version: "1.21.0721.1",
@@ -86,7 +86,7 @@ public class PluginService : IPhotoStorePlugin
             Logger.LogDebug("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             if (string.IsNullOrEmpty(responseStr))
-                return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口未返回响�?);
+                return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口未返回响应");
 
             var joRet = (JObject)JsonConvert.DeserializeObject(responseStr);
             if (joRet["result_code"]?.ToString() != "0")

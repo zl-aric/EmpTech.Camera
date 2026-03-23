@@ -115,7 +115,7 @@ namespace EmpTech.PhotoStore.Implementations.CSJ
                 if (!uploadCSJDriverResult.Successed)
                     return uploadCSJDriverResult;
 
-                //上传长三角照�?
+                //上传长三角照
                 var uploadCSJResult = await UploadCSJPhotoAsync(args!);
                 return uploadCSJResult;
             }
@@ -152,15 +152,15 @@ namespace EmpTech.PhotoStore.Implementations.CSJ
             var jgzp = Img[2];
             var ytzp = Img[3];
             var yt = args.OrigPhotoPath;
-            Logger.LogDebug("出入境照�?{crjzp}", crjzp);
-            Logger.LogDebug("身份证照�?{sfzzp}", sfzzp);
+            Logger.LogDebug("出入境照{crjzp}", crjzp);
+            Logger.LogDebug("身份证照{sfzzp}", sfzzp);
             Logger.LogDebug("交管照片 {jgzp}", jgzp);
-            Logger.LogDebug("长三角母�?{ytzp}", ytzp);
+            Logger.LogDebug("长三角母{ytzp}", ytzp);
             Logger.LogDebug("原图 {yt}", yt);
             if (isHX == "1" && !File.Exists(crjzp))
-                return new EmpTechResult(false, "出入境图片为�?);
+                return new EmpTechResult(false, "出入境图片为空");
             if (isHZ == "1" && !File.Exists(sfzzp))
-                return new EmpTechResult(false, "身份证图片为�?);
+                return new EmpTechResult(false, "身份证图片为空");
             if (isJG == "1" && !File.Exists(jgzp))
                 return new EmpTechResult(false, "交管图片为空");
             if (!File.Exists(ytzp))

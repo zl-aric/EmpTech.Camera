@@ -9,12 +9,12 @@ using Microsoft.Extensions.Options;
 namespace EmpTech.PhotoStore.Implementations.JiLin;
 
 /// <summary>
-/// 吉林出入境照片上传接�?/// 通过 SOAP 调用 WebServiceJiLin.SavePaperPhoto 方法
-/// UseIdCardNo=true 时，出入境类型使用身份证号作为上传编�?/// </summary>
+/// 吉林出入境照片上传接口"/// 通过 SOAP 调用 WebServiceJiLin.SavePaperPhoto 方法
+/// UseIdCardNo=true 时，出入境类型使用身份证号作为上传编/// </summary>
 [PluginMetadata(
     name: "JiLinUploadPlugin",
     version: "1.21.0924.1",
-    description: "吉林出入境照片上传接�?,
+    description: "吉林出入境照片上传接口",
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner"])]
 public class PluginService : IPhotoStorePlugin
@@ -72,7 +72,7 @@ public class PluginService : IPhotoStorePlugin
 
             if (success)
             {
-                Logger.LogDebug("{PluginDescription}照片上传成功，编�?{sn}", this.PluginMetadata.Description, uploadSerialNumber);
+                Logger.LogDebug("{PluginDescription}照片上传成功，编{sn}", this.PluginMetadata.Description, uploadSerialNumber);
                 return new EmpTechGenericityResult<object>(true, "", new { PhotoReceiveNumber = uploadSerialNumber });
             }
             else

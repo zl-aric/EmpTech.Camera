@@ -1,4 +1,4 @@
-﻿namespace EmpTech.PhotoStore.Implementations.ChongQing;
+namespace EmpTech.PhotoStore.Implementations.ChongQing;
 
 public class UploadPhotoArgs
 {

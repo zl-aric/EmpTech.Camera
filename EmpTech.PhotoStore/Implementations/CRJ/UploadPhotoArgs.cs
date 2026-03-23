@@ -1,4 +1,4 @@
-﻿namespace EmpTech.PhotoStore.Implementations.CRJ;
+namespace EmpTech.PhotoStore.Implementations.CRJ;
 
 /// <summary>
 /// 

@@ -11,7 +11,7 @@ namespace EmpTech.PhotoStore.Implementations.Vehicle6In1;
 
 /// <summary>
 /// 车管六合一照片上传接口
-/// JSON POST，method=DrivingLicensePictureSave，最多重�?�?/// </summary>
+/// JSON POST，method=DrivingLicensePictureSave，最多重/// </summary>
 [PluginMetadata(
     name: "Vehicle6In1PostPlugin",
     version: "1.20.1217.1",

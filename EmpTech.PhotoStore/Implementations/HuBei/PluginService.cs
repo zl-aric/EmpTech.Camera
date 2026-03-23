@@ -9,12 +9,12 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.HuBei;
 
 /// <summary>
-/// 湖北天创照片检�?/// 上传�?/sysuser/user_uploadphotojk.action，查询从 /sysuser/user_getjieguojk.action
+/// 湖北天创照片检测"/// 上传/sysuser/user_uploadphotojk.action，查询从 /sysuser/user_getjieguojk.action
 /// </summary>
 [PluginMetadata(
     name: "HuBeiPlugin",
     version: "1.24.0301.1",
-    description: "湖北天创照片检�?,
+    description: "湖北天创照片检测",
     functions: [PluginConstants.UploadPhotoFunc, PluginConstants.QueryPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -87,9 +87,9 @@ public class PluginService : IPhotoStorePlugin
 
             var errorMsg = result switch
             {
-                "01" => "用户名或密码输入有误或身份证号为�?,
+                "01" => "用户名或密码输入有误或身份证号为",
                 "02" => "传入图片为空",
-                "03" => "图片格式异常或不是图�?,
+                "03" => "图片格式异常或不是图",
                 "04" => "图片不能大于10M",
                 _ => $"照片上传异常，错误码：{result}"
             };
@@ -136,7 +136,8 @@ public class PluginService : IPhotoStorePlugin
                     detectResult.DetectType = DetectType.OK;
                     detectResult.PhotoReceiveNumber = _lastIdentityId;
 
-                    // 如果配置了下载质检后照�?                    if (this._option.CurrentValue.DownloadPSPhoto == "1" &&
+                    // 如果配置了下载质检后照
+                    if (this._option.CurrentValue.DownloadPSPhoto == "1" &&
                         !string.IsNullOrEmpty(this._option.CurrentValue.DownloadSavePath))
                     {
                         var downloadPath = await TryDownloadPhotoAsync(_lastIdentityId, _lastIdCardNo);
@@ -147,7 +148,7 @@ public class PluginService : IPhotoStorePlugin
                         }
                     }
 
-                    return new EmpTechGenericityResult<DetectModel>(true, "照片检测合�?, detectResult);
+                    return new EmpTechGenericityResult<DetectModel>(true, "照片检测合格", detectResult);
 
                 case "03":
                 case "04":
@@ -166,7 +167,7 @@ public class PluginService : IPhotoStorePlugin
 
                 case "02":
                     detectResult.DetectType = DetectType.NG;
-                    detectResult.Message = "传入受理号为空或受理号有�?;
+                    detectResult.Message = "传入受理号为空或受理号有误";
                     return new EmpTechGenericityResult<DetectModel>(false, detectResult.Message, detectResult);
 
                 default:
@@ -184,7 +185,9 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 尝试下载质检后照�?    /// </summary>
+    /// <summary>
+    /// 尝试下载质检后照
+    /// </summary>
     private async Task<string> TryDownloadPhotoAsync(string identityId, string idCardNo)
     {
         try

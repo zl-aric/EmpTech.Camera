@@ -49,11 +49,11 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 返回对象�? Data为int�?
-    /// -1照片不合格、人工坐席繁忙�?合格
-    /// -99 请求返回结果不符合要�?
-    /// -999 一般是发生未知的异�?
-    /// 其他错误码是未知错误�?
+    /// 返回对象 Data为int
+    /// -1照片不合格、人工坐席繁忙合格
+    /// -99 请求返回结果不符合要
+    /// -999 一般是发生未知的异
+    /// 其他错误码是未知错误
     /// </summary>
     /// <param name="args"></param>
     /// <returns></returns>
@@ -64,8 +64,8 @@ public class PluginService : IPhotoStorePlugin
             var joArgs = new JObject
             {
                 ["ACTION"] = "QUERY_STATE",
-                ["USER"] = this._option.CurrentValue.LoginUserName, //自助设备接入全国系统的账�?
-                ["PASSWORD"] = this._option.CurrentValue.LoginPassWord //自助设备接口全国系统账号的密�?
+                ["USER"] = this._option.CurrentValue.LoginUserName, //自助设备接入全国系统的账
+                ["PASSWORD"] = this._option.CurrentValue.LoginPassWord //自助设备接口全国系统账号的密
             };
 
             var joParams = new JObject
@@ -85,7 +85,7 @@ public class PluginService : IPhotoStorePlugin
             // 创建请求内容
             using var content = new StringContent(strArgs, Encoding.UTF8, "application/json");
 
-            // 发送请�?
+            // 发送请
             using var response = await client.PostAsync(this._option.CurrentValue.QueryUrl, content);
             response.EnsureSuccessStatusCode();
             var result = await response.Content.ReadAsStringAsync();
@@ -95,7 +95,7 @@ public class PluginService : IPhotoStorePlugin
             var joRet = (JObject)JsonConvert.DeserializeObject(result);
             if (joRet["RESULT"].ToString() == "0") //成功
             {
-                //检测结果（ ）主要判�?1照片不合格�?未分配�?合格
+                //检测结果（ ）主要判1照片不合格未分配合格
                 var FILE_STATE = joRet["DATA"]["FILE_STATE"].ToString();
                 switch (FILE_STATE)
                 {
@@ -128,8 +128,8 @@ public class PluginService : IPhotoStorePlugin
             var joArgs = new JObject
             {
                 ["ACTION"] = "UPLOAD",
-                ["USER"] = this._option.CurrentValue.LoginUserName, //自助设备接入全国系统的账�?
-                ["PASSWORD"] = this._option.CurrentValue.LoginPassWord //自助设备接口全国系统账号的密�?
+                ["USER"] = this._option.CurrentValue.LoginUserName, //自助设备接入全国系统的账
+                ["PASSWORD"] = this._option.CurrentValue.LoginPassWord //自助设备接口全国系统账号的密
             };
 
             var idCardNo = string.IsNullOrEmpty(args.IdCardNo) ? args.PassportNo : args.IdCardNo;
@@ -158,7 +158,7 @@ public class PluginService : IPhotoStorePlugin
             // 创建请求内容
             using var content = new StringContent(strArgs, Encoding.UTF8, "application/json");
 
-            // 发送请�?
+            // 发送请
             using var response = await client.PostAsync(this._option.CurrentValue.Url, content);
             response.EnsureSuccessStatusCode();
             var result = await response.Content.ReadAsStringAsync();
@@ -172,7 +172,7 @@ public class PluginService : IPhotoStorePlugin
                 return new EmpTechResult(true);
             }
 
-            var message = $"{this.PluginMetadata.Description}照片上传失败,错误�?{joRet["RESULT"]},错误明细:{joRet["MSG"]}";
+            var message = $"{this.PluginMetadata.Description}照片上传失败,错误{joRet["RESULT"]},错误明细:{joRet["MSG"]}";
             this.Logger.LogWarning(message);
             return new EmpTechResult(false, message);
         }

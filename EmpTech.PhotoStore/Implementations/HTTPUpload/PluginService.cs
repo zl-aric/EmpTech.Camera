@@ -10,9 +10,9 @@ namespace EmpTech.PhotoStore.Implementations.HTTPUpload;
 /// <summary>
 /// 通用 HTTP 照片上传插件
 /// 上传 JSON 包含：FileName/FileExtension/CropFileContent/OrgFileContent/DirType/SaveType/PhotoType
-/// 可�?MP 母片上传（HasMp=="1" 且姓名非空）
-/// 照片命名规则�?///   ExitAndEntry/ExitAndEntry_Blue/IDCard/DriverLicense �?身份证号
-///   ExitAndEntry_Reentry/ExitAndEntry_Foreigner �?护照�?///   PhotoNameType==2 �?强制使用序列�?/// </summary>
+/// 可MP 母片上传（HasMp=="1" 且姓名非空）
+/// 照片命名规则///   ExitAndEntry/ExitAndEntry_Blue/IDCard/DriverLicense 身份证号
+///   ExitAndEntry_Reentry/ExitAndEntry_Foreigner 护照///   PhotoNameType==2 强制使用序列/// </summary>
 [PluginMetadata(
     name: "HTTPUploadPlugin",
     version: "1.22.0815.1",
@@ -80,7 +80,8 @@ public class PluginService : IPhotoStorePlugin
             if ((option.FileType == 1 || option.FileType == 2) && File.Exists(args.OrigPhotoPath))
                 orgStr = Convert.ToBase64String(File.ReadAllBytes(args.OrigPhotoPath!));
 
-            // 构�?JSON 请求�?            var jsonObj = new JObject
+            // 构建JSON 请求
+            var jsonObj = new JObject
             {
                 ["FileName"] = uploadSerialNumber,
                 ["FileExtension"] = fileInfo.Extension,
@@ -118,7 +119,9 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 母片上传（POST JSON �?MpUrl�?    /// </summary>
+    /// <summary>
+    /// 母片上传（POST JSON MpUrl）
+    /// </summary>
     private async Task UploadMpAsync(PluginOption option, UploadPhotoArgs args, string uploadSerialNumber, string photoType)
     {
         try

@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Implementations.RuiAn;
 /// <summary>
 /// 瑞安照片上传插件
 /// JSON POST，含 bizType 照片类型映射
-/// 出入境类 �?"0"，身份证 �?"1"，驾驶证 �?"2"
+/// 出入境类 "0"，身份证 "1"，驾驶证 "2"
 /// </summary>
 [PluginMetadata(
     name: "RuiAnPhotoUploader",
@@ -101,7 +101,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 照片类型映射：出入境 �?"0"，身份证 �?"1"，驾驶证 �?"2"
+    /// 照片类型映射：出入境 "0"，身份证 "1"，驾驶证 "2"
     /// </summary>
     private static string TransPhotoType(string photoType)
     {

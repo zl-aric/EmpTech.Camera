@@ -16,7 +16,7 @@ namespace EmpTech.PhotoStore.Implementations.XD;
 [PluginMetadata(
     name: "XDPlugin",
     version: "1.24.0613.1",
-    description: "雄帝照片检测平�?,
+    description: "雄帝照片检测平台",
     functions: [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -65,17 +65,17 @@ public class PluginService : IPhotoStorePlugin
             var orgPhotoPath = args.OrigPhotoPath;
 
             if (!photoPath.EndsWith("jpg") && !photoPath.EndsWith("jpeg"))
-                return new EmpTechResult(false, $"{photoPath}错误的图片格�?只支持jpg,jpeg格式");
+                return new EmpTechResult(false, $"{photoPath}错误的图片格只支持jpg,jpeg格式");
 
             if (!File.Exists(photoPath))
-                return new EmpTechResult(false, $"{photoPath}图片不存�?");
+                return new EmpTechResult(false, $"{photoPath}图片不存");
 
             var content = "data:image/jpeg;base64," + PluginConstants.ConvertImageToBase64(photoPath);
             var orgContent = string.Empty;
             if (!this._option.CurrentValue.IsNotUploadOrig)
             {
                 if (!File.Exists(orgPhotoPath))
-                    return new EmpTechResult(false, $"{orgPhotoPath}图片不存�?");
+                    return new EmpTechResult(false, $"{orgPhotoPath}图片不存");
 
                 orgContent = PluginConstants.ConvertImageToJpegBase64(orgPhotoPath);
             }
@@ -84,7 +84,7 @@ public class PluginService : IPhotoStorePlugin
             if (!string.IsNullOrEmpty(args.PhotoMPPath) && File.Exists(args.PhotoMPPath))
                 mpContent = PluginConstants.ConvertImageToBase64(args.PhotoMPPath);
 
-            //先登�?
+            //先登
             var loginResult = await _wrapper.LoginAsync(this._option.CurrentValue.UserName,
                 this._option.CurrentValue.Password,
                 ClientType.Kiosk);
@@ -283,7 +283,7 @@ public class PluginService : IPhotoStorePlugin
         var currentPhotoId = string.IsNullOrEmpty(photoId) ? this._photo_id : photoId;
         if (string.IsNullOrEmpty(currentPhotoId))
         {
-            return new EmpTechResult(false, "photo_id�?，请先检测照�?);
+            return new EmpTechResult(false, "未找到 photo_id，请先检测照片");
         }
         else
         {
@@ -296,10 +296,10 @@ public class PluginService : IPhotoStorePlugin
         var currentPhotoId = string.IsNullOrEmpty(photoId) ? this._photo_id : photoId;
         if (string.IsNullOrEmpty(currentPhotoId))
         {
-            return new EmpTechResult(false, "photo_id�?，请先检测照�?);
+            return new EmpTechResult(false, "未找到 photo_id，请先检测照片");
         }
 
         var result = await _wrapper.UploadManager(currentPhotoId);
-        return result.Successed ? new EmpTechResult(true) : new EmpTechResult(false, "管理员强制修改状态调用失�?);
+        return result.Successed ? new EmpTechResult(true) : new EmpTechResult(false, "管理员强制修改状态调用失败");
     }
 }

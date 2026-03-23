@@ -9,11 +9,11 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.HNHZ;
 
 /// <summary>
-/// 海南户政照片检测平�?/// 上传后将响应结果缓存，查询时从缓存中读取检测结�?/// </summary>
+/// 海南户政照片检测平台"/// 上传后将响应结果缓存，查询时从缓存中读取检测结/// </summary>
 [PluginMetadata(
     name: "HNHZPlugin",
     version: "1.21.0113.1",
-    description: "海南户政照片检测平�?,
+    description: "海南户政照片检测平台",
     functions: [PluginConstants.UploadPhotoFunc, PluginConstants.QueryPhotoFunc],
     photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "IDCard"])]
 public class PluginService : IPhotoStorePlugin
@@ -52,7 +52,7 @@ public class PluginService : IPhotoStorePlugin
         _lastCheckResult = "";
         try
         {
-            // IDCard 使用 templateFile=3，其他使�?templateFile=2
+            // IDCard 使用 templateFile=3，其他使templateFile=2
             var templateFile = args!.PhotoType == "IDCard" ? "3" : "2";
 
             var fileInfos = new JArray
@@ -82,7 +82,7 @@ public class PluginService : IPhotoStorePlugin
             Logger.LogDebug("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             if (string.IsNullOrEmpty(responseStr))
-                return new EmpTechResult(false, $"{this.PluginMetadata.Description}质检平台上传异常，未获取到响�?);
+                return new EmpTechResult(false, $"{this.PluginMetadata.Description}质检平台上传异常，未获取到响应");
 
             var responseObj = JObject.Parse(responseStr);
             if (responseObj["code"]?.ToString() != "200")
@@ -121,7 +121,7 @@ public class PluginService : IPhotoStorePlugin
             if (stateCode == "true")
             {
                 detectResult.DetectType = DetectType.OK;
-                return new EmpTechGenericityResult<DetectModel>(true, "照片检测合�?, detectResult);
+                return new EmpTechGenericityResult<DetectModel>(true, "照片检测合格", detectResult);
             }
             else
             {

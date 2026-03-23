@@ -1,4 +1,4 @@
-﻿namespace EmpTech.PhotoStore.Implementations.ChongQingNew;
+namespace EmpTech.PhotoStore.Implementations.ChongQingNew;
 
 public class QueryPhotoArgs
 {

@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Implementations.TJUpload;
 
 /// <summary>
 /// 天健上传接口
-/// 通过 SOAP 调用 CommonService.Unitemd 方法，最多重�?�?/// </summary>
+/// 通过 SOAP 调用 CommonService.Unitemd 方法，最多重/// </summary>
 [PluginMetadata(
     name: "TJUploadPlugin",
     version: "1.21.0819.1",
@@ -90,7 +90,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 调用 SOAP CommonService.Unitemd，最多重�?�?    /// </summary>
+    /// 调用 SOAP CommonService.Unitemd，最多重    /// </summary>
     private async Task<string> CallUnitemdAsync(string jsonData, int maxRetry = 3)
     {
         string lastException = "";

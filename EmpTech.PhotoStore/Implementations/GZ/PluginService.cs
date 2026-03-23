@@ -10,13 +10,13 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.GZ;
 
 /// <summary>
-/// 广州雄帝天健数据库上传插�?/// 支持雄帝(XD) eecmisws/uploadPhoto 和天�?TJ) CommonService/Unitemd 两路上传
-/// UseXD=true 时先上传雄帝；UseTJ=true 时再上传天健（照片编号使用雄帝返回的 photoCode�?/// IsIdCardSerial=true 时出入境用身份证号，外国人用护照号作为序列号
+/// 广州雄帝天健数据库上传插件"/// 支持雄帝(XD) eecmisws/uploadPhoto 和天TJ) CommonService/Unitemd 两路上传
+/// UseXD=true 时先上传雄帝；UseTJ=true 时再上传天健（照片编号使用雄帝返回的 photoCode/// IsIdCardSerial=true 时出入境用身份证号，外国人用护照号作为序列号
 /// </summary>
 [PluginMetadata(
     name: "GZUploader",
     version: "1.21.0826.1",
-    description: "广州雄帝天健数据库上传插�?,
+    description: "广州雄帝天健数据库上传插件",
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -55,7 +55,8 @@ public class PluginService : IPhotoStorePlugin
             var option = _option.CurrentValue;
             var base64Photo = PluginConstants.ConvertImageToBase64(args!.PhotoPath);
 
-            // 根据 IsIdCardSerial 决定序列�?            var serialNum = args.SerialNumber;
+            // 根据 IsIdCardSerial 决定序列号
+            var serialNum = args.SerialNumber;
             if (option.IsIdCardSerial)
             {
                 if (args.PhotoType == "ExitAndEntry")
@@ -99,7 +100,7 @@ public class PluginService : IPhotoStorePlugin
             // ---- 天健 TJ 上传 ----
             if (option.UseTJ)
             {
-                // 如果雄帝已上传并返回�?photoCode，用它作为序列号
+                // 如果雄帝已上传并返回photoCode，用它作为序列号
                 var tjSerialNum = !string.IsNullOrEmpty(photoCode) ? photoCode : serialNum;
                 var (tjOk, tjMsg) = await TjUploadAsync(option, args.IdCardNo, tjSerialNum, base64Photo);
                 if (!tjOk)

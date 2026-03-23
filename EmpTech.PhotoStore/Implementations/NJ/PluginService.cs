@@ -84,7 +84,8 @@ public class PluginService : IPhotoStorePlugin
     /// </summary>
     private async Task<string> CallSavePhotoAsync(string idCardNo, string base64Photo, string ip, string mac, string deviceNo)
     {
-        // 构�?SOAP 1.1 请求�?        var soapBody = $"""
+        // 构建SOAP 1.1 请求
+        var soapBody = $"""
             <?xml version="1.0" encoding="utf-8"?>
             <soap:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
@@ -112,7 +113,7 @@ public class PluginService : IPhotoStorePlugin
         response.EnsureSuccessStatusCode();
         var responseStr = await response.Content.ReadAsStringAsync();
 
-        // 解析 SOAP 响应，提�?SavePhotoResult
+        // 解析 SOAP 响应，提SavePhotoResult
         var doc = XDocument.Parse(responseStr);
         XNamespace ns = "http://tempuri.org/";
         var resultNode = doc.Descendants(ns + "SavePhotoResult").FirstOrDefault();

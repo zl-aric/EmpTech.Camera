@@ -11,12 +11,12 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.QingDao;
 
 /// <summary>
-/// 青岛统一照片库（新版�?/// REST JSON 接口，需先获�?SessionKey（code=502），再登录获�?Token，然后上传（code=502/505�?/// 401 时自动重�?Login�?81 时重�?SessionKey
+/// 青岛统一照片库（新版/// REST JSON 接口，需先获SessionKey（code=502），再登录获Token，然后上传（code=502/505/// 401 时自动重Login81 时重SessionKey
 /// </summary>
 [PluginMetadata(
     name: "QingDaoUnitePhotoStore",
     version: "1.22.0601.1",
-    description: "青岛统一照片�?,
+    description: "青岛统一照片库",
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -89,7 +89,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 调用青岛统一接口，自动处�?Token 刷新
+    /// 调用青岛统一接口，自动处Token 刷新
     /// </summary>
     private async Task<JToken?> CallApiAsync(string param, bool isRetry = false)
     {
@@ -124,7 +124,8 @@ public class PluginService : IPhotoStorePlugin
 
             if (response.StatusCode == System.Net.HttpStatusCode.InternalServerError)
             {
-                // 500 检查是�?481（Token 过期�?                var errBody = await response.Content.ReadAsStringAsync();
+                // 500 检查是481（Token 过期）
+                var errBody = await response.Content.ReadAsStringAsync();
                 Logger.LogWarning("{PluginDescription}500响应：{body}", this.PluginMetadata.Description, errBody);
                 try
                 {
@@ -159,7 +160,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 获取 SessionKey（access_token + app_token�?    /// 使用 MD5(yyyyMMdd + "xiongdi@2022") 作为 client_secret
+    /// 获取 SessionKey（access_token + app_token    /// 使用 MD5(yyyyMMdd + "xiongdi@2022") 作为 client_secret
     /// </summary>
     private async Task<bool> GetSessionKeyAsync()
     {
@@ -197,7 +198,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 登录获取 token（code=501�?    /// 密码使用 MD5 哈希（小写十六进制）
+    /// 登录获取 token（code=501    /// 密码使用 MD5 哈希（小写十六进制）
     /// </summary>
     private async Task<bool> LoginAsync()
     {

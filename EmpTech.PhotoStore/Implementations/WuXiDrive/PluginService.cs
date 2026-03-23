@@ -9,14 +9,14 @@ using Microsoft.Extensions.Options;
 namespace EmpTech.PhotoStore.Implementations.WuXiDrive;
 
 /// <summary>
-/// 无锡驾驶证上传插�?/// 通过 SOAP 调用 PhotoTransferWebService.writeimage 方法
-/// XML 消息体使�?GBK 编码，URL Header 格式：PCName|PCIP|PCMAC|IdCardNo|LoginName|AppKey
-/// 响应：返�?"WriteSuccessed" 表示成功
+/// 无锡驾驶证上传插件"/// 通过 SOAP 调用 PhotoTransferWebService.writeimage 方法
+/// XML 消息体使GBK 编码，URL Header 格式：PCName|PCIP|PCMAC|IdCardNo|LoginName|AppKey
+/// 响应：返"WriteSuccessed" 表示成功
 /// </summary>
 [PluginMetadata(
     name: "WuXiAiFeiXunUploader",
     version: "1.22.0118.1",
-    description: "无锡驾驶证上传插�?,
+    description: "无锡驾驶证上传插件",
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -56,7 +56,8 @@ public class PluginService : IPhotoStorePlugin
             // URL Header：PCName|PCIP|PCMAC|IdCardNo|LoginName|AppKey
             var urlHeadStr = $"{option.PCName}|{option.PCIP}|{option.PCMAC}|{args.IdCardNo}|{option.LoginName}|{option.AppKey}";
 
-            // XML 消息体（GBK 编码声明，但实际发送时�?UTF-8，服务端以字符串形式接收�?            var xmlInfo = $"<?xml version=\"1.0\" encoding=\"GBK\"?><root><drvphoto><sfzmhm>{args.IdCardNo}</sfzmhm><zp>{photoBase64}</zp><gxsj>{dateStr}</gxsj></drvphoto></root>";
+            // XML 消息体（GBK 编码声明，但实际发送时UTF-8，服务端以字符串形式接收）
+            var xmlInfo = $"<?xml version=\"1.0\" encoding=\"GBK\"?><root><drvphoto><sfzmhm>{args.IdCardNo}</sfzmhm><zp>{photoBase64}</zp><gxsj>{dateStr}</gxsj></drvphoto></root>";
 
             Logger.LogDebug("{PluginDescription}开始上传，IdCardNo={id}", this.PluginMetadata.Description, args.IdCardNo);
 
@@ -75,7 +76,7 @@ public class PluginService : IPhotoStorePlugin
         {
             var message = $"{this.PluginMetadata.Description}接口上传异常，错误明细：{ex}";
             this.Logger.LogError(message);
-            return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口上传异常，请重试或者联系窗口工作人�?);
+            return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口上传异常，请重试或者联系窗口工作人员");
         }
     }
 

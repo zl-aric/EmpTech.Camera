@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Implementations.Foreigner;
 
 /// <summary>
 /// 外国人业务员系统上传接口
-/// 通过 SOAP 调用 CommonService.Unitemd 方法，最多重�?�?/// 与天健上传接口相同的 SOAP 接口
+/// 通过 SOAP 调用 CommonService.Unitemd 方法，最多重/// 与天健上传接口相同的 SOAP 接口
 /// </summary>
 [PluginMetadata(
     name: "ForeignerPhotoUploadPlugin",
@@ -91,7 +91,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 调用 SOAP CommonService.Unitemd，最多重�?�?    /// </summary>
+    /// 调用 SOAP CommonService.Unitemd，最多重    /// </summary>
     private async Task<string> CallUnitemdAsync(string jsonData, int maxRetry = 3)
     {
         string lastException = "";

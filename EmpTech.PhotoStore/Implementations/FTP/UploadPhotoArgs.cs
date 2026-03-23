@@ -1,4 +1,4 @@
-﻿namespace EmpTech.PhotoStore.Implementations.FTP;
+namespace EmpTech.PhotoStore.Implementations.FTP;
 
 /// <summary>
 /// 
