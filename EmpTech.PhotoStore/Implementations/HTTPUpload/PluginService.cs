@@ -10,12 +10,9 @@ namespace EmpTech.PhotoStore.Implementations.HTTPUpload;
 /// <summary>
 /// 通用 HTTP 照片上传插件
 /// 上传 JSON 包含：FileName/FileExtension/CropFileContent/OrgFileContent/DirType/SaveType/PhotoType
-/// 可选 MP 母片上传（HasMp=="1" 且姓名非空）
-/// 照片命名规则：
-///   ExitAndEntry/ExitAndEntry_Blue/IDCard/DriverLicense → 身份证号
-///   ExitAndEntry_Reentry/ExitAndEntry_Foreigner → 护照号
-///   PhotoNameType==2 → 强制使用序列号
-/// </summary>
+/// 可�?MP 母片上传（HasMp=="1" 且姓名非空）
+/// 照片命名规则�?///   ExitAndEntry/ExitAndEntry_Blue/IDCard/DriverLicense �?身份证号
+///   ExitAndEntry_Reentry/ExitAndEntry_Foreigner �?护照�?///   PhotoNameType==2 �?强制使用序列�?/// </summary>
 [PluginMetadata(
     name: "HTTPUploadPlugin",
     version: "1.22.0815.1",
@@ -83,8 +80,7 @@ public class PluginService : IPhotoStorePlugin
             if ((option.FileType == 1 || option.FileType == 2) && File.Exists(args.OrigPhotoPath))
                 orgStr = Convert.ToBase64String(File.ReadAllBytes(args.OrigPhotoPath!));
 
-            // 构造 JSON 请求体
-            var jsonObj = new JObject
+            // 构�?JSON 请求�?            var jsonObj = new JObject
             {
                 ["FileName"] = uploadSerialNumber,
                 ["FileExtension"] = fileInfo.Extension,
@@ -95,7 +91,7 @@ public class PluginService : IPhotoStorePlugin
                 ["PhotoType"] = photoType
             };
 
-            Logger.LogInformation("{PluginDescription}照片上传，FileName={FileName}", this.PluginMetadata.Description, uploadSerialNumber);
+            Logger.LogDebug("{PluginDescription}照片上传，FileName={FileName}", this.PluginMetadata.Description, uploadSerialNumber);
 
             var client = this.HttpClientFactory.CreateClient(this.PluginMetadata.Name);
             using var content = new StringContent(jsonObj.ToString(Newtonsoft.Json.Formatting.None),
@@ -103,7 +99,7 @@ public class PluginService : IPhotoStorePlugin
             using var response = await client.PostAsync(option.Url, content);
             response.EnsureSuccessStatusCode();
             var responseStr = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             // 可选：母片上传
             if (option.HasMp == "1" && !string.IsNullOrEmpty(args.IdCardName) && !string.IsNullOrEmpty(args.MpPath))
@@ -122,8 +118,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 母片上传（POST JSON 到 MpUrl）
-    /// </summary>
+    /// 母片上传（POST JSON �?MpUrl�?    /// </summary>
     private async Task UploadMpAsync(PluginOption option, UploadPhotoArgs args, string uploadSerialNumber, string photoType)
     {
         try
@@ -150,7 +145,7 @@ public class PluginService : IPhotoStorePlugin
                 System.Text.Encoding.UTF8, "application/json");
             using var mpResponse = await client.PostAsync(option.MpUrl, mpContent);
             var mpResponseStr = await mpResponse.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}母片上传返回：{responseStr}", this.PluginMetadata.Description, mpResponseStr);
+            Logger.LogDebug("{PluginDescription}母片上传返回：{responseStr}", this.PluginMetadata.Description, mpResponseStr);
         }
         catch (Exception ex)
         {

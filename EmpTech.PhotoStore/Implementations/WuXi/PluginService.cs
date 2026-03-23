@@ -13,8 +13,7 @@ namespace EmpTech.PhotoStore.Implementations.WuXi;
 
 /// <summary>
 /// 无锡大屏照片上传接口
-/// 使用 HTTP Basic Auth，上传后可选触发叫号流程
-/// </summary>
+/// 使用 HTTP Basic Auth，上传后可选触发叫号流�?/// </summary>
 [PluginMetadata(
     name: "WuXiPlugin",
     version: "1.21.0721.1",
@@ -72,7 +71,7 @@ public class PluginService : IPhotoStorePlugin
                 ["params"] = joParams
             };
 
-            Logger.LogInformation("{PluginDescription}照片上传参数：idCardNo={idCardNo}, serialNumber={sn}",
+            Logger.LogDebug("{PluginDescription}照片上传参数：idCardNo={idCardNo}, serialNumber={sn}",
                 this.PluginMetadata.Description, args.IdCardNo, args.SerialNumber);
 
             // HTTP Basic Auth
@@ -84,10 +83,10 @@ public class PluginService : IPhotoStorePlugin
             using var response = await client.PostAsJsonAsync(this._option.CurrentValue.Url, joArgs);
             response.EnsureSuccessStatusCode();
             var responseStr = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             if (string.IsNullOrEmpty(responseStr))
-                return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口未返回响应");
+                return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口未返回响�?);
 
             var joRet = (JObject)JsonConvert.DeserializeObject(responseStr);
             if (joRet["result_code"]?.ToString() != "0")
@@ -98,7 +97,7 @@ public class PluginService : IPhotoStorePlugin
                 return new EmpTechResult(false, message);
             }
 
-            Logger.LogInformation("{PluginDescription}照片上传成功", this.PluginMetadata.Description);
+            Logger.LogDebug("{PluginDescription}照片上传成功", this.PluginMetadata.Description);
             return new EmpTechResult(true);
         }
         catch (Exception ex)

@@ -9,14 +9,13 @@ using Microsoft.Extensions.Options;
 namespace EmpTech.PhotoStore.Implementations.HXUpload;
 
 /// <summary>
-/// 航信大集中系统
-/// 通过 SOAP 调用 HXUpload.Service.SavePaperPhoto 方法
-/// 支持 UseIdCardNo/UsePassport 编号策略和采集站点编码(cjzdbm)
+/// 航信大集中系�?/// 通过 SOAP 调用 HXUpload.Service.SavePaperPhoto 方法
+/// 支持 UseIdCardNo/UsePassport 编号策略和采集站点编�?cjzdbm)
 /// </summary>
 [PluginMetadata(
     name: "HXUploadPlugin",
     version: "1.21.0430.1",
-    description: "航信大集中系统",
+    description: "航信大集中系�?,
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner"])]
 public class PluginService : IPhotoStorePlugin
@@ -68,14 +67,14 @@ public class PluginService : IPhotoStorePlugin
             var photoBase64 = PluginConstants.ConvertImageToBase64(args.PhotoPath);
             var mpBase64 = string.IsNullOrEmpty(args.MPPath) ? "" : PluginConstants.ConvertImageToBase64(args.MPPath);
 
-            Logger.LogInformation("{PluginDescription}调用 SavePaperPhoto：serialNumber={sn}",
+            Logger.LogDebug("{PluginDescription}调用 SavePaperPhoto：serialNumber={sn}",
                 this.PluginMetadata.Description, uploadSerialNumber);
 
             var success = await CallSavePaperPhotoAsync(photoBase64, mpBase64, uploadSerialNumber, option.Cjzdbm ?? "");
 
             if (success)
             {
-                Logger.LogInformation("{PluginDescription}照片上传成功，编号={sn}", this.PluginMetadata.Description, uploadSerialNumber);
+                Logger.LogDebug("{PluginDescription}照片上传成功，编�?{sn}", this.PluginMetadata.Description, uploadSerialNumber);
                 return new EmpTechGenericityResult<object>(true, "", new { PhotoReceiveNumber = uploadSerialNumber });
             }
             else
@@ -128,7 +127,7 @@ public class PluginService : IPhotoStorePlugin
         response.EnsureSuccessStatusCode();
         var responseStr = await response.Content.ReadAsStringAsync();
 
-        Logger.LogInformation("{PluginDescription}SOAP返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+        Logger.LogDebug("{PluginDescription}SOAP返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
         var doc = XDocument.Parse(responseStr);
         XNamespace ns = "http://tempuri.org/";

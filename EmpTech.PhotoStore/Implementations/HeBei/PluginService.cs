@@ -8,15 +8,14 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.HeBei;
 
 /// <summary>
-/// 河北出入境照片上传插件
-/// 旧版通过 CrjWsDllWrapper DLL 包装调用，新版改为直接 HTTP POST JSON 数组
-/// 上传参数：JSON 数组 [{"sfzh":"...","zjzp":"..."}]，调用 PIYW 函数
-/// 响应中不含 error 字段表示成功
+/// 河北出入境照片上传插�?/// 旧版通过 CrjWsDllWrapper DLL 包装调用，新版改为直�?HTTP POST JSON 数组
+/// 上传参数：JSON 数组 [{"sfzh":"...","zjzp":"..."}]，调�?PIYW 函数
+/// 响应中不�?error 字段表示成功
 /// </summary>
 [PluginMetadata(
     name: "HBUploader",
     version: "1.21.0607.1",
-    description: "河北出入境照片上传插件",
+    description: "河北出入境照片上传插�?,
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -56,7 +55,7 @@ public class PluginService : IPhotoStorePlugin
 
             var base64Photo = PluginConstants.ConvertImageToBase64(args.PhotoPath);
 
-            // 构造 JSON 数组参数：[{"sfzh":"...","zjzp":"..."}]
+            // 构�?JSON 数组参数：[{"sfzh":"...","zjzp":"..."}]
             var jaParam = new JArray
             {
                 new JObject
@@ -75,7 +74,7 @@ public class PluginService : IPhotoStorePlugin
                 ["key"] = option.Key
             };
 
-            Logger.LogInformation("{PluginDescription}照片上传，身份证号={IdCardNo}", this.PluginMetadata.Description, args.IdCardNo);
+            Logger.LogDebug("{PluginDescription}照片上传，身份证�?{IdCardNo}", this.PluginMetadata.Description, args.IdCardNo);
 
             var client = this.HttpClientFactory.CreateClient(this.PluginMetadata.Name);
             using var content = new StringContent(joBody.ToString(Newtonsoft.Json.Formatting.None),
@@ -83,7 +82,7 @@ public class PluginService : IPhotoStorePlugin
             using var response = await client.PostAsync(option.Url, content);
             response.EnsureSuccessStatusCode();
             var responseStr = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             var joRet = JObject.Parse(responseStr);
             if (joRet.ContainsKey("error"))
@@ -94,7 +93,7 @@ public class PluginService : IPhotoStorePlugin
                 return new EmpTechResult(false, message);
             }
 
-            Logger.LogInformation("{PluginDescription}照片上传成功", this.PluginMetadata.Description);
+            Logger.LogDebug("{PluginDescription}照片上传成功", this.PluginMetadata.Description);
             return new EmpTechResult(true);
         }
         catch (Exception ex)

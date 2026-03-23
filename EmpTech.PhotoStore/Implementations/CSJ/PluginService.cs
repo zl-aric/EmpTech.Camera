@@ -55,7 +55,7 @@ namespace EmpTech.PhotoStore.Implementations.CSJ
         {
             var timeStampStartTime = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var timestamp = (long)(DateTime.Now.ToUniversalTime() - timeStampStartTime).TotalSeconds;
-            Logger.LogInformation("{PluginDescription}设置时间戳：{timestamp}", this.PluginMetadata.Description,
+            Logger.LogDebug("{PluginDescription}设置时间戳：{timestamp}", this.PluginMetadata.Description,
                 timestamp);
             var buffer = System.Text.Encoding.Default.GetBytes(this._option.CurrentValue.AppKey +
                                                                this._option.CurrentValue.AppSecret + timestamp);
@@ -115,7 +115,7 @@ namespace EmpTech.PhotoStore.Implementations.CSJ
                 if (!uploadCSJDriverResult.Successed)
                     return uploadCSJDriverResult;
 
-                //上传长三角照片
+                //上传长三角照�?
                 var uploadCSJResult = await UploadCSJPhotoAsync(args!);
                 return uploadCSJResult;
             }
@@ -139,7 +139,7 @@ namespace EmpTech.PhotoStore.Implementations.CSJ
             var isForeign = "0";
             var isOther = "0";
             var lb = new BZLB(isHX, isHZ, isJG, isForeign, isOther);
-            Logger.LogInformation("上传类型HX,HZ,JG：{isHX},{isHZ},{isJG} 类型Code:{bzlx} 类型名称:{bzlxDes}", isHX, isHZ, isJG,
+            Logger.LogDebug("上传类型HX,HZ,JG：{isHX},{isHZ},{isJG} 类型Code:{bzlx} 类型名称:{bzlxDes}", isHX, isHZ, isJG,
                 lb.bzlx,
                 lb.GetBZLXMC());
 
@@ -152,15 +152,15 @@ namespace EmpTech.PhotoStore.Implementations.CSJ
             var jgzp = Img[2];
             var ytzp = Img[3];
             var yt = args.OrigPhotoPath;
-            Logger.LogInformation("出入境照片 {crjzp}", crjzp);
-            Logger.LogInformation("身份证照片 {sfzzp}", sfzzp);
-            Logger.LogInformation("交管照片 {jgzp}", jgzp);
-            Logger.LogInformation("长三角母片 {ytzp}", ytzp);
-            Logger.LogInformation("原图 {yt}", yt);
+            Logger.LogDebug("出入境照�?{crjzp}", crjzp);
+            Logger.LogDebug("身份证照�?{sfzzp}", sfzzp);
+            Logger.LogDebug("交管照片 {jgzp}", jgzp);
+            Logger.LogDebug("长三角母�?{ytzp}", ytzp);
+            Logger.LogDebug("原图 {yt}", yt);
             if (isHX == "1" && !File.Exists(crjzp))
-                return new EmpTechResult(false, "出入境图片为空");
+                return new EmpTechResult(false, "出入境图片为�?);
             if (isHZ == "1" && !File.Exists(sfzzp))
-                return new EmpTechResult(false, "身份证图片为空");
+                return new EmpTechResult(false, "身份证图片为�?);
             if (isJG == "1" && !File.Exists(jgzp))
                 return new EmpTechResult(false, "交管图片为空");
             if (!File.Exists(ytzp))

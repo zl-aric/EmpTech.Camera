@@ -9,13 +9,12 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.HuBei;
 
 /// <summary>
-/// 湖北天创照片检测
-/// 上传到 /sysuser/user_uploadphotojk.action，查询从 /sysuser/user_getjieguojk.action
+/// 湖北天创照片检�?/// 上传�?/sysuser/user_uploadphotojk.action，查询从 /sysuser/user_getjieguojk.action
 /// </summary>
 [PluginMetadata(
     name: "HuBeiPlugin",
     version: "1.24.0301.1",
-    description: "湖北天创照片检测",
+    description: "湖北天创照片检�?,
     functions: [PluginConstants.UploadPhotoFunc, PluginConstants.QueryPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -88,9 +87,9 @@ public class PluginService : IPhotoStorePlugin
 
             var errorMsg = result switch
             {
-                "01" => "用户名或密码输入有误或身份证号为空",
+                "01" => "用户名或密码输入有误或身份证号为�?,
                 "02" => "传入图片为空",
-                "03" => "图片格式异常或不是图片",
+                "03" => "图片格式异常或不是图�?,
                 "04" => "图片不能大于10M",
                 _ => $"照片上传异常，错误码：{result}"
             };
@@ -125,7 +124,7 @@ public class PluginService : IPhotoStorePlugin
             using var response = await client.PostAsJsonAsync(queryUrl, requestObj);
             response.EnsureSuccessStatusCode();
             var responseStr = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}照片查询返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}照片查询返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             var responseObj = JObject.Parse(responseStr);
             var result = responseObj["result"]?.ToString();
@@ -137,8 +136,7 @@ public class PluginService : IPhotoStorePlugin
                     detectResult.DetectType = DetectType.OK;
                     detectResult.PhotoReceiveNumber = _lastIdentityId;
 
-                    // 如果配置了下载质检后照片
-                    if (this._option.CurrentValue.DownloadPSPhoto == "1" &&
+                    // 如果配置了下载质检后照�?                    if (this._option.CurrentValue.DownloadPSPhoto == "1" &&
                         !string.IsNullOrEmpty(this._option.CurrentValue.DownloadSavePath))
                     {
                         var downloadPath = await TryDownloadPhotoAsync(_lastIdentityId, _lastIdCardNo);
@@ -149,7 +147,7 @@ public class PluginService : IPhotoStorePlugin
                         }
                     }
 
-                    return new EmpTechGenericityResult<DetectModel>(true, "照片检测合格", detectResult);
+                    return new EmpTechGenericityResult<DetectModel>(true, "照片检测合�?, detectResult);
 
                 case "03":
                 case "04":
@@ -168,7 +166,7 @@ public class PluginService : IPhotoStorePlugin
 
                 case "02":
                     detectResult.DetectType = DetectType.NG;
-                    detectResult.Message = "传入受理号为空或受理号有误";
+                    detectResult.Message = "传入受理号为空或受理号有�?;
                     return new EmpTechGenericityResult<DetectModel>(false, detectResult.Message, detectResult);
 
                 default:
@@ -186,8 +184,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 尝试下载质检后照片
-    /// </summary>
+    /// 尝试下载质检后照�?    /// </summary>
     private async Task<string> TryDownloadPhotoAsync(string identityId, string idCardNo)
     {
         try
@@ -213,7 +210,7 @@ public class PluginService : IPhotoStorePlugin
                 {
                     var savePath = System.IO.Path.Combine(this._option.CurrentValue.DownloadSavePath, idCardNo + ".jpg");
                     PluginConstants.SaveBase64AsImage(imageBase64, savePath);
-                    Logger.LogInformation("{PluginDescription}质检照片下载成功：{savePath}", this.PluginMetadata.Description, savePath);
+                    Logger.LogDebug("{PluginDescription}质检照片下载成功：{savePath}", this.PluginMetadata.Description, savePath);
                     return savePath;
                 }
             }

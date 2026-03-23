@@ -49,21 +49,21 @@ public class PluginService : IPhotoStorePlugin
             case "10":
                 return "成功";
             case "11":
-                return "照片大小不规范";
+                return "照片大小不规�?;
             case "12":
-                return "门楼牌为空";
+                return "门楼牌为�?;
             case "20":
                 return "查无此人";
             case "30":
-                return "错误码30，请前往窗口咨询";
+                return "错误�?0，请前往窗口咨询";
             case "40":
-                return "有即时提示信息";
+                return "有即时提示信�?;
             case "50":
-                return "重错号";
+                return "重错�?;
             case "60":
-                return "上次办证未结束";
+                return "上次办证未结�?;
             case "61":
-                return "证件未分发不能领取";
+                return "证件未分发不能领�?;
             case "70":
                 return "调用失败未接参数";
             case "100":
@@ -77,20 +77,20 @@ public class PluginService : IPhotoStorePlugin
     {
         try
         {
-            #region 先检查
+            #region 先检�?
 
             var joCheckArgs = new JObject();
             joCheckArgs["flag"] = "1";
             joCheckArgs["gmsfhm"] = args!.IdCardNo;
             var strCheckArgs = JsonConvert.SerializeObject(joCheckArgs);
-            Logger.LogInformation("{PluginDescription}人口核验参数：{strCheckArgs}", this.PluginMetadata.Description,
+            Logger.LogDebug("{PluginDescription}人口核验参数：{strCheckArgs}", this.PluginMetadata.Description,
                 strCheckArgs);
             var httpClient = this.HttpClientFactory.CreateClient(this.PluginMetadata.Name);
             var checkUrl = $"{this._option.CurrentValue.Url}?param={strCheckArgs}";
             using var response = await httpClient.GetAsync(checkUrl);
             response.EnsureSuccessStatusCode();
             var strCheckResult = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}人口核验结果：{strCheckResult}", this.PluginMetadata.Description,
+            Logger.LogDebug("{PluginDescription}人口核验结果：{strCheckResult}", this.PluginMetadata.Description,
                 strCheckResult);
             if (string.IsNullOrEmpty(strCheckResult))
             {
@@ -110,7 +110,7 @@ public class PluginService : IPhotoStorePlugin
 
             #endregion
 
-            #region 在上传
+            #region 在上�?
 
             var joPhotoArgs = new JObject();
             joPhotoArgs["flag"] = "2";
@@ -123,7 +123,7 @@ public class PluginService : IPhotoStorePlugin
             using var uploadResponse = await httpClient.GetAsync(uploadUrl);
             uploadResponse.EnsureSuccessStatusCode();
             var strPhotoResult = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}照片上传结果：{strPhotoResult}", this.PluginMetadata.Description,
+            Logger.LogDebug("{PluginDescription}照片上传结果：{strPhotoResult}", this.PluginMetadata.Description,
                 strPhotoResult);
             if (string.IsNullOrEmpty(strPhotoResult))
             {
@@ -140,7 +140,7 @@ public class PluginService : IPhotoStorePlugin
 
             if (jPhotoResult["bs"].ToString() != "10") //10成功 其他失败
             {
-                return new EmpTechResult(false, "照片保存接口结果失败，失败错误码：" + GetErrorInfo(jPhotoResult["bs"].ToString()));
+                return new EmpTechResult(false, "照片保存接口结果失败，失败错误码�? + GetErrorInfo(jPhotoResult["bs"].ToString()));
             }
 
             return new EmpTechResult(true);

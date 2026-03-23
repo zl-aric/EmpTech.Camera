@@ -10,7 +10,7 @@ namespace EmpTech.PhotoStore.Implementations.JXYCTP;
 
 /// <summary>
 /// 江西一窗通拍照片平台上传插件
-/// 旧版通过 CSJPlatform.CSJ.ZPHJ(json) DLL 调用；新版改为直接 HTTP POST JSON
+/// 旧版通过 CSJPlatform.CSJ.ZPHJ(json) DLL 调用；新版改为直�?HTTP POST JSON
 /// 上传参数包含 RXBD/SFHY/ZPXX 三段标准 JSON，加 Data（机构信息）、cjfs、ssckyw
 /// 响应 IsSuccess=="1" 表示成功
 /// </summary>
@@ -54,25 +54,23 @@ public class PluginService : IPhotoStorePlugin
             // 解析照片路径（逗号分隔4个）
             var imgArr = args!.PhotoPath?.Split(',');
             if (imgArr == null || imgArr.Length < 4)
-                return new EmpTechResult(false, $"{this.PluginMetadata.Description}照片数量不足，需提供4个路径（出入境,身份证,交管,母片）");
+                return new EmpTechResult(false, $"{this.PluginMetadata.Description}照片数量不足，需提供4个路径（出入�?身份�?交管,母片�?);
 
             // 解析上传类型（逗号分隔3个）
             var upTypeArr = args.PhotoUploadTypes?.Split(',');
             if (upTypeArr == null || upTypeArr.Length < 3)
-                return new EmpTechResult(false, $"{this.PluginMetadata.Description}上传类型不足，需提供3个（isHX,isHZ,isJG）");
+                return new EmpTechResult(false, $"{this.PluginMetadata.Description}上传类型不足，需提供3个（isHX,isHZ,isJG�?);
 
             string isHX = upTypeArr[0];
             string isHZ = upTypeArr[1];
             string isJG = upTypeArr[2];
 
-            // Base64 编码各照片
-            var cropbase64_hx = Convert.ToBase64String(File.ReadAllBytes(imgArr[0]));
+            // Base64 编码各照�?            var cropbase64_hx = Convert.ToBase64String(File.ReadAllBytes(imgArr[0]));
             var cropbase64_sfz = Convert.ToBase64String(File.ReadAllBytes(imgArr[1]));
             var cropbase64_jg = Convert.ToBase64String(File.ReadAllBytes(imgArr[2]));
             var origbase64 = Convert.ToBase64String(File.ReadAllBytes(imgArr[3]));
 
-            // 身份证号（外国人用护照号）
-            var sfzh = !string.IsNullOrEmpty(args.IdCardNo) ? args.IdCardNo : (args.PassportNumber ?? "");
+            // 身份证号（外国人用护照号�?            var sfzh = !string.IsNullOrEmpty(args.IdCardNo) ? args.IdCardNo : (args.PassportNumber ?? "");
             var sfzhName = !string.IsNullOrEmpty(args.IdCardName) ? args.IdCardName : "佚名";
 
             // 国家信息
@@ -100,7 +98,7 @@ public class PluginService : IPhotoStorePlugin
             var sendtime = args.SendTime ?? DateTime.Now;
             var yxsj = sendtime.AddDays(1798).ToString("yyyy-MM-dd");
 
-            // 构造 Data（机构信息）
+            // 构�?Data（机构信息）
             var dataObj = new JObject
             {
                 ["jgdmmc"] = option.JgdmMc,
@@ -123,7 +121,7 @@ public class PluginService : IPhotoStorePlugin
                 ["name"] = sfzhName
             };
 
-            // 构造 RXBD（人像比对）
+            // 构�?RXBD（人像比对）
             var rxbd = new JObject
             {
                 ["rxbdbz"] = "",
@@ -133,7 +131,7 @@ public class PluginService : IPhotoStorePlugin
                 ["sjrxbdz"] = ""
             };
 
-            // 构造 SFHY（身份核验）
+            // 构�?SFHY（身份核验）
             var sfhy = new JObject
             {
                 ["sfhybs"] = "K",
@@ -143,7 +141,7 @@ public class PluginService : IPhotoStorePlugin
                 ["sfyzxxbz"] = ""
             };
 
-            // 构造 ZPXX（照片信息）
+            // 构�?ZPXX（照片信息）
             var bzlxMc = GetBzlxMc(bzlx);
             var zpxx = new JObject
             {
@@ -186,7 +184,7 @@ public class PluginService : IPhotoStorePlugin
             };
 
             var requestStr = requestObj.ToString(Formatting.None);
-            Logger.LogInformation("{PluginDescription}上传请求（截断）：{requestStr}",
+            Logger.LogDebug("{PluginDescription}上传请求（截断）：{requestStr}",
                 this.PluginMetadata.Description,
                 requestStr.Length > 512 ? requestStr[..512] + "..." : requestStr);
 
@@ -195,16 +193,16 @@ public class PluginService : IPhotoStorePlugin
             using var response = await client.PostAsync(option.Url, content);
             response.EnsureSuccessStatusCode();
             var responseStr = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             if (string.IsNullOrEmpty(responseStr))
-                return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口未响应");
+                return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口未响�?);
 
             var jo = JObject.Parse(responseStr);
             if (jo["IsSuccess"]?.ToString() == "1")
             {
-                Logger.LogInformation("{PluginDescription}上传成功", this.PluginMetadata.Description);
-                return new EmpTechResult(true, "一窗通拍照片库提交成功");
+                Logger.LogDebug("{PluginDescription}上传成功", this.PluginMetadata.Description);
+                return new EmpTechResult(true, "一窗通拍照片库提交成�?);
             }
 
             var errMsg = jo["Msg"]?.ToString() ?? "未知错误";
@@ -220,8 +218,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 根据 isHX/isHZ/isJG 组合计算 bzlx 编号（对应旧版 BZLB）
-    /// </summary>
+    /// 根据 isHX/isHZ/isJG 组合计算 bzlx 编号（对应旧�?BZLB�?    /// </summary>
     private static int CalcBzlx(string isHX, string isHZ, string isJG)
     {
         bool hx = isHX == "1", hz = isHZ == "1", jg = isJG == "1";
@@ -237,19 +234,19 @@ public class PluginService : IPhotoStorePlugin
 
     private static string GetBzlxMc(int bzlx) => bzlx switch
     {
-        1 => "出入境",
+        1 => "出入�?,
         2 => "户政",
         3 => "交管",
-        4 => "出入境+户政",
-        5 => "出入境+交管",
+        4 => "出入�?户政",
+        5 => "出入�?交管",
         6 => "户政+交管",
-        7 => "出入境+户政+交管",
+        7 => "出入�?户政+交管",
         _ => "其它"
     };
 
     private static string GetYwbllxmc(string code) => code switch
     {
-        "10" => "出入境业务",
+        "10" => "出入境业�?,
         "20" => "户籍业务",
         "30" => "交管业务",
         _ => "其它业务"

@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Implementations.JC;
 
 /// <summary>
 /// 金诚上传插件
-/// POST form-urlencoded，返回 XML，解析 //fhjg 和 //fhms
+/// POST form-urlencoded，返�?XML，解�?//fhjg �?//fhms
 /// </summary>
 [PluginMetadata(
     name: "JCUploader",
@@ -52,8 +52,7 @@ public class PluginService : IPhotoStorePlugin
             var option = this._option.CurrentValue;
 
             var base64Photo = PluginConstants.ConvertImageToBase64(args!.PhotoPath);
-            // URL 编码 Base64 字符串（对应旧代码 Util.UrlEncode）
-            var urlEncodedPhoto = Uri.EscapeDataString(base64Photo);
+            // URL 编码 Base64 字符串（对应旧代�?Util.UrlEncode�?            var urlEncodedPhoto = Uri.EscapeDataString(base64Photo);
 
             // form body
             var formBody = new StringBuilder();
@@ -64,7 +63,7 @@ public class PluginService : IPhotoStorePlugin
             formBody.Append($"&gmsfhm={Uri.EscapeDataString(args.IdCardNo)}");
             formBody.Append($"&base64zp={urlEncodedPhoto}");
 
-            Logger.LogInformation("{PluginDescription}开始上传，IdCardNo={id}", this.PluginMetadata.Description, args.IdCardNo);
+            Logger.LogDebug("{PluginDescription}开始上传，IdCardNo={id}", this.PluginMetadata.Description, args.IdCardNo);
 
             var client = this.HttpClientFactory.CreateClient(this.PluginMetadata.Name);
             client.Timeout = TimeSpan.FromSeconds(60);
@@ -74,10 +73,10 @@ public class PluginService : IPhotoStorePlugin
             response.EnsureSuccessStatusCode();
             var ret = await response.Content.ReadAsStringAsync();
 
-            Logger.LogInformation("{PluginDescription}返回结果：{ret}", this.PluginMetadata.Description, ret);
+            Logger.LogDebug("{PluginDescription}返回结果：{ret}", this.PluginMetadata.Description, ret);
 
             if (string.IsNullOrEmpty(ret))
-                return new EmpTechResult(false, $"{this.PluginMetadata.Description}照片上传接口无返回，请检查网络连接");
+                return new EmpTechResult(false, $"{this.PluginMetadata.Description}照片上传接口无返回，请检查网络连�?);
 
             var xmlDoc = new XmlDocument();
             xmlDoc.LoadXml(ret);
@@ -96,7 +95,7 @@ public class PluginService : IPhotoStorePlugin
         {
             var message = $"{this.PluginMetadata.Description}接口上传异常，错误明细：{ex}";
             this.Logger.LogError(message);
-            return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口上传异常，请重试或者联系窗口工作人员");
+            return new EmpTechResult(false, $"{this.PluginMetadata.Description}接口上传异常，请重试或者联系窗口工作人�?);
         }
     }
 }

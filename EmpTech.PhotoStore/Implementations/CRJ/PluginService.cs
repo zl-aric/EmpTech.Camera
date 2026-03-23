@@ -15,7 +15,7 @@ namespace EmpTech.PhotoStore.Implementations.CRJ
     [PluginMetadata(
         name: "CRJPlugin",
         version: "1.21.0106.1",
-        description: "出入境管控平台",
+        description: "出入境管控平�?,
         functions: [PluginConstants.UploadPhotoFunc],
         photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue"])]
     public class PluginService : IPhotoStorePlugin
@@ -97,7 +97,7 @@ namespace EmpTech.PhotoStore.Implementations.CRJ
                     using var response = await client.PostAsJsonAsync(this._option.CurrentValue.Url, joArgs);
                     response.EnsureSuccessStatusCode();
                     var responseStr = await response.Content.ReadAsStringAsync();
-                    Logger.LogInformation("{PluginDescription}照片查询返回结果：{strCheckResult}",
+                    Logger.LogDebug("{PluginDescription}照片查询返回结果：{strCheckResult}",
                         this.PluginMetadata.Description,
                         responseStr);
                     var joRet = (JObject)JsonConvert.DeserializeObject(responseStr);
@@ -163,13 +163,13 @@ namespace EmpTech.PhotoStore.Implementations.CRJ
                 if (joRet["result_code"].ToString() == "0")
                 {
                     var token = joRet["data"]["token"].ToString();
-                    Logger.LogInformation("{PluginDescription}获取Token成功：{token}", this.PluginMetadata.Description,
+                    Logger.LogDebug("{PluginDescription}获取Token成功：{token}", this.PluginMetadata.Description,
                         token);
 
                     return (true, token);
                 }
 
-                Logger.LogInformation("{PluginDescription}获取Token失败,错误码：{code}", this.PluginMetadata.Description,
+                Logger.LogDebug("{PluginDescription}获取Token失败,错误码：{code}", this.PluginMetadata.Description,
                     joRet["result_code"].ToString());
                 return (false, "");
             }

@@ -10,15 +10,13 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.GZ;
 
 /// <summary>
-/// 广州雄帝天健数据库上传插件
-/// 支持雄帝(XD) eecmisws/uploadPhoto 和天健(TJ) CommonService/Unitemd 两路上传
-/// UseXD=true 时先上传雄帝；UseTJ=true 时再上传天健（照片编号使用雄帝返回的 photoCode）
-/// IsIdCardSerial=true 时出入境用身份证号，外国人用护照号作为序列号
+/// 广州雄帝天健数据库上传插�?/// 支持雄帝(XD) eecmisws/uploadPhoto 和天�?TJ) CommonService/Unitemd 两路上传
+/// UseXD=true 时先上传雄帝；UseTJ=true 时再上传天健（照片编号使用雄帝返回的 photoCode�?/// IsIdCardSerial=true 时出入境用身份证号，外国人用护照号作为序列号
 /// </summary>
 [PluginMetadata(
     name: "GZUploader",
     version: "1.21.0826.1",
-    description: "广州雄帝天健数据库上传插件",
+    description: "广州雄帝天健数据库上传插�?,
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -57,8 +55,7 @@ public class PluginService : IPhotoStorePlugin
             var option = _option.CurrentValue;
             var base64Photo = PluginConstants.ConvertImageToBase64(args!.PhotoPath);
 
-            // 根据 IsIdCardSerial 决定序列号
-            var serialNum = args.SerialNumber;
+            // 根据 IsIdCardSerial 决定序列�?            var serialNum = args.SerialNumber;
             if (option.IsIdCardSerial)
             {
                 if (args.PhotoType == "ExitAndEntry")
@@ -87,7 +84,7 @@ public class PluginService : IPhotoStorePlugin
                     ["xzqh"] = option.CityCode
                 };
 
-                Logger.LogInformation("{PluginDescription}XD上传，serialNum={serialNum}", this.PluginMetadata.Description, serialNum);
+                Logger.LogDebug("{PluginDescription}XD上传，serialNum={serialNum}", this.PluginMetadata.Description, serialNum);
                 var (xdOk, xdCode, xdMsg, xdPhotoCode) = await XdCallUnimethodAsync(option, "uploadPhoto", joXdArgs.ToString(Newtonsoft.Json.Formatting.None));
                 if (!xdOk || xdCode != "0")
                 {
@@ -96,13 +93,13 @@ public class PluginService : IPhotoStorePlugin
                     return new EmpTechResult(false, errMsg);
                 }
                 photoCode = xdPhotoCode;
-                Logger.LogInformation("{PluginDescription}XD上传成功，photoCode={photoCode}", this.PluginMetadata.Description, photoCode);
+                Logger.LogDebug("{PluginDescription}XD上传成功，photoCode={photoCode}", this.PluginMetadata.Description, photoCode);
             }
 
             // ---- 天健 TJ 上传 ----
             if (option.UseTJ)
             {
-                // 如果雄帝已上传并返回了 photoCode，用它作为序列号
+                // 如果雄帝已上传并返回�?photoCode，用它作为序列号
                 var tjSerialNum = !string.IsNullOrEmpty(photoCode) ? photoCode : serialNum;
                 var (tjOk, tjMsg) = await TjUploadAsync(option, args.IdCardNo, tjSerialNum, base64Photo);
                 if (!tjOk)
@@ -111,7 +108,7 @@ public class PluginService : IPhotoStorePlugin
                     this.Logger.LogWarning(errMsg);
                     return new EmpTechResult(false, errMsg);
                 }
-                Logger.LogInformation("{PluginDescription}TJ上传成功", this.PluginMetadata.Description);
+                Logger.LogDebug("{PluginDescription}TJ上传成功", this.PluginMetadata.Description);
             }
 
             return new EmpTechResult(true, photoCode);
@@ -230,7 +227,7 @@ public class PluginService : IPhotoStorePlugin
                 req.Headers.Add("SOAPAction", "\"Unitemd\"");
                 using var response = await client.SendAsync(req);
                 var responseStr = await response.Content.ReadAsStringAsync();
-                Logger.LogInformation("{PluginDescription}TJ Unitemd返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+                Logger.LogDebug("{PluginDescription}TJ Unitemd返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
                 var resultJson = ParseSoapReturnValue(responseStr);
                 if (string.IsNullOrEmpty(resultJson))

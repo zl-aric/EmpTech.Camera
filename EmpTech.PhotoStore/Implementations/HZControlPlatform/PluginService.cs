@@ -12,8 +12,7 @@ namespace EmpTech.PhotoStore.Implementations.HZControlPlatform;
 
 /// <summary>
 /// 户政管控平台上传接口
-/// 先登录获取 Token（PY001），再上传照片（PY025）
-/// </summary>
+/// 先登录获�?Token（PY001），再上传照片（PY025�?/// </summary>
 [PluginMetadata(
     name: "HZControlPlatformPlugin",
     version: "1.21.0106.1",
@@ -49,12 +48,12 @@ public class PluginService : IPhotoStorePlugin
     {
         try
         {
-            Logger.LogInformation("{PluginDescription}开始登录", this.PluginMetadata.Description);
+            Logger.LogDebug("{PluginDescription}开始登�?, this.PluginMetadata.Description);
             var token = await LoginAsync();
             if (string.IsNullOrEmpty(token))
                 return new EmpTechResult(false, $"{this.PluginMetadata.Description}管控平台登录失败，请检查网络是否异常或用户配置是否正确");
 
-            Logger.LogInformation("{PluginDescription}登录成功", this.PluginMetadata.Description);
+            Logger.LogDebug("{PluginDescription}登录成功", this.PluginMetadata.Description);
 
             var joContent = new JObject
             {
@@ -83,7 +82,7 @@ public class PluginService : IPhotoStorePlugin
             using var response = await client.PostAsJsonAsync(this._option.CurrentValue.Url, joArgs);
             response.EnsureSuccessStatusCode();
             var responseStr = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             var joRet = (JObject)JsonConvert.DeserializeObject(responseStr);
             if (joRet["result_code"]?.ToString() == "0")
@@ -92,7 +91,7 @@ public class PluginService : IPhotoStorePlugin
                 if (joRet["data"]?["code"]?.ToString() == "200")
                 {
                     var photoReceiveNumber = joRet["data"]?["data"]?["photocode"]?.ToString() ?? "";
-                    Logger.LogInformation("{PluginDescription}照片上传成功，photoReceiveNumber={pn}",
+                    Logger.LogDebug("{PluginDescription}照片上传成功，photoReceiveNumber={pn}",
                         this.PluginMetadata.Description, photoReceiveNumber);
                     return new EmpTechGenericityResult<JObject>(true, msg, new JObject { ["PhotoReceiveNumber"] = photoReceiveNumber });
                 }
@@ -115,8 +114,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 登录获取 Token（PY001）
-    /// </summary>
+    /// 登录获取 Token（PY001�?    /// </summary>
     private async Task<string> LoginAsync()
     {
         try

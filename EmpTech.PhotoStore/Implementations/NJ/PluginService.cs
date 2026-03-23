@@ -51,12 +51,12 @@ public class PluginService : IPhotoStorePlugin
             var option = this._option.CurrentValue;
             var base64Photo = PluginConstants.ConvertImageToBase64(args!.PhotoPath);
 
-            Logger.LogInformation("{PluginDescription}调用 SavePhoto：idCardNo={idCardNo}",
+            Logger.LogDebug("{PluginDescription}调用 SavePhoto：idCardNo={idCardNo}",
                 this.PluginMetadata.Description, args.IdCardNo);
 
             var result = await CallSavePhotoAsync(args.IdCardNo, base64Photo, option.IP, option.MAC, option.DeviceNo);
 
-            Logger.LogInformation("{PluginDescription}调用返回：{result}", this.PluginMetadata.Description, result);
+            Logger.LogDebug("{PluginDescription}调用返回：{result}", this.PluginMetadata.Description, result);
 
             var retObj = System.Text.Json.JsonDocument.Parse(result).RootElement;
             if (retObj.GetProperty("success").GetString() == "1")
@@ -84,8 +84,7 @@ public class PluginService : IPhotoStorePlugin
     /// </summary>
     private async Task<string> CallSavePhotoAsync(string idCardNo, string base64Photo, string ip, string mac, string deviceNo)
     {
-        // 构造 SOAP 1.1 请求体
-        var soapBody = $"""
+        // 构�?SOAP 1.1 请求�?        var soapBody = $"""
             <?xml version="1.0" encoding="utf-8"?>
             <soap:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                            xmlns:xsd="http://www.w3.org/2001/XMLSchema"
@@ -113,7 +112,7 @@ public class PluginService : IPhotoStorePlugin
         response.EnsureSuccessStatusCode();
         var responseStr = await response.Content.ReadAsStringAsync();
 
-        // 解析 SOAP 响应，提取 SavePhotoResult
+        // 解析 SOAP 响应，提�?SavePhotoResult
         var doc = XDocument.Parse(responseStr);
         XNamespace ns = "http://tempuri.org/";
         var resultNode = doc.Descendants(ns + "SavePhotoResult").FirstOrDefault();

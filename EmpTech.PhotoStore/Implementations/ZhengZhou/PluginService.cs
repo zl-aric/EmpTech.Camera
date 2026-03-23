@@ -12,14 +12,12 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.ZhengZhou;
 
 /// <summary>
-/// 郑州出入境照片上传插件
-/// OAuth2 密码模式获取 Token，Token 有效期内复用
-/// 上传使用 form-urlencoded + MD5 签名（username+sfzh+(timestamp+20)）
-/// </summary>
+/// 郑州出入境照片上传插�?/// OAuth2 密码模式获取 Token，Token 有效期内复用
+/// 上传使用 form-urlencoded + MD5 签名（username+sfzh+(timestamp+20)�?/// </summary>
 [PluginMetadata(
     name: "ZhengZhouPlugin",
     version: "1.24.0926.1",
-    description: "郑州出入境照片上传插件",
+    description: "郑州出入境照片上传插�?,
     functions: [PluginConstants.UploadPhotoFunc, PluginConstants.UploadHCInfoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -27,7 +25,7 @@ public class PluginService : IPhotoStorePlugin
     private readonly IOptionsMonitor<PluginOption> _option;
 
     /// <summary>
-    /// 缓存的 Access Token
+    /// 缓存�?Access Token
     /// </summary>
     private string _token = "";
 
@@ -87,7 +85,7 @@ public class PluginService : IPhotoStorePlugin
                 new("zp", PluginConstants.ConvertImageToBase64(args.PhotoPath))
             };
 
-            Logger.LogInformation("{PluginDescription}照片上传参数：idCardNo={idCardNo}", this.PluginMetadata.Description, sfzh);
+            Logger.LogDebug("{PluginDescription}照片上传参数：idCardNo={idCardNo}", this.PluginMetadata.Description, sfzh);
 
             var client = this.HttpClientFactory.CreateClient(this.PluginMetadata.Name);
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
@@ -95,7 +93,7 @@ public class PluginService : IPhotoStorePlugin
                 new FormUrlEncodedContent(formData));
             response.EnsureSuccessStatusCode();
             var responseStr = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             var joRet = JObject.Parse(responseStr);
             if (joRet["code"]?.ToString() != "200")
@@ -106,7 +104,7 @@ public class PluginService : IPhotoStorePlugin
                 return new EmpTechResult(false, message);
             }
 
-            Logger.LogInformation("{PluginDescription}照片上传成功", this.PluginMetadata.Description);
+            Logger.LogDebug("{PluginDescription}照片上传成功", this.PluginMetadata.Description);
             return new EmpTechResult(true);
         }
         catch (Exception ex)
@@ -141,7 +139,7 @@ public class PluginService : IPhotoStorePlugin
                 new("sign", sign)
             };
 
-            Logger.LogInformation("{PluginDescription}换证信息上传参数：idCardNo={idCardNo}", this.PluginMetadata.Description, sfzh);
+            Logger.LogDebug("{PluginDescription}换证信息上传参数：idCardNo={idCardNo}", this.PluginMetadata.Description, sfzh);
 
             var client = this.HttpClientFactory.CreateClient(this.PluginMetadata.Name);
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
@@ -149,7 +147,7 @@ public class PluginService : IPhotoStorePlugin
                 new FormUrlEncodedContent(formData));
             response.EnsureSuccessStatusCode();
             var responseStr = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}换证信息上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}换证信息上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             var joRet = JObject.Parse(responseStr);
             if (joRet["code"]?.ToString() != "200")
@@ -160,7 +158,7 @@ public class PluginService : IPhotoStorePlugin
                 return new EmpTechResult(false, message);
             }
 
-            Logger.LogInformation("{PluginDescription}换证信息上传成功", this.PluginMetadata.Description);
+            Logger.LogDebug("{PluginDescription}换证信息上传成功", this.PluginMetadata.Description);
             return new EmpTechResult(true);
         }
         catch (Exception ex)
@@ -172,14 +170,13 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 确保 Token 有效（有效期内复用，否则重新获取）
-    /// </summary>
+    /// 确保 Token 有效（有效期内复用，否则重新获取�?    /// </summary>
     private async Task<(bool, string)> EnsureTokenAsync()
     {
         var now = GetUnixTimestamp();
         if (!string.IsNullOrEmpty(_token) && _tokenTimestamp + _tokenExpiresIn > now)
         {
-            Logger.LogInformation("{PluginDescription}Token 有效期内，复用", this.PluginMetadata.Description);
+            Logger.LogDebug("{PluginDescription}Token 有效期内，复�?, this.PluginMetadata.Description);
             return (true, "");
         }
 
@@ -207,7 +204,7 @@ public class PluginService : IPhotoStorePlugin
                 new FormUrlEncodedContent(formData));
             response.EnsureSuccessStatusCode();
             var responseStr = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}获取Token返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}获取Token返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             var jResult = (JObject)JsonConvert.DeserializeObject(responseStr);
             var code = jResult["code"]?.ToString();
@@ -244,14 +241,14 @@ public class PluginService : IPhotoStorePlugin
 
     private static string GetZZErrorInfo(string code) => code switch
     {
-        "301" => "参数有缺失",
-        "302" => "Sign值/参数有误等",
+        "301" => "参数有缺�?,
+        "302" => "Sign�?参数有误�?,
         "303" => "该用户无权在该时间段访问接口",
-        "305" => "token已过期，请重新获取",
-        "306" => "该用户无访问此接口权限",
-        "401" => "数据库访问失败",
+        "305" => "token已过期，请重新获�?,
+        "306" => "该用户无访问此接口权�?,
+        "401" => "数据库访问失�?,
         "402" => "查无数据",
-        "403" => "token值或username值有误",
+        "403" => "token值或username值有�?,
         _ => $"错误代码：{code}"
     };
 }

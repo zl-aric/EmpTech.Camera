@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Implementations.RuiAn;
 /// <summary>
 /// 瑞安照片上传插件
 /// JSON POST，含 bizType 照片类型映射
-/// 出入境类 → "0"，身份证 → "1"，驾驶证 → "2"
+/// 出入境类 �?"0"，身份证 �?"1"，驾驶证 �?"2"
 /// </summary>
 [PluginMetadata(
     name: "RuiAnPhotoUploader",
@@ -49,7 +49,7 @@ public class PluginService : IPhotoStorePlugin
     {
         try
         {
-            Logger.LogInformation("{PluginDescription}开始上传，idCard={id}", this.PluginMetadata.Description, args!.IdCardNo);
+            Logger.LogDebug("{PluginDescription}开始上传，idCard={id}", this.PluginMetadata.Description, args!.IdCardNo);
 
             var option = this._option.CurrentValue;
             var base64Photo = PluginConstants.ConvertImageToBase64(args.PhotoPath);
@@ -78,7 +78,7 @@ public class PluginService : IPhotoStorePlugin
             response.EnsureSuccessStatusCode();
             var result = await response.Content.ReadAsStringAsync();
 
-            Logger.LogInformation("{PluginDescription}接口返回：{ret}", this.PluginMetadata.Description, result);
+            Logger.LogDebug("{PluginDescription}接口返回：{ret}", this.PluginMetadata.Description, result);
 
             var outParam = (JObject)JsonConvert.DeserializeObject(result)!;
             var code = outParam["code"]?.Value<int>() ?? 0;
@@ -101,7 +101,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 照片类型映射：出入境 → "0"，身份证 → "1"，驾驶证 → "2"
+    /// 照片类型映射：出入境 �?"0"，身份证 �?"1"，驾驶证 �?"2"
     /// </summary>
     private static string TransPhotoType(string photoType)
     {

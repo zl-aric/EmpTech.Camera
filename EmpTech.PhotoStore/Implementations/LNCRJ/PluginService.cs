@@ -9,14 +9,13 @@ using Microsoft.Extensions.Options;
 namespace EmpTech.PhotoStore.Implementations.LNCRJ;
 
 /// <summary>
-/// 辽宁出入境照片上传接口
-/// 通过 SOAP 调用 EECMISWS.SavePaperPhoto 方法
-/// 流水号格式：{CityCode}B{年份后2位}{DeviceCode}{6位年流水号}
+/// 辽宁出入境照片上传接�?/// 通过 SOAP 调用 EECMISWS.SavePaperPhoto 方法
+/// 流水号格式：{CityCode}B{年份�?位}{DeviceCode}{6位年流水号}
 /// </summary>
 [PluginMetadata(
     name: "LNCRJPlugin",
     version: "1.20.1217.1",
-    description: "辽宁出入境照片上传接口",
+    description: "辽宁出入境照片上传接�?,
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: ["ExitAndEntry"])]
 public class PluginService : IPhotoStorePlugin
@@ -24,8 +23,7 @@ public class PluginService : IPhotoStorePlugin
     private readonly IOptionsMonitor<PluginOption> _option;
 
     /// <summary>
-    /// 当年年份内的流水号（线程安全自增）
-    /// </summary>
+    /// 当年年份内的流水号（线程安全自增�?    /// </summary>
     private static int _yearIndex = 0;
     private static int _lastYear = DateTime.Now.Year;
     private static readonly object _indexLock = new();
@@ -58,21 +56,21 @@ public class PluginService : IPhotoStorePlugin
             var option = this._option.CurrentValue;
 
             if (option.CityCode?.Length != 4)
-                return new EmpTechResult(false, $"{this.PluginMetadata.Description}市行政编码必须为4位");
+                return new EmpTechResult(false, $"{this.PluginMetadata.Description}市行政编码必须为4�?);
             if (option.DeviceCode?.Length != 2)
-                return new EmpTechResult(false, $"{this.PluginMetadata.Description}设备编码必须为2位");
+                return new EmpTechResult(false, $"{this.PluginMetadata.Description}设备编码必须�?�?);
 
             var serialNumber = GenerateSerialNumber(option.CityCode, option.DeviceCode);
             var photoBase64 = PluginConstants.ConvertImageToBase64(args!.PhotoPath);
 
-            Logger.LogInformation("{PluginDescription}调用 SavePaperPhoto：serialNumber={sn}, idCardNo={id}",
+            Logger.LogDebug("{PluginDescription}调用 SavePaperPhoto：serialNumber={sn}, idCardNo={id}",
                 this.PluginMetadata.Description, serialNumber, args.IdCardNo);
 
             var success = await CallSavePaperPhotoAsync(photoBase64, serialNumber, args.IdCardNo);
 
             if (success)
             {
-                Logger.LogInformation("{PluginDescription}照片上传成功，流水号={sn}", this.PluginMetadata.Description, serialNumber);
+                Logger.LogDebug("{PluginDescription}照片上传成功，流水号={sn}", this.PluginMetadata.Description, serialNumber);
                 return new EmpTechGenericityResult<object>(true, "", new { PhotoReceiveNumber = serialNumber });
             }
             else
@@ -121,7 +119,7 @@ public class PluginService : IPhotoStorePlugin
         response.EnsureSuccessStatusCode();
         var responseStr = await response.Content.ReadAsStringAsync();
 
-        Logger.LogInformation("{PluginDescription}SOAP返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+        Logger.LogDebug("{PluginDescription}SOAP返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
         var doc = XDocument.Parse(responseStr);
         XNamespace ns = "http://tempuri.org/";
@@ -130,7 +128,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 生成流水号：{CityCode}B{年份后2位}{DeviceCode}{6位年流水号}
+    /// 生成流水号：{CityCode}B{年份�?位}{DeviceCode}{6位年流水号}
     /// </summary>
     private static string GenerateSerialNumber(string cityCode, string deviceCode)
     {

@@ -12,8 +12,7 @@ namespace EmpTech.PhotoStore.Implementations.Foreigner;
 
 /// <summary>
 /// 外国人业务员系统上传接口
-/// 通过 SOAP 调用 CommonService.Unitemd 方法，最多重试3次
-/// 与天健上传接口相同的 SOAP 接口
+/// 通过 SOAP 调用 CommonService.Unitemd 方法，最多重�?�?/// 与天健上传接口相同的 SOAP 接口
 /// </summary>
 [PluginMetadata(
     name: "ForeignerPhotoUploadPlugin",
@@ -63,16 +62,16 @@ public class PluginService : IPhotoStorePlugin
                 ["SFZH"] = args.IdCardNo
             };
 
-            Logger.LogInformation("{PluginDescription}照片上传参数：photoNo={SerialNumber}", this.PluginMetadata.Description, args.SerialNumber);
+            Logger.LogDebug("{PluginDescription}照片上传参数：photoNo={SerialNumber}", this.PluginMetadata.Description, args.SerialNumber);
 
             var responseStr = await CallUnitemdAsync(JsonConvert.SerializeObject(joParm));
-            Logger.LogInformation("{PluginDescription}接口返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}接口返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             var joRet = (JObject)JsonConvert.DeserializeObject(responseStr)!;
             if (joRet["IsSuccess"]?.ToString() == "1")
             {
                 var msg = $"照片[{joRet["photoNo"]}]上传成功: {joRet["Message"]}";
-                Logger.LogInformation("{PluginDescription}{msg}", this.PluginMetadata.Description, msg);
+                Logger.LogDebug("{PluginDescription}{msg}", this.PluginMetadata.Description, msg);
                 return new EmpTechResult(true, msg);
             }
             else
@@ -92,8 +91,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 调用 SOAP CommonService.Unitemd，最多重试3次
-    /// </summary>
+    /// 调用 SOAP CommonService.Unitemd，最多重�?�?    /// </summary>
     private async Task<string> CallUnitemdAsync(string jsonData, int maxRetry = 3)
     {
         string lastException = "";

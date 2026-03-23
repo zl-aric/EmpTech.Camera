@@ -53,8 +53,7 @@ public class PluginService : IPhotoStorePlugin
         {
             var option = _option.CurrentValue;
 
-            // 确保已登录
-            if (string.IsNullOrEmpty(_sessionId))
+            // 确保已登�?            if (string.IsNullOrEmpty(_sessionId))
             {
                 var (loginOk, loginMsg) = await LoginAsync(option);
                 if (!loginOk)
@@ -63,7 +62,7 @@ public class PluginService : IPhotoStorePlugin
 
             var base64Photo = PluginConstants.ConvertImageToBase64(args!.PhotoPath);
 
-            // 构造 uploadPhoto 参数
+            // 构�?uploadPhoto 参数
             var joArgs = new JObject
             {
                 ["idcard"] = args.IdCardNo,
@@ -72,7 +71,7 @@ public class PluginService : IPhotoStorePlugin
                 ["xzqh"] = option.CityCode
             };
 
-            Logger.LogInformation("{PluginDescription}照片上传，idcard={IdCardNo}", this.PluginMetadata.Description, args.IdCardNo);
+            Logger.LogDebug("{PluginDescription}照片上传，idcard={IdCardNo}", this.PluginMetadata.Description, args.IdCardNo);
 
             var (ok, errorcode, errormsg, photocode) = await CallUnimethodAsync(option, "uploadPhoto", joArgs.ToString(Newtonsoft.Json.Formatting.None));
             if (!ok)
@@ -85,7 +84,7 @@ public class PluginService : IPhotoStorePlugin
                 return new EmpTechResult(false, message);
             }
 
-            Logger.LogInformation("{PluginDescription}照片上传成功，photocode={photocode}", this.PluginMetadata.Description, photocode);
+            Logger.LogDebug("{PluginDescription}照片上传成功，photocode={photocode}", this.PluginMetadata.Description, photocode);
             return new EmpTechResult(true, photocode);
         }
         catch (Exception ex)
@@ -97,7 +96,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 调用 eecmisws login 方法，获取 sessionID
+    /// 调用 eecmisws login 方法，获�?sessionID
     /// </summary>
     private async Task<(bool, string)> LoginAsync(PluginOption option)
     {
@@ -120,13 +119,13 @@ public class PluginService : IPhotoStorePlugin
                     req.Headers.Add("SOAPAction", "\"login\"");
                     using var response = await client.SendAsync(req);
                     var responseStr = await response.Content.ReadAsStringAsync();
-                    Logger.LogInformation("{PluginDescription}login返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+                    Logger.LogDebug("{PluginDescription}login返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
                     var result = ParseSoapResponse(responseStr, "loginResponse", "return");
                     if (!string.IsNullOrEmpty(result))
                     {
                         _sessionId = result;
-                        Logger.LogInformation("{PluginDescription}login成功，sessionId={sessionId}", this.PluginMetadata.Description, _sessionId);
+                        Logger.LogDebug("{PluginDescription}login成功，sessionId={sessionId}", this.PluginMetadata.Description, _sessionId);
                         return (true, "");
                     }
                 }
@@ -137,7 +136,7 @@ public class PluginService : IPhotoStorePlugin
                 await Task.Delay(200);
             }
 
-            return (false, "多次尝试登录均失败");
+            return (false, "多次尝试登录均失�?);
         }
         finally
         {
@@ -167,7 +166,7 @@ public class PluginService : IPhotoStorePlugin
                 req.Headers.Add("SOAPAction", "\"unimethod\"");
                 using var response = await client.SendAsync(req);
                 var responseStr = await response.Content.ReadAsStringAsync();
-                Logger.LogInformation("{PluginDescription}unimethod({funccode})返回：{responseStr}", this.PluginMetadata.Description, funccode, responseStr);
+                Logger.LogDebug("{PluginDescription}unimethod({funccode})返回：{responseStr}", this.PluginMetadata.Description, funccode, responseStr);
 
                 var resultJson = ParseSoapResponse(responseStr, "unimethodResponse", "return");
                 if (string.IsNullOrEmpty(resultJson))
@@ -190,7 +189,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 构造 SOAP 1.1 Envelope
+    /// 构�?SOAP 1.1 Envelope
     /// </summary>
     private static string BuildSoapEnvelope(string methodName, string bodyContent)
     {
@@ -207,8 +206,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 解析 SOAP 响应，获取 return 节点值
-    /// </summary>
+    /// 解析 SOAP 响应，获�?return 节点�?    /// </summary>
     private static string ParseSoapResponse(string soapXml, string responseName, string returnNode)
     {
         try

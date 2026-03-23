@@ -11,9 +11,8 @@ namespace EmpTech.PhotoStore.Implementations.SC;
 
 /// <summary>
 /// 四川户政上传接口
-/// 流程：[人证比对] → [质检] → [上传统一照片库]
-/// - 人证比对：POST CompUrl，返回比对分数
-/// - 质检：POST CheckUrl，返回是否通过
+/// 流程：[人证比对] �?[质检] �?[上传统一照片库]
+/// - 人证比对：POST CompUrl，返回比对分�?/// - 质检：POST CheckUrl，返回是否通过
 /// - 图库上传：POST tyzpk 接口
 /// </summary>
 [PluginMetadata(
@@ -27,7 +26,7 @@ public class PluginService : IPhotoStorePlugin
     private readonly IOptionsMonitor<PluginOption> _option;
 
     /// <summary>
-    /// 照片类型 → 标准ID 映射
+    /// 照片类型 �?标准ID 映射
     /// </summary>
     private static readonly Dictionary<string, string> PhotoStdIdMap = new()
     {
@@ -64,13 +63,12 @@ public class PluginService : IPhotoStorePlugin
         {
             var option = this._option.CurrentValue;
 
-            // 步骤1：人证比对
-            if (option.UseComp)
+            // 步骤1：人证比�?            if (option.UseComp)
             {
-                Logger.LogInformation("{PluginDescription}开始人证比对", this.PluginMetadata.Description);
+                Logger.LogDebug("{PluginDescription}开始人证比�?, this.PluginMetadata.Description);
                 var compResult = await PicCompareAsync(args!.PhotoPath, args.IdCardNo, option);
                 if (compResult == null)
-                    return new EmpTechResult(false, $"{this.PluginMetadata.Description}人证比对接口无响应");
+                    return new EmpTechResult(false, $"{this.PluginMetadata.Description}人证比对接口无响�?);
 
                 if (double.TryParse(compResult, out double score) && score < option.Score)
                     return new EmpTechResult(false, $"{this.PluginMetadata.Description}人证比对分数较低：{score}");
@@ -79,23 +77,22 @@ public class PluginService : IPhotoStorePlugin
             // 步骤2：质检
             if (option.UseCheck)
             {
-                Logger.LogInformation("{PluginDescription}开始质检", this.PluginMetadata.Description);
+                Logger.LogDebug("{PluginDescription}开始质检", this.PluginMetadata.Description);
                 var (checkOk, checkMsg) = await CheckPicAsync(args!.PhotoPath, args.IdCardNo, args.Name, option);
                 if (!checkOk)
                     return new EmpTechResult(false, $"{this.PluginMetadata.Description}质检失败：{checkMsg}");
             }
 
-            // 步骤3：上传统一照片库
-            if (option.UpPhotoLib)
+            // 步骤3：上传统一照片�?            if (option.UpPhotoLib)
             {
-                Logger.LogInformation("{PluginDescription}开始上传统一照片库", this.PluginMetadata.Description);
+                Logger.LogDebug("{PluginDescription}开始上传统一照片�?, this.PluginMetadata.Description);
                 var stdId = PhotoStdIdMap.GetValueOrDefault(args!.PhotoType ?? "", "1");
                 var (uploadOk, uploadMsg) = await UploadToTyzpkAsync(args!.OrigPhotoPath, args.IdCardNo, stdId, option);
                 if (!uploadOk)
                     return new EmpTechResult(false, $"{this.PluginMetadata.Description}上传统一照片库失败：{uploadMsg}");
             }
 
-            Logger.LogInformation("{PluginDescription}上传成功", this.PluginMetadata.Description);
+            Logger.LogDebug("{PluginDescription}上传成功", this.PluginMetadata.Description);
             return new EmpTechResult(true, "");
         }
         catch (Exception ex)
@@ -107,8 +104,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 人证比对，返回比对分数字符串（失败返回null）
-    /// </summary>
+    /// 人证比对，返回比对分数字符串（失败返回null�?    /// </summary>
     private async Task<string?> PicCompareAsync(string photoPath, string idCardNo, PluginOption option)
     {
         try
@@ -130,7 +126,7 @@ public class PluginService : IPhotoStorePlugin
             response.EnsureSuccessStatusCode();
             var ret = await response.Content.ReadAsStringAsync();
 
-            Logger.LogInformation("{PluginDescription}人证比对返回：{ret}", this.PluginMetadata.Description, ret);
+            Logger.LogDebug("{PluginDescription}人证比对返回：{ret}", this.PluginMetadata.Description, ret);
             var joRet = (JObject)JsonConvert.DeserializeObject(ret)!;
             return joRet["score"]?.ToString();
         }
@@ -142,8 +138,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 质检，返回是否通过及错误信息
-    /// </summary>
+    /// 质检，返回是否通过及错误信�?    /// </summary>
     private async Task<(bool Ok, string Msg)> CheckPicAsync(string photoPath, string idCardNo, string name, PluginOption option)
     {
         try
@@ -171,7 +166,7 @@ public class PluginService : IPhotoStorePlugin
             response.EnsureSuccessStatusCode();
             var ret = await response.Content.ReadAsStringAsync();
 
-            Logger.LogInformation("{PluginDescription}质检返回：{ret}", this.PluginMetadata.Description, ret);
+            Logger.LogDebug("{PluginDescription}质检返回：{ret}", this.PluginMetadata.Description, ret);
             var joRet = (JObject)JsonConvert.DeserializeObject(ret)!;
             var code = joRet["code"]?.ToString();
             if (code == "0")
@@ -187,7 +182,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 上传统一照片库 (tyzpk)
+    /// 上传统一照片�?(tyzpk)
     /// </summary>
     private async Task<(bool Ok, string Msg)> UploadToTyzpkAsync(string origPhotoPath, string idCardNo, string stdId, PluginOption option)
     {
@@ -212,7 +207,7 @@ public class PluginService : IPhotoStorePlugin
             response.EnsureSuccessStatusCode();
             var ret = await response.Content.ReadAsStringAsync();
 
-            Logger.LogInformation("{PluginDescription}图库上传返回：{ret}", this.PluginMetadata.Description, ret);
+            Logger.LogDebug("{PluginDescription}图库上传返回：{ret}", this.PluginMetadata.Description, ret);
             var joRet = (JObject)JsonConvert.DeserializeObject(ret)!;
             var code = joRet["code"]?.ToString();
             if (code == "0")

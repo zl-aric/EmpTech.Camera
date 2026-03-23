@@ -11,14 +11,11 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.QingDaoOld;
 
 /// <summary>
-/// 青岛统一照片库（旧版）
-/// REST JSON 接口，直接登录获取 Token（无 SesUrl），然后上传（code=502）
-/// 401 时自动重新 Login，481 时重试
-/// </summary>
+/// 青岛统一照片库（旧版�?/// REST JSON 接口，直接登录获�?Token（无 SesUrl），然后上传（code=502�?/// 401 时自动重�?Login�?81 时重�?/// </summary>
 [PluginMetadata(
     name: "QingDaoUnitePhotoOldStore",
     version: "1.21.1101.1",
-    description: "青岛统一照片库（旧版）",
+    description: "青岛统一照片库（旧版�?,
     functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
@@ -54,7 +51,7 @@ public class PluginService : IPhotoStorePlugin
         {
             var base64Photo = PluginConstants.ConvertImageToBase64(args!.PhotoPath);
 
-            Logger.LogInformation("{PluginDescription}上传质检照片（code=502），idCard={id}", this.PluginMetadata.Description, args.IdCardNo);
+            Logger.LogDebug("{PluginDescription}上传质检照片（code=502），idCard={id}", this.PluginMetadata.Description, args.IdCardNo);
 
             var joInput = new JObject
             {
@@ -75,7 +72,7 @@ public class PluginService : IPhotoStorePlugin
             if (result == null)
                 return new EmpTechResult(false, $"{this.PluginMetadata.Description}上传失败");
 
-            Logger.LogInformation("{PluginDescription}照片上传成功", this.PluginMetadata.Description);
+            Logger.LogDebug("{PluginDescription}照片上传成功", this.PluginMetadata.Description);
             return new EmpTechResult(true, "照片上传成功");
         }
         catch (Exception ex)
@@ -87,7 +84,7 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 调用青岛旧版接口，自动处理 Token 刷新
+    /// 调用青岛旧版接口，自动处�?Token 刷新
     /// </summary>
     private async Task<JToken?> CallApiAsync(string param, bool isRetry = false)
     {
@@ -127,7 +124,7 @@ public class PluginService : IPhotoStorePlugin
 
             response.EnsureSuccessStatusCode();
             var strRet = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}接口返回：{ret}", this.PluginMetadata.Description, strRet);
+            Logger.LogDebug("{PluginDescription}接口返回：{ret}", this.PluginMetadata.Description, strRet);
 
             var joRet = (JObject)JsonConvert.DeserializeObject(strRet)!;
             if (joRet.ContainsKey("ok") && joRet["ok"]!.Value<bool>())

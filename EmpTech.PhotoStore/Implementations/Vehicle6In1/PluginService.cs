@@ -11,8 +11,7 @@ namespace EmpTech.PhotoStore.Implementations.Vehicle6In1;
 
 /// <summary>
 /// 车管六合一照片上传接口
-/// JSON POST，method=DrivingLicensePictureSave，最多重试3次
-/// </summary>
+/// JSON POST，method=DrivingLicensePictureSave，最多重�?�?/// </summary>
 [PluginMetadata(
     name: "Vehicle6In1PostPlugin",
     version: "1.20.1217.1",
@@ -72,7 +71,7 @@ public class PluginService : IPhotoStorePlugin
             };
 
             var strArgs = JsonConvert.SerializeObject(joArgs);
-            Logger.LogInformation("{PluginDescription}上传参数：IdCardNo={id}", this.PluginMetadata.Description, args.IdCardNo);
+            Logger.LogDebug("{PluginDescription}上传参数：IdCardNo={id}", this.PluginMetadata.Description, args.IdCardNo);
 
             string lastError = "";
             for (int i = 0; i < 3; i++)
@@ -87,7 +86,7 @@ public class PluginService : IPhotoStorePlugin
                     response.EnsureSuccessStatusCode();
                     var strRet = await response.Content.ReadAsStringAsync();
 
-                    Logger.LogInformation("{PluginDescription}接口返回：{ret}", this.PluginMetadata.Description, strRet);
+                    Logger.LogDebug("{PluginDescription}接口返回：{ret}", this.PluginMetadata.Description, strRet);
 
                     var joRet = (JObject)JsonConvert.DeserializeObject(strRet)!;
                     var retCode = joRet["code"]?.ToString();

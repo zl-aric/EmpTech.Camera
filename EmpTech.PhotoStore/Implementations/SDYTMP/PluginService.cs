@@ -11,7 +11,7 @@ namespace EmpTech.PhotoStore.Implementations.SDYTMP;
 /// <summary>
 /// 山东一体化母片上传
 /// 请求体为嵌套 JSON 结构：ssdm / ywblxx / blrxx / cjzdbm / mpxx / zpxx
-/// 照片类型映射：户政=10，交管=20，出入境=30
+/// 照片类型映射：户�?10，交�?20，出入境=30
 /// </summary>
 [PluginMetadata(
     name: "SDYTMPPlugin",
@@ -52,13 +52,12 @@ public class PluginService : IPhotoStorePlugin
             var now = DateTime.Now.ToString("yyyyMMddHHmmss");
             var cropTypeCode = GetZPLX(args!.CropType);
 
-            // 母片（mp）：优先使用 PhotoMPPath，否则使用 PhotoPath
+            // 母片（mp）：优先使用 PhotoMPPath，否则使�?PhotoPath
             var mpBase64 = (!string.IsNullOrEmpty(args.PhotoMPPath) && File.Exists(args.PhotoMPPath))
                 ? PluginConstants.ConvertImageToBase64(args.PhotoMPPath)
                 : PluginConstants.ConvertImageToBase64(args.PhotoPath);
 
-            // 裁剪照（cropbase64）
-            var cropBase64 = (!string.IsNullOrEmpty(args.PhotoPath) && File.Exists(args.PhotoPath))
+            // 裁剪照（cropbase64�?            var cropBase64 = (!string.IsNullOrEmpty(args.PhotoPath) && File.Exists(args.PhotoPath))
                 ? PluginConstants.ConvertImageToBase64(args.PhotoPath)
                 : "";
 
@@ -67,8 +66,7 @@ public class PluginService : IPhotoStorePlugin
             var blrxx = new JObject
             {
                 ["blrxm"] = args.IdCardName ?? "",
-                ["blrzjlxdm"] = "10",   // 居民身份证
-                ["blrzjhm"] = args.IdCardNo
+                ["blrzjlxdm"] = "10",   // 居民身份�?                ["blrzjhm"] = args.IdCardNo
             };
 
             var mpxx = new JObject
@@ -101,14 +99,14 @@ public class PluginService : IPhotoStorePlugin
                 ["zpxx"] = zpxx
             };
 
-            Logger.LogInformation("{PluginDescription}照片上传参数：idCardNo={idCardNo}, cropType={ct}",
+            Logger.LogDebug("{PluginDescription}照片上传参数：idCardNo={idCardNo}, cropType={ct}",
                 this.PluginMetadata.Description, args.IdCardNo, args.CropType);
 
             var client = this.HttpClientFactory.CreateClient(this.PluginMetadata.Name);
             using var response = await client.PostAsJsonAsync(option.Url, requestObj);
             response.EnsureSuccessStatusCode();
             var responseStr = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             if (string.IsNullOrEmpty(responseStr))
                 return new EmpTechResult(false, $"{this.PluginMetadata.Description}上传失败，未收到接口响应");
@@ -135,13 +133,12 @@ public class PluginService : IPhotoStorePlugin
     }
 
     /// <summary>
-    /// 照片类型映射：1=户政(10), 2=出入境(30), 3=交管(20)
+    /// 照片类型映射�?=户政(10), 2=出入�?30), 3=交管(20)
     /// </summary>
     private static string GetZPLX(int cropType) => cropType switch
     {
         1 => "10",  // 户政
-        2 => "30",  // 出入境
-        3 => "20",  // 交管
+        2 => "30",  // 出入�?        3 => "20",  // 交管
         _ => "99"
     };
 }

@@ -9,8 +9,7 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Implementations.HuNanTemp;
 
 /// <summary>
-/// 湖南Temp质检平台（上传接口同步返回质检结果，无需额外轮询查询）
-/// </summary>
+/// 湖南Temp质检平台（上传接口同步返回质检结果，无需额外轮询查询�?/// </summary>
 [PluginMetadata(
     name: "HuNanTempPlugin",
     version: "1.25.1230.1",
@@ -22,8 +21,7 @@ public class PluginService : IPhotoStorePlugin
     private readonly IOptionsMonitor<PluginOption> _option;
 
     /// <summary>
-    /// 上传后的质检结果（同步返回，存储供 Query 使用）
-    /// </summary>
+    /// 上传后的质检结果（同步返回，存储�?Query 使用�?    /// </summary>
     private DetectModel? _lastDetectResult;
 
     /// <param name="logger"></param>
@@ -74,7 +72,7 @@ public class PluginService : IPhotoStorePlugin
             string mp;
             if (!string.IsNullOrEmpty(args.PhotoMPPath) && File.Exists(args.PhotoMPPath))
             {
-                Logger.LogInformation("{PluginDescription}使用母片替代原图", this.PluginMetadata.Description);
+                Logger.LogDebug("{PluginDescription}使用母片替代原图", this.PluginMetadata.Description);
                 mp = PluginConstants.ConvertImageToBase64(args.PhotoMPPath);
             }
             else
@@ -97,13 +95,13 @@ public class PluginService : IPhotoStorePlugin
                 ["code"] = xpbh
             };
 
-            Logger.LogInformation("{PluginDescription}照片上传参数：xpbh={xpbh}", this.PluginMetadata.Description, xpbh);
+            Logger.LogDebug("{PluginDescription}照片上传参数：xpbh={xpbh}", this.PluginMetadata.Description, xpbh);
 
             var client = this.HttpClientFactory.CreateClient(this.PluginMetadata.Name);
             using var response = await client.PostAsJsonAsync(this._option.CurrentValue.UploadUrl, requestObj);
             response.EnsureSuccessStatusCode();
             var responseStr = await response.Content.ReadAsStringAsync();
-            Logger.LogInformation("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
+            Logger.LogDebug("{PluginDescription}照片上传返回：{responseStr}", this.PluginMetadata.Description, responseStr);
 
             var responseObj = JObject.Parse(responseStr);
             var dataObj = JObject.Parse(responseObj["data"]!.ToString());
