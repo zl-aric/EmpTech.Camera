@@ -1,88 +1,115 @@
-﻿using ManagedBass;
+using ManagedBass;
 using Microsoft.Extensions.Logging;
 using System.Globalization;
 
 namespace EmpTech.Audio;
 
-public class AudioService(ILogger<AudioService> logger) : IAudioService
+public class AudioService : IAudioService, IDisposable
 {
-    private int _currentStream; // 保存当前播放的音频流
+    private readonly ILogger<AudioService> _logger;
+    private readonly SemaphoreSlim _semaphore = new(1, 1);
+    private int _currentStream;
+    private bool _disposed;
+    private bool _isInitialized;
 
-    public async Task PlayAsync(string key, int delayTime = 100, string AudioDirectory = "Audio")
+    public AudioService(ILogger<AudioService> logger)
     {
-        try
-        {
-            Bass.Free();
-        }
-        catch (Exception e)
-        {
-            logger.LogWarning("音频播放器释放异常：{LastError}", Bass.LastError);
-        }
-
-        if (!Bass.Init())
-        {
-            logger.LogWarning("音频播放器初始化失败：{LastError}", Bass.LastError);
-            return;
-        }
-
-        var enableDirectories = GetLanguageFolderCandidates();
-        var path = string.Empty;
-        foreach (var tempPath in enableDirectories.Select(subDirectory =>
-                     Path.Combine(AppContext.BaseDirectory, AudioDirectory, subDirectory, $"{key}.wav")))
-        {
-            if (!File.Exists(tempPath))
-                continue;
-            path = tempPath;
-            break;
-        }
-
-        if (string.IsNullOrEmpty(path))
-        {
-            logger.LogWarning("加载音频不存在：{Key}", key);
-            return;
-        }
-
-        // 异步加载音频流
-        var _currentStream = Bass.CreateStream(path, 0, 0, BassFlags.Default | BassFlags.Prescan);
-        if (_currentStream == 0)
-        {
-            logger.LogWarning("加载音频失败：{LastError}", Bass.LastError);
-            return;
-        }
-
-        // 注册播放结束事件
-        Bass.ChannelSetSync(_currentStream, SyncFlags.End, 0, (handle, channel, data, user) =>
-        {
-            Bass.ChannelStop(_currentStream);
-            Bass.StreamFree(_currentStream);
-            Bass.Free();
-        });
-
-        // 播放音频
-        if (delayTime > 0)
-            await Task.Delay(delayTime);
-        Bass.ChannelPlay(_currentStream);
+        _logger = logger;
     }
 
-    public Task StopAsync()
+    public async Task PlayAsync(string key, int delayTime = 500, string audioDirectory = "Audio")
     {
+        await _semaphore.WaitAsync();
         try
         {
-            if (_currentStream != 0)
+            if (_disposed) return;
+
+            // 停止之前的播放
+            StopCurrentStream();
+
+            // 初始化Bass（只初始化一次）
+            if (!_isInitialized)
+            {
+                if (!Bass.Init())
+                {
+                    _logger.LogWarning("音频播放器初始化失败：{LastError}", Bass.LastError);
+                    return;
+                }
+                _isInitialized = true;
+            }
+
+            var enableDirectories = GetLanguageFolderCandidates();
+            var path = string.Empty;
+            foreach (var tempPath in enableDirectories.Select(subDirectory =>
+                         Path.Combine(AppContext.BaseDirectory, audioDirectory, subDirectory, $"{key}.wav")))
+            {
+                if (!File.Exists(tempPath))
+                    continue;
+                path = tempPath;
+                break;
+            }
+
+            if (string.IsNullOrEmpty(path))
+            {
+                _logger.LogWarning("加载音频不存在：{Key}", key);
+                return;
+            }
+
+            // 创建音频流
+            _currentStream = Bass.CreateStream(path, 0, 0, BassFlags.Default | BassFlags.Prescan);
+            if (_currentStream == 0)
+            {
+                _logger.LogWarning("加载音频失败：{LastError}", Bass.LastError);
+                return;
+            }
+
+            // 注册播放结束事件
+            var streamCopy = _currentStream;
+            Bass.ChannelSetSync(_currentStream, SyncFlags.End, 0, (handle, channel, data, user) =>
+            {
+                Bass.ChannelStop(streamCopy);
+                Bass.StreamFree(streamCopy);
+            });
+
+            // 播放音频
+            if (delayTime > 0)
+                await Task.Delay(delayTime);
+            Bass.ChannelPlay(_currentStream);
+        }
+        finally
+        {
+            _semaphore.Release();
+        }
+    }
+
+    public async Task StopAsync()
+    {
+        await _semaphore.WaitAsync();
+        try
+        {
+            StopCurrentStream();
+        }
+        finally
+        {
+            _semaphore.Release();
+        }
+    }
+
+    private void StopCurrentStream()
+    {
+        if (_currentStream != 0)
+        {
+            try
             {
                 Bass.ChannelStop(_currentStream);
                 Bass.StreamFree(_currentStream);
-                _currentStream = 0;
             }
-
-            Bass.Free();
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "停止音频流时发生错误。");
+            }
+            _currentStream = 0;
         }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "停止音频播放时发生错误。");
-        }
-
-        return Task.CompletedTask;
     }
 
     private List<string> GetLanguageFolderCandidates()
@@ -102,5 +129,27 @@ public class AudioService(ILogger<AudioService> logger) : IAudioService
         }
 
         return candidates.Distinct().ToList();
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+
+        _semaphore.Wait();
+        try
+        {
+            StopCurrentStream();
+            if (_isInitialized)
+            {
+                Bass.Free();
+                _isInitialized = false;
+            }
+        }
+        finally
+        {
+            _semaphore.Release();
+            _semaphore.Dispose();
+        }
     }
 }
