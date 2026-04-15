@@ -1,0 +1,139 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EmpTech.Audio.TestApp.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        x:Class="EmpTech.Audio.TestApp.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="EmpTech.Audio.TestApp - 音频循环播放与系统音量测试"
+        MinWidth="700" MinHeight="500">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Grid Margin="20" RowDefinitions="Auto,Auto,*,Auto">
+        <!-- 标题 -->
+        <TextBlock Grid.Row="0" Text="音频循环播放与系统音量测试" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+        <!-- 系统音量显示区域 -->
+        <Border Grid.Row="1" Background="#f0f0f0" CornerRadius="8" Padding="20" Margin="0,0,0,20">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Grid.Column="0" Text="系统主音量:" FontSize="16" VerticalAlignment="Center" Margin="0,0,15,0"/>
+
+                <!-- 音量进度条 -->
+                <ProgressBar Grid.Column="1"
+                             Value="{Binding CurrentVolumePercent}"
+                             Maximum="100"
+                             Height="30"
+                             VerticalAlignment="Center">
+                    <ProgressBar.Styles>
+                        <Style Selector="ProgressBar">
+                            <Setter Property="Foreground" Value="#4CAF50"/>
+                        </Style>
+                        <Style Selector="ProgressBar[IsEnabled=False]">
+                            <Setter Property="Foreground" Value="#999999"/>
+                        </Style>
+                    </ProgressBar.Styles>
+                </ProgressBar>
+
+                <!-- 音量百分比和静音状态 -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="15,0,0,0">
+                    <TextBlock FontSize="18" FontWeight="Bold" VerticalAlignment="Center">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0:F0}%">
+                                <Binding Path="CurrentVolumePercent"/>
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <TextBlock Text=" [静音]" FontSize="14" Foreground="Red" VerticalAlignment="Center"
+                               IsVisible="{Binding IsMuted}" Margin="10,0,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 控制面板和日志 -->
+        <Grid Grid.Row="2" ColumnDefinitions="300,*" Margin="0,0,0,20">
+            <!-- 左侧控制面板 -->
+            <Border Grid.Column="0" Background="#fafafa" CornerRadius="8" Padding="20" Margin="0,0,10,0">
+                <StackPanel Spacing="15">
+                    <TextBlock Text="播放信息" FontSize="16" FontWeight="Bold"/>
+
+                    <!-- 当前播放文件 -->
+                    <Border Background="#e8f5e9" CornerRadius="4" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="当前播放:" FontSize="12" Foreground="#666666"/>
+                            <TextBlock Text="{Binding CurrentAudioName}" FontSize="16" FontWeight="Bold" Foreground="#2e7d32" Margin="0,5,0,0"/>
+                            <TextBlock FontSize="12" Foreground="#666666" Margin="0,5,0,0">
+                                <TextBlock.Text>
+                                    <MultiBinding StringFormat="{}[{0}/{1}]">
+                                        <Binding Path="CurrentIndexDisplay"/>
+                                        <Binding Path="AudioFileCount"/>
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 文件总数 -->
+                    <TextBlock Foreground="#666666" FontSize="12">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}Audio/zh 目录下共 {0} 个音频文件">
+                                <Binding Path="AudioFileCount"/>
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+
+                    <!-- 控制按钮 -->
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+                        <Button Content="开始循环"
+                                Command="{Binding StartLoopCommand}"
+                                IsEnabled="{Binding !IsPlaying}"
+                                Background="#4CAF50"
+                                Foreground="White"
+                                Padding="15,8"/>
+                        <Button Content="停止"
+                                Command="{Binding StopLoopCommand}"
+                                IsEnabled="{Binding IsPlaying}"
+                                Background="#f44336"
+                                Foreground="White"
+                                Padding="15,8"/>
+                    </StackPanel>
+
+                    <!-- 状态显示 -->
+                    <Border Background="#e3f2fd" CornerRadius="4" Padding="10" Margin="0,10,0,0">
+                        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 右侧日志区域 -->
+            <Border Grid.Column="1" Background="#fafafa" CornerRadius="8" Padding="15" Margin="10,0,0,0">
+                <Grid RowDefinitions="Auto,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                        <TextBlock Grid.Column="0" Text="运行日志" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="清空日志" Command="{Binding ClearLogCommand}" Padding="10,5"/>
+                    </Grid>
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding LogMessages}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem">
+                                <Setter Property="Padding" Value="5,2"/>
+                                <Setter Property="FontFamily" Value="Consolas, monospace"/>
+                                <Setter Property="FontSize" Value="12"/>
+                            </Style>
+                        </ListBox.Styles>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 底部说明 -->
+        <TextBlock Grid.Row="3" Text="提示: 自动扫描 Audio/zh 目录下的所有 .wav 文件，每 3 秒切换播放下一个。在播放过程中调整系统音量，观察音量显示是否实时更新。"
+                   Foreground="#666666" FontSize="12" TextWrapping="Wrap"/>
+    </Grid>
+</Window>
