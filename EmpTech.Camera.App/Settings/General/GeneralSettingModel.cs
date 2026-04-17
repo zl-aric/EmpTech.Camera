@@ -5,18 +5,21 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.Data.Enums;
+using EmpTech.Camera.Utils;
 using EmpTech.Core.Enums;
 
 namespace EmpTech.Camera.App.Settings.General;
 
 public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
 {
+    public Array CaptureModes { get; } = Enum.GetValues(typeof(CaptureMode));
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));
     public Array DeviceTypes { get; } = Enum.GetValues(typeof(IdentityDeviceType));
     public Array BusinessTypes { get; } = Enum.GetValues(typeof(BusinessType));
     
     public Array BusinessNoTypes { get; } = Enum.GetValues(typeof(BusinessNoType));
 
+    [ObservableProperty] private CaptureMode _captureMode;
     [ObservableProperty] private BusinessNoType _businessNoType;
     [ObservableProperty] private string _deviceNo;
     [ObservableProperty] private IdentityDeviceType _deviceType;

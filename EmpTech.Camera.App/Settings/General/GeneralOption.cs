@@ -1,5 +1,6 @@
 ﻿using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.Data.Enums;
+using EmpTech.Camera.Utils;
 using EmpTech.Core;
 using EmpTech.Core.Enums;
 using EmpTech.Core.Extension;
@@ -9,6 +10,8 @@ namespace EmpTech.Camera.App.Settings.General;
 
 public class GeneralOption : BaseOption<GeneralOption>
 {
+    public CaptureMode CaptureMode { get; set; }
+    
     public PeripheralDeviceRuntime HXWebServiceRuntime { get; set; }
 
     public PeripheralDeviceRuntime IOControlRuntime { get; set; }
@@ -29,6 +32,7 @@ public class GeneralOption : BaseOption<GeneralOption>
     
     public GeneralOption()
     {
+        this.CaptureMode = CaptureMode.Single;
         this.DeviceType = IdentityDeviceType.IdCardReader;
         this.BusinessType = BusinessType.ExitAndEntry | BusinessType.IDCard | BusinessType.DriverLicense;
         this.DeviceNo = "EMP2931A-0001";

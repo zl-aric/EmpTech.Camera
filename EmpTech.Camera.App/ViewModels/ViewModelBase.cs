@@ -16,6 +16,7 @@ using EmpTech.Camera.App.Settings.DisWebSocket;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Service.WorkFlow;
+using EmpTech.Camera.Utils;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -204,7 +205,8 @@ public partial class ViewModelBase : ObservableObject
         var isSingle = false;
         if (this.GeneralOption == null) return;
         var businessType = this.GeneralOption.CurrentValue.BusinessType;
-        if (BitOperations.PopCount((uint)businessType) == 1)
+        if (BitOperations.PopCount((uint)businessType) == 1 ||
+            this.GeneralOption.CurrentValue.CaptureMode == CaptureMode.Multi)
             isSingle = true;
         if (isSingle)
             await NavigationService!.NavigateToAsync<BusinessTypeSingleViewModel>();

@@ -24,6 +24,18 @@
                 <TextBox Text="{Binding Organization}" />
             </forms:FormItem>
             
+            <forms:FormItem Label="拍照模式">
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding CaptureModes}"
+                          SelectedItem="{Binding CaptureMode, Mode=TwoWay}" >
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </forms:FormItem>
+            
             <forms:FormItem Label="航信接口运行时">
                 <ComboBox HorizontalAlignment="Stretch"
                           ItemsSource="{Binding Runtimes}"
