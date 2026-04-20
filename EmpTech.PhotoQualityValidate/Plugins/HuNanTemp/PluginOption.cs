@@ -1,7 +1,7 @@
 using EmpTech.Core.Option;
-using EmpTech.PhotoStore.Bases;
+using EmpTech.QualityValidate.Bases;
 
-namespace EmpTech.PhotoStore.Implementations.HuNanTemp;
+namespace EmpTech.QualityValidate.Plugins.HuNanTemp;
 
 /// <summary>
 /// 湖南Temp质检平台配置项（上传即同步返回质检结果）

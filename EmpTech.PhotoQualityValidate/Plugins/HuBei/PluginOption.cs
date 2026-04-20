@@ -1,7 +1,7 @@
 using EmpTech.Core.Option;
-using EmpTech.PhotoStore.Bases;
+using EmpTech.QualityValidate.Bases;
 
-namespace EmpTech.PhotoStore.Implementations.HuBei;
+namespace EmpTech.QualityValidate.Plugins.HuBei;
 
 /// <summary>
 /// 湖北天创照片检测配置项
@@ -37,4 +37,16 @@ public class PluginOption : BaseOption<PluginOption>
     /// </summary>
     [OptionDisplay("下载照片保存路径")]
     public string DownloadSavePath { get; set; }
+
+    /// <summary>
+    /// 查询接口最大重试次数
+    /// </summary>
+    [OptionDisplay("查询接口最大重试次数")]
+    public int QueryMaxTimes { get; set; } = 300;
+
+    /// <summary>
+    /// 查询接口重试间隔(毫秒)
+    /// </summary>
+    [OptionDisplay("查询接口重试间隔")]
+    public int Interval { get; set; } = 1000;
 }
