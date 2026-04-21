@@ -58,7 +58,7 @@ public class PluginService : IPhotoQualityValidate
                 if (string.IsNullOrEmpty(orgPhotoPath) || !File.Exists(orgPhotoPath))
                     return new EmpTechGenericityResult<DetectModel>(false, $"{orgPhotoPath}图片不存在");
 
-                orgContent = PluginConstants.ConvertImageToJpegBase64(orgPhotoPath);
+                orgContent = "data:image/jpeg;base64," + PluginConstants.ConvertImageToJpegBase64(orgPhotoPath);
             }
 
             // ValidateArgs 不包含 PhotoMPPath，mpContent 置空
@@ -255,7 +255,8 @@ public class PluginService : IPhotoQualityValidate
                         }
                     }
 
-                    return new EmpTechGenericityResult<DetectModel>(true, queryResult.Data.result_message, detectResult);
+                    return new EmpTechGenericityResult<DetectModel>(true, queryResult.Data.result_message,
+                        detectResult);
             }
         }
         catch (Exception e)
@@ -287,7 +288,8 @@ public class PluginService : IPhotoQualityValidate
 
         try
         {
-            return await retryPolicy.ExecuteAsync(async _ => await DoQueryPhotoAsync(photoId, photoPath), CancellationToken.None);
+            return await retryPolicy.ExecuteAsync(async _ => await DoQueryPhotoAsync(photoId, photoPath),
+                CancellationToken.None);
         }
         catch (Exception e)
         {

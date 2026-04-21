@@ -58,7 +58,7 @@ public class PluginService : IPhotoQualityValidate
             {
                 if (string.IsNullOrEmpty(orgPhotoPath) || !File.Exists(orgPhotoPath))
                     return new EmpTechGenericityResult<DetectModel>(false, $"{orgPhotoPath}图片不存在");
-                orgContent = PluginConstants.ConvertImageToJpegBase64(orgPhotoPath);
+                orgContent = "data:image/jpeg;base64," + PluginConstants.ConvertImageToJpegBase64(orgPhotoPath);
             }
 
             var mpContent = string.Empty;

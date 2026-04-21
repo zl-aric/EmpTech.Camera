@@ -15,15 +15,18 @@ public class ValidateArgs
     /// </summary>
     public bool IsSpecial { get; set; }
 
+    /// <summary>
+    /// 照片类型
+    /// </summary>
     public required string PhotoType { get; set; }
 
     /// <summary>
-    /// 母片
+    /// 原始照片路径
     /// </summary>
     public string? OrigPhotoPath { get; set; }
     
     /// <summary>
-    /// 照片
+    /// 裁切后的照片路径
     /// </summary>
     public string? PhotoPath { get; set; }
 
