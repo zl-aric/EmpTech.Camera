@@ -283,16 +283,13 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
 
             // 3. 保存所有已勾选且已缓存的插件配置
             var selectedKeys = _extenOption.SelectedPluginKeys.ToHashSet();
-            foreach (var kvp in _pluginOptionsCache)
+            foreach (var kvp in _pluginOptionsCache.Where(kvp => selectedKeys.Contains(kvp.Key) && kvp.Value.Count > 0))
             {
-                if (selectedKeys.Contains(kvp.Key) && kvp.Value.Count > 0)
+                SaveOptionFromProperties(kvp.Value);
+                if (kvp.Value.Any(p => p.HasError))
                 {
-                    SaveOptionFromProperties(kvp.Value);
-                    if (kvp.Value.Any(p => p.HasError))
-                    {
-                        StatusMessage = $"保存失败：插件 {kvp.Key} 存在格式错误的配置项，请检查红色标记的字段";
-                        return;
-                    }
+                    StatusMessage = $"保存失败：插件 {kvp.Key} 存在格式错误的配置项，请检查红色标记的字段";
+                    return;
                 }
             }
 
