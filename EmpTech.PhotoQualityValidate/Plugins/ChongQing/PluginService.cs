@@ -37,6 +37,16 @@ public class PluginService(
         return queryResult;
     }
 
+    public async Task<EmpTechResult> ForceThroughAsync()
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<EmpTechResult> ConfirmAsync()
+    {
+        throw new NotImplementedException();
+    }
+
     /// <summary>
     /// 返回对象 Data为int
     /// -1照片不合格、人工坐席繁忙合格

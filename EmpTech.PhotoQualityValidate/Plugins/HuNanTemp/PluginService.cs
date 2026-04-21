@@ -37,6 +37,16 @@ public class PluginService : IPhotoQualityValidate
         return result;
     }
 
+    public async Task<EmpTechResult> ForceThroughAsync()
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<EmpTechResult> ConfirmAsync()
+    {
+        throw new NotImplementedException();
+    }
+
     private async Task<EmpTechGenericityResult<DetectModel>> UploadPhotoAsync(ValidateArgs args)
     {
         try

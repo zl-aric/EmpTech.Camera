@@ -37,4 +37,17 @@ public interface IPhotoQualityValidate
     /// <param name="args"></param>
     /// <returns></returns>
     public Task<EmpTechGenericityResult<DetectModel>> ValidateAsync(ValidateArgs args);
+
+
+    /// <summary>
+    /// 强制通过,当照片质量检测失败时，可以调用此方法强制通过 目前只有雄帝检测平台使用
+    /// </summary>
+    /// <returns></returns>
+    public Task<EmpTechResult> ForceThroughAsync();
+    
+    /// <summary>
+    /// 确认,当照片质量检测失败时，可以调用此方法确认 目前只有雄帝检测平台使用
+    /// </summary>
+    /// <returns></returns>
+    public Task<EmpTechResult> ConfirmAsync();
 }

@@ -63,6 +63,16 @@ public class PluginService : IPhotoQualityValidate
         return queryResult;
     }
 
+    public async Task<EmpTechResult> ForceThroughAsync()
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<EmpTechResult> ConfirmAsync()
+    {
+        throw new NotImplementedException();
+    }
+
     /// <summary>
     /// 查询照片状态，带重试策略
     /// </summary>
