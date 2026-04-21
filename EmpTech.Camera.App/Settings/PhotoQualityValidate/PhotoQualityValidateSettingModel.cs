@@ -106,11 +106,9 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
         }
 
         // 恢复之前选中的插件状态（此时 OnPluginPropertyChanged 已订阅，IsSelected=true 会自动添加到 SelectedPlugins）
-        foreach (var key in _extenOption.SelectedPluginKeys)
+        foreach (var plugin in _extenOption.SelectedPluginKeys.Select(key => AvailablePlugins.FirstOrDefault(p => p.Key == key)).OfType<SelectablePluginItem>())
         {
-            var plugin = AvailablePlugins.FirstOrDefault(p => p.Key == key);
-            if (plugin != null)
-                plugin.IsSelected = true;
+            plugin.IsSelected = true;
         }
 
         SelectedPlugins.CollectionChanged += (_, _) =>
@@ -199,15 +197,10 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
                 t.IsDefined(typeof(PluginMetadataAttribute), false))
             .ToList();
 
-        foreach (var type in pluginTypes)
+        foreach (var attr in pluginTypes.Select(type => (PluginMetadataAttribute)type
+                     .GetCustomAttributes(typeof(PluginMetadataAttribute), false)
+                     .First()).Where(attr => attr.Name != "MockPlugin"))
         {
-            var attr = (PluginMetadataAttribute)type
-                .GetCustomAttributes(typeof(PluginMetadataAttribute), false)
-                .First();
-
-            if (attr.Name == "MockPlugin")
-                continue;
-
             AvailablePlugins.Add(new SelectablePluginItem(attr.Name, attr.ToMetadata()));
         }
     }
