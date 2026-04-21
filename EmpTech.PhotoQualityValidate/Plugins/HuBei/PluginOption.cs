@@ -1,5 +1,6 @@
 using EmpTech.Core.Option;
 using EmpTech.QualityValidate.Bases;
+using Newtonsoft.Json;
 
 namespace EmpTech.QualityValidate.Plugins.HuBei;
 
@@ -8,6 +9,8 @@ namespace EmpTech.QualityValidate.Plugins.HuBei;
 /// </summary>
 public class PluginOption : BaseOption<PluginOption>
 {
+    [JsonIgnore]
+    public override string ConfigFilePath { get; } = "Configs/PhotoQualityValidate/HuBei.json";
     /// <summary>
     /// 服务地址前缀（如 http://ip:port）
     /// </summary>

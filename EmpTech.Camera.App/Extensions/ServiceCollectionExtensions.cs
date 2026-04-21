@@ -1,4 +1,4 @@
-﻿using Avalonia.Controls;
+using Avalonia.Controls;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Localization;
@@ -22,8 +22,8 @@ using System.IO;
 using EmpTech.Audio;
 using EmpTech.DisOCRReader;
 using EmpTech.LicenseVerification.Extensions;
-using EmpTech.ManualCheck.ChengDu;
 using EmpTech.Printer.DisEntrySlipPrint;
+using EmpTech.QualityValidate;
 
 namespace EmpTech.Camera.App.Extensions
 {
@@ -89,7 +89,7 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddA4Printer();
             collection.AddEntrySlipPrinter();
             collection.AddPhotoPrinter();
-            collection.AddManualCheck();
+            collection.AddPhotoQualityValidate();
             
             // 注册数据层服务
             collection.AddDatabaseModule();

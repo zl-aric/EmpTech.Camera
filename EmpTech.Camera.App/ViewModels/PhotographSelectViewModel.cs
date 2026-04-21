@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
@@ -17,8 +17,9 @@ using EmpTech.Camera.App.Settings.ManualCheck;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Utils;
+using EmpTech.Core.Enums;
 using EmpTech.Core.Exceptions;
-using EmpTech.ManualCheck.ChengDu;
+using EmpTech.QualityValidate.Bases;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -29,7 +30,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
     private MessengerCountdownTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
     private readonly IOptionsMonitor<ManualCheckExtenOption>? _manualCheckOption;
-    private readonly IManualCheckService? _manualCheckService;
+    private readonly IPhotoQualityValidate? _chengDuService;
     public ObservableCollection<PhotoItem> Photos { get; } = [];
 
     public PhotographSelectViewModel()
@@ -40,8 +41,10 @@ public partial class PhotographSelectViewModel : ViewModelBase
     public PhotographSelectViewModel(IServiceProvider provider) : base(provider)
     {
         this._manualCheckOption = provider.GetRequiredService<IOptionsMonitor<ManualCheckExtenOption>>();
-        var manualCheckKey = ManualCheckConstants.GetServiceKey(_manualCheckOption.CurrentValue.Runtime);
-        _manualCheckService = provider.GetRequiredKeyedService<IManualCheckService>(manualCheckKey);
+        var manualCheckKey = _manualCheckOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
+            ? "MockPlugin"
+            : "ChengDuPlugin";
+        _chengDuService = provider.GetRequiredKeyedService<IPhotoQualityValidate>(manualCheckKey);
 
         this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
         this.Init();
@@ -194,41 +197,37 @@ public partial class PhotographSelectViewModel : ViewModelBase
         var dialog = await DialogService!.ShowNonInteractiveDialogAsync<ManualCheckDialogModel>();
         try
         {
-            var filename = Path.GetFileName(SelectedPhoto!.PhotoPath);
-            var imageBytes = await File.ReadAllBytesAsync(SelectedPhoto.PhotoPath);
-            var imageBase64Str = Convert.ToBase64String(imageBytes);
-            var args = new UploadParameters
+            var photoType = this.FlowData!.BusinessType switch
             {
-                FileBaseInfo = imageBase64Str,
-                FileName = filename,
-                Sfzhm = FlowData!.No
+                BusinessType.ExitAndEntry => _option!.CurrentValue.PhotoBackgroundIsBlue ? "ExitAndEntry_Blue" : "ExitAndEntry",
+                BusinessType.IDCard => "IDCard",
+                BusinessType.DriverLicense => "DriverLicense",
+                _ => "ExitAndEntry"
             };
 
-            //照片使用类型：成都只有出入境业务，身份证，驾驶证其实用不上
-            args.UseType = this.FlowData.BusinessType switch
+            var args = new ValidateArgs
             {
-                BusinessType.ExitAndEntry => _option!.CurrentValue.PhotoBackgroundIsBlue ? 1 : 2,
-                BusinessType.IDCard => 0,
-                BusinessType.DriverLicense => 4,
-                _ => args.UseType
+                DocumentNo = FlowData!.No,
+                PhotoType = photoType,
+                PhotoPath = SelectedPhoto!.PhotoPath
             };
 
             _eventId = await BusinessFlowService!.RecordEventStartAsync(PageId, "ManualCheck");
-            var result = await _manualCheckService!.UploadPhotoForCheckAsync(args);
+            var result = await _chengDuService!.ValidateAsync(args);
             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
-            if (result.Success)
+            if (result.Successed && result.Data?.DetectType == DetectType.OK)
             {
-                //将文件保存到本地
-                var newPath = EmpTechUnity.SaveBase64Image(result.Content,
-                    this._manualCheckOption!.CurrentValue.StoragePath, result.FileId);
-                SelectedPhoto.PhotoPath = newPath;
+                if (!string.IsNullOrEmpty(result.Data.PhotoReceivePath))
+                {
+                    SelectedPhoto.PhotoPath = result.Data.PhotoReceivePath;
+                }
                 dialog.CancelCommand?.Execute(null);
 
                 return true;
             }
             else
             {
-                var errorMessage = result.Content;
+                var errorMessage = result.ErrorMessage;
                 var reason = this.LocalizationService!.GetErrorString("ManualCheckFailed");
                 SelectedPhoto.NotValidatedReason = string.IsNullOrEmpty(errorMessage) ? reason : errorMessage;
                 SelectedPhoto.Validated = false;

@@ -1,5 +1,6 @@
 using EmpTech.Core.Option;
 using EmpTech.QualityValidate.Bases;
+using Newtonsoft.Json;
 
 namespace EmpTech.QualityValidate.Plugins.HuNan;
 
@@ -8,6 +9,8 @@ namespace EmpTech.QualityValidate.Plugins.HuNan;
 /// </summary>
 public class PluginOption : BaseOption<PluginOption>
 {
+    [JsonIgnore]
+    public override string ConfigFilePath { get; } = "Configs/PhotoQualityValidate/HuNan.json";
     /// <summary>
     /// 照片上传接口地址
     /// </summary>

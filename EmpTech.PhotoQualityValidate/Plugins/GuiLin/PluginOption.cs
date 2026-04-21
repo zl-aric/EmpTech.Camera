@@ -1,5 +1,6 @@
 using EmpTech.Core.Option;
 using EmpTech.QualityValidate.Bases;
+using Newtonsoft.Json;
 
 namespace EmpTech.QualityValidate.Plugins.GuiLin;
 
@@ -8,6 +9,8 @@ namespace EmpTech.QualityValidate.Plugins.GuiLin;
 /// </summary>
 public class PluginOption : BaseOption<PluginOption>
 {
+    [JsonIgnore]
+    public override string ConfigFilePath { get; } = "Configs/PhotoQualityValidate/GuiLin.json";
     /// <summary>
     /// 地址信息
     /// </summary>

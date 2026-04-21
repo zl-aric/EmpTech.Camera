@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Core.Enums;
-using EmpTech.ManualCheck.ChengDu;
+using EmpTech.QualityValidate.Plugins.ChengDu;
 
 namespace EmpTech.Camera.App.Settings.ManualCheck;
 
-public partial class ManualCheckSettingModel : SettingModelBase<ManualCheckOption, ManualCheckExtenOption>
+public partial class ManualCheckSettingModel : SettingModelBase<PluginOption, ManualCheckExtenOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));
 
