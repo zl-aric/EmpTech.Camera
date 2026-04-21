@@ -5,7 +5,7 @@ using EmpTech.Core;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace EmpTech.PhotoStore.Implementations.XD;
+namespace EmpTech.QualityValidate.Plugins.XD;
 
 /// <summary>
 /// 雄帝照相服务包装器

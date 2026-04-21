@@ -4,7 +4,7 @@ using SixLabors.ImageSharp.Processing;
 using SixLabors.Fonts;
 using SixLabors.ImageSharp.Drawing.Processing;
 
-namespace EmpTech.PhotoStore.Implementations.XD
+namespace EmpTech.QualityValidate.Plugins.XD
 {
     /// <summary>
     /// 图像处理帮助类（兼容旧逻辑）

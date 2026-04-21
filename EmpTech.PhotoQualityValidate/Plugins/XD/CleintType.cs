@@ -1,4 +1,4 @@
-namespace EmpTech.PhotoStore.Implementations.XD;
+namespace EmpTech.QualityValidate.Plugins.XD;
 
 public enum ClientType
 {
