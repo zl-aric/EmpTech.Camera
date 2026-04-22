@@ -8,6 +8,7 @@ using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -202,13 +203,17 @@ public partial class PhotographSelectViewModel : ViewModelBase
         var dialog = await DialogService!.ShowNonInteractiveDialogAsync<ManualCheckDialogModel>();
         try
         {
-            var photoType = this.FlowData!.BusinessType switch
-            {
-                BusinessType.ExitAndEntry => _option!.CurrentValue.PhotoBackgroundIsBlue ? "ExitAndEntry_Blue" : "ExitAndEntry",
-                BusinessType.IDCard => "IDCard",
-                BusinessType.DriverLicense => "DriverLicense",
-                _ => "ExitAndEntry"
-            };
+            // BusinessType 是 Flags 枚举，可能同时包含多个值，需逐位拼接
+            var parts = new List<string>();
+            if (this.FlowData!.BusinessType.HasFlag(BusinessType.ExitAndEntry))
+                parts.Add(_option!.CurrentValue.PhotoBackgroundIsBlue ? "ExitAndEntry_Blue" : "ExitAndEntry");
+            if (this.FlowData!.BusinessType.HasFlag(BusinessType.IDCard))
+                parts.Add("IDCard");
+            if (this.FlowData!.BusinessType.HasFlag(BusinessType.SocialSecurity))
+                parts.Add("SocialSecurity");
+            if (this.FlowData!.BusinessType.HasFlag(BusinessType.DriverLicense))
+                parts.Add("DriverLicense");
+            var photoType = string.Join(",", parts);
 
             var args = new ValidateArgs
             {

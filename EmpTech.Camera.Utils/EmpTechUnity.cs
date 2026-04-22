@@ -16,7 +16,18 @@ namespace EmpTech.Camera.Utils
         /// 默认系统账号
         /// </summary>
         public const string SystemUser = "SystemUser";
-
+        //出入境蓝底
+        public const string ExitAndEntryBluePhotoType = "ExitAndEntry_Blue";
+        //出入境
+        public const string ExitAndEntryPhotoType = "ExitAndEntry";
+        //身份证
+        public const string IDCardPhotoType = "IDCard";
+        //驾驶证
+        public const string DriverLicensePhotoType = "DriverLicense";
+        //社保卡
+        public const string SocialSecurityPhotoType = "SocialSecurity";
+        //母片
+        public const string MasterPhotoType = "CSJOrgPhoto";
 
         public static bool ValidateIdCard(string idCard)
         {
