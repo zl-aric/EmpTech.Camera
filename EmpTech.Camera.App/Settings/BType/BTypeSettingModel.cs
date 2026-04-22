@@ -1,0 +1,315 @@
+using System;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.App.Settings.PhotoQualityValidate;
+using EmpTech.Core.Option;
+using EmpTech.QualityValidate.Bases;
+using BusinessTypeEnum = EmpTech.Camera.Data.Enums.BusinessType;
+
+namespace EmpTech.Camera.App.Settings.BType;
+
+/// <summary>
+/// 业务类型配置页面的 ViewModel
+/// </summary>
+public partial class BTypeSettingModel : ObservableObject
+{
+    public ObservableCollection<BTypeItem> BusinessTypeOptions { get; } = [];
+
+    /// <summary>
+    /// 可用的照片质量检测插件列表（含元数据）
+    /// </summary>
+    public ObservableCollection<PluginSelectableItem> QualityValidatePlugins { get; } = [];
+
+    public Array BusinessNoTypes { get; } = Enum.GetValues(typeof(BusinessNoType));
+
+    private readonly BTypeOption _bTypeOption;
+    private readonly PhotoQualityValidateExtenOption _qualityValidateOption;
+
+    /// <summary>
+    /// 状态消息
+    /// </summary>
+    [ObservableProperty]
+    private string _statusMessage = "";
+
+    /// <summary>
+    /// 业务编码生成规则
+    /// </summary>
+    [ObservableProperty]
+    private BusinessNoType _businessNoType;
+
+    /// <summary>
+    /// 前缀（业务编码生成规则为"通过航信接口生成"时使用）
+    /// </summary>
+    [ObservableProperty]
+    private string _prefix = string.Empty;
+
+    /// <summary>
+    /// 行政区划代码（业务编码生成规则为"通过航信接口生成"时使用）
+    /// </summary>
+    [ObservableProperty]
+    private string _areaCode = string.Empty;
+
+    /// <summary>
+    /// 是否显示航信相关字段
+    /// </summary>
+    public bool IsHxMode => BusinessNoType == BusinessNoType.GetByHx;
+
+    public BTypeSettingModel()
+    {
+        _bTypeOption = BaseOption<BTypeOption>.LoadFromFile();
+        _qualityValidateOption = BaseOption<PhotoQualityValidateExtenOption>.LoadFromFile();
+
+        // 从 BTypeOption 加载业务编码相关字段
+        _businessNoType = _bTypeOption.BusinessNoType;
+        _prefix = _bTypeOption.Prefix ?? string.Empty;
+        _areaCode = _bTypeOption.AreaCode ?? string.Empty;
+
+        LoadQualityValidatePlugins();
+        InitializeBusinessTypeOptions();
+    }
+
+    partial void OnBusinessNoTypeChanged(BusinessNoType value)
+    {
+        OnPropertyChanged(nameof(IsHxMode));
+    }
+
+    /// <summary>
+    /// 通过反射加载插件元数据，仅保留配置中已选中的插件（排除 MockPlugin）
+    /// </summary>
+    private void LoadQualityValidatePlugins()
+    {
+        QualityValidatePlugins.Clear();
+
+        // 从配置中获取已选中的插件 Key
+        var selectedKeys = _qualityValidateOption.SelectedPluginKeys;
+
+        // 通过反射扫描所有标注了 [PluginMetadata] 的质检插件
+        var pluginInterface = typeof(IPhotoQualityValidate);
+        var pluginTypes = pluginInterface.Assembly
+            .GetTypes()
+            .Where(t =>
+                t is { IsAbstract: false, IsClass: true } &&
+                pluginInterface.IsAssignableFrom(t) &&
+                t.IsDefined(typeof(PluginMetadataAttribute), false))
+            .ToList();
+
+        foreach (var type in pluginTypes)
+        {
+            var attr = (PluginMetadataAttribute)type
+                .GetCustomAttributes(typeof(PluginMetadataAttribute), false)
+                .First();
+
+            // 仅添加配置中已选中的插件（排除 MockPlugin）
+            if (attr.Name != "MockPlugin" && selectedKeys.Contains(attr.Name))
+            {
+                QualityValidatePlugins.Add(new PluginSelectableItem(attr.Name, attr.ToMetadata()));
+            }
+        }
+    }
+
+    private void InitializeBusinessTypeOptions()
+    {
+        BusinessTypeOptions.Clear();
+        var businessTypeValue = (int)_bTypeOption.BusinessType;
+
+        foreach (BusinessTypeEnum type in Enum.GetValues(typeof(BusinessTypeEnum)))
+        {
+            var field = type.GetType().GetField(type.ToString());
+            var desc = field?.GetCustomAttributes(typeof(DescriptionAttribute), false)
+                .OfType<DescriptionAttribute>()
+                .FirstOrDefault();
+            var displayName = desc?.Description ?? type.ToString();
+
+            // 从 BTypeOption.BusinessTypeConfigs 中读取该业务类型的质检配置
+            var config = _bTypeOption.BusinessTypeConfigs
+                .FirstOrDefault(c => c.BusinessType == type);
+
+            var item = new BTypeItem
+            {
+                Type = type,
+                DisplayName = displayName,
+                IsChecked = (businessTypeValue & (int)type) != 0,
+                QualityValidateEnabled = config?.QualityValidateEnabled ?? false
+            };
+
+            // 填充可选插件列表
+            foreach (var plugin in QualityValidatePlugins)
+            {
+                item.AvailablePlugins.Add(plugin);
+            }
+
+            // 在 AvailablePlugins 填充完毕后，根据保存的 Key 设置选中项（ComboBox 才能正确回显）
+            if (!string.IsNullOrEmpty(config?.SelectedPluginKey))
+            {
+                item.SelectedPlugin = item.AvailablePlugins.FirstOrDefault(p => p.Key == config.SelectedPluginKey);
+            }
+
+            BusinessTypeOptions.Add(item);
+        }
+    }
+
+    [RelayCommand]
+    private void SaveSettings()
+    {
+        try
+        {
+            // 1. 保存选中的业务类型到 BTypeOption
+            _bTypeOption.BusinessType = (BusinessTypeEnum)0;
+            foreach (var item in BusinessTypeOptions)
+            {
+                if (item.IsChecked)
+                {
+                    _bTypeOption.BusinessType |= item.Type;
+                }
+            }
+
+            // 2. 保存业务编码相关字段到 BTypeOption
+            _bTypeOption.BusinessNoType = BusinessNoType;
+            _bTypeOption.Prefix = Prefix;
+            _bTypeOption.AreaCode = AreaCode;
+
+            // 3. 保存业务类型的质检配置到 BTypeOption
+            _bTypeOption.BusinessTypeConfigs.Clear();
+            foreach (var item in BusinessTypeOptions)
+            {
+                _bTypeOption.BusinessTypeConfigs.Add(new BusinessTypeQualityValidateConfig
+                {
+                    BusinessType = item.Type,
+                    QualityValidateEnabled = item.QualityValidateEnabled,
+                    SelectedPluginKey = item.SelectedPluginKey
+                });
+            }
+
+            _bTypeOption.SaveToFile();
+
+            StatusMessage = "配置已保存";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"保存失败：{ex.Message}";
+        }
+    }
+}
+
+/// <summary>
+/// 业务类型选项（UI项）
+/// </summary>
+public partial class BTypeItem : ObservableObject
+{
+    private BusinessTypeEnum _type;
+    private string _displayName = string.Empty;
+    private bool _isChecked;
+    private bool _qualityValidateEnabled;
+    private string? _selectedPluginKey;
+    private PluginSelectableItem? _selectedPlugin;
+
+    public BusinessTypeEnum Type
+    {
+        get => _type;
+        set => SetProperty(ref _type, value);
+    }
+
+    public string DisplayName
+    {
+        get => _displayName;
+        set => SetProperty(ref _displayName, value);
+    }
+
+    public bool IsChecked
+    {
+        get => _isChecked;
+        set => SetProperty(ref _isChecked, value);
+    }
+
+    /// <summary>
+    /// 是否开启照片质量检测
+    /// </summary>
+    public bool QualityValidateEnabled
+    {
+        get => _qualityValidateEnabled;
+        set => SetProperty(ref _qualityValidateEnabled, value);
+    }
+
+    /// <summary>
+    /// 选中的照片质量检测插件 Key
+    /// </summary>
+    public string? SelectedPluginKey
+    {
+        get => _selectedPluginKey;
+        set
+        {
+            if (SetProperty(ref _selectedPluginKey, value))
+            {
+                // 同步 SelectedPlugin
+                var matching = AvailablePlugins.FirstOrDefault(p => p.Key == value);
+                if (matching != _selectedPlugin)
+                    SelectedPlugin = matching;
+            }
+        }
+    }
+
+    /// <summary>
+    /// 选中的插件可选项（ComboBox 双向绑定对象）
+    /// </summary>
+    public PluginSelectableItem? SelectedPlugin
+    {
+        get => _selectedPlugin;
+        set
+        {
+            if (SetProperty(ref _selectedPlugin, value))
+            {
+                // 同步 SelectedPluginKey
+                if (value?.Key != _selectedPluginKey)
+                    SelectedPluginKey = value?.Key;
+            }
+        }
+    }
+
+    /// <summary>
+    /// 可选的照片质量检测插件列表（含完整元数据）
+    /// </summary>
+    public ObservableCollection<PluginSelectableItem> AvailablePlugins { get; } = [];
+}
+
+/// <summary>
+/// 质检插件可选项（显示名称+描述+版本，值仍为 Key）
+/// </summary>
+public class PluginSelectableItem
+{
+    /// <summary>插件 Key（服务注册 Key）</summary>
+    public string Key { get; }
+
+    /// <summary>插件元数据</summary>
+    public PluginMetadata Metadata { get; }
+
+    /// <summary>UI 显示文本：名称 (描述) v版本号</summary>
+    public string DisplayName => $"{Metadata.Name}  ({Metadata.Description})  v{Metadata.Version}";
+
+    public PluginSelectableItem(string key, PluginMetadata metadata)
+    {
+        Key = key;
+        Metadata = metadata;
+    }
+}
+
+/// <summary>
+/// IsChecked → 背景色转换器（选中浅蓝，未选中白色）
+/// </summary>
+public class CheckedToBackgroundConverter : Avalonia.Data.Converters.IValueConverter
+{
+    public static CheckedToBackgroundConverter Instance { get; } = new();
+
+    public object? Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+    {
+        if (value is true)
+            return new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.FromArgb(0xFF, 0xE3, 0xF2, 0xFD));
+        return new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.White);
+    }
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => Avalonia.Data.BindingNotification.UnsetValue;
+}

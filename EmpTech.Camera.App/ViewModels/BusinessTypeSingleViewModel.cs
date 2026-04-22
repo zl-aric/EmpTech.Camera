@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Dialogs;
@@ -51,8 +51,8 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     private Task DescriptionUpdate()
     {
         var key = "";
-        if (this.GeneralOption == null) return Task.CompletedTask;
-        switch (this.GeneralOption.CurrentValue.BusinessType)
+        if (this.BTypeOption == null) return Task.CompletedTask;
+        switch (this.BTypeOption.CurrentValue.BusinessType)
         {
             case BusinessType.ExitAndEntry:
                 key = "BusinessType.ExitAndEntryDescription";
@@ -101,11 +101,11 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
                 return;
         }
 
-        this.Logger?.LogInformation("用户选择: {S}", this.GeneralOption!.CurrentValue.BusinessType.ToString());
-        this.FlowData!.BusinessType = this.GeneralOption!.CurrentValue.BusinessType;
+        this.Logger?.LogInformation("用户选择: {S}", this.BTypeOption!.CurrentValue.BusinessType.ToString());
+        this.FlowData!.BusinessType = this.BTypeOption!.CurrentValue.BusinessType;
         this.FlowData!.FlowId =
             await this.BusinessFlowService!.StartFlowAsync(AuthType.None,
-                this.GeneralOption!.CurrentValue.BusinessType);
+                this.BTypeOption!.CurrentValue.BusinessType);
         //生成唯一的业务编号
         var (successed, businessNo) = await GenBusinessNo();
         this.FlowData!.SetBusinessNo(successed, businessNo);
@@ -136,8 +136,8 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     private async Task<(bool successed, string businessNo)> GenBusinessNo()
     {
         var businessNo = Guid.NewGuid().ToString().Split('-').Last();
-        if (this.GeneralOption == null) return (false, businessNo);
-        switch (this.GeneralOption.CurrentValue.BusinessNoType)
+        if (this.BTypeOption == null) return (false, businessNo);
+        switch (this.BTypeOption.CurrentValue.BusinessNoType)
         {
             case BusinessNoType.Custom:
                 var key = DateTime.Now.ToString("yyMMdd");
@@ -149,8 +149,8 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
                 return (false, businessNo);
             case BusinessNoType.GetByHx:
                 //调用航信接口
-                businessNo = await _hxWebService!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
-                    this.GeneralOption.CurrentValue.AreaCode);
+                businessNo = await _hxWebService!.GetBusinessNoAsync(this.BTypeOption.CurrentValue.Prefix,
+                    this.BTypeOption.CurrentValue.AreaCode);
                 return (true, businessNo);
         }
 

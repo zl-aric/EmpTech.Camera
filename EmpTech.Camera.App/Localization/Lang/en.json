@@ -160,6 +160,8 @@
     "TakePhotoSetting": "Camera Config",
     "HXSetting": "HX Config",
     "ManualCheckSetting": "ManualCheck Config",
+    "PhotoQualityValidateSetting": "Photo Quality Config",
+    "BTypeSetting": "Business Type Config",
     "StatisticsSetting": "Statistics"
   },
   "Photograph": {

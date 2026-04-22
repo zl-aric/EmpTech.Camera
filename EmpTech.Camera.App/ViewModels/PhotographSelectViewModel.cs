@@ -41,9 +41,14 @@ public partial class PhotographSelectViewModel : ViewModelBase
     public PhotographSelectViewModel(IServiceProvider provider) : base(provider)
     {
         this._photoQualityValidateOption = provider.GetRequiredService<IOptionsMonitor<PhotoQualityValidateExtenOption>>();
+
+        // 根据当前业务类型从 BTypeOption 配置中读取对应的质检插件 Key
+        var currentBusinessType = FlowData?.BusinessType ?? BusinessType.ExitAndEntry;
+        var pluginConfig = BTypeOption?.CurrentValue.BusinessTypeConfigs
+            .FirstOrDefault(c => c.BusinessType == currentBusinessType);
         var manualCheckKey = _photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
             ? "MockPlugin"
-            : "ChengDuPlugin";
+            : pluginConfig?.SelectedPluginKey ?? "MockPlugin";
         _iPhotoQualityValidate = provider.GetRequiredKeyedService<IPhotoQualityValidate>(manualCheckKey);
 
         this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();

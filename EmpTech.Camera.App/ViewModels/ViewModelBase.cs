@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -12,6 +12,7 @@ using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
+using EmpTech.Camera.App.Settings.BType;
 using EmpTech.Camera.App.Settings.DisWebSocket;
 using EmpTech.Camera.App.Settings.General;
 using EmpTech.Camera.Service.Logic;
@@ -49,6 +50,7 @@ public partial class ViewModelBase : ObservableObject
     #region 配置项
 
     protected IOptionsMonitor<GeneralOption>? GeneralOption { get; private set; }
+    protected IOptionsMonitor<BTypeOption>? BTypeOption { get; private set; }
     protected IOptionsMonitor<DisWebSocketExtenOption>? DisWebSocketExtenOption { get; private set; }
 
     #endregion
@@ -105,6 +107,8 @@ public partial class ViewModelBase : ObservableObject
             #region 配置
 
             GeneralOption = provider.GetRequiredService<IOptionsMonitor<GeneralOption>>();
+
+            BTypeOption = provider.GetRequiredService<IOptionsMonitor<BTypeOption>>();
 
             DisWebSocketExtenOption = provider.GetRequiredService<IOptionsMonitor<DisWebSocketExtenOption>>();
 
@@ -204,7 +208,7 @@ public partial class ViewModelBase : ObservableObject
     {
         var isSingle = false;
         if (this.GeneralOption == null) return;
-        var businessType = this.GeneralOption.CurrentValue.BusinessType;
+        var businessType = this.BTypeOption?.CurrentValue.BusinessType ?? EmpTech.Camera.Data.Enums.BusinessType.ExitAndEntry;
         if (BitOperations.PopCount((uint)businessType) == 1 ||
             this.GeneralOption.CurrentValue.CaptureMode == CaptureMode.Multi)
             isSingle = true;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.Input;
@@ -51,14 +51,14 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
 
     private void ChangeBusinessType()
     {
-        if (this.GeneralOption == null) return;
-        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.ExitAndEntry))
+        if (this.BTypeOption == null) return;
+        if (this.BTypeOption.CurrentValue.BusinessType.HasFlag(BusinessType.ExitAndEntry))
             ShowExitAndEntry = true;
-        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.DriverLicense))
+        if (this.BTypeOption.CurrentValue.BusinessType.HasFlag(BusinessType.DriverLicense))
             ShowDrivingLicence = true;
-        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.IDCard))
+        if (this.BTypeOption.CurrentValue.BusinessType.HasFlag(BusinessType.IDCard))
             ShowIDCard = true;
-        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.SocialInsuranceCard))
+        if (this.BTypeOption.CurrentValue.BusinessType.HasFlag(BusinessType.SocialInsuranceCard))
             ShowSocialInsuranceCard = true;
     }
 
@@ -127,27 +127,25 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     private async Task<(bool successed, string businessNo)> GenBusinessNo()
     {
         var businessNo = Guid.NewGuid().ToString().Split('-').Last();
-        if (this.GeneralOption == null) return (false, businessNo);
-        switch (this.GeneralOption.CurrentValue.BusinessNoType)
+        if (this.BTypeOption == null) return (false, businessNo);
+        switch (this.BTypeOption.CurrentValue.BusinessNoType)
         {
             case BusinessNoType.Custom:
                 var key = DateTime.Now.ToString("yyMMdd");
                 businessNo =
-                    $"X{this.GeneralOption.CurrentValue.DeviceNo[^4..]}{key}{await _noRecordService!.GetNewNoAsync(key):D4}";
+                    $"X{this.GeneralOption!.CurrentValue.DeviceNo[^4..]}{key}{await _noRecordService!.GetNewNoAsync(key):D4}";
                 return (true, businessNo);
             case BusinessNoType.DocumentNo:
                 //通过输入的证件号码替换业务编号
                 return (false, businessNo);
             case BusinessNoType.GetByHx:
                 //调用航信接口
-                businessNo = await _hxWebService!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
-                    this.GeneralOption.CurrentValue.AreaCode);
+                businessNo = await _hxWebService!.GetBusinessNoAsync(this.BTypeOption.CurrentValue.Prefix,
+                    this.BTypeOption.CurrentValue.AreaCode);
                 return (true, businessNo);
             default:
                 throw new ArgumentOutOfRangeException();
         }
-
-        return (false, businessNo);
     }
 
     [RelayCommand]
