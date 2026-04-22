@@ -16,6 +16,14 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel VerticalAlignment="Top" Spacing="16" Margin="20">
+            
+            <forms:FormItem ShowLabel="False">
+                <CheckBox HorizontalAlignment="Left"
+                          IsChecked="{Binding Enabled}"
+                          Content="是否开启？">
+                </CheckBox>
+            </forms:FormItem>
+            
             <!-- 模式选择 -->
             <forms:FormItem Label="检测模式">
                 <ComboBox HorizontalAlignment="Stretch"

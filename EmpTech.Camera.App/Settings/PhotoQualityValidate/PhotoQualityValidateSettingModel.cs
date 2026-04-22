@@ -27,6 +27,13 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsMockMode))]
     private PeripheralDeviceRuntime _runtime;
+    
+    /// <summary>
+    /// 是否启用插件
+    /// </summary>
+    [ObservableProperty]
+    private bool _enabled;
+    
 
     /// <summary>
     /// 是否为模拟模式
@@ -96,6 +103,7 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
     {
         _extenOption = BaseOption<PhotoQualityValidateExtenOption>.LoadFromFile();
         _runtime = _extenOption.Runtime;
+        _enabled = _extenOption.Enable;
 
         LoadPlugins();
 
@@ -269,6 +277,7 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
         {
             // 1. 保存扩展配置
             _extenOption.Runtime = Runtime;
+            _extenOption.Enable = Enabled;
             _extenOption.SelectedPluginKeys = AvailablePlugins
                 .Where(p => p.IsSelected)
                 .Select(p => p.Key)

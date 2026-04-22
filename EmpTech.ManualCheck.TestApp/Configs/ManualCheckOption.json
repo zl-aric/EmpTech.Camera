@@ -1,8 +1,0 @@
-{
-  "MaxQueryAttempts": 10,
-  "QueryIntervalSeconds": 2,
-  "Url": "http://10.65.16.151:8089/bussiness/photo/aspx/PhotoClientService.aspx",
-  "UserId": "default_user",
-  "Password": "default_password",
-  "DeviceId": "default_device"
-}

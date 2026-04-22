@@ -10,6 +10,11 @@ namespace EmpTech.Camera.App.Settings.PhotoQualityValidate;
 public class PhotoQualityValidateExtenOption : BaseOption<PhotoQualityValidateExtenOption>
 {
     /// <summary>
+    /// 是否启用
+    /// </summary>
+    public bool Enable { get; set; }
+    
+    /// <summary>
     /// 运行时模式
     /// </summary>
     public PeripheralDeviceRuntime Runtime { get; set; }

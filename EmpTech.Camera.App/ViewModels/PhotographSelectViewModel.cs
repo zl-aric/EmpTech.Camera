@@ -13,7 +13,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Exceptions;
-using EmpTech.Camera.App.Settings.ManualCheck;
+using EmpTech.Camera.App.Settings.PhotoQualityValidate;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Utils;
@@ -29,8 +29,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
     private long _eventId;
     private MessengerCountdownTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
-    private readonly IOptionsMonitor<ManualCheckExtenOption>? _manualCheckOption;
-    private readonly IPhotoQualityValidate? _chengDuService;
+    private readonly IOptionsMonitor<PhotoQualityValidateExtenOption>? _photoQualityValidateOption;
+    private readonly IPhotoQualityValidate? _iPhotoQualityValidate;
     public ObservableCollection<PhotoItem> Photos { get; } = [];
 
     public PhotographSelectViewModel()
@@ -40,11 +40,11 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
     public PhotographSelectViewModel(IServiceProvider provider) : base(provider)
     {
-        this._manualCheckOption = provider.GetRequiredService<IOptionsMonitor<ManualCheckExtenOption>>();
-        var manualCheckKey = _manualCheckOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
+        this._photoQualityValidateOption = provider.GetRequiredService<IOptionsMonitor<PhotoQualityValidateExtenOption>>();
+        var manualCheckKey = _photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
             ? "MockPlugin"
             : "ChengDuPlugin";
-        _chengDuService = provider.GetRequiredKeyedService<IPhotoQualityValidate>(manualCheckKey);
+        _iPhotoQualityValidate = provider.GetRequiredKeyedService<IPhotoQualityValidate>(manualCheckKey);
 
         this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
         this.Init();
@@ -193,7 +193,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
     private async Task<bool> GoManualCheckAsync()
     {
         //进行人检
-        if (!this._manualCheckOption!.CurrentValue.Enabled) return true;
+        if (!this._photoQualityValidateOption!.CurrentValue.Enable) return true;
         var dialog = await DialogService!.ShowNonInteractiveDialogAsync<ManualCheckDialogModel>();
         try
         {
@@ -213,7 +213,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
             };
 
             _eventId = await BusinessFlowService!.RecordEventStartAsync(PageId, "ManualCheck");
-            var result = await _chengDuService!.ValidateAsync(args);
+            var result = await _iPhotoQualityValidate!.ValidateAsync(args);
             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
             if (result.Successed && result.Data?.DetectType == DetectType.OK)
             {
