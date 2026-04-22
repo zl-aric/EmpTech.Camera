@@ -25,6 +25,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
 
+/// <summary>
+/// 照片选择页面-只有单功能照相才会进入到这个页面
+/// </summary>
 public partial class PhotographSelectViewModel : ViewModelBase
 {
     private long _eventId;
