@@ -234,9 +234,6 @@ public partial class PhotographViewModel : ViewModelBase
                     this.Logger?.LogInformation("照相服务初始化完成");
                     var video_url = await this._photoCaptureService.OpenAsync(cancellationToken: token);
                     this.Logger?.LogInformation("照相服务打开完成,发送拍照指令");
-                    //母片的类型 CSJOrgPhoto
-
-
                     var results = this._photoCaptureService.StartCaptureAsync(BuildCaptureParam(), 1800000, token);
                     await foreach (var subReponse in results)
                     {
