@@ -102,8 +102,8 @@
     "IDCardDescription": "Mainland resident ID card photos can be taken",
     "DrivingLicence": "Driver License",
     "DrivingLicenceDescription": "Vehicle driver license photos can be taken",
-    "SocialInsuranceCard": "Social Security Card",
-    "SocialInsuranceCardDescription": "Social Security Card (SS Card) photos can be taken",
+    "SocialSecurity": "Social Security Card",
+    "SocialSecurityDescription": "Social Security Card (SS Card) photos can be taken",
     "ChangeLangTip": "如需切换语言，请点击按钮",
     "ChangeLangButtonText": "语言"
   },
@@ -204,7 +204,7 @@
     "UnKnownUser": "Anonymous",
     "ExitAndEntry": "ExitAndEntry",
     "IDCard": "IDCard",
-    "SocialInsuranceCard": "SocialInsuranceCard",
+    "SocialSecurity": "SocialSecurity",
     "DrivingLicence": "DrivingLicence"
   },
   "PhotoUpload": {

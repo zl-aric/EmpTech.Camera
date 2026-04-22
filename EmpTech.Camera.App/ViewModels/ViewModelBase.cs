@@ -206,16 +206,19 @@ public partial class ViewModelBase : ObservableObject
 
     public async Task GoHomeAsync()
     {
-        var isSingle = false;
         if (this.GeneralOption == null) return;
-        var businessType = this.BTypeOption?.CurrentValue.BusinessType ?? EmpTech.Camera.Data.Enums.BusinessType.ExitAndEntry;
-        if (BitOperations.PopCount((uint)businessType) == 1 ||
-            this.GeneralOption.CurrentValue.CaptureMode == CaptureMode.Multi)
-            isSingle = true;
+        var isSingle = JudgeIsSingleCapture();
         if (isSingle)
             await NavigationService!.NavigateToAsync<BusinessTypeSingleViewModel>();
         else
             await NavigationService!.NavigateToAsync<BusinessTypeSelectViewModel>();
+    }
+
+    public bool JudgeIsSingleCapture()
+    {
+        var businessType = this.BTypeOption?.CurrentValue.BusinessType ?? EmpTech.Camera.Data.Enums.BusinessType.ExitAndEntry;
+        return BitOperations.PopCount((uint)businessType) == 1 ||
+               this.GeneralOption!.CurrentValue.CaptureMode == CaptureMode.Single;
     }
 
     protected virtual Task OnNextStep(Type viewModelType)

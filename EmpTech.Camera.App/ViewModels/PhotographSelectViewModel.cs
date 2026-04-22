@@ -167,7 +167,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
         if (this.SelectedPhoto.Validated)
         {
-            var manualCheckResult = await GoManualCheckAsync();
+            var manualCheckResult = await PhotoQualityValidateAsync();
             if (manualCheckResult)
             {
                 this.Logger?.LogInformation("照片检测通过,进入下一步");
@@ -195,7 +195,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         }
     }
 
-    private async Task<bool> GoManualCheckAsync()
+    private async Task<bool> PhotoQualityValidateAsync()
     {
         //进行人检
         if (!this._photoQualityValidateOption!.CurrentValue.Enable) return true;
@@ -328,7 +328,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         };
         _autoSelectPhotoTimer.Expired += async (_, _) =>
         {
-            var manualCheck = await GoManualCheckAsync();
+            var manualCheck = await PhotoQualityValidateAsync();
             if (manualCheck)
                 GotoNext();
         };

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.Input;
@@ -32,7 +32,7 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         NeedRecorded = false;
         ShowExitAndEntry = true;
         ShowIDCard = true;
-        ShowSocialInsuranceCard = true;
+        ShowSocialSecurity = true;
         ShowDrivingLicence = true;
     }
 
@@ -58,13 +58,13 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
             ShowDrivingLicence = true;
         if (this.BTypeOption.CurrentValue.BusinessType.HasFlag(BusinessType.IDCard))
             ShowIDCard = true;
-        if (this.BTypeOption.CurrentValue.BusinessType.HasFlag(BusinessType.SocialInsuranceCard))
-            ShowSocialInsuranceCard = true;
+        if (this.BTypeOption.CurrentValue.BusinessType.HasFlag(BusinessType.SocialSecurity))
+            ShowSocialSecurity = true;
     }
 
     public bool ShowExitAndEntry { get; set; }
     public bool ShowIDCard { get; set; }
-    public bool ShowSocialInsuranceCard { get; set; }
+    public bool ShowSocialSecurity { get; set; }
 
     public bool ShowDrivingLicence { get; set; }
 

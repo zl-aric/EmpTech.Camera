@@ -154,10 +154,15 @@ public partial class PhotographViewModel : ViewModelBase
     protected override async Task OnLoaded()
     {
         StartCountdown();
-        await StartCapture();
+        //判断是否为单功能拍照
+        await StartSingleCapture();
     }
-
-    public async Task StartCapture()
+    
+    /// <summary>
+    /// 单功能拍照
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"></exception>
+    public async Task StartSingleCapture()
     {
         try
         {
@@ -179,7 +184,7 @@ public partial class PhotographViewModel : ViewModelBase
                         BusinessType.DriverLicense => "DriverLicense",
                         BusinessType.ExitAndEntry => "ExitAndEntry",
                         BusinessType.IDCard => "IDCard",
-                        BusinessType.SocialInsuranceCard => "SocialInsuranceCard",
+                        BusinessType.SocialSecurity => "SocialSecurity",
                         _ => throw new ArgumentOutOfRangeException()
                     };
 
@@ -190,7 +195,7 @@ public partial class PhotographViewModel : ViewModelBase
                     }
 
                     if (this.FlowData.BusinessType == BusinessType.ExitAndEntry)
-                        photoType += ",CSJOrgPhoto";
+                        photoType += ",CSJOrgPhoto"; //母片
 
                     var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
                     {

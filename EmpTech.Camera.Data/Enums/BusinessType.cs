@@ -10,6 +10,6 @@ public enum BusinessType
 {
     [Description("出入境")] ExitAndEntry = 1 << 0,
     [Description("身份证")] IDCard = 1 << 1,
-    [Description("社保卡")] SocialInsuranceCard = 1 << 2,
+    [Description("社保卡")] SocialSecurity = 1 << 2,
     [Description("驾驶证")] DriverLicense = 1 << 3
 }

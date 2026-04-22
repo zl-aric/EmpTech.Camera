@@ -102,8 +102,8 @@
     "IDCardDescription": "可拍摄大陆居民二代身份证照片",
     "DrivingLicence": "驾驶证",
     "DrivingLicenceDescription": "可拍摄机动车驾驶证照片",
-    "SocialInsuranceCard": "社保卡",
-    "SocialInsuranceCardDescription": "可拍摄社会保障卡照片",
+    "SocialSecurity": "社保卡",
+    "SocialSecurityDescription": "可拍摄社会保障卡照片",
     "ChangeLangTip": "To change the language, please click the button",
     "ChangeLangButtonText": "Language"
   },
@@ -204,7 +204,7 @@
     "UnKnownUser": "佚名",
     "ExitAndEntry": "出入境",
     "IDCard": "身份证",
-    "SocialInsuranceCard": "社保卡",
+    "SocialSecurity": "社保卡",
     "DrivingLicence": "驾驶证"
   },
   "PhotoUpload": {

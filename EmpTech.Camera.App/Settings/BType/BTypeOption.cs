@@ -55,7 +55,7 @@ public class BTypeOption : BaseOption<BTypeOption>
         [
             new() { BusinessType = BusinessTypeEnum.ExitAndEntry, QualityValidateEnabled = false, SelectedPluginKey = null },
             new() { BusinessType = BusinessTypeEnum.IDCard, QualityValidateEnabled = false, SelectedPluginKey = null },
-            new() { BusinessType = BusinessTypeEnum.SocialInsuranceCard, QualityValidateEnabled = false, SelectedPluginKey = null },
+            new() { BusinessType = BusinessTypeEnum.SocialSecurity, QualityValidateEnabled = false, SelectedPluginKey = null },
             new() { BusinessType = BusinessTypeEnum.DriverLicense, QualityValidateEnabled = false, SelectedPluginKey = null }
         ];
     }
