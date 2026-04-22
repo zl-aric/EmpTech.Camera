@@ -26,6 +26,11 @@ public partial class BTypeSettingModel : ObservableObject
 
     public Array BusinessNoTypes { get; } = Enum.GetValues(typeof(BusinessNoType));
 
+    /// <summary>
+    /// 已启用的业务类型列表（供默认主业务类型 ComboBox 选择）
+    /// </summary>
+    public ObservableCollection<BusinessTypeEnum> EnabledBusinessTypes { get; } = [];
+
     private readonly BTypeOption _bTypeOption;
     private readonly PhotoQualityValidateExtenOption _qualityValidateOption;
 
@@ -54,6 +59,12 @@ public partial class BTypeSettingModel : ObservableObject
     private string _areaCode = string.Empty;
 
     /// <summary>
+    /// 默认的主业务类型
+    /// </summary>
+    [ObservableProperty]
+    private BusinessTypeEnum _defaultBusinessType;
+
+    /// <summary>
     /// 是否显示航信相关字段
     /// </summary>
     public bool IsHxMode => BusinessNoType == BusinessNoType.GetByHx;
@@ -67,14 +78,55 @@ public partial class BTypeSettingModel : ObservableObject
         _businessNoType = _bTypeOption.BusinessNoType;
         _prefix = _bTypeOption.Prefix ?? string.Empty;
         _areaCode = _bTypeOption.AreaCode ?? string.Empty;
+        _defaultBusinessType = _bTypeOption.DefaultBusinessType;
 
         LoadQualityValidatePlugins();
         InitializeBusinessTypeOptions();
+        InitEnabledBusinessTypes();
     }
 
     partial void OnBusinessNoTypeChanged(BusinessNoType value)
     {
         OnPropertyChanged(nameof(IsHxMode));
+    }
+
+    /// <summary>
+    /// 初始化时全量填充 EnabledBusinessTypes（仅构造时调用一次）
+    /// </summary>
+    private void InitEnabledBusinessTypes()
+    {
+        foreach (var item in BusinessTypeOptions.Where(i => i.IsChecked))
+        {
+            EnabledBusinessTypes.Add(item.Type);
+        }
+
+        // 如果配置中的默认类型不在已启用列表中，重置为第一个启用的类型
+        if (EnabledBusinessTypes.Count > 0 && !EnabledBusinessTypes.Contains(DefaultBusinessType))
+        {
+            DefaultBusinessType = EnabledBusinessTypes[0];
+        }
+    }
+
+    /// <summary>
+    /// 根据变化的业务类型项，增量更新 EnabledBusinessTypes 列表
+    /// </summary>
+    private void RefreshEnabledBusinessTypes(BTypeItem changedItem)
+    {
+        if (changedItem.IsChecked)
+        {
+            if (!EnabledBusinessTypes.Contains(changedItem.Type))
+                EnabledBusinessTypes.Add(changedItem.Type);
+        }
+        else
+        {
+            EnabledBusinessTypes.Remove(changedItem.Type);
+
+            // 如果当前选中的默认类型被取消启用，重置为第一个启用的类型
+            if (EnabledBusinessTypes.Count > 0 && !EnabledBusinessTypes.Contains(DefaultBusinessType))
+            {
+                DefaultBusinessType = EnabledBusinessTypes[0];
+            }
+        }
     }
 
     /// <summary>
@@ -136,6 +188,9 @@ public partial class BTypeSettingModel : ObservableObject
                 QualityValidateEnabled = config?.QualityValidateEnabled ?? false
             };
 
+            // 订阅 IsChecked 变化事件，增量刷新 EnabledBusinessTypes
+            item.IsCheckedChanged += RefreshEnabledBusinessTypes;
+
             // 填充可选插件列表
             foreach (var plugin in QualityValidatePlugins)
             {
@@ -171,6 +226,7 @@ public partial class BTypeSettingModel : ObservableObject
             _bTypeOption.BusinessNoType = BusinessNoType;
             _bTypeOption.Prefix = Prefix;
             _bTypeOption.AreaCode = AreaCode;
+            _bTypeOption.DefaultBusinessType = DefaultBusinessType;
 
             // 3. 保存业务类型的质检配置到 BTypeOption
             _bTypeOption.BusinessTypeConfigs.Clear();
@@ -207,6 +263,11 @@ public partial class BTypeItem : ObservableObject
     private string? _selectedPluginKey;
     private PluginSelectableItem? _selectedPlugin;
 
+    /// <summary>
+    /// 当 IsChecked 变化时触发，用于通知父 ViewModel 刷新已启用列表
+    /// </summary>
+    public event Action<BTypeItem>? IsCheckedChanged;
+
     public BusinessTypeEnum Type
     {
         get => _type;
@@ -222,7 +283,13 @@ public partial class BTypeItem : ObservableObject
     public bool IsChecked
     {
         get => _isChecked;
-        set => SetProperty(ref _isChecked, value);
+        set
+        {
+            if (SetProperty(ref _isChecked, value))
+            {
+                IsCheckedChanged?.Invoke(this);
+            }
+        }
     }
 
     /// <summary>

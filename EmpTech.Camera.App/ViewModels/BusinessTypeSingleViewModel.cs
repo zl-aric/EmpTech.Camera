@@ -101,8 +101,17 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
                 return;
         }
 
-        this.Logger?.LogInformation("用户选择: {S}", this.BTypeOption!.CurrentValue.BusinessType.ToString());
-        this.FlowData!.BusinessType = this.BTypeOption!.CurrentValue.BusinessType;
+        if (this.GeneralOption!.CurrentValue.CaptureMode == CaptureMode.Single)
+        {
+            this.Logger?.LogInformation("单功能照相,用户选择: {S}", this.BTypeOption!.CurrentValue.BusinessType.ToString());
+            this.FlowData!.BusinessType = this.BTypeOption!.CurrentValue.BusinessType;
+        }
+        else
+        {
+            this.Logger?.LogInformation("多功能照相,使用默认主业务类型: {S}", this.BTypeOption!.CurrentValue.DefaultBusinessType.ToString());
+            this.FlowData!.BusinessType = this.BTypeOption!.CurrentValue.DefaultBusinessType;
+        }
+
         this.FlowData!.FlowId =
             await this.BusinessFlowService!.StartFlowAsync(AuthType.None,
                 this.BTypeOption!.CurrentValue.BusinessType);

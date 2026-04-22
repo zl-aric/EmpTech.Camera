@@ -18,6 +18,11 @@ public class BTypeOption : BaseOption<BTypeOption>
     public BusinessTypeEnum BusinessType { get; set; }
 
     /// <summary>
+    /// 默认的主业务类型
+    /// </summary>
+    public BusinessTypeEnum DefaultBusinessType { get; set; }
+    
+    /// <summary>
     /// 业务编码生成规则
     /// </summary>
     public BusinessNoType BusinessNoType { get; set; }
@@ -40,8 +45,18 @@ public class BTypeOption : BaseOption<BTypeOption>
     public BTypeOption()
     {
         this.BusinessType = BusinessTypeEnum.ExitAndEntry | BusinessTypeEnum.IDCard | BusinessTypeEnum.DriverLicense;
+        this.DefaultBusinessType = BusinessTypeEnum.ExitAndEntry;
         this.BusinessNoType = BusinessNoType.Custom;
         this.AreaCode = "123456";
         this.Prefix = "test";
+
+        // 各业务类型的默认质检配置
+        this.BusinessTypeConfigs =
+        [
+            new() { BusinessType = BusinessTypeEnum.ExitAndEntry, QualityValidateEnabled = false, SelectedPluginKey = null },
+            new() { BusinessType = BusinessTypeEnum.IDCard, QualityValidateEnabled = false, SelectedPluginKey = null },
+            new() { BusinessType = BusinessTypeEnum.SocialInsuranceCard, QualityValidateEnabled = false, SelectedPluginKey = null },
+            new() { BusinessType = BusinessTypeEnum.DriverLicense, QualityValidateEnabled = false, SelectedPluginKey = null }
+        ];
     }
 }
