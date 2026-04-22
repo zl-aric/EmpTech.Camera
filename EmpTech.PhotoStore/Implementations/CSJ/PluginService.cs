@@ -5,7 +5,6 @@ using EmpTech.PhotoStore.Bases;
 using EmpTech.PhotoStore.Interfaces;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace EmpTech.PhotoStore.Implementations.CSJ

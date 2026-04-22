@@ -46,7 +46,7 @@
                     <TextBox Text="{Binding AreaCode, Mode=TwoWay}" />
                 </forms:FormItem>
 
-                <forms:FormItem Label="默认主业务类型" Tip="单业务模式下的默认业务类型，只能从已启用的类型中选择">
+                <forms:FormItem Label="默认主业务类型" Tip="多功能拍照模式下的默认业务类型，只能从已启用的类型中选择">
                     <ComboBox HorizontalAlignment="Stretch"
                               ItemsSource="{Binding EnabledBusinessTypes}"
                               SelectedItem="{Binding DefaultBusinessType, Mode=TwoWay}">

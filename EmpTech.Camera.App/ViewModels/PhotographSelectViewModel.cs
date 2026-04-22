@@ -41,7 +41,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
     public PhotographSelectViewModel(IServiceProvider provider) : base(provider)
     {
-        this._photoQualityValidateOption = provider.GetRequiredService<IOptionsMonitor<PhotoQualityValidateExtenOption>>();
+        this._photoQualityValidateOption =
+            provider.GetRequiredService<IOptionsMonitor<PhotoQualityValidateExtenOption>>();
 
         // 根据当前业务类型从 BTypeOption 配置中读取对应的质检插件 Key
         var currentBusinessType = FlowData?.BusinessType ?? BusinessType.ExitAndEntry;
@@ -200,20 +201,26 @@ public partial class PhotographSelectViewModel : ViewModelBase
     {
         //进行人检
         if (!this._photoQualityValidateOption!.CurrentValue.Enable) return true;
+        //当前业务类型是否需要进行质检
+        var subEnable =
+            this.BTypeOption!.CurrentValue.BusinessTypeConfigs.First(r =>
+                r.BusinessType == this.FlowData!.BusinessType).QualityValidateEnabled;
+        if (!subEnable) return true;
+
+        if (this.BTypeOption!.CurrentValue.BusinessTypeConfigs.All(c => c.BusinessType != this.FlowData!.BusinessType))
+            return true;
         var dialog = await DialogService!.ShowNonInteractiveDialogAsync<ManualCheckDialogModel>();
         try
         {
-            // BusinessType 是 Flags 枚举，可能同时包含多个值，需逐位拼接
-            var parts = new List<string>();
-            if (this.FlowData!.BusinessType.HasFlag(BusinessType.ExitAndEntry))
-                parts.Add(_option!.CurrentValue.PhotoBackgroundIsBlue ? "ExitAndEntry_Blue" : "ExitAndEntry");
-            if (this.FlowData!.BusinessType.HasFlag(BusinessType.IDCard))
-                parts.Add("IDCard");
-            if (this.FlowData!.BusinessType.HasFlag(BusinessType.SocialSecurity))
-                parts.Add("SocialSecurity");
-            if (this.FlowData!.BusinessType.HasFlag(BusinessType.DriverLicense))
-                parts.Add("DriverLicense");
-            var photoType = string.Join(",", parts);
+            var photoType = this.FlowData!.BusinessType switch
+            {
+                BusinessType.ExitAndEntry => _option!.CurrentValue.PhotoBackgroundIsBlue
+                    ? EmpTechUnity.ExitAndEntryBluePhotoType
+                    : EmpTechUnity.ExitAndEntryPhotoType,
+                BusinessType.IDCard => EmpTechUnity.IDCardPhotoType,
+                BusinessType.DriverLicense => EmpTechUnity.DriverLicensePhotoType,
+                _ => EmpTechUnity.ExitAndEntryPhotoType
+            };
 
             var args = new ValidateArgs
             {
@@ -225,12 +232,13 @@ public partial class PhotographSelectViewModel : ViewModelBase
             _eventId = await BusinessFlowService!.RecordEventStartAsync(PageId, "ManualCheck");
             var result = await _iPhotoQualityValidate!.ValidateAsync(args);
             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
-            if (result.Successed && result.Data?.DetectType == DetectType.OK)
+            if (result is { Successed: true, Data.DetectType: DetectType.OK })
             {
                 if (!string.IsNullOrEmpty(result.Data.PhotoReceivePath))
                 {
                     SelectedPhoto.PhotoPath = result.Data.PhotoReceivePath;
                 }
+
                 dialog.CancelCommand?.Execute(null);
 
                 return true;
@@ -241,7 +249,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
                 var reason = this.LocalizationService!.GetErrorString("ManualCheckFailed");
                 SelectedPhoto.NotValidatedReason = string.IsNullOrEmpty(errorMessage) ? reason : errorMessage;
                 SelectedPhoto.Validated = false;
-                this.NavigationService!.RefreshAsync();
+                await this.NavigationService!.RefreshAsync();
                 dialog.CancelCommand?.Execute(null);
                 return false;
             }
