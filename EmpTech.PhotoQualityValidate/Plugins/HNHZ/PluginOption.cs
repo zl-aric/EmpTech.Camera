@@ -1,13 +1,17 @@
 using EmpTech.Core.Option;
-using EmpTech.PhotoStore.Bases;
+using EmpTech.QualityValidate.Bases;
+using Newtonsoft.Json;
 
-namespace EmpTech.PhotoStore.Implementations.HNHZ;
+namespace EmpTech.QualityValidate.Plugins.HNHZ;
 
 /// <summary>
 /// 海南户政照片检测平台配置项
 /// </summary>
 public class PluginOption : BaseOption<PluginOption>
 {
+    [JsonIgnore]
+    public override string ConfigFilePath { get; } = "Configs/PhotoQualityValidate/HNHZ.json";
+
     /// <summary>
     /// 用户名
     /// </summary>
