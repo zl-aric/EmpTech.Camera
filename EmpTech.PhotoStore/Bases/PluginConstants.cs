@@ -6,9 +6,6 @@ namespace EmpTech.PhotoStore.Bases;
 
 public class PluginConstants
 {
-    public const string ManagerUploadFunc = "ManagerUploadFunc";
-    public const string ConfirmPhotoFunc = "ConfirmPhoto";
-    public const string QueryPhotoFunc = "QueryPhoto";
     public const string UploadPhotoFunc = "UploadPhoto";
     public const string ComparePhotoFunc = "ComparePhoto";
     public const string UploadHCInfoFunc = "UploadHCInfo";

@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Implementations.BenXi;
     name: "BenXiPlugin",
     version: "1.23.929.1",
     description: "本溪照相设备照片保存接口",
-    functions: [PluginConstants.QueryPhotoFunc, PluginConstants.UploadPhotoFunc],
+    functions: [PluginConstants.UploadPhotoFunc],
     photoTypes: [])]
 public class PluginService : IPhotoStorePlugin
 {

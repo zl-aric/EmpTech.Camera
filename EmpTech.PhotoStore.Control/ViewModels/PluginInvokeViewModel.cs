@@ -126,12 +126,6 @@ public partial class PluginInvokeViewModel : ViewModelBase
             {
                 args = Newtonsoft.Json.JsonConvert.DeserializeObject(ArgsJson, argsType);
             }
-            else if (SelectedFunc == PluginConstants.ConfirmPhotoFunc ||
-                     SelectedFunc == PluginConstants.ManagerUploadFunc)
-            {
-                // 这两个 func 接收 string 参数
-                args = ArgsJson.Trim().Trim('"');
-            }
 
             var result = await plugin.InvokeAsync(SelectedFunc, args!);
             ResultText = result.Successed
