@@ -52,13 +52,19 @@ public class PluginOption : BaseOption<PluginOption>
     /// </summary>
     [OptionDisplay("图片下载存储位置")]
     public string DownloadPhotoPath { get; set; }
-
+    
     /// <summary>
     /// 是否保存质检失败的图片
     /// </summary>
     [OptionDisplay("是否保存质检失败的图片")]
     public bool EnableSaveFailedPhoto { get; set; }
 
+    /// <summary>
+    /// 错误图片存储目录
+    /// </summary>
+    [OptionDisplay("质检失败的图片存储位置")]
+    public string FailedStoreFolder { get; set; }
+    
     /// <summary>
     /// 查询接口最大重试次数
     /// </summary>

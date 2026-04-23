@@ -1,16 +1,12 @@
-using System.Net.Http.Json;
-using System.Security.Cryptography;
 using System.Text;
 using EmpTech.Core;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Math;
-using Org.BouncyCastle.Math.EC;
 using Org.BouncyCastle.Security;
 
-namespace EmpTech.QualityValidate.Plugins.XDJiangXi;
+namespace EmpTech.QualityValidate.Plugins.JiangXi;
 
 /// <summary>
 /// 一窗通拍(YCTP)服务包装器，使用SM2/SM4加密通信

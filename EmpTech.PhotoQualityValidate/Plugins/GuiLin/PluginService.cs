@@ -14,16 +14,18 @@ namespace EmpTech.QualityValidate.Plugins.GuiLin;
 
 /// <summary>
 /// 桂林质检平台插件
-/// 身份证照片走桂林本地质检平台，其他类型转发给 XDPlugin 处理
+/// 在原本的旧的逻辑中,包含上传雄帝质检平台的逻辑，最新版本已经删除
 /// </summary>
 [PluginMetadata(
     name: "GuiLinPlugin",
     version: "1.24.0425.1",
     description: "桂林质检平台",
-    photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "IDCard", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner", "DriverLicense"])]
+    photoTypes:
+    [
+        "ExitAndEntry", "ExitAndEntry_Blue", "IDCard", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner", "DriverLicense"
+    ])]
 public class PluginService : IPhotoQualityValidate
 {
-    private readonly IPhotoQualityValidate? _xdPlugin;
     private readonly IOptionsMonitor<PluginOption> _option;
     private string _fileId = "";
     private string _uploadOrgPhoto = "";
@@ -35,7 +37,6 @@ public class PluginService : IPhotoQualityValidate
         IHttpClientFactory factory,
         IOptionsMonitor<PluginOption> option)
     {
-        _xdPlugin = serviceProvider.GetKeyedService<IPhotoQualityValidate>("XDPlugin");
         Logger = logger;
         HttpClientFactory = factory;
         _option = option;
@@ -50,9 +51,7 @@ public class PluginService : IPhotoQualityValidate
         // 非身份证类型转发给 XDPlugin
         if (args.PhotoType != "IDCard")
         {
-            if (_xdPlugin == null)
-                return new EmpTechGenericityResult<DetectModel>(false, "XDPlugin未注册");
-            return await _xdPlugin.ValidateAsync(args);
+            return new EmpTechGenericityResult<DetectModel>(false, "非身份证类型照片走XDPlugin处理");
         }
 
         var uploadResult = await UploadPhotoAsync(args);
@@ -175,6 +174,7 @@ public class PluginService : IPhotoQualityValidate
                     {
                         result.UsePltPhoto = false;
                     }
+
                     return new EmpTechGenericityResult<DetectModel>(true, "照片检测通过", result);
                 default:
                     result.DetectType = DetectType.Detecting;
@@ -213,37 +213,13 @@ public class PluginService : IPhotoQualityValidate
                 PluginConstants.SaveBase64AsImage(base64Img, downLoadPath);
                 result.UsePltPhoto = true;
                 result.PhotoReceivePath = downLoadPath;
-
-                // 上传到 XD 平台
-                if (_xdPlugin != null)
-                {
-                    var uploadXdResult = await _xdPlugin.ValidateAsync(args);
-                    if (!uploadXdResult.Successed)
-                    {
-                        result.DetectType = DetectType.NG;
-                        return new EmpTechGenericityResult<DetectModel>(false, uploadXdResult.ErrorMessage, result);
-                    }
-
-                    // 查询 XD 平台结果
-                    for (int i = 0; i < 10; i++)
-                    {
-                        await Task.Delay(1000);
-                        var queryXdResult = await _xdPlugin.ValidateAsync(args);
-                        if (queryXdResult.Successed && queryXdResult.Data?.DetectType == DetectType.OK)
-                        {
-                            if (queryXdResult.Data.UsePltCode)
-                                result.PhotoReceiveNumber = queryXdResult.Data.PhotoReceiveNumber;
-                            break;
-                        }
-                        if (queryXdResult.Data?.DetectType == DetectType.NG)
-                            return queryXdResult;
-                    }
-                }
                 return new EmpTechGenericityResult<DetectModel>(true, "", result);
             }
+
             return new EmpTechGenericityResult<DetectModel>(false,
                 $"下载照片出错:{downLoadObj["DATA"]?["ERROR_MSG"]}", result);
         }
+
         return new EmpTechGenericityResult<DetectModel>(false, $"下载照片出错:{downLoadObj["MSG"]}", result);
     }
 
@@ -307,9 +283,9 @@ public class PluginService : IPhotoQualityValidate
     private void SaveFailedPhoto(string errMsg)
     {
         if (!_option.CurrentValue.EnableSaveFailedPhoto) return;
-        var savePath = "D:\\spc_photos\\GLERROR\\" + DateTime.Now.ToString("yyyyMMdd");
-        var orgPath = savePath + "\\Org\\";
-        var cropPath = savePath + "\\Crop\\";
+        var savePath = $"{_option.CurrentValue.DownloadPhotoPath}/{_option.CurrentValue.FailedStoreFolder}/{DateTime.Now:yyyyMMdd}";
+        var orgPath = $"{savePath}/Org/";
+        var cropPath = $"{savePath}/Crop/";
         if (!Directory.Exists(orgPath)) Directory.CreateDirectory(orgPath);
         if (!Directory.Exists(cropPath)) Directory.CreateDirectory(cropPath);
 
