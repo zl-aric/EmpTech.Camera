@@ -156,7 +156,7 @@ public partial class PhotographViewModel : ViewModelBase
         StartCountdown();
         await StartCapture();
     }
-    
+
     private StartCaptureParam BuildCaptureParam()
     {
         var lang = "zh-CN";
@@ -292,36 +292,55 @@ public partial class PhotographViewModel : ViewModelBase
                             this.Logger?.LogInformation("拍照成功,进入下一步");
                             //拍照成功,进入下一步
                             EmpTechUnity.RunOnUIThread(() => { CanCancel = false; });
-                            FlowData!.Photos = [];
-                            List<PhotoItem> tempPhotos = [];
+                            FlowData.PhotoRecord = new PhotoRecord();
                             if (subReponse.Data["photos"] is JArray photos)
                             {
                                 foreach (var photo in photos)
                                 {
                                     var photoItem = new PhotoItem
                                     {
+                                        PhotoType = photo["photoType"].ToString(),
                                         NotValidatedReason = photo["nopassReason"].ToString(),
                                         OriginalPath = photo["photoPath_Org"].ToString(),
                                         Validated = bool.Parse(photo["passed"].ToString())
                                     };
-
-                                    if (this.FlowData!.BusinessType == BusinessType.ExitAndEntry)
-                                        photoItem.MasterPhotoPath =
-                                            photo["otherCropPhotos"]![0]!["photoPath"].ToString();
-
                                     //2025-10-30 裁切图失败时，显示原图。但是原图有被强制通过，上传到航信接口的风险，但是原图没有打标，上传预计会失败
                                     var photoPath = photo["photoPath"].ToString();
                                     photoItem.PhotoPath = !string.IsNullOrEmpty(photoPath)
                                         ? photoPath
                                         : photoItem.OriginalPath;
                                     photoItem.PhotoPathExists = !string.IsNullOrEmpty(photoPath);
-                                    tempPhotos.Add(photoItem);
+
+                                    FlowData.PhotoRecord.AddCropPhoto(photoItem);
+
+                                    //其他裁切图
+                                    if (photo["otherCropPhotos"] is not JArray otherPhotos) continue;
+                                    foreach (var otherPhoto in otherPhotos)
+                                    {
+                                        var otherPhotoItem = new PhotoItem
+                                        {
+                                            PhotoType = otherPhoto["photoType"].ToString(),
+                                            NotValidatedReason = otherPhoto["nopassReason"].ToString(),
+                                            OriginalPath = otherPhoto["photoPath_Org"].ToString(),
+                                            Validated = bool.Parse(otherPhoto["passed"].ToString())
+                                        };
+                                        
+                                        var otherPhotoPath = otherPhoto["photoPath"].ToString();
+                                        otherPhotoItem.PhotoPath = !string.IsNullOrEmpty(otherPhotoPath)
+                                            ? otherPhotoPath
+                                            : otherPhotoItem.OriginalPath;
+                                        otherPhotoItem.PhotoPathExists = !string.IsNullOrEmpty(otherPhotoPath);
+                                        
+                                        if (otherPhotoItem.PhotoType == EmpTechUnity.MasterPhotoType)
+                                            FlowData.PhotoRecord.SetMasterPhotoPath(otherPhotoItem.PhotoPath);
+                                        else
+                                            FlowData.PhotoRecord.AddCropPhoto(otherPhotoItem);
+                                    }
                                 }
                             }
 
-                            FlowData.Photos = tempPhotos;
                             //添加一个拍照成功的记录
-                            if (FlowData is { Photos: not null } && FlowData.Photos.Any(r => r.Validated))
+                            if (FlowData.PhotoRecord.CropPhotos.Values.SelectMany(r => r).Any(r => r.Validated))
                             {
                                 this.Logger?.LogInformation("拍照成功,添加拍照记录");
                                 await this.TakePhotoRecordService?.AddAsync(FlowData.No)!;

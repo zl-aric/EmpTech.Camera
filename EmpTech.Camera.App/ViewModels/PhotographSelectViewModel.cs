@@ -90,7 +90,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
     {
         this.CanConfirm = false;
         this.Photos.Clear();
-        foreach (var photo in this.FlowData!.Photos)
+        foreach (var photo in this.FlowData!.PhotoRecord.CropPhotos.Values.SelectMany(r => r))
             this.Photos.Add(photo);
         RecalculateSelectable();
         this.SelectedPhoto = this.Photos.FirstOrDefault(r => r.Validated);

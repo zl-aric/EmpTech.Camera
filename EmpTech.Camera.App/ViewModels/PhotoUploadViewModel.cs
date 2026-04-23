@@ -112,9 +112,9 @@ public partial class PhotoUploadViewModel : ViewModelBase
             }
 
             //母片
-            if (File.Exists(this.FlowData.SelectedPhoto.MasterPhotoPath))
+            if (File.Exists(this.FlowData.PhotoRecord.MasterPhotoPath))
             {
-                var imageBytes = await File.ReadAllBytesAsync(this.FlowData.SelectedPhoto.MasterPhotoPath);
+                var imageBytes = await File.ReadAllBytesAsync(this.FlowData.PhotoRecord.MasterPhotoPath);
                 model.OriginalContent = Convert.ToBase64String(imageBytes);
             }
 

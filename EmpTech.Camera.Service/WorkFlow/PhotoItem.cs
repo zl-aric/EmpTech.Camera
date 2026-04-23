@@ -3,6 +3,11 @@
 public class PhotoItem
 {
     /// <summary>
+    /// 照片类型
+    /// </summary>
+    public string PhotoType { get; set; }
+
+    /// <summary>
     /// 是否已经通过验证
     /// </summary>
     public bool Validated { get; set; }
@@ -18,15 +23,10 @@ public class PhotoItem
     public string PhotoPath { get; set; }
     
     /// <summary>
-    /// 裁切图是否真的存在,不存在时，PhotoPath的值是 母片
+    /// 裁切图是否真的存在,不存在时，PhotoPath的值是原始照片
     /// </summary>
     public bool PhotoPathExists { get; set; }
 
-    /// <summary>
-    /// 母片
-    /// </summary>
-    public string MasterPhotoPath { get; set; }
-    
     /// <summary>
     /// 未通过检查的原因
     /// </summary>

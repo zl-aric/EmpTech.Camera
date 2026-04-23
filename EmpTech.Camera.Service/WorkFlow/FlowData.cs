@@ -112,9 +112,9 @@ public class FlowData : IScopedService
     public int ReTakeTimes { get; set; } = 1;
 
     /// <summary>
-    /// 拍摄后的照片
+    /// 拍照后的数据存储模型
     /// </summary>
-    public List<PhotoItem> Photos { get; set; }
+    public PhotoRecord PhotoRecord { get; set; }
 
     /// <summary>
     /// 用户最终选择的照片
