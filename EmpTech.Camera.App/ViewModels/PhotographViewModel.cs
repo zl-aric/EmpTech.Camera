@@ -324,13 +324,13 @@ public partial class PhotographViewModel : ViewModelBase
                                             OriginalPath = otherPhoto["photoPath_Org"].ToString(),
                                             Validated = bool.Parse(otherPhoto["passed"].ToString())
                                         };
-                                        
+
                                         var otherPhotoPath = otherPhoto["photoPath"].ToString();
                                         otherPhotoItem.PhotoPath = !string.IsNullOrEmpty(otherPhotoPath)
                                             ? otherPhotoPath
                                             : otherPhotoItem.OriginalPath;
                                         otherPhotoItem.PhotoPathExists = !string.IsNullOrEmpty(otherPhotoPath);
-                                        
+
                                         if (otherPhotoItem.PhotoType == EmpTechUnity.MasterPhotoType)
                                             FlowData.PhotoRecord.SetMasterPhotoPath(otherPhotoItem.PhotoPath);
                                         else
@@ -347,7 +347,11 @@ public partial class PhotographViewModel : ViewModelBase
                             }
 
                             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
-                            await this.NavigationService!.NavigateToAsync<PhotographSelectViewModel>();
+
+                            if (JudgeIsSingleCapture())
+                                await this.NavigationService!.NavigateToAsync<PhotographSelectViewModel>();
+                            else
+                                await this.NavigationService!.NavigateToAsync<PhotographMultipleViewModel>();
                         }
                         else
                         {

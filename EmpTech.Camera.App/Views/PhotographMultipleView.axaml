@@ -1,0 +1,195 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+             xmlns:layout="clr-namespace:EmpTech.Camera.App.Layout"
+             xmlns:vm="using:EmpTech.Camera.App.ViewModels"
+             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
+             xmlns:gif="clr-namespace:Avalonia.Labs.Gif;assembly=Avalonia.Labs.Gif"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="1024"
+             x:Name="Root"
+             x:Class="EmpTech.Camera.App.Views.PhotographMultipleView"
+             x:DataType="vm:PhotographMultipleViewModel">
+    <Design.DataContext>
+        <vm:PhotographMultipleViewModel />
+    </Design.DataContext>
+    <UserControl.Resources>
+        <converters:StringToBitmapConverter x:Key="StringToBitmapConverter" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <!-- 卡片默认边框 -->
+        <Style Selector="Border.CardBorder">
+            <Setter Property="BorderBrush" Value="#E5E5E5" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <!-- 卡片选中边框 -->
+        <Style Selector="Border.CardBorder.selected">
+            <Setter Property="BorderBrush" Value="#006EFF" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <!-- 默认标题颜色 -->
+        <Style Selector="Border.CardBorder TextBlock.TitleText">
+            <Setter Property="Foreground" Value="#333333" />
+        </Style>
+        <!-- 选中标题颜色 -->
+        <Style Selector="Border.CardBorder.selected TextBlock.TitleText">
+            <Setter Property="Foreground" Value="#006EFF" />
+        </Style>
+        <!-- 默认提示颜色 -->
+        <Style Selector="Border.CardBorder TextBlock.WarningText">
+            <Setter Property="Foreground" Value="#999999" />
+        </Style>
+        <!-- 选中提示颜色 -->
+        <Style Selector="Border.CardBorder.selected TextBlock.WarningText">
+            <Setter Property="Foreground" Value="#E10011" />
+        </Style>
+    </UserControl.Styles>
+
+    <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
+                       Countdown="120"
+                       SDKVersion="{Binding SDKVersion}"
+                       AutoCancelCommand="{Binding AutoCancelCommand}"
+                       ManualCancelCommand="{Binding ManualCancelCommand}"
+                       PreStepCommand="{Binding PrevStepCommand}"
+                       LoadedCommand="{Binding LoadedCommand}"
+                       DetachedFromVisualTreeCommand="{Binding DetachedFromVisualTreeCommand}"
+                       SubHeaderTextState="{Binding SubHeaderTextState}"
+                       SubHeaderText="{Binding SubTitleContent}"
+                       SubHeaderTip="{Binding SubHeaderTip}"
+                       SubHeaderPrefixText="{Binding SubHeaderPrefixText}"
+                       ShowSubHeaderPrefixText="True"
+                       ShowSubHeaderTip="True">
+        <layout:PageLayout.SubBodyContent>
+            <ItemsControl ItemsSource="{Binding BusinessTypePhotos}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="50" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PhotographMultipleViewModel+BusinessTypePhotoItem">
+                        <Border Width="320"
+                                Background="#FFFFFF"
+                                CornerRadius="10"
+                                Classes="CardBorder"
+                                Classes.selected="{Binding IsSelected}">
+                            <Interaction.Behaviors>
+                                <EventTriggerBehavior EventName="PointerPressed">
+                                    <InvokeCommandAction Command="{Binding ElementName=Root, Path=DataContext.ToggleSelectCommand}"
+                                                         CommandParameter="{Binding}" />
+                                </EventTriggerBehavior>
+                            </Interaction.Behaviors>
+                            <Grid RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,20">
+                                <!-- 标题 -->
+                                <TextBlock Grid.Row="0"
+                                           Classes="TitleText"
+                                           Text="{Binding DisplayName}"
+                                           FontSize="24"
+                                           FontWeight="Bold"
+                                           Height="55"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,20,0,10" />
+                                <!-- 提示文字 -->
+                                <TextBlock Grid.Row="1"
+                                           Classes="WarningText"
+                                           Text="{Binding WarningText}"
+                                           FontSize="16"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,0,0,20" />
+                                <!-- 照片区域 -->
+                                <Border Grid.Row="2"
+                                        HorizontalAlignment="Center"
+                                        Background="#FFFFFF"
+                                        CornerRadius="4"
+                                        BorderBrush="Gray"
+                                        BorderThickness="1">
+                                    <Grid>
+                                        <Image Source="{Binding PhotoPath, Converter={StaticResource StringToBitmapConverter}}"
+                                               Width="260"
+                                               Height="340"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Stretch="UniformToFill" />
+                                    </Grid>
+                                </Border>
+                                <!-- 选中标记 -->
+                                <Image Grid.Row="0"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Top"
+                                       Width="55" Height="55"
+                                       Margin="0,-2,-2,0"
+                                       IsVisible="{Binding IsSelected}"
+                                       Source="avares://EmpTech.Camera.App/Assets/SelectedTag.png" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </layout:PageLayout.SubBodyContent>
+        <layout:PageLayout.BodyActionContent>
+            <DockPanel Height="110"
+                       LastChildFill="False">
+                <Button DockPanel.Dock="Left"
+                        Classes="Btn-Default"
+                        Command="{Binding PrevStepCommand}"
+                        Margin="20,0,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c1;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{lang:LocalizationMarkUp Button.Pre}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button DockPanel.Dock="Right"
+                        Classes="Btn-Success"
+                        Command="{Binding ConfirmCommand}"
+                        Margin="10,0,20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                   Text="&#xe7c2;"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{lang:LocalizationMarkUp Button.Confirm}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <DockPanel DockPanel.Dock="Right" IsVisible="{Binding CanRetake}">
+                    <Button DockPanel.Dock="Right"
+                            Classes="Btn-Danger"
+                            Command="{Binding ReTakeCommand}"
+                            Margin="10,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock FontFamily="avares://EmpTech.Camera.App/Assets/Fonts/#iconfont"
+                                       Text="&#xe7c0;"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="{lang:LocalizationMarkUp Button.ReTake}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <gif:GifImage DockPanel.Dock="Right" Width="32" Height="29"
+                                  Opacity="0.99"
+                                  OpacityMask="#FFFFFF"
+                                  Source="avares://EmpTech.Camera.App/Assets/arrows-yellow.gif" Stretch="Uniform" />
+                    <TextBlock DockPanel.Dock="Right"
+                               VerticalAlignment="Center"
+                               TextAlignment="Right"
+                               Foreground="#E58A22"
+                               FontSize="34"
+                               Text="{Binding TipText}">
+                    </TextBlock>
+                </DockPanel>
+            </DockPanel>
+        </layout:PageLayout.BodyActionContent>
+    </layout:PageLayout>
+</UserControl>
