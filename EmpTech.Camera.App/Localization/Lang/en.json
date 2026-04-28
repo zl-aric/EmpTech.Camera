@@ -161,6 +161,7 @@
     "HXSetting": "HX Config",
     "ManualCheckSetting": "ManualCheck Config",
     "PhotoQualityValidateSetting": "Photo Quality Config",
+    "PhotoStoreSetting": "Photo Store Config",
     "BTypeSetting": "Business Type Config",
     "StatisticsSetting": "Statistics"
   },

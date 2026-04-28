@@ -161,6 +161,7 @@
     "HXSetting": "航信接口配置",
     "ManualCheckSetting": "人检接口配置",
     "PhotoQualityValidateSetting": "照片质量检测配置",
+    "PhotoStoreSetting": "照片存储配置",
     "BTypeSetting": "业务类型配置",
     "StatisticsSetting": "统计信息"
   },

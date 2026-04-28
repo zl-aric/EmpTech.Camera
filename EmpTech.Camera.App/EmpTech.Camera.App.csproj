@@ -226,6 +226,7 @@
       <ProjectReference Include="..\EmpTech.DisPhotoCapture\EmpTech.DisPhotoCapture.csproj" />
       <ProjectReference Include="..\EmpTech.HXWebService\EmpTech.HXWebService.csproj" />
       <ProjectReference Include="..\EmpTech.LicenseVerification\EmpTech.LicenseVerification.csproj" />
+      <ProjectReference Include="..\EmpTech.PhotoStore\EmpTech.PhotoStore.csproj" />
       <ProjectReference Include="..\EmpTech.PhotoQualityValidate\EmpTech.PhotoQualityValidate.csproj" />
       <ProjectReference Include="..\EmpTech.Printer.DisA4Print\EmpTech.Printer.DisA4Print.csproj" />
       <ProjectReference Include="..\EmpTech.Printer.DisEntrySlipPrint\EmpTech.Printer.DisEntrySlipPrint.csproj" />
@@ -328,6 +329,7 @@
         <SubType>Code</SubType>
       </Compile>
       <Compile Remove="Dialogs\ViewModels\ExceptionDialogModel.cs" />
+      <Compile Remove="Settings\PhotoStore\PhotoStoreSetting.axaml.cs" />
     </ItemGroup>
 
     <ItemGroup>

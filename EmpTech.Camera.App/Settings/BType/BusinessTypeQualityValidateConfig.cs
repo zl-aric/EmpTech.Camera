@@ -1,6 +1,6 @@
 using BusinessTypeEnum = EmpTech.Camera.Data.Enums.BusinessType;
 
-namespace EmpTech.Camera.App.Settings.PhotoQualityValidate;
+namespace EmpTech.Camera.App.Settings.BType;
 
 /// <summary>
 /// 业务类型的照片质量检测配置

@@ -22,6 +22,7 @@ using System.IO;
 using EmpTech.Audio;
 using EmpTech.DisOCRReader;
 using EmpTech.LicenseVerification.Extensions;
+using EmpTech.PhotoStore;
 using EmpTech.Printer.DisEntrySlipPrint;
 using EmpTech.QualityValidate;
 
@@ -89,6 +90,7 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddA4Printer();
             collection.AddEntrySlipPrinter();
             collection.AddPhotoPrinter();
+            collection.AddPhotoStore();
             collection.AddPhotoQualityValidate();
             
             // 注册数据层服务
