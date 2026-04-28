@@ -185,6 +185,18 @@
     "NoLimitedTipText": "Not satisfied? Please retake",
     "ManualCheckTip": "MManual Review in Progress, Please Wait..."
   },
+  "PhotographMultiple": {
+    "SubTitle": "Select the photo for your business type",
+    "IDCardPhoto": "ID Card Photo",
+    "IDCardWarning": "This will overwrite your existing ID card photo",
+    "ExitAndEntryPhoto": "Immigration Photo",
+    "ExitAndEntryWarning": "This will overwrite your existing passport photo",
+    "DriverLicensePhoto": "Driver License Photo",
+    "DriverLicenseWarning": "This will overwrite your existing driver license photo",
+    "SocialSecurityPhoto": "Social Security Card Photo",
+    "SocialSecurityWarning": "This will overwrite your existing social security card photo",
+    "NoSelectionTip": "Please select at least one business type"
+  },
   "PhotoTemplate": {
     "SubTitle": "Select photo print size",
     "TypeA": "1-inch photo",

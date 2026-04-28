@@ -185,6 +185,18 @@
     "NoLimitedTipText": "对照片不满意？请重拍",
     "ManualCheckTip": "人工复核中，请稍后..."
   },
+  "PhotographMultiple": {
+    "SubTitle": "请根据您需办理的业务，选择对应的照片",
+    "IDCardPhoto": "身份证照片",
+    "IDCardWarning": "将会覆盖您的原有身份证照片",
+    "ExitAndEntryPhoto": "出入境照片",
+    "ExitAndEntryWarning": "将会覆盖您的原有护照照片",
+    "DriverLicensePhoto": "驾驶证照片",
+    "DriverLicenseWarning": "将会覆盖您的原有驾驶证照片",
+    "SocialSecurityPhoto": "社保卡照片",
+    "SocialSecurityWarning": "将会覆盖您的原有社保卡照片",
+    "NoSelectionTip": "请至少选择一个业务类型"
+  },
   "PhotoTemplate": {
     "SubTitle": "请选择照片打印尺寸",
     "TypeA": "一寸照片",
