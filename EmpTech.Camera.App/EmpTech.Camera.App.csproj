@@ -329,7 +329,6 @@
         <SubType>Code</SubType>
       </Compile>
       <Compile Remove="Dialogs\ViewModels\ExceptionDialogModel.cs" />
-      <Compile Remove="Settings\PhotoStore\PhotoStoreSetting.axaml.cs" />
     </ItemGroup>
 
     <ItemGroup>

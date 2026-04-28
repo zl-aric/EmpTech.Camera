@@ -237,13 +237,28 @@ public partial class BTypeSettingModel : ObservableObject
             // 订阅 IsChecked 变化事件，增量刷新 EnabledBusinessTypes
             item.IsCheckedChanged += RefreshEnabledBusinessTypes;
 
-            // 填充可选质检插件列表
+            // 填充可选质检插件列表（每个业务类型创建独立实例，避免 IsSelected 状态共享）
             foreach (var plugin in QualityValidatePlugins)
             {
-                item.AvailablePlugins.Add(plugin);
+                item.AvailablePlugins.Add(new PluginSelectableItem(plugin.Key, plugin.Metadata)
+                {
+                    GroupName = item.QualityValidateGroupName
+                });
             }
 
-            // 在 AvailablePlugins 填充完毕后，根据保存的 Key 设置选中项（ComboBox 才能正确回显）
+            // 订阅质检插件的选中变化，反向同步到 SelectedPlugin
+            foreach (var plugin in item.AvailablePlugins)
+            {
+                plugin.PropertyChanged += (s, e) =>
+                {
+                    if (e.PropertyName == nameof(PluginSelectableItem.IsSelected) && plugin.IsSelected)
+                    {
+                        item.SelectedPlugin = plugin;
+                    }
+                };
+            }
+
+            // 在 AvailablePlugins 填充完毕后，根据保存的 Key 设置选中项（RadioButton 才能正确回显）
             if (!string.IsNullOrEmpty(config?.SelectedPluginKey))
             {
                 item.SelectedPlugin = item.AvailablePlugins.FirstOrDefault(p => p.Key == config.SelectedPluginKey);
@@ -400,6 +415,12 @@ public partial class BTypeItem : ObservableObject
     }
 
     /// <summary>
+    /// 质检插件 RadioButton 分组名（基于业务类型，确保不同业务类型互不影响）
+    /// </summary>
+    public string QualityValidateGroupName => $"QualityValidate_{Type}";
+
+
+    /// <summary>
     /// 可选的照片存储插件列表（含完整元数据，支持多选）
     /// </summary>
     public ObservableCollection<StorePluginSelectableItem> AvailableStorePlugins { get; } = [];
@@ -419,6 +440,12 @@ public partial class BTypeItem : ObservableObject
         {
             if (SetProperty(ref _selectedPlugin, value))
             {
+                // 同步所有 RadioButton 的 IsSelected 状态（确保同组互斥）
+                foreach (var p in AvailablePlugins)
+                {
+                    p.IsSelected = p == value;
+                }
+
                 // 同步 SelectedPluginKey
                 if (value?.Key != _selectedPluginKey)
                     SelectedPluginKey = value?.Key;
@@ -433,9 +460,9 @@ public partial class BTypeItem : ObservableObject
 }
 
 /// <summary>
-/// 质检插件可选项（显示名称+描述+版本，值仍为 Key）
+/// 质检插件可选项（显示名称+描述+版本，支持单选 RadioButton 绑定）
 /// </summary>
-public class PluginSelectableItem
+public partial class PluginSelectableItem : ObservableObject
 {
     /// <summary>插件 Key（服务注册 Key）</summary>
     public string Key { get; }
@@ -445,6 +472,13 @@ public class PluginSelectableItem
 
     /// <summary>UI 显示文本：名称 (描述) v版本号</summary>
     public string DisplayName => $"{Metadata.Name}  ({Metadata.Description})  v{Metadata.Version}";
+
+    /// <summary>是否被选中（RadioButton 双向绑定用）</summary>
+    [ObservableProperty]
+    private bool _isSelected;
+
+    /// <summary>RadioButton 分组名（按业务类型隔离）</summary>
+    public string GroupName { get; set; } = string.Empty;
 
     public PluginSelectableItem(string key, EmpTech.QualityValidate.Bases.PluginMetadata metadata)
     {

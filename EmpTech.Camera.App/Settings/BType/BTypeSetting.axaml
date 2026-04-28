@@ -103,17 +103,21 @@
                                                 <StackPanel Spacing="8">
                                                     <CheckBox Content="开启照片质量检测"
                                                               IsChecked="{Binding QualityValidateEnabled}" />
-                                                    <ComboBox HorizontalAlignment="Stretch"
-                                                              IsVisible="{Binding QualityValidateEnabled}"
-                                                              ItemsSource="{Binding AvailablePlugins}"
-                                                              SelectedItem="{Binding SelectedPlugin, Mode=TwoWay}"
-                                                              PlaceholderText="请选择质检插件">
-                                                        <ComboBox.ItemTemplate>
-                                                            <DataTemplate>
-                                                                <TextBlock Text="{Binding DisplayName}" />
-                                                            </DataTemplate>
-                                                        </ComboBox.ItemTemplate>
-                                                    </ComboBox>
+                                                    <StackPanel IsVisible="{Binding QualityValidateEnabled}"
+                                                                Spacing="6">
+                                                        <TextBlock Text="选择要使用的质检插件："
+                                                                   FontSize="12" Foreground="#666" />
+                                                        <ItemsControl ItemsSource="{Binding AvailablePlugins}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <RadioButton Content="{Binding DisplayName}"
+                                                                                 GroupName="{Binding GroupName}"
+                                                                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                                 Margin="0,2" />
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
                                                 </StackPanel>
                                             </Border>
                                         </StackPanel>
