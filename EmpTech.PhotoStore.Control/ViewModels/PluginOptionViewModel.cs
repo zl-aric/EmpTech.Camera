@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Core.Option;
 using EmpTech.PhotoStore.Bases;
-using EmpTech.PhotoStore.Interfaces;
 
 namespace EmpTech.PhotoStore.Control.ViewModels;
 

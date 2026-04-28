@@ -37,8 +37,8 @@
                 </Grid>
 
                 <!-- 调用按钮 -->
-                <Button Content="执行调用"
-                        Command="{Binding InvokeCommand}"
+                <Button Content="执行上传"
+                        Command="{Binding UploadCommand}"
                         IsEnabled="{Binding !IsBusy}"
                         HorizontalAlignment="Left"
                         Padding="18,8" />

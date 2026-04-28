@@ -4,7 +4,6 @@ using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.PhotoStore.Bases;
-using EmpTech.PhotoStore.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.PhotoStore.Control.ViewModels;
@@ -20,10 +19,10 @@ public partial class PluginInvokeViewModel : ViewModelBase
 
     [ObservableProperty] private string _pluginName = "";
     [ObservableProperty] private bool _hasPlugin;
-    [ObservableProperty] private string _selectedFunc = "";
     [ObservableProperty] private string _argsJson = "{}";
     [ObservableProperty] private string _resultText = "";
     [ObservableProperty] private bool _isBusy;
+    [ObservableProperty] private string? _selectedFunc;
 
     public ObservableCollection<string> SupportedFunctions { get; } = new();
 
@@ -63,31 +62,21 @@ public partial class PluginInvokeViewModel : ViewModelBase
                 SupportedFunctions.Add(f);
         }
 
-        SelectedFunc = SupportedFunctions.FirstOrDefault() ?? "";
-        // 为选中的 Func 生成默认 Args JSON 提示
+        // 生成默认 Args JSON 提示
         UpdateArgsTemplate();
     }
 
-    partial void OnSelectedFuncChanged(string value) => UpdateArgsTemplate();
-
     private void UpdateArgsTemplate()
     {
-        if (string.IsNullOrEmpty(_currentPluginKey) || string.IsNullOrEmpty(SelectedFunc))
+        if (string.IsNullOrEmpty(_currentPluginKey))
         {
             ArgsJson = "{}";
             return;
         }
 
-        var argsType = ResolveArgsType(_currentPluginKey, SelectedFunc);
-        if (argsType is null)
-        {
-            ArgsJson = "{}";
-            return;
-        }
-
-        // 生成带默认值的 JSON 模板
+        // 生成 UploadArgs 默认值的 JSON 模板
         var sb = new StringBuilder("{\n");
-        var props = argsType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+        var props = typeof(UploadArgs).GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(p => p.CanRead && p.CanWrite)
             .ToList();
         for (var i = 0; i < props.Count; i++)
@@ -104,9 +93,9 @@ public partial class PluginInvokeViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task InvokeAsync()
+    private async Task UploadAsync()
     {
-        if (string.IsNullOrEmpty(_currentPluginKey) || string.IsNullOrEmpty(SelectedFunc)) return;
+        if (string.IsNullOrEmpty(_currentPluginKey)) return;
         if (_serviceProvider is null)
         {
             ResultText = "错误：未设置 ServiceProvider，请先调用 SetServiceProvider()";
@@ -119,15 +108,11 @@ public partial class PluginInvokeViewModel : ViewModelBase
         {
             var plugin = _serviceProvider.GetRequiredKeyedService<IPhotoStorePlugin>(_currentPluginKey);
 
-            // 解析 Args 对象
-            var argsType = ResolveArgsType(_currentPluginKey, SelectedFunc);
-            object? args = null;
-            if (argsType is not null && ArgsJson.Trim() != "{}" && !string.IsNullOrWhiteSpace(ArgsJson))
-            {
-                args = Newtonsoft.Json.JsonConvert.DeserializeObject(ArgsJson, argsType);
-            }
+            // 解析 UploadArgs 对象
+            var uploadArgs = Newtonsoft.Json.JsonConvert.DeserializeObject<UploadArgs>(ArgsJson)
+                ?? new UploadArgs { DocumentNo = "", PhotoType = "" };
 
-            var result = await plugin.InvokeAsync(SelectedFunc, args!);
+            var result = await plugin.UploadAsync(uploadArgs);
             ResultText = result.Successed
                 ? $"成功\n消息：{result.ErrorMessage}"
                 : $"失败\n消息：{result.ErrorMessage}";
@@ -142,6 +127,9 @@ public partial class PluginInvokeViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// 根据 pluginKey 找到插件的元数据
+    /// </summary>
     private static PluginMetadata? GetMetadata(string pluginKey)
     {
         var pluginInterface = typeof(IPhotoStorePlugin);
@@ -155,28 +143,6 @@ public partial class PluginInvokeViewModel : ViewModelBase
         if (type is null) return null;
         var attr = (PluginMetadataAttribute)type.GetCustomAttribute(typeof(PluginMetadataAttribute))!;
         return attr.ToMetadata();
-    }
-
-    /// <summary>
-    /// 根据 pluginKey 和 funcName 推断 InvokeAsync 第二个参数 args 的具体类型
-    /// （约定：对应方法形如 XxxAsync(XxxArgs? args)）
-    /// </summary>
-    private static Type? ResolveArgsType(string pluginKey, string funcName)
-    {
-        var pluginInterface = typeof(IPhotoStorePlugin);
-        var pluginType = pluginInterface.Assembly.GetTypes()
-            .FirstOrDefault(t =>
-                t is { IsAbstract: false, IsClass: true } &&
-                pluginInterface.IsAssignableFrom(t) &&
-                t.IsDefined(typeof(PluginMetadataAttribute), false) &&
-                ((PluginMetadataAttribute)t.GetCustomAttribute(typeof(PluginMetadataAttribute))!).Name == pluginKey);
-
-        if (pluginType is null) return null;
-
-        // 根据约定推断：UploadPhoto → UploadPhotoArgs、QueryPhoto → QueryPhotoArgs 等
-        var argsTypeName = funcName + "Args";
-        return pluginType.Assembly.GetTypes()
-            .FirstOrDefault(t => t.Name == argsTypeName && t.Namespace?.StartsWith(pluginType.Namespace!) == true);
     }
 
     private static string GetSampleValue(Type t)

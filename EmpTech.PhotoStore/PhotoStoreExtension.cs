@@ -1,7 +1,6 @@
 using System.Reflection;
 using EmpTech.Core.Option;
 using EmpTech.PhotoStore.Bases;
-using EmpTech.PhotoStore.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
