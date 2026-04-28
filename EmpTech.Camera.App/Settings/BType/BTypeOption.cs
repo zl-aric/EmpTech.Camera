@@ -42,6 +42,11 @@ public class BTypeOption : BaseOption<BTypeOption>
     /// </summary>
     public List<BusinessTypeQualityValidateConfig> BusinessTypeConfigs { get; set; } = [];
 
+    /// <summary>
+    /// 各业务类型的照片存储配置
+    /// </summary>
+    public List<BusinessTypePhotoStoreConfig> PhotoStoreConfigs { get; set; } = [];
+
     public BTypeOption()
     {
         this.BusinessType = BusinessTypeEnum.ExitAndEntry | BusinessTypeEnum.IDCard | BusinessTypeEnum.DriverLicense;
@@ -57,6 +62,15 @@ public class BTypeOption : BaseOption<BTypeOption>
             new BusinessTypeQualityValidateConfig { BusinessType = BusinessTypeEnum.IDCard, QualityValidateEnabled = false, SelectedPluginKey = null },
             new BusinessTypeQualityValidateConfig { BusinessType = BusinessTypeEnum.SocialSecurity, QualityValidateEnabled = false, SelectedPluginKey = null },
             new BusinessTypeQualityValidateConfig { BusinessType = BusinessTypeEnum.DriverLicense, QualityValidateEnabled = false, SelectedPluginKey = null }
+        ];
+
+        // 各业务类型的默认照片存储配置
+        this.PhotoStoreConfigs =
+        [
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.ExitAndEntry, PhotoStoreEnabled = false, SelectedPluginKeys = [] },
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.IDCard, PhotoStoreEnabled = false, SelectedPluginKeys = [] },
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.SocialSecurity, PhotoStoreEnabled = false, SelectedPluginKeys = [] },
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.DriverLicense, PhotoStoreEnabled = false, SelectedPluginKeys = [] }
         ];
     }
 }

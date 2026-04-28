@@ -117,6 +117,43 @@
                                                 </StackPanel>
                                             </Border>
                                         </StackPanel>
+
+                                        <!-- 第三行：照片存储配置（仅启用时显示） -->
+                                        <StackPanel IsVisible="{Binding IsChecked}"
+                                                    Margin="52,0,0,0" Spacing="8">
+                                            <Border Background="#FAFAFA" CornerRadius="4" Padding="10,8"
+                                                    BorderBrush="#E0E0E0" BorderThickness="1">
+                                                <StackPanel Spacing="8">
+                                                    <CheckBox Content="开启照片存储"
+                                                              IsChecked="{Binding PhotoStoreEnabled}" />
+
+                                                    <!-- 有可用插件时显示勾选列表 -->
+                                                    <StackPanel IsVisible="{Binding PhotoStoreEnabled}"
+                                                                Spacing="6">
+                                                        <StackPanel IsVisible="{Binding HasAvailableStorePlugins}"
+                                                                    Spacing="4">
+                                                            <TextBlock Text="选择要使用的存储插件："
+                                                                       FontSize="12" Foreground="#666" />
+                                                            <ItemsControl ItemsSource="{Binding AvailableStorePlugins}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <CheckBox Content="{Binding DisplayName}"
+                                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                                  Margin="0,2" />
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+
+                                                        <!-- 无可用插件时提示 -->
+                                                        <TextBlock Text="暂无可用的照片存储插件，请先在照片存储设置中勾选插件"
+                                                                   FontSize="12" Foreground="#999"
+                                                                   TextWrapping="Wrap"
+                                                                   IsVisible="{Binding !HasAvailableStorePlugins}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
                                     </StackPanel>
                                 </Grid>
                             </Border>

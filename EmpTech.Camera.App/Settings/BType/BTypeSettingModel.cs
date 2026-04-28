@@ -6,7 +6,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Settings.PhotoQualityValidate;
+using EmpTech.Camera.App.Settings.PhotoStore;
 using EmpTech.Core.Option;
+using EmpTech.PhotoStore.Bases;
 using EmpTech.QualityValidate.Bases;
 using BusinessTypeEnum = EmpTech.Camera.Data.Enums.BusinessType;
 
@@ -24,6 +26,11 @@ public partial class BTypeSettingModel : ObservableObject
     /// </summary>
     public ObservableCollection<PluginSelectableItem> QualityValidatePlugins { get; } = [];
 
+    /// <summary>
+    /// 可用的照片存储插件列表（含元数据）
+    /// </summary>
+    public ObservableCollection<StorePluginSelectableItem> PhotoStorePlugins { get; } = [];
+
     public Array BusinessNoTypes { get; } = Enum.GetValues(typeof(BusinessNoType));
 
     /// <summary>
@@ -33,6 +40,7 @@ public partial class BTypeSettingModel : ObservableObject
 
     private readonly BTypeOption _bTypeOption;
     private readonly PhotoQualityValidateExtenOption _qualityValidateOption;
+    private readonly PhotoStoreExtenOption _photoStoreOption;
 
     /// <summary>
     /// 状态消息
@@ -73,6 +81,7 @@ public partial class BTypeSettingModel : ObservableObject
     {
         _bTypeOption = BaseOption<BTypeOption>.LoadFromFile();
         _qualityValidateOption = BaseOption<PhotoQualityValidateExtenOption>.LoadFromFile();
+        _photoStoreOption = BaseOption<PhotoStoreExtenOption>.LoadFromFile();
 
         // 从 BTypeOption 加载业务编码相关字段
         _businessNoType = _bTypeOption.BusinessNoType;
@@ -81,6 +90,7 @@ public partial class BTypeSettingModel : ObservableObject
         _defaultBusinessType = _bTypeOption.DefaultBusinessType;
 
         LoadQualityValidatePlugins();
+        LoadPhotoStorePlugins();
         InitializeBusinessTypeOptions();
         InitEnabledBusinessTypes();
     }
@@ -130,6 +140,37 @@ public partial class BTypeSettingModel : ObservableObject
     }
 
     /// <summary>
+    /// 通过反射加载照片存储插件元数据，仅保留配置中已选中的插件（排除 MockPlugin）
+    /// </summary>
+    private void LoadPhotoStorePlugins()
+    {
+        PhotoStorePlugins.Clear();
+
+        var selectedKeys = _photoStoreOption.SelectedPluginKeys;
+
+        var pluginInterface = typeof(IPhotoStorePlugin);
+        var pluginTypes = pluginInterface.Assembly
+            .GetTypes()
+            .Where(t =>
+                t is { IsAbstract: false, IsClass: true } &&
+                pluginInterface.IsAssignableFrom(t) &&
+                t.IsDefined(typeof(EmpTech.PhotoStore.Bases.PluginMetadataAttribute), false))
+            .ToList();
+
+        foreach (var type in pluginTypes)
+        {
+            var attr = (EmpTech.PhotoStore.Bases.PluginMetadataAttribute)type
+                .GetCustomAttributes(typeof(EmpTech.PhotoStore.Bases.PluginMetadataAttribute), false)
+                .First();
+
+            if (attr.Name != "MockPlugin" && selectedKeys.Contains(attr.Name))
+            {
+                PhotoStorePlugins.Add(new StorePluginSelectableItem(attr.Name, attr.ToMetadata()));
+            }
+        }
+    }
+
+    /// <summary>
     /// 通过反射加载插件元数据，仅保留配置中已选中的插件（排除 MockPlugin）
     /// </summary>
     private void LoadQualityValidatePlugins()
@@ -146,13 +187,13 @@ public partial class BTypeSettingModel : ObservableObject
             .Where(t =>
                 t is { IsAbstract: false, IsClass: true } &&
                 pluginInterface.IsAssignableFrom(t) &&
-                t.IsDefined(typeof(PluginMetadataAttribute), false))
+                t.IsDefined(typeof(EmpTech.QualityValidate.Bases.PluginMetadataAttribute), false))
             .ToList();
 
         foreach (var type in pluginTypes)
         {
-            var attr = (PluginMetadataAttribute)type
-                .GetCustomAttributes(typeof(PluginMetadataAttribute), false)
+            var attr = (EmpTech.QualityValidate.Bases.PluginMetadataAttribute)type
+                .GetCustomAttributes(typeof(EmpTech.QualityValidate.Bases.PluginMetadataAttribute), false)
                 .First();
 
             // 仅添加配置中已选中的插件（排除 MockPlugin）
@@ -180,18 +221,23 @@ public partial class BTypeSettingModel : ObservableObject
             var config = _bTypeOption.BusinessTypeConfigs
                 .FirstOrDefault(c => c.BusinessType == type);
 
+            // 从 BTypeOption.PhotoStoreConfigs 中读取该业务类型的照片存储配置
+            var storeConfig = _bTypeOption.PhotoStoreConfigs
+                .FirstOrDefault(c => c.BusinessType == type);
+
             var item = new BTypeItem
             {
                 Type = type,
                 DisplayName = displayName,
                 IsChecked = (businessTypeValue & (int)type) != 0,
-                QualityValidateEnabled = config?.QualityValidateEnabled ?? false
+                QualityValidateEnabled = config?.QualityValidateEnabled ?? false,
+                PhotoStoreEnabled = storeConfig?.PhotoStoreEnabled ?? false
             };
 
             // 订阅 IsChecked 变化事件，增量刷新 EnabledBusinessTypes
             item.IsCheckedChanged += RefreshEnabledBusinessTypes;
 
-            // 填充可选插件列表
+            // 填充可选质检插件列表
             foreach (var plugin in QualityValidatePlugins)
             {
                 item.AvailablePlugins.Add(plugin);
@@ -201,6 +247,15 @@ public partial class BTypeSettingModel : ObservableObject
             if (!string.IsNullOrEmpty(config?.SelectedPluginKey))
             {
                 item.SelectedPlugin = item.AvailablePlugins.FirstOrDefault(p => p.Key == config.SelectedPluginKey);
+            }
+
+            // 填充可选照片存储插件列表，并恢复选中状态
+            foreach (var plugin in PhotoStorePlugins)
+            {
+                item.AvailableStorePlugins.Add(new StorePluginSelectableItem(plugin.Key, plugin.Metadata)
+                {
+                    IsSelected = storeConfig?.SelectedPluginKeys?.Contains(plugin.Key) ?? false
+                });
             }
 
             BusinessTypeOptions.Add(item);
@@ -240,6 +295,21 @@ public partial class BTypeSettingModel : ObservableObject
                 });
             }
 
+            // 4. 保存业务类型的照片存储配置到 BTypeOption
+            _bTypeOption.PhotoStoreConfigs.Clear();
+            foreach (var item in BusinessTypeOptions)
+            {
+                _bTypeOption.PhotoStoreConfigs.Add(new BusinessTypePhotoStoreConfig
+                {
+                    BusinessType = item.Type,
+                    PhotoStoreEnabled = item.PhotoStoreEnabled,
+                    SelectedPluginKeys = item.AvailableStorePlugins
+                        .Where(p => p.IsSelected)
+                        .Select(p => p.Key)
+                        .ToList()
+                });
+            }
+
             _bTypeOption.SaveToFile();
 
             StatusMessage = "配置已保存";
@@ -262,6 +332,7 @@ public partial class BTypeItem : ObservableObject
     private bool _qualityValidateEnabled;
     private string? _selectedPluginKey;
     private PluginSelectableItem? _selectedPlugin;
+    private bool _photoStoreEnabled;
 
     /// <summary>
     /// 当 IsChecked 变化时触发，用于通知父 ViewModel 刷新已启用列表
@@ -320,6 +391,25 @@ public partial class BTypeItem : ObservableObject
     }
 
     /// <summary>
+    /// 是否开启照片存储
+    /// </summary>
+    public bool PhotoStoreEnabled
+    {
+        get => _photoStoreEnabled;
+        set => SetProperty(ref _photoStoreEnabled, value);
+    }
+
+    /// <summary>
+    /// 可选的照片存储插件列表（含完整元数据，支持多选）
+    /// </summary>
+    public ObservableCollection<StorePluginSelectableItem> AvailableStorePlugins { get; } = [];
+
+    /// <summary>
+    /// 是否有可用的照片存储插件
+    /// </summary>
+    public bool HasAvailableStorePlugins => AvailableStorePlugins.Count > 0;
+
+    /// <summary>
     /// 选中的插件可选项（ComboBox 双向绑定对象）
     /// </summary>
     public PluginSelectableItem? SelectedPlugin
@@ -351,12 +441,37 @@ public class PluginSelectableItem
     public string Key { get; }
 
     /// <summary>插件元数据</summary>
-    public PluginMetadata Metadata { get; }
+    public EmpTech.QualityValidate.Bases.PluginMetadata Metadata { get; }
 
     /// <summary>UI 显示文本：名称 (描述) v版本号</summary>
     public string DisplayName => $"{Metadata.Name}  ({Metadata.Description})  v{Metadata.Version}";
 
-    public PluginSelectableItem(string key, PluginMetadata metadata)
+    public PluginSelectableItem(string key, EmpTech.QualityValidate.Bases.PluginMetadata metadata)
+    {
+        Key = key;
+        Metadata = metadata;
+    }
+}
+
+/// <summary>
+/// 照片存储插件可选项（支持多选勾选）
+/// </summary>
+public partial class StorePluginSelectableItem : ObservableObject
+{
+    /// <summary>插件 Key（服务注册 Key）</summary>
+    public string Key { get; }
+
+    /// <summary>插件元数据</summary>
+    public EmpTech.PhotoStore.Bases.PluginMetadata Metadata { get; }
+
+    /// <summary>UI 显示文本：名称 (描述) v版本号</summary>
+    public string DisplayName => $"{Metadata.Name}  ({Metadata.Description})  v{Metadata.Version}";
+
+    /// <summary>是否被选中</summary>
+    [ObservableProperty]
+    private bool _isSelected;
+
+    public StorePluginSelectableItem(string key, EmpTech.PhotoStore.Bases.PluginMetadata metadata)
     {
         Key = key;
         Metadata = metadata;
