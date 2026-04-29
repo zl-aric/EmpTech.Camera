@@ -55,7 +55,7 @@ public static class PhotoStoreExtension
                 // 复用 OptionExtension.RegisterOption 完成配置加载 + 热更新监听
                 OptionExtension.RegisterOption(services, optionType);
             }
-
+            
             // services.AddKeyedSingleton<IPhotoStorePlugin, TService>(key)
             var addKeyedMethod = typeof(ServiceCollectionServiceExtensions)
                 .GetMethods(BindingFlags.Public | BindingFlags.Static)

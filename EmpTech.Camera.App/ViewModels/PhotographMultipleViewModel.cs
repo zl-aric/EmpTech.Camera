@@ -56,9 +56,19 @@ public partial class PhotographMultipleViewModel : ViewModelBase
         public string PhotoPath { get; set; } = string.Empty;
 
         /// <summary>
-        /// 是否可用（有照片且未质检失败）
+        /// 是否可用,原始机检 是否已经通过
         /// </summary>
         [ObservableProperty] private bool _isAvailable;
+
+        /// <summary>
+        /// 是否已经质检
+        /// </summary>
+        public bool HasValidated { get; set; }
+
+        /// <summary>
+        /// 质量检测是否已经通过
+        /// </summary>
+        public bool ValidateResult { get; set; }
 
         /// <summary>
         /// 是否被选中
@@ -77,7 +87,6 @@ public partial class PhotographMultipleViewModel : ViewModelBase
 
     public PhotographMultipleViewModel()
     {
-        this.DesignInit();
     }
 
     public PhotographMultipleViewModel(IServiceProvider provider) : base(provider)
@@ -86,53 +95,6 @@ public partial class PhotographMultipleViewModel : ViewModelBase
             provider.GetRequiredService<IOptionsMonitor<PhotoQualityValidateExtenOption>>();
         this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
         this.Init();
-    }
-
-    private void DesignInit()
-    {
-        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "testphoto.jpg");
-        this.BusinessTypePhotos.Clear();
-
-        var idCardItem = new BusinessTypePhotoItem
-        {
-            BusinessType = BusinessType.IDCard,
-            DisplayName = "身份证照片",
-            WarningText = "将会覆盖您的原有身份证照片",
-            PhotoPath = path,
-            IsAvailable = true,
-            IsSelected = true
-        };
-        idCardItem.PropertyChanged += OnItemPropertyChanged;
-        this.BusinessTypePhotos.Add(idCardItem);
-
-        var exitItem = new BusinessTypePhotoItem
-        {
-            BusinessType = BusinessType.ExitAndEntry,
-            DisplayName = "出入境照片",
-            WarningText = "将会覆盖您的原有护照照片",
-            PhotoPath = path,
-            IsAvailable = true,
-            IsSelected = false
-        };
-        exitItem.PropertyChanged += OnItemPropertyChanged;
-        this.BusinessTypePhotos.Add(exitItem);
-
-        var driverItem = new BusinessTypePhotoItem
-        {
-            BusinessType = BusinessType.DriverLicense,
-            DisplayName = "驾驶证照片",
-            WarningText = "将会覆盖您的原有驾驶证照片",
-            PhotoPath = path,
-            IsAvailable = true,
-            IsSelected = false
-        };
-        driverItem.PropertyChanged += OnItemPropertyChanged;
-        this.BusinessTypePhotos.Add(driverItem);
-
-        this.CanRetake = true;
-        this.TipText = "对照片不满意？您还有1次重拍机会";
-        this.SubTitleContent = GetLocalizedString("PhotographMultiple.SubTitle");
-        UpdateCanConfirm();
     }
 
     private void Init()
@@ -200,24 +162,20 @@ public partial class PhotographMultipleViewModel : ViewModelBase
         if (businessType == null) return;
         if (this.BusinessTypePhotos.Any(p => p.BusinessType == businessType)) return;
 
-        if (cropPhotos.TryGetValue(photoTypeKey, out var photos) && photos.Count > 0)
+        if (!cropPhotos.TryGetValue(photoTypeKey, out var photos) || photos.Count <= 0) return;
+        var photo = photos.FirstOrDefault();
+        if (photo == null) return;
+        var item = new BusinessTypePhotoItem
         {
-            var photo = photos.FirstOrDefault(p => p.PhotoPathExists);
-            if (photo != null)
-            {
-                var item = new BusinessTypePhotoItem
-                {
-                    BusinessType = businessType.Value,
-                    DisplayName = GetLocalizedString(displayNameKey),
-                    WarningText = GetLocalizedString(warningTextKey),
-                    PhotoPath = photo.PhotoPath,
-                    IsAvailable = true,
-                    IsSelected = false
-                };
-                item.PropertyChanged += OnItemPropertyChanged;
-                this.BusinessTypePhotos.Add(item);
-            }
-        }
+            BusinessType = businessType.Value,
+            DisplayName = GetLocalizedString(displayNameKey),
+            WarningText = photo.Validated ? GetLocalizedString(warningTextKey) : photo.NotValidatedReason,
+            PhotoPath = photo.PhotoPath,
+            IsAvailable = photo.Validated,
+            IsSelected = false
+        };
+        item.PropertyChanged += OnItemPropertyChanged;
+        this.BusinessTypePhotos.Add(item);
     }
 
     private void OnItemPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -250,7 +208,7 @@ public partial class PhotographMultipleViewModel : ViewModelBase
     [RelayCommand]
     public async Task ToggleSelect(BusinessTypePhotoItem? item)
     {
-        if (item == null || !item.IsAvailable) return;
+        if (item is not { IsAvailable: true }) return;
         item.IsSelected = !item.IsSelected;
         await Task.CompletedTask;
     }
@@ -287,16 +245,21 @@ public partial class PhotographMultipleViewModel : ViewModelBase
         this.FlowData!.SelectedBusinessType = combinedType;
         // 设置 SelectedPhoto 为第一个选中业务类型对应的照片
         var firstPhotoTypeKey = MapBusinessTypeToPhotoTypeKey(selectedItems[0].BusinessType);
-        this.FlowData!.SelectedPhoto =
-            this.FlowData.PhotoRecord.CropPhotos.TryGetValue(firstPhotoTypeKey, out var firstPhotos)
-                ? firstPhotos.FirstOrDefault(p => p.PhotoPathExists)
-                : null;
+        this.FlowData!.SelectedPhoto = this.FlowData.PhotoRecord.CropPhotos[firstPhotoTypeKey][0];
 
-        //照片质检
-        var validateResult = await PhotoQualityValidateAsync();
-        if (validateResult)
+        // 所有选中项都已质检通过，直接跳转
+        if (selectedItems.All(p => p is { HasValidated: true, ValidateResult: true }))
         {
             GotoNext();
+        }
+        else
+        {
+            //照片质检
+            var validateResult = await PhotoQualityValidateAsync();
+            if (validateResult)
+            {
+                GotoNext();
+            }
         }
     }
 
@@ -324,6 +287,9 @@ public partial class PhotographMultipleViewModel : ViewModelBase
             var photoItem = this.BusinessTypePhotos.FirstOrDefault(p => p.BusinessType == bt);
             if (photoItem is not { IsAvailable: true }) continue;
 
+            // 已验证通过的项跳过
+            if (photoItem.HasValidated && photoItem.ValidateResult) continue;
+
             var pluginKey = this._photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
                 ? "MockPlugin"
                 : config.SelectedPluginKey ?? "MockPlugin";
@@ -349,57 +315,29 @@ public partial class PhotographMultipleViewModel : ViewModelBase
                     PhotoPath = item.PhotoItem.PhotoPath
                 };
 
-                var eventId = await BusinessFlowService!.RecordEventStartAsync(PageId, $"ManualCheck_{item.Type}");
-                try
+                var result = await item.Plugin.ValidateAsync(args);
+                var validateResult = result is { Successed: true, Data.DetectType: DetectType.OK };
+                item.PhotoItem.HasValidated = true;
+                item.PhotoItem.ValidateResult = validateResult;
+                //图片替换
+                if (!string.IsNullOrEmpty(result.Data?.PhotoReceivePath))
                 {
-                    var result = await item.Plugin.ValidateAsync(args);
-                    await BusinessFlowService!.UpdateEventEndAsync(eventId, EventState.Success);
-                    return (Item: item, Result: result, Exception: (Exception?)null);
+                    item.PhotoItem.PhotoPath = result.Data.PhotoReceivePath;
                 }
-                catch (EmpTechException ex)
+
+                //如果质检未通过
+                if (!item.PhotoItem.ValidateResult)
                 {
-                    this.Logger?.LogError(ex, ex.Message);
-                    var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
-                    await BusinessFlowService!.UpdateEventEndAsync(eventId, EventState.Failure, ex.ErrorCode, message);
-                    return (Item: item, Result: (EmpTechGenericityResult<DetectModel>?)null, Exception: ex);
+                    var reason = result.ErrorMessage;
+                    item.PhotoItem.WarningText = reason;
+                    item.PhotoItem.IsAvailable = false;
+                    item.PhotoItem.IsSelected = false;
                 }
-                catch (Exception ex)
-                {
-                    this.Logger?.LogError(ex, ex.Message);
-                    var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
-                    await BusinessFlowService!.UpdateEventEndAsync(eventId, EventState.Failure,
-                        ErrorCodeUnity.SystemError, message);
-                    return (Item: item, Result: (EmpTechGenericityResult<DetectModel>?)null, Exception: ex);
-                }
+
+                return (Item: item, Result: result);
             }).ToArray();
 
             var results = await Task.WhenAll(tasks);
-
-            // 处理异常
-            var exceptionResult = results.FirstOrDefault(r => r.Exception != null);
-            if (exceptionResult.Exception != null)
-            {
-                var ex = exceptionResult.Exception;
-                if (ex is EmpTechException empEx)
-                {
-                    var message = this.LocalizationService?.GetErrorString(empEx.ErrorCode);
-                    await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, empEx.ErrorCode,
-                        empEx.ToString());
-                    if (!string.IsNullOrEmpty(message))
-                        await this.DialogService!.ShowErrorAsync(message!);
-                }
-                else
-                {
-                    var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
-                    await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ErrorCodeUnity.SystemError,
-                        ex.ToString());
-                    if (!string.IsNullOrEmpty(message))
-                        await this.DialogService!.ShowErrorAsync(message!);
-                }
-
-                await dialog.CloseAsync();
-                return false;
-            }
 
             // 检查质检结果
             var failedResults = results.Where(r => r.Result is not { Successed: true, Data.DetectType: DetectType.OK })
@@ -407,49 +345,10 @@ public partial class PhotographMultipleViewModel : ViewModelBase
 
             if (failedResults.Count == 0)
             {
-                // 全部通过，更新照片回传路径
-                foreach (var r in results)
-                {
-                    if (!string.IsNullOrEmpty(r.Result!.Data?.PhotoReceivePath))
-                    {
-                        r.Item.PhotoItem.PhotoPath = r.Result.Data.PhotoReceivePath;
-                    }
-                }
-
                 await dialog.CloseAsync();
                 return true;
             }
 
-            // 部分或全部未通过：将失败项标记为不可选，在提示文字处显示错误信息
-            var reason = this.LocalizationService!.GetErrorString("ManualCheckFailed");
-            foreach (var r in failedResults)
-            {
-                var errMsg = r.Result?.ErrorMessage;
-                r.Item.PhotoItem.WarningText = string.IsNullOrEmpty(errMsg) ? reason : errMsg;
-                r.Item.PhotoItem.IsAvailable = false;
-                r.Item.PhotoItem.IsSelected = false;
-            }
-
-            // 更新通过项的照片回传路径
-            var passedResults = results.Where(r => r.Result is { Successed: true, Data.DetectType: DetectType.OK })
-                .ToList();
-            foreach (var r in passedResults.Where(r => !string.IsNullOrEmpty(r.Result!.Data?.PhotoReceivePath)))
-            {
-                r.Item.PhotoItem.PhotoPath = r.Result!.Data!.PhotoReceivePath;
-            }
-
-            // 更新 SelectedBusinessType 为仍然选中的项
-            var stillSelected = this.BusinessTypePhotos.Where(p => p.IsSelected).ToList();
-            if (stillSelected.Count != 0)
-            {
-                this.FlowData!.SelectedBusinessType =
-                    stillSelected.Aggregate((BusinessType)0, (acc, t) => acc | t.BusinessType);
-                await dialog.CloseAsync();
-                return true;
-            }
-
-            // 全部失败，无可用项
-            this.FlowData!.SelectedBusinessType = (BusinessType)0;
             await dialog.CloseAsync();
             return false;
         }
