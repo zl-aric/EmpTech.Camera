@@ -1,6 +1,6 @@
 ﻿using Newtonsoft.Json;
 
-namespace EmpTech.HXWebService
+namespace EmpTech.PhotoStore.Plugins.HangXin
 {
     public class PhotoUploadModel
     {

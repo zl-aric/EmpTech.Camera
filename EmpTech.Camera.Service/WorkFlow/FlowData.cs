@@ -117,7 +117,12 @@ public class FlowData : IScopedService
     public PhotoRecord PhotoRecord { get; set; }
 
     /// <summary>
-    /// 用户最终选择的照片
+    /// 用户最终选择的业务类型,多功能拍照模式下使用
+    /// </summary>
+    public BusinessType SelectedBusinessType { get; set; }
+
+    /// <summary>
+    /// 用户最终选择的照片，如果是多功能拍照,将为默认主业务类型的照片
     /// </summary>
     public PhotoItem SelectedPhoto { get; set; }
 

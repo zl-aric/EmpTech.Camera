@@ -224,7 +224,6 @@
       <ProjectReference Include="..\EmpTech.DisIOControl\EmpTech.DisIOControl.csproj" />
       <ProjectReference Include="..\EmpTech.DisOCRReader\EmpTech.DisOCRReader.csproj" />
       <ProjectReference Include="..\EmpTech.DisPhotoCapture\EmpTech.DisPhotoCapture.csproj" />
-      <ProjectReference Include="..\EmpTech.HXWebService\EmpTech.HXWebService.csproj" />
       <ProjectReference Include="..\EmpTech.LicenseVerification\EmpTech.LicenseVerification.csproj" />
       <ProjectReference Include="..\EmpTech.PhotoStore\EmpTech.PhotoStore.csproj" />
       <ProjectReference Include="..\EmpTech.PhotoQualityValidate\EmpTech.PhotoQualityValidate.csproj" />

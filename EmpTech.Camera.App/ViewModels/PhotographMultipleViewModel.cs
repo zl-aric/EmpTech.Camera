@@ -10,10 +10,17 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.App.Exceptions;
+using EmpTech.Camera.App.Settings.PhotoQualityValidate;
+using EmpTech.Core;
+using EmpTech.Core.Enums;
+using EmpTech.Core.Exceptions;
+using EmpTech.QualityValidate.Bases;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
@@ -41,7 +48,7 @@ public partial class PhotographMultipleViewModel : ViewModelBase
         /// <summary>
         /// 警告提示文字
         /// </summary>
-        public string WarningText { get; set; } = string.Empty;
+        [ObservableProperty] private string _warningText = string.Empty;
 
         /// <summary>
         /// 照片路径
@@ -49,17 +56,17 @@ public partial class PhotographMultipleViewModel : ViewModelBase
         public string PhotoPath { get; set; } = string.Empty;
 
         /// <summary>
-        /// 是否可用（有照片）
+        /// 是否可用（有照片且未质检失败）
         /// </summary>
-        public bool IsAvailable { get; set; }
+        [ObservableProperty] private bool _isAvailable;
 
         /// <summary>
         /// 是否被选中
         /// </summary>
-        [ObservableProperty]
-        private bool isSelected;
+        [ObservableProperty] private bool isSelected;
     }
 
+    private readonly IOptionsMonitor<PhotoQualityValidateExtenOption>? _photoQualityValidateOption;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
     private MessengerCountdownTimer? _autoConfirmTimer;
 
@@ -75,6 +82,8 @@ public partial class PhotographMultipleViewModel : ViewModelBase
 
     public PhotographMultipleViewModel(IServiceProvider provider) : base(provider)
     {
+        this._photoQualityValidateOption =
+            provider.GetRequiredService<IOptionsMonitor<PhotoQualityValidateExtenOption>>();
         this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
         this.Init();
     }
@@ -137,7 +146,7 @@ public partial class PhotographMultipleViewModel : ViewModelBase
             {
                 TryAddPhotoItem(cropPhotos, photoTypeKey);
             }
-        } 
+        }
 
         //默认选中主业务
         var mainBusiness = this.BusinessTypePhotos.FirstOrDefault(p =>
@@ -175,16 +184,16 @@ public partial class PhotographMultipleViewModel : ViewModelBase
     {
         var (businessType, displayNameKey, warningTextKey) = photoTypeKey switch
         {
-            var k when k == EmpTechUnity.IDCardPhotoType
-                => (BusinessType.IDCard, "PhotographMultiple.IDCardPhoto", "PhotographMultiple.IDCardWarning"),
-            var k when k == EmpTechUnity.ExitAndEntryPhotoType
-                => (BusinessType.ExitAndEntry, "PhotographMultiple.ExitAndEntryPhoto", "PhotographMultiple.ExitAndEntryWarning"),
-            var k when k == EmpTechUnity.ExitAndEntryBluePhotoType
-                => (BusinessType.ExitAndEntry, "PhotographMultiple.ExitAndEntryPhoto", "PhotographMultiple.ExitAndEntryWarning"),
-            var k when k == EmpTechUnity.DriverLicensePhotoType
-                => (BusinessType.DriverLicense, "PhotographMultiple.DriverLicensePhoto", "PhotographMultiple.DriverLicenseWarning"),
-            var k when k == EmpTechUnity.SocialSecurityPhotoType
-                => (BusinessType.SocialSecurity, "PhotographMultiple.SocialSecurityPhoto", "PhotographMultiple.SocialSecurityWarning"),
+            EmpTechUnity.IDCardPhotoType => (BusinessType.IDCard, "PhotographMultiple.IDCardPhoto",
+                "PhotographMultiple.IDCardWarning"),
+            EmpTechUnity.ExitAndEntryPhotoType => (BusinessType.ExitAndEntry, "PhotographMultiple.ExitAndEntryPhoto",
+                "PhotographMultiple.ExitAndEntryWarning"),
+            EmpTechUnity.ExitAndEntryBluePhotoType => (BusinessType.ExitAndEntry,
+                "PhotographMultiple.ExitAndEntryPhoto", "PhotographMultiple.ExitAndEntryWarning"),
+            EmpTechUnity.DriverLicensePhotoType => (BusinessType.DriverLicense, "PhotographMultiple.DriverLicensePhoto",
+                "PhotographMultiple.DriverLicenseWarning"),
+            EmpTechUnity.SocialSecurityPhotoType => (BusinessType.SocialSecurity,
+                "PhotographMultiple.SocialSecurityPhoto", "PhotographMultiple.SocialSecurityWarning"),
             _ => ((BusinessType?)null, string.Empty, string.Empty)
         };
 
@@ -255,8 +264,7 @@ public partial class PhotographMultipleViewModel : ViewModelBase
         await this.NavigationService!.NavigateToAsync(typeof(PhotographViewModel));
     }
 
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ConfirmCommand))]
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(ConfirmCommand))]
     private bool canConfirm = true;
 
     [RelayCommand(CanExecute = nameof(CanConfirm))]
@@ -276,28 +284,198 @@ public partial class PhotographMultipleViewModel : ViewModelBase
 
         // 更新 BusinessType 为选中的组合
         var combinedType = selectedItems.Aggregate((BusinessType)0, (acc, t) => acc | t.BusinessType);
-        this.FlowData!.BusinessType = combinedType;
+        this.FlowData!.SelectedBusinessType = combinedType;
+        // 设置 SelectedPhoto 为第一个选中业务类型对应的照片
+        var firstPhotoTypeKey = MapBusinessTypeToPhotoTypeKey(selectedItems[0].BusinessType);
+        this.FlowData!.SelectedPhoto =
+            this.FlowData.PhotoRecord.CropPhotos.TryGetValue(firstPhotoTypeKey, out var firstPhotos)
+                ? firstPhotos.FirstOrDefault(p => p.PhotoPathExists)
+                : null;
 
-        // 设置 SelectedPhoto 为第一个选中的业务类型对应的照片
-        var firstItem = selectedItems.First();
-        var cropPhotos = this.FlowData.PhotoRecord.CropPhotos;
-        var photoTypeKey = firstItem.BusinessType switch
+        //照片质检
+        var validateResult = await PhotoQualityValidateAsync();
+        if (validateResult)
         {
+            GotoNext();
+        }
+    }
+
+    private async Task<bool> PhotoQualityValidateAsync()
+    {
+        // 全局质检开关
+        if (!this._photoQualityValidateOption!.CurrentValue.Enable) return true;
+
+        var selectedBusinessType = this.FlowData!.SelectedBusinessType;
+        if (selectedBusinessType == (BusinessType)0) return true;
+
+        // 收集需要质检的业务类型及其插件、照片路径
+        var validationItems =
+            new List<(BusinessType Type, BusinessTypePhotoItem PhotoItem, IPhotoQualityValidate Plugin, string PhotoType
+                )>();
+
+        foreach (BusinessType bt in Enum.GetValues(typeof(BusinessType)))
+        {
+            if (bt == (BusinessType)0 || !selectedBusinessType.HasFlag(bt)) continue;
+
+            var config = this.BTypeOption!.CurrentValue.BusinessTypeConfigs
+                .FirstOrDefault(c => c.BusinessType == bt);
+            if (config is not { QualityValidateEnabled: true }) continue;
+
+            var photoItem = this.BusinessTypePhotos.FirstOrDefault(p => p.BusinessType == bt);
+            if (photoItem is not { IsAvailable: true }) continue;
+
+            var pluginKey = this._photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
+                ? "MockPlugin"
+                : config.SelectedPluginKey ?? "MockPlugin";
+            var plugin = this.ServiceProvider!.GetRequiredKeyedService<IPhotoQualityValidate>(pluginKey);
+
+            var photoType = MapBusinessTypeToPhotoTypeKey(bt);
+
+            validationItems.Add((bt, photoItem, plugin, photoType));
+        }
+
+        if (validationItems.Count == 0) return true;
+
+        var dialog = await DialogService!.ShowNonInteractiveDialogAsync<ManualCheckDialogModel>();
+        try
+        {
+            // 并行执行所有质检
+            var tasks = validationItems.Select(async item =>
+            {
+                var args = new ValidateArgs
+                {
+                    DocumentNo = FlowData!.No,
+                    PhotoType = item.PhotoType,
+                    PhotoPath = item.PhotoItem.PhotoPath
+                };
+
+                var eventId = await BusinessFlowService!.RecordEventStartAsync(PageId, $"ManualCheck_{item.Type}");
+                try
+                {
+                    var result = await item.Plugin.ValidateAsync(args);
+                    await BusinessFlowService!.UpdateEventEndAsync(eventId, EventState.Success);
+                    return (Item: item, Result: result, Exception: (Exception?)null);
+                }
+                catch (EmpTechException ex)
+                {
+                    this.Logger?.LogError(ex, ex.Message);
+                    var message = this.LocalizationService?.GetErrorString(ex.ErrorCode);
+                    await BusinessFlowService!.UpdateEventEndAsync(eventId, EventState.Failure, ex.ErrorCode, message);
+                    return (Item: item, Result: (EmpTechGenericityResult<DetectModel>?)null, Exception: ex);
+                }
+                catch (Exception ex)
+                {
+                    this.Logger?.LogError(ex, ex.Message);
+                    var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+                    await BusinessFlowService!.UpdateEventEndAsync(eventId, EventState.Failure,
+                        ErrorCodeUnity.SystemError, message);
+                    return (Item: item, Result: (EmpTechGenericityResult<DetectModel>?)null, Exception: ex);
+                }
+            }).ToArray();
+
+            var results = await Task.WhenAll(tasks);
+
+            // 处理异常
+            var exceptionResult = results.FirstOrDefault(r => r.Exception != null);
+            if (exceptionResult.Exception != null)
+            {
+                var ex = exceptionResult.Exception;
+                if (ex is EmpTechException empEx)
+                {
+                    var message = this.LocalizationService?.GetErrorString(empEx.ErrorCode);
+                    await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, empEx.ErrorCode,
+                        empEx.ToString());
+                    if (!string.IsNullOrEmpty(message))
+                        await this.DialogService!.ShowErrorAsync(message!);
+                }
+                else
+                {
+                    var message = this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
+                    await BusinessFlowService!.FailFlowAsync(this.FlowData!.FlowId!.Value, ErrorCodeUnity.SystemError,
+                        ex.ToString());
+                    if (!string.IsNullOrEmpty(message))
+                        await this.DialogService!.ShowErrorAsync(message!);
+                }
+
+                dialog.CancelCommand?.Execute(null);
+                return false;
+            }
+
+            // 检查质检结果
+            var failedResults = results.Where(r => r.Result is not { Successed: true, Data.DetectType: DetectType.OK })
+                .ToList();
+
+            if (failedResults.Count == 0)
+            {
+                // 全部通过，更新照片回传路径
+                foreach (var r in results)
+                {
+                    if (!string.IsNullOrEmpty(r.Result!.Data?.PhotoReceivePath))
+                    {
+                        r.Item.PhotoItem.PhotoPath = r.Result.Data.PhotoReceivePath;
+                    }
+                }
+
+                dialog.CancelCommand?.Execute(null);
+                return true;
+            }
+
+            // 部分或全部未通过：将失败项标记为不可选，在提示文字处显示错误信息
+            var reason = this.LocalizationService!.GetErrorString("ManualCheckFailed");
+            foreach (var r in failedResults)
+            {
+                var errMsg = r.Result?.ErrorMessage;
+                r.Item.PhotoItem.WarningText = string.IsNullOrEmpty(errMsg) ? reason : errMsg;
+                r.Item.PhotoItem.IsAvailable = false;
+                r.Item.PhotoItem.IsSelected = false;
+            }
+
+            // 更新通过项的照片回传路径
+            var passedResults = results.Where(r => r.Result is { Successed: true, Data.DetectType: DetectType.OK })
+                .ToList();
+            foreach (var r in passedResults.Where(r => !string.IsNullOrEmpty(r.Result!.Data?.PhotoReceivePath)))
+            {
+                r.Item.PhotoItem.PhotoPath = r.Result!.Data!.PhotoReceivePath;
+            }
+
+            // 更新 SelectedBusinessType 为仍然选中的项
+            var stillSelected = this.BusinessTypePhotos.Where(p => p.IsSelected).ToList();
+            if (stillSelected.Count != 0)
+            {
+                this.FlowData!.SelectedBusinessType =
+                    stillSelected.Aggregate((BusinessType)0, (acc, t) => acc | t.BusinessType);
+                dialog.CancelCommand?.Execute(null);
+                return true;
+            }
+
+            // 全部失败，无可用项
+            this.FlowData!.SelectedBusinessType = (BusinessType)0;
+            dialog.CancelCommand?.Execute(null);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            this.Logger?.LogError(ex, "照片质检并行执行异常");
+            dialog.CancelCommand?.Execute(null);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 将业务类型映射为照片类型 Key（考虑蓝底配置）
+    /// </summary>
+    private string MapBusinessTypeToPhotoTypeKey(BusinessType businessType)
+    {
+        return businessType switch
+        {
+            BusinessType.ExitAndEntry => _option!.CurrentValue.PhotoBackgroundIsBlue
+                ? EmpTechUnity.ExitAndEntryBluePhotoType
+                : EmpTechUnity.ExitAndEntryPhotoType,
             BusinessType.IDCard => EmpTechUnity.IDCardPhotoType,
-            BusinessType.ExitAndEntry => cropPhotos.ContainsKey(EmpTechUnity.ExitAndEntryPhotoType)
-                ? EmpTechUnity.ExitAndEntryPhotoType
-                : EmpTechUnity.ExitAndEntryBluePhotoType,
             BusinessType.DriverLicense => EmpTechUnity.DriverLicensePhotoType,
             BusinessType.SocialSecurity => EmpTechUnity.SocialSecurityPhotoType,
             _ => EmpTechUnity.ExitAndEntryPhotoType
         };
-
-        if (cropPhotos.TryGetValue(photoTypeKey, out var photos))
-        {
-            this.FlowData.SelectedPhoto = photos.FirstOrDefault(p => p.PhotoPathExists);
-        }
-
-        GotoNext();
     }
 
     private void GotoNext()

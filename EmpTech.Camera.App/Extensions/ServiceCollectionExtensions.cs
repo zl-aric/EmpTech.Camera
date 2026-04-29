@@ -11,7 +11,6 @@ using EmpTech.DisIDCardReader;
 using EmpTech.DisIOControl;
 using EmpTech.DisPhotoCapture;
 using EmpTech.DisService;
-using EmpTech.HXWebService;
 using EmpTech.Printer.DisA4Print;
 using EmpTech.Printer.DisPhotoPrint;
 using Microsoft.Extensions.Configuration;
@@ -86,7 +85,6 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddDisIdCardReader();
             collection.AddDisOCRReader();
             collection.AddPhotoCapture();
-            collection.AddHXWebService();
             collection.AddA4Printer();
             collection.AddEntrySlipPrinter();
             collection.AddPhotoPrinter();

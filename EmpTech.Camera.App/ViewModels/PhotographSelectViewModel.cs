@@ -172,8 +172,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
         if (this.SelectedPhoto.Validated)
         {
-            var manualCheckResult = await PhotoQualityValidateAsync();
-            if (manualCheckResult)
+            var validateResult = await PhotoQualityValidateAsync();
+            if (validateResult)
             {
                 this.Logger?.LogInformation("照片检测通过,进入下一步");
                 GotoNext();

@@ -45,6 +45,11 @@
         <Style Selector="Border.CardBorder.selected TextBlock.WarningText">
             <Setter Property="Foreground" Value="#E10011" />
         </Style>
+        <!-- 不可用卡片样式 -->
+        <Style Selector="Border.CardBorder.unavailable">
+            <Setter Property="Opacity" Value="0.45" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
     </UserControl.Styles>
 
     <layout:PageLayout Title="{lang:LocalizationMarkUp AppName}"
@@ -76,7 +81,8 @@
                                 Background="#FFFFFF"
                                 CornerRadius="10"
                                 Classes="CardBorder"
-                                Classes.selected="{Binding IsSelected}">
+                                Classes.selected="{Binding IsSelected}"
+                                Classes.unavailable="{Binding !IsAvailable}">
                             <Interaction.Behaviors>
                                 <EventTriggerBehavior EventName="PointerPressed">
                                     <InvokeCommandAction Command="{Binding ElementName=Root, Path=DataContext.ToggleSelectCommand}"

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-namespace EmpTech.HXWebService
+namespace EmpTech.PhotoStore.Plugins.HangXin
 {
     public enum HXGetSessionType
     {

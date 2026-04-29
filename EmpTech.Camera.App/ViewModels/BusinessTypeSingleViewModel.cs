@@ -12,7 +12,6 @@ using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
-using EmpTech.HXWebService;
 using EmpTech.Printer.Abstractions;
 using EmpTech.Printer.DisEntrySlipPrint;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,7 +22,6 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
 {
     private readonly IPrinter? _entrySlipPrinter;
     private readonly BusinessNoRecordService? _noRecordService;
-    private readonly IHXWebService? _hxWebService;
 
     protected IOptionsMonitor<EntrySlipExtenOption>? EntrySlipExtenOption { get; private set; }
 
@@ -36,8 +34,6 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     {
         NeedRecorded = false;
         EntrySlipExtenOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
-        var hXKey = HXWebServiceConstants.GetServiceKey(GeneralOption!.CurrentValue.HXWebServiceRuntime);
-        _hxWebService = provider.GetRequiredKeyedService<IHXWebService>(hXKey);
         var entrySlipKey = EntrySlipPrinterConstants.GetEntrySlipServiceKey(EntrySlipExtenOption.CurrentValue.Runtime);
         this._entrySlipPrinter = provider.GetRequiredKeyedService<IPrinter>(entrySlipKey);
         _noRecordService = provider.GetRequiredService<BusinessNoRecordService>();
@@ -156,11 +152,11 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
             case BusinessNoType.DocumentNo:
                 //通过输入的证件号码替换业务编号
                 return (false, businessNo);
-            case BusinessNoType.GetByHx:
-                //调用航信接口
-                businessNo = await _hxWebService!.GetBusinessNoAsync(this.BTypeOption.CurrentValue.Prefix,
-                    this.BTypeOption.CurrentValue.AreaCode);
-                return (true, businessNo);
+            // case BusinessNoType.GetByHx:
+            //     //调用航信接口
+            //     businessNo = await _hxWebService!.GetBusinessNoAsync(this.BTypeOption.CurrentValue.Prefix,
+            //         this.BTypeOption.CurrentValue.AreaCode);
+            //     return (true, businessNo);
         }
 
         return (false, businessNo);
