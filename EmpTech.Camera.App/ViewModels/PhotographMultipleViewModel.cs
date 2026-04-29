@@ -240,14 +240,11 @@ public partial class PhotographMultipleViewModel : ViewModelBase
             return;
         }
 
-        // 更新 BusinessType 为选中的组合
         var combinedType = selectedItems.Aggregate((BusinessType)0, (acc, t) => acc | t.BusinessType);
         this.FlowData!.SelectedBusinessType = combinedType;
-        // 设置 SelectedPhoto 为第一个选中业务类型对应的照片
         var firstPhotoTypeKey = MapBusinessTypeToPhotoTypeKey(selectedItems[0].BusinessType);
         this.FlowData!.SelectedPhoto = this.FlowData.PhotoRecord.CropPhotos[firstPhotoTypeKey][0];
 
-        // 所有选中项都已质检通过，直接跳转
         if (selectedItems.All(p => p is { HasValidated: true, ValidateResult: true }))
         {
             GotoNext();
