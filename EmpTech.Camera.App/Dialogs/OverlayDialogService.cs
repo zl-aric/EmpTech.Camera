@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.Messaging;
@@ -275,6 +275,9 @@ namespace EmpTech.Camera.App.Dialogs
                             overlayContent.Content = null;
                             overlay.IsVisible = false;
                             WeakReferenceMessenger.Default.Send(new ResumeCountdownMessage());
+                            // 通知 CloseAsync 可以返回，确保 UI 清理在后续导航前完成
+                            if (viewModel is DialogModelBase db)
+                                db.NotifyUICleanupCompleted();
                         });
                     });
                 }

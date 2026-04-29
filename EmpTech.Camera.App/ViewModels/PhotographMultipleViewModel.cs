@@ -397,7 +397,7 @@ public partial class PhotographMultipleViewModel : ViewModelBase
                         await this.DialogService!.ShowErrorAsync(message!);
                 }
 
-                dialog.CancelCommand?.Execute(null);
+                await dialog.CloseAsync();
                 return false;
             }
 
@@ -416,7 +416,7 @@ public partial class PhotographMultipleViewModel : ViewModelBase
                     }
                 }
 
-                dialog.CancelCommand?.Execute(null);
+                await dialog.CloseAsync();
                 return true;
             }
 
@@ -444,19 +444,19 @@ public partial class PhotographMultipleViewModel : ViewModelBase
             {
                 this.FlowData!.SelectedBusinessType =
                     stillSelected.Aggregate((BusinessType)0, (acc, t) => acc | t.BusinessType);
-                dialog.CancelCommand?.Execute(null);
+                await dialog.CloseAsync();
                 return true;
             }
 
             // 全部失败，无可用项
             this.FlowData!.SelectedBusinessType = (BusinessType)0;
-            dialog.CancelCommand?.Execute(null);
+            await dialog.CloseAsync();
             return false;
         }
         catch (Exception ex)
         {
             this.Logger?.LogError(ex, "照片质检并行执行异常");
-            dialog.CancelCommand?.Execute(null);
+            await dialog.CloseAsync();
             return false;
         }
     }

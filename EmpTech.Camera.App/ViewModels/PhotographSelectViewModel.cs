@@ -242,8 +242,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
                     SelectedPhoto.PhotoPath = result.Data.PhotoReceivePath;
                 }
 
-                dialog.CancelCommand?.Execute(null);
-
+                await dialog.CloseAsync();
                 return true;
             }
             else
@@ -253,7 +252,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
                 SelectedPhoto.NotValidatedReason = string.IsNullOrEmpty(errorMessage) ? reason : errorMessage;
                 SelectedPhoto.Validated = false;
                 await this.NavigationService!.RefreshAsync();
-                dialog.CancelCommand?.Execute(null);
+                await dialog.CloseAsync();
                 return false;
             }
         }
