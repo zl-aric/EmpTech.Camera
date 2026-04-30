@@ -163,7 +163,7 @@ public partial class BTypeSettingModel : ObservableObject
                 .GetCustomAttributes(typeof(EmpTech.PhotoStore.Bases.PluginMetadataAttribute), false)
                 .First();
 
-            if (attr.Name != "MockPlugin" && selectedKeys.Contains(attr.Name))
+            if (attr.Name != EmpTech.PhotoStore.Bases.PluginConstants.MockPlugin && selectedKeys.Contains(attr.Name))
             {
                 PhotoStorePlugins.Add(new StorePluginSelectableItem(attr.Name, attr.ToMetadata()));
             }
@@ -197,7 +197,7 @@ public partial class BTypeSettingModel : ObservableObject
                 .First();
 
             // 仅添加配置中已选中的插件（排除 MockPlugin）
-            if (attr.Name != "MockPlugin" && selectedKeys.Contains(attr.Name))
+            if (attr.Name != EmpTech.QualityValidate.Bases.PluginConstants.MockPlugin && selectedKeys.Contains(attr.Name))
             {
                 QualityValidatePlugins.Add(new PluginSelectableItem(attr.Name, attr.ToMetadata()));
             }

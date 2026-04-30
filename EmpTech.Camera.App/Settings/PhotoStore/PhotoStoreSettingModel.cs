@@ -205,7 +205,7 @@ public partial class PhotoStoreSettingModel : ObservableObject
 
         foreach (var attr in pluginTypes.Select(type => (PluginMetadataAttribute)type
                      .GetCustomAttributes(typeof(PluginMetadataAttribute), false)
-                     .First()).Where(attr => attr.Name != "MockPlugin"))
+                     .First()).Where(attr => attr.Name != PluginConstants.MockPlugin))
         {
             AvailablePlugins.Add(new SelectablePluginItem(attr.Name, attr.ToMetadata()));
         }
@@ -218,7 +218,7 @@ public partial class PhotoStoreSettingModel : ObservableObject
     {
         MockProperties.Clear();
 
-        var optionType = ResolveOptionType("MockPlugin");
+        var optionType = ResolveOptionType(PluginConstants.MockPlugin);
         if (optionType is null) return;
 
         var genericBase = typeof(BaseOption<>).MakeGenericType(optionType);

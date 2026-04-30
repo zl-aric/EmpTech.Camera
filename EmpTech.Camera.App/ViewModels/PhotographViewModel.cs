@@ -29,6 +29,7 @@ using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Settings.PhotoStore;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Data.Enums;
+using EmpTech.PhotoStore.Bases;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -232,7 +233,7 @@ public partial class PhotographViewModel : ViewModelBase
             return false;
 
         return BTypeOption?.CurrentValue.PhotoStoreConfigs
-            .Any(c => c.PhotoStoreEnabled && c.SelectedPluginKeys.Contains("CSJPlugin")) == true;
+            .Any(c => c.PhotoStoreEnabled && c.SelectedPluginKeys.Contains(PluginConstants.CSJPlugin)) == true;
     }
 
     /// <summary>

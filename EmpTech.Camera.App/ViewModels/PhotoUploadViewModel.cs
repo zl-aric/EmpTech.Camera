@@ -144,7 +144,7 @@ public partial class PhotoUploadViewModel : ViewModelBase
 
             // 根据运行时模式确定插件 Key 列表
             var pluginKeys = _photoStoreOption!.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
-                ? ["MockPlugin"]
+                ? [PluginConstants.MockPlugin]
                 : config.SelectedPluginKeys;
 
             var photoTypeKey = MapBusinessTypeToPhotoTypeKey(bt);
@@ -152,7 +152,7 @@ public partial class PhotoUploadViewModel : ViewModelBase
             foreach (var pluginKey in pluginKeys)
             {
                 var plugin = ServiceProvider!.GetRequiredKeyedService<IPhotoStorePlugin>(pluginKey);
-                var args = pluginKey == "CSJPlugin"
+                var args = pluginKey == PluginConstants.CSJPlugin
                     ? BuildCSJUploadArgs()
                     : BuildUploadArgs(photoTypeKey);
                 items.Add((plugin, args));

@@ -58,8 +58,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
         var pluginConfig = BTypeOption?.CurrentValue.BusinessTypeConfigs
             .FirstOrDefault(c => c.BusinessType == currentBusinessType);
         var manualCheckKey = _photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
-            ? "MockPlugin"
-            : pluginConfig?.SelectedPluginKey ?? "MockPlugin";
+            ? PluginConstants.MockPlugin
+            : pluginConfig?.SelectedPluginKey ?? PluginConstants.MockPlugin;
         _iPhotoQualityValidate = provider.GetRequiredKeyedService<IPhotoQualityValidate>(manualCheckKey);
 
         this._photoPrintOption = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();

@@ -297,8 +297,8 @@ public partial class PhotographMultipleViewModel : ViewModelBase
             if (photoItem.HasValidated && photoItem.ValidateResult) continue;
 
             var pluginKey = this._photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
-                ? "MockPlugin"
-                : config.SelectedPluginKey ?? "MockPlugin";
+                ? PluginConstants.MockPlugin
+                : config.SelectedPluginKey ?? PluginConstants.MockPlugin;
             var plugin = this.ServiceProvider!.GetRequiredKeyedService<IPhotoQualityValidate>(pluginKey);
 
             var photoType = MapBusinessTypeToPhotoTypeKey(bt);

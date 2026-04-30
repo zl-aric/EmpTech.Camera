@@ -12,6 +12,23 @@ public class PluginConstants
     public const string ComparePhotoFunc = "ComparePhoto";
     public const string UploadHCInfoFunc = "UploadHCInfo";
 
+    #region 插件名称常量
+
+    public const string ChengDuPlugin = "ChengDuPlugin";
+    public const string ChongQingPlugin = "ChongQingPlugin";
+    public const string ChongQingNewPlugin = "ChongQingNewPlugin";
+    public const string GuiLinPlugin = "GuiLinPlugin";
+    public const string HNHZPlugin = "HNHZPlugin";
+    public const string HuBeiPlugin = "HuBeiPlugin";
+    public const string HuNanPlugin = "HuNanPlugin";
+    public const string HuNanTempPlugin = "HuNanTempPlugin";
+    public const string MockPlugin = "MockPlugin";
+    public const string XDJiangXiPlugin = "XDJiangXiPlugin";
+    public const string XDPlugin = "XDPlugin";
+    public const string XDTokenPlugin = "XDTokenPlugin";
+
+    #endregion
+
 
     public static string ConvertImageToJpegBase64(string sourceImagePath)
     {
