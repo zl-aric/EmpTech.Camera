@@ -1,13 +1,16 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
+using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.App.Navigation;
 using EmpTech.Camera.App.Localization;
 using System;
 using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.Camera.App.Settings.General;
 using Microsoft.Extensions.Options;
 using EmpTech.Camera.App.Settings.WorkTime;
@@ -23,6 +26,9 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly DispatcherTimer _workTimeCheckTimer;
     private DispatcherTimer? _longPressedTimer;
 
+    [ObservableProperty]
+    private bool _isOverlayVisible;
+
     public MainWindowViewModel(INavigationService navigationService, IServiceProvider provider)
         : base(provider)
     {
@@ -34,6 +40,17 @@ public partial class MainWindowViewModel : ViewModelBase
         };
         _workTimeCheckTimer.Tick += OnWorkTimeCheckTimerTick!;
         _workTimeCheckTimer.Start();
+
+        // 弹框打开时显示遮罩层，关闭时隐藏
+        WeakReferenceMessenger.Default.Register<PauseCountdownMessage>(this, (r, m) =>
+        {
+            IsOverlayVisible = true;
+        });
+        WeakReferenceMessenger.Default.Register<ResumeCountdownMessage>(this, (r, m) =>
+        {
+            IsOverlayVisible = false;
+        });
+
         _ = NavigationService!.NavigateToAsync<MainViewModel>();
         _ = CheckAndLockScreenIfNeededAsync();
     }

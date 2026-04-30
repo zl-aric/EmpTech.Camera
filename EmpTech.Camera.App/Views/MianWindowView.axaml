@@ -38,5 +38,8 @@
                 </Interaction.Behaviors>
             </TextBlock>
         </WrapPanel>
+
+        <!-- 弹框遮罩层 -->
+        <Grid Background="#80000000" IsVisible="{Binding IsOverlayVisible}" ZIndex="1000" />
     </Grid>
 </Window>

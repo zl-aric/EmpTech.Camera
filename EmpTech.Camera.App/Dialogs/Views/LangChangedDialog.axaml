@@ -30,7 +30,7 @@
                            FontSize="38">
                 </TextBlock>
             </Border>
-            <Border Grid.Row="1" Background="Gray">
+            <Border Grid.Row="1" Background="#FFFFFF">
                 <controls:LanguageSelector></controls:LanguageSelector>
             </Border>
             <Border Grid.Row="2" Background="#E8EEF7">
