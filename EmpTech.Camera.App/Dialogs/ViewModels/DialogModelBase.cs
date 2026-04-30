@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,11 +8,16 @@ namespace EmpTech.Camera.App.Dialogs.ViewModels;
 public partial class DialogModelBase : ObservableObject, IDialogResultProvider
 {
     private readonly TaskCompletionSource<DialogResult> _tcs = new();
-    private readonly TaskCompletionSource<object?> _uiCleanupTcs = new();
 
     public Task<DialogResult> Result => _tcs.Task;
 
-    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(OkCommand))]
+    /// <summary>
+    /// 由 OverlayDialogService 注入，调用后关闭 Window
+    /// </summary>
+    internal Action? CloseWindow { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OkCommand))]
     private bool canOk = true;
 
     // 可被子类覆盖
@@ -27,31 +33,25 @@ public partial class DialogModelBase : ObservableObject, IDialogResultProvider
     public void Ok()
     {
         OnOk();
-        _tcs.SetResult(DialogResult.Yes);
+        _tcs.TrySetResult(DialogResult.Yes);
+        CloseWindow?.Invoke();
     }
 
     [RelayCommand]
     public void Cancel()
     {
         OnCancel();
-        _tcs.SetResult(DialogResult.No);
+        _tcs.TrySetResult(DialogResult.No);
+        CloseWindow?.Invoke();
     }
 
     /// <summary>
-    /// 关闭对话框并等待 UI 清理完成
+    /// 以 DialogResult.None 关闭对话框（用于非交互式弹框）
     /// </summary>
-    public async Task CloseAsync()
+    public Task CloseAsync()
     {
-        _tcs.SetResult(DialogResult.None);
-        // 等待 OverlayDialogService 完成 UI 清理（隐藏 overlay），超时 2 秒自动放行
-        await Task.WhenAny(_uiCleanupTcs.Task, Task.Delay(2000));
-    }
-
-    /// <summary>
-    /// 由 OverlayDialogService 在 UI 清理完成后调用
-    /// </summary>
-    internal void NotifyUICleanupCompleted()
-    {
-        _uiCleanupTcs.TrySetResult(null);
+        _tcs.TrySetResult(DialogResult.None);
+        CloseWindow?.Invoke();
+        return Task.CompletedTask;
     }
 }

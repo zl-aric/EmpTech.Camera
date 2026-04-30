@@ -1,15 +1,20 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:dvm="clr-namespace:EmpTech.Camera.App.Dialogs.ViewModels"
-             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
-             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
-             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="780"
-             x:Class="EmpTech.Camera.App.Dialogs.Views.SysOutDialog"
-             x:DataType="dvm:SysOutDialogModel"
-             Height="780"
-             Width="1200">
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:dvm="clr-namespace:EmpTech.Camera.App.Dialogs.ViewModels"
+        xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+        xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="780"
+        x:Class="EmpTech.Camera.App.Dialogs.Views.SysOutDialog"
+        x:DataType="dvm:SysOutDialogModel"
+        Width="1200" Height="780"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        SystemDecorations="None"
+        CanResize="False">
     <Design.DataContext>
         <dvm:SysOutDialogModel />
     </Design.DataContext>
@@ -50,4 +55,4 @@
             </Border>
         </Grid>
     </Border>
-</UserControl>
+</Window>

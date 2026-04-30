@@ -1,21 +1,27 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:dvm="clr-namespace:EmpTech.Camera.App.Dialogs.ViewModels"
-             xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
-             mc:Ignorable="d" d:DesignWidth="870" d:DesignHeight="560"
-             MinHeight="560" MinWidth="870"
-             x:Class="EmpTech.Camera.App.Dialogs.Views.PhotoManualDialog"
-             x:DataType="dvm:PhotoManualDialogModel">
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:dvm="clr-namespace:EmpTech.Camera.App.Dialogs.ViewModels"
+        xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
+        mc:Ignorable="d" d:DesignWidth="870" d:DesignHeight="560"
+        Width="870" Height="560"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        SystemDecorations="None"
+        CanResize="False"
+        x:Class="EmpTech.Camera.App.Dialogs.Views.PhotoManualDialog"
+        x:DataType="dvm:PhotoManualDialogModel">
     <Design.DataContext>
         <dvm:PhotoManualDialogModel />
     </Design.DataContext>
 
-    <UserControl.Resources>
+    <Window.Resources>
         <converters:DialogTypeToIconConverter x:Key="DialogTypeToIconConverter" />
-    </UserControl.Resources>
-    <UserControl.Styles>
+    </Window.Resources>
+    <Window.Styles>
         <Style Selector="Button.hid-btn">
             <Setter Property="Background" Value="#FFFFFF"></Setter>
             <!-- pointerover样式 -->
@@ -52,7 +58,7 @@
             <Setter Property="MaxWidth" Value="780"></Setter>
             <Setter Property="TextWrapping" Value="WrapWithOverflow"></Setter>
         </Style>
-    </UserControl.Styles>
+    </Window.Styles>
 
     <Border Background="White" CornerRadius="10" BorderBrush="#DDD" BorderThickness="1">
         <Grid RowDefinitions="Auto,*,Auto">
@@ -85,4 +91,4 @@
             </Border>
         </Grid>
     </Border>
-</UserControl>
+</Window>

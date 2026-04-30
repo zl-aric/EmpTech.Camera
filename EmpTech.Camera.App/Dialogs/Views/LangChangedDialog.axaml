@@ -1,15 +1,20 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:dvm="clr-namespace:EmpTech.Camera.App.Dialogs.ViewModels"
-             xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
-             xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
-             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="660"
-             x:Class="EmpTech.Camera.App.Dialogs.Views.LangChangedDialog"
-             x:DataType="dvm:LangChangedDialogModel"
-             MinHeight="500"
-             MinWidth="900">
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:dvm="clr-namespace:EmpTech.Camera.App.Dialogs.ViewModels"
+        xmlns:lang="clr-namespace:EmpTech.Camera.App.Localization"
+        xmlns:controls="clr-namespace:EmpTech.Camera.App.Controls"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="660"
+        x:Class="EmpTech.Camera.App.Dialogs.Views.LangChangedDialog"
+        x:DataType="dvm:LangChangedDialogModel"
+        Width="900" Height="500"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        SystemDecorations="None"
+        CanResize="False">
     <Design.DataContext>
         <dvm:LangChangedDialogModel />
     </Design.DataContext>
@@ -25,7 +30,7 @@
                            FontSize="38">
                 </TextBlock>
             </Border>
-            <Border Grid.Row="1" Background="#FFFFFF">
+            <Border Grid.Row="1" Background="Gray">
                 <controls:LanguageSelector></controls:LanguageSelector>
             </Border>
             <Border Grid.Row="2" Background="#E8EEF7">
@@ -42,4 +47,4 @@
             </Border>
         </Grid>
     </Border>
-</UserControl>
+</Window>

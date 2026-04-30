@@ -75,7 +75,7 @@ namespace EmpTech.Camera.App.Extensions
             //添加导航服务
             collection.AddSingleton<INavigationService, NavigationService>();
 
-            collection.AddSingleton<IDialogService, OverlayDialogService>();
+            collection.AddSingleton<IDialogService, DialogService>();
 
             //注册配置文件
             collection.AddAutoOptions();
