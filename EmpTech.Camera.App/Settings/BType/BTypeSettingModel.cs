@@ -1,4 +1,5 @@
 using System;
+using EmpTech.Camera.App.Settings;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -17,6 +18,7 @@ namespace EmpTech.Camera.App.Settings.BType;
 /// <summary>
 /// 业务类型配置页面的 ViewModel
 /// </summary>
+[Menu(12)]
 public partial class BTypeSettingModel : ObservableObject
 {
     public ObservableCollection<BTypeItem> BusinessTypeOptions { get; } = [];

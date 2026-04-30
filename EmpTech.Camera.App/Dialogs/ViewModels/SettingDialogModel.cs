@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Localization;
 using EmpTech.Camera.App.Models;
+using EmpTech.Camera.App.Settings;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.Dialogs.ViewModels;
@@ -46,6 +47,8 @@ public partial class SettingDialogModel : DialogModelBase
     [RelayCommand]
     public void SelectItemChanged(SettingMenuItem item)
     {
+        if (item.IsGroupHeader)
+            return;
         CurrentSettingPage = CreatePageControl(item);
     }
 
@@ -110,31 +113,55 @@ public partial class SettingDialogModel : DialogModelBase
     {
         var assembly = typeof(SettingDialogModel).Assembly;
 
-        var settingViewModels = assembly.GetTypes()
+        var menuTypes = assembly.GetTypes()
             .Where(t => t is { IsClass: true, IsAbstract: false } && t.Name.EndsWith("SettingModel"))
+            .Select(t => new
+            {
+                Type = t,
+                Attr = t.GetCustomAttribute<MenuAttribute>()
+            })
+            .Where(x => x.Attr != null)
+            .OrderBy(x => x.Attr!.Order)
+            .ThenBy(x => x.Type.Name)
             .ToList();
 
         var items = new List<SettingMenuItem>();
+        var seenGroups = new HashSet<string>();
 
-        var order = 1;
-        foreach (var vmType in settingViewModels)
+        foreach (var entry in menuTypes)
         {
-            var key = "Menu." + vmType.Name.Replace("SettingModel", "Setting");
-            var title = _localizationService?.GetString(key) ?? key;
+            var attr = entry.Attr!;
+            var groupName = attr.GroupName;
+            var title = !string.IsNullOrEmpty(attr.Name)
+                ? attr.Name
+                : _localizationService?.GetString("Menu." + entry.Type.Name.Replace("SettingModel", "Setting")) ?? entry.Type.Name;
 
-            items.Add(new SettingMenuItem()
+            if (!string.IsNullOrEmpty(groupName))
+            {
+                if (seenGroups.Add(groupName))
+                {
+                    items.Add(new SettingMenuItem
+                    {
+                        Title = groupName,
+                        Order = attr.Order,
+                        GroupName = groupName,
+                        IsGroupHeader = true
+                    });
+                }
+            }
+
+            items.Add(new SettingMenuItem
             {
                 Title = title,
-                PageViewModel = vmType,
-                Order = order++
+                PageViewModel = entry.Type,
+                Order = attr.Order,
+                GroupName = groupName
             });
         }
 
-        MenuItems = new ObservableCollection<SettingMenuItem>(
-            items.OrderBy(x => x.Order)
-        );
+        MenuItems = new ObservableCollection<SettingMenuItem>(items);
 
-        SelectedMenuItem = MenuItems.FirstOrDefault();
+        SelectedMenuItem = MenuItems.FirstOrDefault(x => !x.IsGroupHeader);
         CurrentSettingPage = CreatePageControl(SelectedMenuItem!);
     }
 }

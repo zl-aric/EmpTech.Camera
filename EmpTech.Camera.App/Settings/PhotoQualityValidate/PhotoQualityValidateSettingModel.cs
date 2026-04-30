@@ -1,4 +1,5 @@
 using System;
+using EmpTech.Camera.App.Settings;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -15,6 +16,7 @@ namespace EmpTech.Camera.App.Settings.PhotoQualityValidate;
 /// <summary>
 /// 照片质量检测配置页面的 ViewModel
 /// </summary>
+[Menu(6)]
 public partial class PhotoQualityValidateSettingModel : ObservableObject
 {
     private readonly PhotoQualityValidateExtenOption _extenOption;

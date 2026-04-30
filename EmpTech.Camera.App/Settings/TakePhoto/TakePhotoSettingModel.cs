@@ -1,9 +1,11 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Settings;
 using EmpTech.Core.Enums;
 using System;
 
 namespace EmpTech.Camera.App.Settings.TakePhoto;
 
+[Menu(2)]
 public partial class TakePhotoSettingModel : SettingModelBase<TakePhotoOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));

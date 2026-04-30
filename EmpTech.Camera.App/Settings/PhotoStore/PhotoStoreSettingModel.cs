@@ -1,4 +1,5 @@
 using System;
+using EmpTech.Camera.App.Settings;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -14,6 +15,7 @@ namespace EmpTech.Camera.App.Settings.PhotoStore;
 /// <summary>
 /// 照片存储配置页面的 ViewModel
 /// </summary>
+[Menu(5)]
 public partial class PhotoStoreSettingModel : ObservableObject
 {
     private readonly PhotoStoreExtenOption _extenOption;

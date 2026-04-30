@@ -1,9 +1,11 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Settings;
 using EmpTech.Core.Enums;
 using System;
 
 namespace EmpTech.Camera.App.Settings.IdCard;
 
+[Menu(9)]
 public partial class IdCardSettingModel : SettingModelBase<IdCardOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));

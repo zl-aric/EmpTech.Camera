@@ -1,10 +1,12 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Settings;
 using EmpTech.Core.Enums;
 using EmpTech.Printer.DisPhotoPrint;
 using System;
 
 namespace EmpTech.Camera.App.Settings.PhotoPrint;
 
+[Menu(7)]
 public partial class PhotoPrintSettingModel : SettingModelBase<PhotoPrinterOption, PhotoPrinterExtenOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));

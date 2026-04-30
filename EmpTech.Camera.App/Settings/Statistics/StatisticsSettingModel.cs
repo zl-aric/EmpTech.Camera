@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Settings;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.Service.Logic;
 using System;
@@ -17,6 +18,7 @@ using AuthBusinessTypeStatistics = EmpTech.Camera.Service.Logic.AuthBusinessType
 
 namespace EmpTech.Camera.App.Settings.Statistics
 {
+    [Menu(3)]
     public partial class StatisticsSettingModel : ObservableObject
     {
         private StatisticsService _statisticsService;

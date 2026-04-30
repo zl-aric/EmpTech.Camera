@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Settings;
 using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
@@ -6,6 +7,7 @@ using System.Collections.ObjectModel;
 
 namespace EmpTech.Camera.App.Settings.WorkTime;
 
+[Menu(1)]
 public partial class WorkTimeSettingModel : SettingModelBase<WorkTimeOption>
 {
     [ObservableProperty] private bool enabled;
