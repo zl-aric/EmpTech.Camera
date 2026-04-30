@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Exceptions;
@@ -147,12 +148,13 @@ public partial class PhotoUploadViewModel : ViewModelBase
                 : config.SelectedPluginKeys;
 
             var photoTypeKey = MapBusinessTypeToPhotoTypeKey(bt);
-            var args = BuildUploadArgs(photoTypeKey);
-            //长三角参数
 
             foreach (var pluginKey in pluginKeys)
             {
                 var plugin = ServiceProvider!.GetRequiredKeyedService<IPhotoStorePlugin>(pluginKey);
+                var args = pluginKey == "CSJPlugin"
+                    ? BuildCSJUploadArgs()
+                    : BuildUploadArgs(photoTypeKey);
                 items.Add((plugin, args));
             }
         }
@@ -175,6 +177,69 @@ public partial class PhotoUploadViewModel : ViewModelBase
             BusinessType.SocialSecurity => EmpTechUnity.SocialSecurityPhotoType,
             _ => EmpTechUnity.ExitAndEntryPhotoType
         };
+    }
+
+    /// <summary>
+    /// 构建长三角上传参数
+    /// </summary>
+    private UploadArgs BuildCSJUploadArgs()
+    {
+        var photoRecord = FlowData!.PhotoRecord;
+        var exitEntryType = _takePhotoOption!.CurrentValue.PhotoBackgroundIsBlue
+            ? EmpTechUnity.ExitAndEntryBluePhotoType
+            : EmpTechUnity.ExitAndEntryPhotoType;
+
+        // 获取各业务类型的照片路径（顺序：出入境、身份证、交管、母片）
+        var crjzp = GetCropPhotoPath(exitEntryType) ?? string.Empty;
+        var sfzzp = GetCropPhotoPath(EmpTechUnity.IDCardPhotoType) ?? string.Empty;
+        var jgzp = GetCropPhotoPath(EmpTechUnity.DriverLicensePhotoType) ?? string.Empty;
+        var ytzp = photoRecord?.MasterPhotoPath ?? string.Empty;
+
+        // 判断各类照片是否存在，构建上传类型标识
+        var isHX = !string.IsNullOrEmpty(crjzp) && File.Exists(crjzp) ? "1" : "0";
+        var isHZ = !string.IsNullOrEmpty(sfzzp) && File.Exists(sfzzp) ? "1" : "0";
+        var isJG = !string.IsNullOrEmpty(jgzp) && File.Exists(jgzp) ? "1" : "0";
+
+        // 获取任一可用的原图路径
+        var origPhotoPath = GetOrigPhotoPath(exitEntryType)
+            ?? GetOrigPhotoPath(EmpTechUnity.IDCardPhotoType)
+            ?? GetOrigPhotoPath(EmpTechUnity.DriverLicensePhotoType);
+
+        return new UploadArgs
+        {
+            DocumentNo = FlowData!.No ?? string.Empty,
+            PhotoType = EmpTechUnity.MasterPhotoType,
+            PhotoPath = string.Join(",", crjzp, sfzzp, jgzp, ytzp),
+            OrigPhotoPath = origPhotoPath,
+            MasterPhotoPath = photoRecord?.MasterPhotoPath,
+            SerialNumber = FlowData.BusinessNo,
+            IdCardName = FlowData.Name,
+            IdCardSex = FlowData.Sex.HasValue ? (int)FlowData.Sex.Value : null,
+            Extends = new Dictionary<string, string>
+            {
+                ["PhotoUploadTypes"] = string.Join(",", isHX, isHZ, isJG)
+            }
+        };
+    }
+
+    /// <summary>
+    /// 获取指定照片类型的裁切图路径
+    /// </summary>
+    private string? GetCropPhotoPath(string photoTypeKey)
+    {
+        if (FlowData?.PhotoRecord.CropPhotos.TryGetValue(photoTypeKey, out var photos) == true && photos.Count > 0)
+            return photos[0].PhotoPath;
+        return null;
+    }
+
+    /// <summary>
+    /// 获取指定照片类型的原图路径
+    /// </summary>
+    private string? GetOrigPhotoPath(string photoTypeKey)
+    {
+        if (FlowData?.PhotoRecord.CropPhotos.TryGetValue(photoTypeKey, out var photos) == true && photos.Count > 0)
+            return photos[0].OriginalPath;
+        return null;
     }
 
     /// <summary>
