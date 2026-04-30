@@ -28,17 +28,14 @@ public partial class SettingDialogModel : DialogModelBase
     [ObservableProperty] private SettingMenuItem? selectedMenuItem;
 
     [ObservableProperty] private object? currentSettingPage;
+    
 
-    public SettingDialogModel()
-    {
-        InitMenuItems();
-    }
-
-    public SettingDialogModel(IServiceProvider provider) : this()
+    public SettingDialogModel(IServiceProvider provider) 
     {
         _serviceProvider = provider;
         _localizationService = provider.GetRequiredService<ILocalizationService>();
         _localizationService.LanguageChanged += OnLocalizationChanged;
+        InitMenuItems();
     }
 
     private void OnLocalizationChanged(object? sender, CultureInfo culture)
