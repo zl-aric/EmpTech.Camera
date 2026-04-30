@@ -16,7 +16,10 @@ using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Utils;
 using EmpTech.Camera.App.Enums;
 using EmpTech.Camera.App.Exceptions;
+using EmpTech.Camera.App.Settings.PhotoPrint;
+using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.App.Settings.PhotoQualityValidate;
+using EmpTech.Camera.App.Settings.PhotoStore;
 using EmpTech.Core;
 using EmpTech.Core.Enums;
 using EmpTech.Core.Exceptions;
@@ -78,6 +81,9 @@ public partial class PhotographMultipleViewModel : ViewModelBase
 
     private readonly IOptionsMonitor<PhotoQualityValidateExtenOption>? _photoQualityValidateOption;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
+    private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
+    private readonly IOptionsMonitor<EntrySlipExtenOption>? _entrySlipOption;
+    private readonly IOptionsMonitor<PhotoStoreExtenOption>? _photoStoreOption;
     private MessengerCountdownTimer? _autoConfirmTimer;
 
     /// <summary>
@@ -94,6 +100,9 @@ public partial class PhotographMultipleViewModel : ViewModelBase
         this._photoQualityValidateOption =
             provider.GetRequiredService<IOptionsMonitor<PhotoQualityValidateExtenOption>>();
         this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
+        this._photoPrintOption = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();
+        this._entrySlipOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
+        this._photoStoreOption = provider.GetRequiredService<IOptionsMonitor<PhotoStoreExtenOption>>();
         this.Init();
     }
 
@@ -376,7 +385,41 @@ public partial class PhotographMultipleViewModel : ViewModelBase
 
     private void GotoNext()
     {
-        NextStepCommand.Execute(typeof(PhotoUploadViewModel));
+        // 从配置判断是否需要照片存储（上传）
+        if (IsPhotoStoreEnabled())
+        {
+            NextStepCommand.Execute(typeof(PhotoUploadViewModel));
+            return;
+        }
+
+        // 不需要上传，跳过上传页面，直接进入下一步
+        if (_photoPrintOption!.CurrentValue.Enabled)
+        {
+            NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel));
+        }
+        else if (_entrySlipOption!.CurrentValue.Enabled)
+        {
+            NextStepCommand.Execute(FlowData!.EntrySlipEnablePrint
+                ? typeof(EntrySlipPrinterViewModel)
+                : typeof(ElectronicSlipViewModel));
+        }
+        else
+        {
+            NextStepCommand.Execute(typeof(FinishedViewModel));
+        }
+    }
+
+    /// <summary>
+    /// 判断选中业务类型是否需要照片存储（上传）
+    /// </summary>
+    private bool IsPhotoStoreEnabled()
+    {
+        // 全局照片存储开关
+        if (!_photoStoreOption!.CurrentValue.Enable) return false;
+
+        // 检查选中业务类型中是否有任一开启了照片存储
+        return BTypeOption!.CurrentValue.PhotoStoreConfigs
+            .Any(c => c.PhotoStoreEnabled && FlowData!.SelectedBusinessType.HasFlag(c.BusinessType));
     }
 
     protected override async Task OnPageClosingAsync()

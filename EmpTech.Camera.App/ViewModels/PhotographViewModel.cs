@@ -26,6 +26,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.App.Settings.PhotoStore;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Data.Enums;
 
@@ -35,6 +36,7 @@ public partial class PhotographViewModel : ViewModelBase
 {
     private long _eventId;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
+    private readonly IOptionsMonitor<PhotoStoreExtenOption>? _photoStoreOption;
     private readonly IPhotoCaptureService? _photoCaptureService;
 
     private ClientWebSocket? _videoWSClient;
@@ -53,6 +55,7 @@ public partial class PhotographViewModel : ViewModelBase
     {
         this._cts = new CancellationTokenSource();
         this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
+        this._photoStoreOption = provider.GetRequiredService<IOptionsMonitor<PhotoStoreExtenOption>>();
         var key = PhotoCaptureConstants.GetServiceKey(_option.CurrentValue.Runtime);
         this._photoCaptureService = provider.GetRequiredKeyedService<IPhotoCaptureService>(key);
 
@@ -160,61 +163,76 @@ public partial class PhotographViewModel : ViewModelBase
     private StartCaptureParam BuildCaptureParam()
     {
         var lang = "zh-CN";
-        var photoType = "";
         if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
             lang = "en";
 
         var parts = new List<string>();
-        // if (true)
-        // {
-        //     //如果需要上传长三角，那么出入境,身份证,驾驶证,母片都是必须的
-        //     parts.Add(_option!.CurrentValue.PhotoBackgroundIsBlue
-        //         ? EmpTechUnity.ExitAndEntryBluePhotoType
-        //         : EmpTechUnity.ExitAndEntryPhotoType);
-        //     parts.Add(EmpTechUnity.IDCardPhotoType);
-        //     parts.Add(EmpTechUnity.DriverLicensePhotoType);
-        //     parts.Add(EmpTechUnity.MasterPhotoType);
-        // }
-        var isSingleCapture = JudgeIsSingleCapture();
-        if (isSingleCapture)
+
+        // 长三角插件要求采集出入境+身份证+驾驶证+母片
+        if (IsCSJPluginConfigured())
         {
-            //单功能照相
-            var currentPhotoType = this.FlowData!.BusinessType switch
-            {
-                BusinessType.DriverLicense => EmpTechUnity.DriverLicensePhotoType,
-                BusinessType.ExitAndEntry => _option!.CurrentValue.PhotoBackgroundIsBlue
-                    ? EmpTechUnity.ExitAndEntryBluePhotoType
-                    : EmpTechUnity.ExitAndEntryPhotoType,
-                BusinessType.IDCard => EmpTechUnity.IDCardPhotoType,
-                BusinessType.SocialSecurity => EmpTechUnity.SocialSecurityPhotoType,
-                _ => throw new ArgumentOutOfRangeException()
-            };
-            parts.Add(currentPhotoType);
+            parts.Add(MapBusinessTypeToPhotoTypeKey(BusinessType.ExitAndEntry));
+            parts.Add(MapBusinessTypeToPhotoTypeKey(BusinessType.IDCard));
+            parts.Add(MapBusinessTypeToPhotoTypeKey(BusinessType.DriverLicense));
         }
         else
         {
-            //多功能照相
-            if (this.BTypeOption!.CurrentValue.BusinessType.HasFlag(BusinessType.ExitAndEntry))
-                parts.Add(_option!.CurrentValue.PhotoBackgroundIsBlue
-                    ? EmpTechUnity.ExitAndEntryBluePhotoType
-                    : EmpTechUnity.ExitAndEntryPhotoType);
-            if (this.BTypeOption!.CurrentValue.BusinessType.HasFlag(BusinessType.IDCard))
-                parts.Add(EmpTechUnity.IDCardPhotoType);
-            if (this.BTypeOption!.CurrentValue.BusinessType.HasFlag(BusinessType.SocialSecurity))
-                parts.Add(EmpTechUnity.SocialSecurityPhotoType);
-            if (this.BTypeOption!.CurrentValue.BusinessType.HasFlag(BusinessType.DriverLicense))
-                parts.Add(EmpTechUnity.DriverLicensePhotoType);
+            var isSingleCapture = JudgeIsSingleCapture();
+            if (isSingleCapture)
+            {
+                // 单功能照相：仅采集当前业务类型
+                parts.Add(MapBusinessTypeToPhotoTypeKey(this.FlowData!.BusinessType));
+            }
+            else
+            {
+                // 多功能照相：采集所有已启用的业务类型
+                var enabledTypes = this.BTypeOption!.CurrentValue.BusinessType;
+                foreach (BusinessType bt in Enum.GetValues(typeof(BusinessType)))
+                {
+                    if (enabledTypes.HasFlag(bt))
+                        parts.Add(MapBusinessTypeToPhotoTypeKey(bt));
+                }
+            }
         }
 
-        //母片都是必须的
+        // 母片都是必须的
         parts.Add(EmpTechUnity.MasterPhotoType);
-        photoType = string.Join(",", parts);
+        var photoType = string.Join(",", parts);
 
         return new StartCaptureParam()
         {
             PhotoType = photoType,
             Language = lang
         };
+    }
+
+    /// <summary>
+    /// 将业务类型映射为照片类型 Key（考虑蓝底配置）
+    /// </summary>
+    private string MapBusinessTypeToPhotoTypeKey(BusinessType businessType)
+    {
+        return businessType switch
+        {
+            BusinessType.ExitAndEntry => _option!.CurrentValue.PhotoBackgroundIsBlue
+                ? EmpTechUnity.ExitAndEntryBluePhotoType
+                : EmpTechUnity.ExitAndEntryPhotoType,
+            BusinessType.IDCard => EmpTechUnity.IDCardPhotoType,
+            BusinessType.DriverLicense => EmpTechUnity.DriverLicensePhotoType,
+            BusinessType.SocialSecurity => EmpTechUnity.SocialSecurityPhotoType,
+            _ => throw new ArgumentOutOfRangeException(nameof(businessType))
+        };
+    }
+
+    /// <summary>
+    /// 判断配置中是否启用了长三角插件（任一业务类型的照片存储配置中包含 CSJPlugin）
+    /// </summary>
+    private bool IsCSJPluginConfigured()
+    {
+        if (_photoStoreOption?.CurrentValue.Enable != true)
+            return false;
+
+        return BTypeOption?.CurrentValue.PhotoStoreConfigs
+            .Any(c => c.PhotoStoreEnabled && c.SelectedPluginKeys.Contains("CSJPlugin")) == true;
     }
 
     /// <summary>
@@ -348,10 +366,17 @@ public partial class PhotographViewModel : ViewModelBase
 
                             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
 
-                            if (JudgeIsSingleCapture())
-                                await this.NavigationService!.NavigateToAsync<PhotographSelectViewModel>();
-                            else
+                            if (IsCSJPluginConfigured())
+                            {
                                 await this.NavigationService!.NavigateToAsync<PhotographMultipleViewModel>();
+                            }
+                            else
+                            {
+                                if (JudgeIsSingleCapture())
+                                    await this.NavigationService!.NavigateToAsync<PhotographSelectViewModel>();
+                                else
+                                    await this.NavigationService!.NavigateToAsync<PhotographMultipleViewModel>();
+                            }
                         }
                         else
                         {

@@ -1,20 +1,21 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Net.Http;
-using System.Net.WebSockets;
-using System.Runtime.InteropServices;
+using System.Linq;
 using System.Threading.Tasks;
+using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Settings.PhotoPrint;
+using EmpTech.Camera.App.Settings.PhotoStore;
 using EmpTech.Camera.App.Settings.SlipPrint;
+using EmpTech.Camera.App.Settings.TakePhoto;
 using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Utils;
+using EmpTech.Core.Enums;
 using EmpTech.Core.Exceptions;
+using EmpTech.PhotoStore.Bases;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Polly;
-using Polly.Retry;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -23,8 +24,8 @@ public partial class PhotoUploadViewModel : ViewModelBase
     private long _eventId;
     private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
     private readonly IOptionsMonitor<EntrySlipExtenOption>? _entrySlipOption;
-    private readonly ResiliencePipeline? _compositePipeline;
-
+    private readonly IOptionsMonitor<PhotoStoreExtenOption>? _photoStoreOption;
+    private readonly IOptionsMonitor<TakePhotoOption>? _takePhotoOption;
 
     public PhotoUploadViewModel()
     {
@@ -35,53 +36,15 @@ public partial class PhotoUploadViewModel : ViewModelBase
     {
         this._entrySlipOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
         this._photoPrintOption = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();
-        // this._compositePipeline = CreateCompositePipeline();
+        this._photoStoreOption = provider.GetRequiredService<IOptionsMonitor<PhotoStoreExtenOption>>();
+        this._takePhotoOption = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
         CacheEnable = false;
     }
 
-
     protected override async Task OnLoaded()
     {
-        if (this.FlowData!.BusinessType == BusinessType.ExitAndEntry)
-            await UploadPhotoAsync();
-        else
-            GotoNext();
+        await UploadPhotoAsync();
     }
-
-    // /// <summary>
-    // /// 重试三次
-    // /// </summary>
-    // /// <returns></returns>
-    // private ResiliencePipeline CreateCompositePipeline()
-    // {
-    //     var builder = new ResiliencePipelineBuilder();
-    //     builder.AddRetry(new RetryStrategyOptions //重试2次
-    //     {
-    //         ShouldHandle = new PredicateBuilder()
-    //             .Handle<HttpRequestException>()
-    //             .Handle<WebSocketException>()
-    //             .Handle<EmpTechException>(),
-    //         MaxRetryAttempts = 2,
-    //         OnRetry = async (args) =>
-    //         {
-    //             switch (args.Outcome.Exception)
-    //             {
-    //                 case EmpTechException and HXGetCertException:
-    //                     //启动探针服务
-    //                     if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-    //                     {
-    //                         ProcessHelper.RunLinuxShellDetached(_hXWebServiceOption.CurrentValue.CertStartPath);
-    //                         await Task.Delay(500);
-    //                         this.Logger?.LogInformation("获取证书失败,启动探针服务");
-    //                     }
-    //                     break;
-    //             }
-    //
-    //             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure, "航信接口上传失败");
-    //         }
-    //     });
-    //     return builder.Build();
-    // }
 
     private async Task UploadPhotoAsync()
     {
@@ -90,40 +53,32 @@ public partial class PhotoUploadViewModel : ViewModelBase
             if (AudioService != null)
                 await AudioService.PlayAsync("照片上传提示");
 
-            // var model = new PhotoUploadModel
-            // {
-            //     BusinessNo = this.FlowData!.BusinessNo,
-            //     MandatoryPassed = !this.FlowData.SelectedPhoto.Validated,
-            //     TakeDate = DateTime.Now,
-            //     SysName = "相片平台"
-            // };
-            //
-            // //裁切照片
-            // if (File.Exists(this.FlowData.SelectedPhoto.PhotoPath))
-            // {
-            //     var imageBytes = await File.ReadAllBytesAsync(this.FlowData.SelectedPhoto.PhotoPath);
-            //     model.Content = Convert.ToBase64String(imageBytes);
-            // }
-            //
-            // //母片
-            // if (File.Exists(this.FlowData.PhotoRecord.MasterPhotoPath))
-            // {
-            //     var imageBytes = await File.ReadAllBytesAsync(this.FlowData.PhotoRecord.MasterPhotoPath);
-            //     model.OriginalContent = Convert.ToBase64String(imageBytes);
-            // }
+            var watch = Stopwatch.StartNew();
 
-            Stopwatch watch = new Stopwatch();
-            watch.Start();
+            _eventId = await BusinessFlowService!.RecordEventStartAsync(this.PageId, "UploadPhoto");
 
-            await this._compositePipeline!.ExecuteAsync(async (token) =>
+            var effectiveBusinessType = GetEffectiveBusinessType();
+
+            // 收集需要上传的业务类型及对应的插件和参数
+            var uploadItems = CollectUploadItems(effectiveBusinessType);
+
+            if (uploadItems.Count > 0)
             {
-                _eventId = await BusinessFlowService!.RecordEventStartAsync(this.PageId, "UploadPhotoToHX");
-                // await this._hxWebService!.SavePaperPhotoAsync(model);
-                await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
-            });
+                // 并行执行所有上传任务
+                var results = await Task.WhenAll(uploadItems.Select(item => item.Plugin.UploadAsync(item.Args)));
+
+                // 检查上传结果
+                var failedResult = results.FirstOrDefault(r => !r.Successed);
+                if (failedResult != null)
+                {
+                    throw new PhotoUploadFailedException(failedResult.ErrorMessage);
+                }
+            }
+
+            await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
 
             watch.Stop();
-            //该页面至少要停留4s
+            // 该页面至少要停留4s
             var duration = watch.ElapsedMilliseconds;
             var minDuration = 4000;
             var rDuration = (int)(minDuration - duration);
@@ -150,15 +105,105 @@ public partial class PhotoUploadViewModel : ViewModelBase
                 await AudioService.PlayAsync("照片上传失败提示");
 
             var message =
-                this.LocalizationService?.GetErrorString(Exceptions.ErrorCodeUnity.SystemError);
+                this.LocalizationService?.GetErrorString(ErrorCodeUnity.SystemError);
             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Failure,
-                Exceptions.ErrorCodeUnity.SystemError,
+                ErrorCodeUnity.SystemError,
                 message);
-            await BusinessFlowService.FailFlowAsync(this.FlowData!.FlowId!.Value, Exceptions.ErrorCodeUnity.SystemError,
+            await BusinessFlowService.FailFlowAsync(this.FlowData!.FlowId!.Value, ErrorCodeUnity.SystemError,
                 e.ToString());
             if (!string.IsNullOrEmpty(message))
                 await this.DialogService?.ShowErrorAsync(message);
         }
+    }
+
+    /// <summary>
+    /// 获取有效的业务类型（多功能模式使用 SelectedBusinessType，单功能使用 BusinessType）
+    /// </summary>
+    private BusinessType GetEffectiveBusinessType()
+    {
+        return FlowData!.SelectedBusinessType != (BusinessType)0
+            ? FlowData.SelectedBusinessType
+            : FlowData.BusinessType;
+    }
+
+    /// <summary>
+    /// 根据配置收集所有需要上传的业务类型对应的插件和参数
+    /// </summary>
+    private List<(IPhotoStorePlugin Plugin, UploadArgs Args)> CollectUploadItems(BusinessType effectiveBusinessType)
+    {
+        var items = new List<(IPhotoStorePlugin Plugin, UploadArgs Args)>();
+
+        foreach (BusinessType bt in Enum.GetValues(typeof(BusinessType)))
+        {
+            if (bt == (BusinessType)0 || !effectiveBusinessType.HasFlag(bt)) continue;
+
+            var config = BTypeOption!.CurrentValue.PhotoStoreConfigs
+                .FirstOrDefault(c => c.BusinessType == bt);
+            if (config is not { PhotoStoreEnabled: true }) continue;
+
+            // 根据运行时模式确定插件 Key 列表
+            var pluginKeys = _photoStoreOption!.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
+                ? ["MockPlugin"]
+                : config.SelectedPluginKeys;
+
+            var photoTypeKey = MapBusinessTypeToPhotoTypeKey(bt);
+            var args = BuildUploadArgs(photoTypeKey);
+            //长三角参数
+
+            foreach (var pluginKey in pluginKeys)
+            {
+                var plugin = ServiceProvider!.GetRequiredKeyedService<IPhotoStorePlugin>(pluginKey);
+                items.Add((plugin, args));
+            }
+        }
+
+        return items;
+    }
+
+    /// <summary>
+    /// 将业务类型映射为照片类型 Key（考虑蓝底配置）
+    /// </summary>
+    private string MapBusinessTypeToPhotoTypeKey(BusinessType businessType)
+    {
+        return businessType switch
+        {
+            BusinessType.ExitAndEntry => _takePhotoOption!.CurrentValue.PhotoBackgroundIsBlue
+                ? EmpTechUnity.ExitAndEntryBluePhotoType
+                : EmpTechUnity.ExitAndEntryPhotoType,
+            BusinessType.IDCard => EmpTechUnity.IDCardPhotoType,
+            BusinessType.DriverLicense => EmpTechUnity.DriverLicensePhotoType,
+            BusinessType.SocialSecurity => EmpTechUnity.SocialSecurityPhotoType,
+            _ => EmpTechUnity.ExitAndEntryPhotoType
+        };
+    }
+
+    /// <summary>
+    /// 从 FlowData 构建 UploadArgs
+    /// </summary>
+    private UploadArgs BuildUploadArgs(string photoTypeKey)
+    {
+        // 获取该照片类型的裁切照片路径
+        string? photoPath = null;
+        string? origPhotoPath = null;
+        if (FlowData!.PhotoRecord.CropPhotos.TryGetValue(photoTypeKey, out var photos) && photos.Count > 0)
+        {
+            photoPath = photos[0].PhotoPath;
+            origPhotoPath = photos[0].OriginalPath;
+        }
+
+        return new UploadArgs
+        {
+            DocumentNo = FlowData!.No ?? string.Empty,
+            PhotoType = photoTypeKey,
+            PhotoPath = photoPath,
+            OrigPhotoPath = origPhotoPath,
+            MasterPhotoPath = !string.IsNullOrEmpty(FlowData.PhotoRecord?.MasterPhotoPath)
+                ? FlowData.PhotoRecord.MasterPhotoPath
+                : null,
+            SerialNumber = FlowData.BusinessNo,
+            IdCardName = FlowData.Name,
+            IdCardSex = FlowData.Sex.HasValue ? (int)FlowData.Sex.Value : null,
+        };
     }
 
     private void GotoNext()

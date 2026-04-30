@@ -14,7 +14,10 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Exceptions;
+using EmpTech.Camera.App.Settings.PhotoPrint;
 using EmpTech.Camera.App.Settings.PhotoQualityValidate;
+using EmpTech.Camera.App.Settings.PhotoStore;
+using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Utils;
@@ -33,6 +36,9 @@ public partial class PhotographSelectViewModel : ViewModelBase
     private long _eventId;
     private MessengerCountdownTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
+    private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
+    private readonly IOptionsMonitor<EntrySlipExtenOption>? _entrySlipOption;
+    private readonly IOptionsMonitor<PhotoStoreExtenOption>? _photoStoreOption;
     private readonly IOptionsMonitor<PhotoQualityValidateExtenOption>? _photoQualityValidateOption;
     private readonly IPhotoQualityValidate? _iPhotoQualityValidate;
     public ObservableCollection<PhotoItem> Photos { get; } = [];
@@ -56,6 +62,9 @@ public partial class PhotographSelectViewModel : ViewModelBase
             : pluginConfig?.SelectedPluginKey ?? "MockPlugin";
         _iPhotoQualityValidate = provider.GetRequiredKeyedService<IPhotoQualityValidate>(manualCheckKey);
 
+        this._photoPrintOption = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();
+        this._entrySlipOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
+        this._photoStoreOption = provider.GetRequiredService<IOptionsMonitor<PhotoStoreExtenOption>>();
         this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
         this.Init();
     }
@@ -282,9 +291,43 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
     private void GotoNext()
     {
-        NextStepCommand.Execute(typeof(PhotoUploadViewModel));
+        // 从配置判断是否需要照片存储（上传）
+        if (IsPhotoStoreEnabled())
+        {
+            NextStepCommand.Execute(typeof(PhotoUploadViewModel));
+            return;
+        }
+
+        // 不需要上传，跳过上传页面，直接进入下一步
+        if (_photoPrintOption!.CurrentValue.Enabled)
+        {
+            NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel));
+        }
+        else if (_entrySlipOption!.CurrentValue.Enabled)
+        {
+            NextStepCommand.Execute(FlowData!.EntrySlipEnablePrint
+                ? typeof(EntrySlipPrinterViewModel)
+                : typeof(ElectronicSlipViewModel));
+        }
+        else
+        {
+            NextStepCommand.Execute(typeof(FinishedViewModel));
+        }
     }
 
+    /// <summary>
+    /// 判断选中业务类型是否需要照片存储（上传）
+    /// </summary>
+    private bool IsPhotoStoreEnabled()
+    {
+        // 全局照片存储开关
+        if (!_photoStoreOption!.CurrentValue.Enable) return false;
+
+        // 检查选中业务类型中是否有任一开启了照片存储
+        return BTypeOption!.CurrentValue.PhotoStoreConfigs
+            .Any(c => c.PhotoStoreEnabled && FlowData!.SelectedBusinessType.HasFlag(c.BusinessType));
+    }
+    
     /// <summary>
     /// 计算照片是否可以选择
     /// </summary>

@@ -1,4 +1,4 @@
-﻿namespace EmpTech.Camera.App.Exceptions;
+namespace EmpTech.Camera.App.Exceptions;
 
 public class ErrorCodeUnity
 {
@@ -22,6 +22,12 @@ public class ErrorCodeUnity
     #region 照片采集
 
     public const string TakePhotoLimitedError = "TakePhoto0001";
+
+    #endregion
+
+    #region 照片上传
+
+    public const string PhotoUploadFailedError = "Upload0001";
 
     #endregion
 }
