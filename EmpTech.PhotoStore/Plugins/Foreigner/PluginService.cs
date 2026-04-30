@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Xml.Linq;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -14,7 +14,7 @@ namespace EmpTech.PhotoStore.Plugins.Foreigner;
 /// 通过 SOAP 调用 CommonService.Unitemd 方法，最多重/// 与天健上传接口相同的 SOAP 接口
 /// </summary>
 [PluginMetadata(
-    name: "ForeignerPhotoUploadPlugin",
+    name: PluginConstants.ForeignerPhotoUploadPlugin,
     version: "1.21.0816.1",
     description: "外国人业务员系统上传接口",
     photoTypes: [])]
@@ -147,3 +147,4 @@ public class PluginService : IPhotoStorePlugin
             .Replace("\"", "&quot;");
     }
 }
+

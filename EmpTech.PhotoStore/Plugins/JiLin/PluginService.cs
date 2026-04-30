@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Xml.Linq;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Plugins.JiLin;
 /// 吉林出入境照片上传接口"/// 通过 SOAP 调用 WebServiceJiLin.SavePaperPhoto 方法
 /// UseIdCardNo=true 时，出入境类型使用身份证号作为上传编/// </summary>
 [PluginMetadata(
-    name: "JiLinUploadPlugin",
+    name: PluginConstants.JiLinUploadPlugin,
     version: "1.21.0924.1",
     description: "吉林出入境照片上传接口",
     photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner"])]
@@ -126,3 +126,4 @@ public class PluginService : IPhotoStorePlugin
             .Replace("\"", "&quot;");
     }
 }
+

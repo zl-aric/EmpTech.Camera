@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Web;
 using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
@@ -12,7 +12,7 @@ using Polly.Retry;
 namespace EmpTech.QualityValidate.Plugins.ChongQingNew;
 
 [PluginMetadata(
-    name: "ChongQingNewPlugin",
+    name: PluginConstants.ChongQingNewPlugin,
     version: "1.22.0110.1",
     description: "重庆新质检平台",
     photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "IDCard", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner"])]
@@ -282,3 +282,4 @@ public class PluginService(
         }
     }
 }
+

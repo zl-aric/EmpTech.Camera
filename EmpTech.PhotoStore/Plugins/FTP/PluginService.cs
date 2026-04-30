@@ -1,4 +1,4 @@
-using EmpTech.Core;
+﻿using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using FluentFTP;
 using Microsoft.Extensions.Logging;
@@ -10,7 +10,7 @@ namespace EmpTech.PhotoStore.Plugins.FTP
     /// FTP上传插件
     /// </summary>
     [PluginMetadata(
-        name: "FTPPlugin",
+        name: PluginConstants.FTPPlugin,
         version: "1.21.0430.1",
         description: "FTP上传插件",
         photoTypes: [])]

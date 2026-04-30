@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using EmpTech.Core;
@@ -14,7 +14,7 @@ namespace EmpTech.PhotoStore.Plugins.WuXi;
 /// 无锡大屏照片上传接口
 /// 使用 HTTP Basic Auth，上传后可选触发叫号流/// </summary>
 [PluginMetadata(
-    name: "WuXiPlugin",
+    name: PluginConstants.WuXiPlugin,
     version: "1.21.0721.1",
     description: "无锡大屏照片上传接口",
     photoTypes: [])]
@@ -102,3 +102,4 @@ public class PluginService : IPhotoStorePlugin
         }
     }
 }
+

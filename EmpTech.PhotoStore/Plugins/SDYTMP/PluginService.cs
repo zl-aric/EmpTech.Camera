@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using Microsoft.Extensions.Logging;
@@ -13,7 +13,7 @@ namespace EmpTech.PhotoStore.Plugins.SDYTMP;
 /// 照片类型映射：户10，交20，出入境=30
 /// </summary>
 [PluginMetadata(
-    name: "SDYTMPPlugin",
+    name: PluginConstants.SDYTMPPlugin,
     version: "1.0.0.1",
     description: "山东一体化母片上传",
     photoTypes: [])]

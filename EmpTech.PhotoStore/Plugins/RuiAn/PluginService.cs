@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using Microsoft.Extensions.Logging;
@@ -14,7 +14,7 @@ namespace EmpTech.PhotoStore.Plugins.RuiAn;
 /// 出入境类 "0"，身份证 "1"，驾驶证 "2"
 /// </summary>
 [PluginMetadata(
-    name: "RuiAnPhotoUploader",
+    name: PluginConstants.RuiAnPhotoUploader,
     version: "1.22.1012.1",
     description: "瑞安照片上传插件",
     photoTypes: [])]
@@ -108,3 +108,4 @@ public class PluginService : IPhotoStorePlugin
         };
     }
 }
+

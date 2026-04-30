@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
 using Microsoft.Extensions.Logging;
@@ -11,7 +11,7 @@ namespace EmpTech.QualityValidate.Plugins.HuNanTemp;
 /// 湖南Temp质检平台（上传接口同步返回质检结果，无需额外轮询查询）
 /// </summary>
 [PluginMetadata(
-    name: "HuNanTempPlugin",
+    name: PluginConstants.HuNanTempPlugin,
     version: "1.25.1230.1",
     description: "湖南Temp质检平台",
     photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner"])]
@@ -148,3 +148,4 @@ public class PluginService : IPhotoQualityValidate
         return ipPart + guidStr;
     }
 }
+

@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
 using Microsoft.Extensions.Logging;
@@ -11,7 +11,7 @@ using Polly.Retry;
 namespace EmpTech.QualityValidate.Plugins.ChongQing;
 
 [PluginMetadata(
-    name: "ChongQingPlugin",
+    name: PluginConstants.ChongQingPlugin,
     version: "1.21.0628.1",
     description: "重庆质检平台",
     photoTypes: [])]

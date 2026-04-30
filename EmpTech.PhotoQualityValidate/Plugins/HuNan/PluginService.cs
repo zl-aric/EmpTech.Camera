@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
 using Microsoft.Extensions.Logging;
@@ -13,7 +13,7 @@ namespace EmpTech.QualityValidate.Plugins.HuNan;
 /// 湖南新质检平台
 /// </summary>
 [PluginMetadata(
-    name: "HuNanPlugin",
+    name: PluginConstants.HuNanPlugin,
     version: "1.25.1230.1",
     description: "湖南新质检平台",
     photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner"])]
@@ -258,3 +258,4 @@ public class PluginService : IPhotoQualityValidate
         _ => $"未知的错误代码：{rescode}"
     };
 }
+

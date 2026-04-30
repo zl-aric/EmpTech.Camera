@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
 using Microsoft.Extensions.Logging;
@@ -14,7 +14,7 @@ namespace EmpTech.QualityValidate.Plugins.HuBei;
 /// 上传 /sysuser/user_uploadphotojk.action，查询 /sysuser/user_getjieguojk.action
 /// </summary>
 [PluginMetadata(
-    name: "HuBeiPlugin",
+    name: PluginConstants.HuBeiPlugin,
     version: "1.24.0301.1",
     description: "湖北天创照片检测",
     photoTypes: [])]
@@ -249,3 +249,4 @@ public class PluginService : IPhotoQualityValidate
         return "";
     }
 }
+

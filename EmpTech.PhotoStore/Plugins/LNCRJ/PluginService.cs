@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Xml.Linq;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Plugins.LNCRJ;
 /// 流水号格式：{CityCode}B{年份位}{DeviceCode}{6位年流水号}
 /// </summary>
 [PluginMetadata(
-    name: "LNCRJPlugin",
+    name: PluginConstants.LNCRJPlugin,
     version: "1.20.1217.1",
     description: "辽宁出入境照片上传接口",
     photoTypes: ["ExitAndEntry"])]
@@ -150,3 +150,4 @@ public class PluginService : IPhotoStorePlugin
             .Replace("\"", "&quot;");
     }
 }
+

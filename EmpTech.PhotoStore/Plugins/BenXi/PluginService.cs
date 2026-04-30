@@ -1,4 +1,4 @@
-using EmpTech.Core;
+﻿using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -8,7 +8,7 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Plugins.BenXi;
 
 [PluginMetadata(
-    name: "BenXiPlugin",
+    name: PluginConstants.BenXiPlugin,
     version: "1.23.929.1",
     description: "本溪照相设备照片保存接口",
     photoTypes: [])]
@@ -150,3 +150,4 @@ public class PluginService : IPhotoStorePlugin
         
     }
 }
+

@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Xml;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -14,7 +14,7 @@ namespace EmpTech.PhotoStore.Plugins.GD;
 /// errorcode=="0" 表示成功
 /// </summary>
 [PluginMetadata(
-    name: "GDUploader",
+    name: PluginConstants.GDUploader,
     version: "1.22.0101.1",
     description: "广东雄帝照片上传插件",
     photoTypes: [])]
@@ -222,3 +222,4 @@ public class PluginService : IPhotoStorePlugin
     private static string EscapeXml(string s) =>
         s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 }
+

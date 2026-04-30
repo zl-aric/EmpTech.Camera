@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Web;
 using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
@@ -15,7 +15,7 @@ using SixLabors.ImageSharp.Processing;
 namespace EmpTech.QualityValidate.Plugins.XD;
 
 [PluginMetadata(
-    name: "XDPlugin",
+    name: PluginConstants.XDPlugin,
     version: "1.24.0613.1",
     description: "雄帝照片检测平台",
     photoTypes: [])]

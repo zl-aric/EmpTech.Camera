@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -13,7 +13,7 @@ namespace EmpTech.PhotoStore.Plugins.HZControlPlatform;
 /// 户政管控平台上传接口
 /// 先登录获Token（PY001），再上传照片（PY025/// </summary>
 [PluginMetadata(
-    name: "HZControlPlatformPlugin",
+    name: PluginConstants.HZControlPlatformPlugin,
     version: "1.21.0106.1",
     description: "户政管控平台上传接口",
     photoTypes: ["IDCard"])]
@@ -143,3 +143,4 @@ public class PluginService : IPhotoStorePlugin
         }
     }
 }
+

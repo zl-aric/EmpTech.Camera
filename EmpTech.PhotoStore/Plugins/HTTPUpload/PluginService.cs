@@ -1,4 +1,4 @@
-using EmpTech.Core;
+﻿using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -13,7 +13,7 @@ namespace EmpTech.PhotoStore.Plugins.HTTPUpload;
 /// 照片命名规则///   ExitAndEntry/ExitAndEntry_Blue/IDCard/DriverLicense 身份证号
 ///   ExitAndEntry_Reentry/ExitAndEntry_Foreigner 护照///   PhotoNameType==2 强制使用序列/// </summary>
 [PluginMetadata(
-    name: "HTTPUploadPlugin",
+    name: PluginConstants.HTTPUploadPlugin,
     version: "1.22.0815.1",
     description: "HTTP通用照片上传插件",
     photoTypes: ["IDCard", "DriverLicense", "ExitAndEntry", "ExitAndEntry_Blue", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner"])]
@@ -145,3 +145,4 @@ public class PluginService : IPhotoStorePlugin
         }
     }
 }
+

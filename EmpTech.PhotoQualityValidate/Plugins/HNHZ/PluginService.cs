@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
 using Microsoft.Extensions.Logging;
@@ -12,7 +12,7 @@ namespace EmpTech.QualityValidate.Plugins.HNHZ;
 /// 上传后立即返回检测结果，无需单独查询
 /// </summary>
 [PluginMetadata(
-    name: "HNHZPlugin",
+    name: PluginConstants.HNHZPlugin,
     version: "1.21.0113.1",
     description: "海南户政照片检测平台",
     photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "IDCard"])]
@@ -148,3 +148,4 @@ public class PluginService : IPhotoQualityValidate
         }
     }
 }
+

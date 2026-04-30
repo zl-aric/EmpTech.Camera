@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
 using Microsoft.Extensions.Logging;
@@ -11,7 +11,7 @@ namespace EmpTech.QualityValidate.Plugins.ChengDu;
 /// 成都人工审核平台插件
 /// </summary>
 [PluginMetadata(
-    name: "ChengDuPlugin",
+    name: PluginConstants.ChengDuPlugin,
     version: "1.0.0.0",
     description: "成都人工审核平台",
     photoTypes: [])]
@@ -265,3 +265,4 @@ public class PluginService : IPhotoQualityValidate
         return path;
     }
 }
+

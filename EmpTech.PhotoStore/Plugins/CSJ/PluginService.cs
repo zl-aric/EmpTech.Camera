@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using System.Security.Cryptography;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Plugins.CSJ
     /// 长三角照片库上传接口
     /// </summary>
     [PluginMetadata(
-        name: "CSJPlugin",
+        name: PluginConstants.CSJPlugin,
         version: "1.23.0616.1",
         description: "长三角照片库上传接口",
         photoTypes: ["CSJOrgPhoto"])]
@@ -275,3 +275,4 @@ namespace EmpTech.PhotoStore.Plugins.CSJ
         }
     }
 }
+

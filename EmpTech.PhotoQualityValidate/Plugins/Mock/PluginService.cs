@@ -1,4 +1,4 @@
-using EmpTech.Core;
+﻿using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -10,7 +10,7 @@ namespace EmpTech.QualityValidate.Plugins.Mock;
 /// 延迟一段时间后随机返回质检 OK 或 NG。
 /// </summary>
 [PluginMetadata(
-    name: "MockPlugin",
+    name: PluginConstants.MockPlugin,
     version: "1.0.0.0",
     description: "统一模拟质检插件",
     photoTypes: [])]
@@ -63,3 +63,4 @@ public class PluginService : IPhotoQualityValidate
         return Task.FromResult(new EmpTechResult(true));
     }
 }
+

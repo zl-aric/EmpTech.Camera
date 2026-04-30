@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Xml;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Plugins.JC;
 /// POST form-urlencoded，返XML，解//fhjg //fhms
 /// </summary>
 [PluginMetadata(
-    name: "JCUploader",
+    name: PluginConstants.JCUploader,
     version: "1.21.0601.1",
     description: "金诚上传插件",
     photoTypes: [])]
@@ -92,3 +92,4 @@ public class PluginService : IPhotoStorePlugin
         }
     }
 }
+

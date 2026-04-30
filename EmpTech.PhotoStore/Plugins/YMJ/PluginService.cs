@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Xml.Linq;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -13,7 +13,7 @@ namespace EmpTech.PhotoStore.Plugins.YMJ;
 /// 支持 UseIdCardNo/UsePassport 编号策略，以及通过联网平台(UseHT)获取业务编号
 /// </summary>
 [PluginMetadata(
-    name: "YMJUploadPlugin",
+    name: PluginConstants.YMJUploadPlugin,
     version: "1.23.0313.1",
     description: "移民局统一接口平台",
     photoTypes:

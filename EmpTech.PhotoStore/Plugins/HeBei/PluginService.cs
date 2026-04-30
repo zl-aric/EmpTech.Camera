@@ -1,4 +1,4 @@
-using EmpTech.Core;
+﻿using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Plugins.HeBei;
 /// 响应中不error 字段表示成功
 /// </summary>
 [PluginMetadata(
-    name: "HBUploader",
+    name: PluginConstants.HBUploader,
     version: "1.21.0607.1",
     description: "河北出入境照片上传插件",
     photoTypes: [])]
@@ -98,3 +98,4 @@ public class PluginService : IPhotoStorePlugin
         }
     }
 }
+

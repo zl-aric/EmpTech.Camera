@@ -1,4 +1,4 @@
-using EmpTech.Core;
+﻿using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -11,7 +11,7 @@ namespace EmpTech.QualityValidate.Plugins.JiangXi;
 /// 在原本的旧的逻辑中,包含上传雄帝质检平台的逻辑，最新版本已经删除
 /// </summary>
 [PluginMetadata(
-    name: "XDJiangXiPlugin",
+    name: PluginConstants.XDJiangXiPlugin,
     version: "1.25.0121.1",
     description: "江西一窗通拍(YCTP)照片检测平台",
     photoTypes: [])]
@@ -210,3 +210,4 @@ public class PluginService : IPhotoQualityValidate
         return result.Data?.DetectType == DetectType.Detecting;
     }
 }
+

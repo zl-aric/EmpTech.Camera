@@ -1,4 +1,4 @@
-using EmpTech.Core;
+﻿using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using EmpTech.PhotoStore.Plugins.Mock;
 using Microsoft.Extensions.Logging;
@@ -11,7 +11,7 @@ namespace EmpTech.PhotoStore.Implementations.Mock;
 /// 延迟一段时间后随机返回上传成功或失败。
 /// </summary>
 [PluginMetadata(
-    name: "MockPlugin",
+    name: PluginConstants.MockPlugin,
     version: "1.0.0.0",
     description: "统一模拟上传插件",
     photoTypes: [])]
@@ -48,3 +48,4 @@ public class PluginService : IPhotoStorePlugin
         }
     }
 }
+

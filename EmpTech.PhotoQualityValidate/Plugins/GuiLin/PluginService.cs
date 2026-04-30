@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Web;
 using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
@@ -17,7 +17,7 @@ namespace EmpTech.QualityValidate.Plugins.GuiLin;
 /// 在原本的旧的逻辑中,包含上传雄帝质检平台的逻辑，最新版本已经删除
 /// </summary>
 [PluginMetadata(
-    name: "GuiLinPlugin",
+    name: PluginConstants.GuiLinPlugin,
     version: "1.24.0425.1",
     description: "桂林质检平台",
     photoTypes:

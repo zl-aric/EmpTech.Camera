@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Xml.Linq;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -13,7 +13,7 @@ namespace EmpTech.PhotoStore.Plugins.WuXiDrive;
 /// 响应：返"WriteSuccessed" 表示成功
 /// </summary>
 [PluginMetadata(
-    name: "WuXiAiFeiXunUploader",
+    name: PluginConstants.WuXiAiFeiXunUploader,
     version: "1.22.0118.1",
     description: "无锡驾驶证上传插件",
     photoTypes: [])]
@@ -121,3 +121,4 @@ public class PluginService : IPhotoStorePlugin
             .Replace("\"", "&quot;");
     }
 }
+

@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using Microsoft.Extensions.Logging;
@@ -15,7 +15,7 @@ namespace EmpTech.PhotoStore.Plugins.SC;
 /// - 图库上传：POST tyzpk 接口
 /// </summary>
 [PluginMetadata(
-    name: "SCUploader",
+    name: PluginConstants.SCUploader,
     version: "1.22.0418.2",
     description: "四川户政上传接口",
     photoTypes: [])]
@@ -218,3 +218,4 @@ public class PluginService : IPhotoStorePlugin
         }
     }
 }
+

@@ -1,4 +1,4 @@
-using EmpTech.Core;
+﻿using EmpTech.Core;
 using EmpTech.QualityValidate.Bases;
 using EmpTech.QualityValidate.Plugins.XD;
 using Microsoft.Extensions.Logging;
@@ -10,7 +10,7 @@ using Polly.Retry;
 namespace EmpTech.QualityValidate.Plugins.XDToken;
 
 [PluginMetadata(
-    name: "XDTokenPlugin",
+    name: PluginConstants.XDTokenPlugin,
     version: "1.23.0406.1",
     description: "雄帝照片检测平台_青岛户政",
     photoTypes: [])]

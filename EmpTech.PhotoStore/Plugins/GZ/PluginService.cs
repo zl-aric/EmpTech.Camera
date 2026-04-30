@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Xml;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -13,7 +13,7 @@ namespace EmpTech.PhotoStore.Plugins.GZ;
 /// UseXD=true 时先上传雄帝；UseTJ=true 时再上传天健（照片编号使用雄帝返回的 photoCode/// IsIdCardSerial=true 时出入境用身份证号，外国人用护照号作为序列号
 /// </summary>
 [PluginMetadata(
-    name: "GZUploader",
+    name: PluginConstants.GZUploader,
     version: "1.21.0826.1",
     description: "广州雄帝天健数据库上传插件",
     photoTypes: [])]

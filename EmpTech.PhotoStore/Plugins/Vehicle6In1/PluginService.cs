@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using Microsoft.Extensions.Logging;
@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Plugins.Vehicle6In1;
 /// 车管六合一照片上传接口
 /// JSON POST，method=DrivingLicensePictureSave，最多重/// </summary>
 [PluginMetadata(
-    name: "Vehicle6In1PostPlugin",
+    name: PluginConstants.Vehicle6In1PostPlugin,
     version: "1.20.1217.1",
     description: "车管六合一照片上传接口",
     photoTypes: ["DriverLicense"])]
@@ -109,3 +109,4 @@ public class PluginService : IPhotoStorePlugin
         }
     }
 }
+

@@ -1,4 +1,4 @@
-using EmpTech.Core;
+﻿using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -14,7 +14,7 @@ namespace EmpTech.PhotoStore.Plugins.JXYCTP;
 /// 响应 IsSuccess=="1" 表示成功
 /// </summary>
 [PluginMetadata(
-    name: "JXYCTPPhotoUploaderPlugin",
+    name: PluginConstants.JXYCTPPhotoUploaderPlugin,
     version: "1.24.0927.1",
     description: "江西一窗通拍照片平台上传接口",
     photoTypes: ["ExitAndEntry", "ExitAndEntry_Foreigner", "IDCard", "DriverLicense", "CSJOrgPhoto"])]

@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Xml.Linq;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Plugins.NJ;
 /// 通过 SOAP 1.1 调用 ZpWebService.SavePhoto 方法
 /// </summary>
 [PluginMetadata(
-    name: "NJPlugin",
+    name: PluginConstants.NJPlugin,
     version: "1.25.0528.1",
     description: "南京统一照片上传平台",
     photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue", "ExitAndEntry_Reentry", "ExitAndEntry_Foreigner",
@@ -123,3 +123,4 @@ public class PluginService : IPhotoStorePlugin
             .Replace("\"", "&quot;");
     }
 }
+

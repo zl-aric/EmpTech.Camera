@@ -12,7 +12,7 @@ using Newtonsoft.Json.Linq;
 namespace EmpTech.PhotoStore.Plugins.HangXin;
 
 [PluginMetadata(
-    name: "HangXin",
+    name: PluginConstants.HangXin,
     version: "1.22.0101.1",
     description: "航信大集中系统",
     photoTypes: [])]

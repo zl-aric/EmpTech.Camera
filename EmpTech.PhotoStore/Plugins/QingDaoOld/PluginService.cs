@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Plugins.QingDaoOld;
 /// <summary>
 /// 青岛统一照片库（旧版）"/// REST JSON 接口，直接登录获Token（无 SesUrl），然后上传（code=502/// 401 时自动重Login81 时重/// </summary>
 [PluginMetadata(
-    name: "QingDaoUnitePhotoOldStore",
+    name: PluginConstants.QingDaoUnitePhotoOldStore,
     version: "1.21.1101.1",
     description: "青岛统一照片库（旧版）",
     photoTypes: [])]
@@ -180,3 +180,4 @@ public class PluginService : IPhotoStorePlugin
         }
     }
 }
+

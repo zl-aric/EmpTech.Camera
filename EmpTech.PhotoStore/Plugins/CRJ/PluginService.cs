@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
 using Microsoft.Extensions.Logging;
@@ -12,7 +12,7 @@ namespace EmpTech.PhotoStore.Plugins.CRJ
     /// 出入境管控平台配置项
     /// </summary>
     [PluginMetadata(
-        name: "CRJPlugin",
+        name: PluginConstants.CRJPlugin,
         version: "1.21.0106.1",
         description: "出入境管控平台",
         photoTypes: ["ExitAndEntry", "ExitAndEntry_Blue"])]

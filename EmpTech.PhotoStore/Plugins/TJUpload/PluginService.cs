@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Xml.Linq;
 using EmpTech.Core;
 using EmpTech.PhotoStore.Bases;
@@ -13,7 +13,7 @@ namespace EmpTech.PhotoStore.Plugins.TJUpload;
 /// 天健上传接口
 /// 通过 SOAP 调用 CommonService.Unitemd 方法，最多重/// </summary>
 [PluginMetadata(
-    name: "TJUploadPlugin",
+    name: PluginConstants.TJUploadPlugin,
     version: "1.21.0819.1",
     description: "天健上传接口",
     photoTypes: [])]
@@ -159,3 +159,4 @@ public class PluginService : IPhotoStorePlugin
             .Replace("\"", "&quot;");
     }
 }
+

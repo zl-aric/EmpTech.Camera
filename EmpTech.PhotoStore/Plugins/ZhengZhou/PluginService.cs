@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using EmpTech.Core;
@@ -14,7 +14,7 @@ namespace EmpTech.PhotoStore.Plugins.ZhengZhou;
 /// 郑州出入境照片上传插件"/// OAuth2 密码模式获取 Token，Token 有效期内复用
 /// 上传使用 form-urlencoded + MD5 签名（username+sfzh+(timestamp+20)/// </summary>
 [PluginMetadata(
-    name: "ZhengZhouPlugin",
+    name: PluginConstants.ZhengZhouPlugin,
     version: "1.24.0926.1",
     description: "郑州出入境照片上传插件",
     photoTypes: [])]
@@ -245,3 +245,4 @@ public class PluginService : IPhotoStorePlugin
         _ => $"错误代码：{code}"
     };
 }
+
