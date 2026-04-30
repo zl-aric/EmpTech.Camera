@@ -110,7 +110,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 this.Logger?.LogInformation($"密码验证结果:{result}", result.ToString());
                 if (result == DialogResult.Yes)
                 {
-                    await NavigationService.NavigateToAsync<Settings.SettingViewModel>();
+                    await this.DialogService!.ShowDialogAsync<SettingDialogModel>();
                 }
             };
         }

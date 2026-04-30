@@ -1,15 +1,21 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:settings="clr-namespace:EmpTech.Camera.App.Settings"
-             mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="512"
-             x:Class="EmpTech.Camera.App.Settings.SettingView"
-             x:DataType="{x:Type settings:SettingViewModel}">
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:dvm="clr-namespace:EmpTech.Camera.App.Dialogs.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="780"
+        x:Class="EmpTech.Camera.App.Dialogs.Views.SettingDialog"
+        x:DataType="dvm:SettingDialogModel"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        SystemDecorations="None"
+        CanResize="False"
+        WindowState="FullScreen">
     <Design.DataContext>
-        <settings:SettingViewModel />
+        <dvm:SettingDialogModel />
     </Design.DataContext>
-
     <Grid ColumnDefinitions="*,4*">
         <!-- 左侧菜单  -->
         <ListBox Grid.Column="0" ItemsSource="{Binding MenuItems}"
@@ -46,7 +52,8 @@
         </ListBox>
         <!-- 右侧配置内容，带切换动画 -->
         <Border Grid.Column="1" Cursor="20" Margin="20,20"
-                ClipToBounds="True">
+                ClipToBounds="True"
+                Background="#FFFFFF">
             <Grid RowDefinitions="*,Auto">
                 <TransitioningContentControl Grid.Row="0"
                                              Content="{Binding CurrentSettingPage}">
@@ -65,4 +72,4 @@
             </Grid>
         </Border>
     </Grid>
-</UserControl>
+</Window>

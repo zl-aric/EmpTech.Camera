@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
         <TargetFramework>net8.0</TargetFramework>
@@ -286,10 +286,6 @@
       </Compile>
       <Compile Update="Controls\AdminPassportControl.axaml.cs">
         <DependentUpon>AdminPassportControl.axaml</DependentUpon>
-        <SubType>Code</SubType>
-      </Compile>
-      <Compile Update="Settings\SettingView.axaml.cs">
-        <DependentUpon>SettingView.axaml</DependentUpon>
         <SubType>Code</SubType>
       </Compile>
       <Compile Update="Settings\WorkTime\WorkTimeSetting.axaml.cs">
