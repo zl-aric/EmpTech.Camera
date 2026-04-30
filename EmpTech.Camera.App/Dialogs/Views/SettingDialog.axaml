@@ -17,18 +17,27 @@
     </Design.DataContext>
     <Grid ColumnDefinitions="300,*">
         <!-- 左侧导航 -->
-        <Grid Grid.Column="0" Background="#FFFFFF" RowDefinitions="Auto,*,Auto">
-            <TextBlock Text="系统设置"
-                       Margin="32,40,32,16"
-                       FontSize="28"
-                       FontWeight="Bold"
-                       Foreground="#1F2329"/>
+        <Grid Grid.Column="0" Margin="0,15" 
+              Background="#FFFFFF" RowDefinitions="Auto,*">
+            <!-- 轻量返回入口 -->
+            <Button Background="#F2F3F5"
+                    BorderThickness="0"
+                    Content="← 返回"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Foreground="#1F2329"
+                    Command="{Binding CloseCommand}"
+                    Margin="24,24,24,16"
+                    Padding="12,8"
+                    CornerRadius="10"
+                    HorizontalAlignment="Stretch"
+                    Cursor="Hand" />
             <ListBox Grid.Row="1"
                      ItemsSource="{Binding MenuItems}"
                      SelectedItem="{Binding SelectedMenuItem, Mode=TwoWay}"
                      Background="Transparent"
                      BorderThickness="0"
-                     Margin="16,0,0,0">
+                     Margin="16,0,0,32">
                 <Interaction.Behaviors>
                     <EventTriggerBehavior EventName="SelectionChanged">
                         <InvokeCommandAction Command="{Binding SelectItemChangedCommand}"
@@ -40,7 +49,7 @@
                     <DataTemplate>
                         <TextBlock Text="{Binding Title}"
                                    Padding="16 12"
-                                   FontSize="15"/>
+                                   FontSize="15" />
                     </DataTemplate>
                 </ListBox.ItemTemplate>
                 <ListBox.Styles>
@@ -60,20 +69,11 @@
                     </Style>
                 </ListBox.Styles>
             </ListBox>
-            <!-- 底部关闭按钮 -->
-            <Button Grid.Row="2"
-                    Classes="Btn-Default"
-                    FontSize="16"
-                    Content="关闭"
-                    Command="{Binding CloseCommand}"
-                    Margin="24,16,24,12"
-                    Height="44"
-                    HorizontalAlignment="Stretch"/>
         </Grid>
 
         <!-- 右侧内容卡片 -->
         <Border Grid.Column="1"
-                Margin="40,32,40,40"
+                Margin="10,15"
                 Background="White"
                 CornerRadius="12"
                 BoxShadow="0 2 12 0 #18000000"
