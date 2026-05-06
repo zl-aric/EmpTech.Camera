@@ -16,123 +16,48 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel VerticalAlignment="Top" Spacing="16" Margin="20">
-            
+
             <forms:FormItem ShowLabel="False">
                 <CheckBox HorizontalAlignment="Left"
                           IsChecked="{Binding Enabled}"
                           Content="是否开启？">
                 </CheckBox>
             </forms:FormItem>
-            
-            <!-- 模式选择 -->
-            <forms:FormItem Label="运行模式">
-                <ComboBox HorizontalAlignment="Stretch"
-                          ItemsSource="{Binding Runtimes}"
-                          SelectedItem="{Binding Runtime, Mode=TwoWay}">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-            </forms:FormItem>
 
-            <!-- 模拟模式内容 -->
-            <StackPanel IsVisible="{Binding IsMockMode}" Spacing="12">
-                <Border Background="#E8F5E9" CornerRadius="4" Padding="12">
-                    <TextBlock Text="当前为模拟模式，系统将进行模拟上传。"
-                               Foreground="#2E7D32" TextWrapping="Wrap" />
-                </Border>
+            <!-- 以下内容仅在启用时显示 -->
+            <StackPanel IsVisible="{Binding Enabled}" Spacing="16">
 
-                <!-- Mock 配置项编辑器 -->
-                <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12"
-                        IsVisible="{Binding MockProperties.Count, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <StackPanel Spacing="10">
-                        <TextBlock Text="模拟插件配置：MockPlugin"
-                                   FontWeight="SemiBold" FontSize="14" />
-
-                        <ItemsControl ItemsSource="{Binding MockProperties}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="store:OptionPropertyItem">
-                                    <Grid ColumnDefinitions="200,*,60" Margin="0,4">
-                                        <StackPanel VerticalAlignment="Center" Grid.Column="0" Spacing="1">
-                                            <TextBlock Text="{Binding DisplayName}"
-                                                       FontSize="13" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding Name}"
-                                                       FontSize="11" Foreground="#888"
-                                                       TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <CheckBox IsChecked="{Binding BoolValue, Mode=TwoWay}"
-                                                  Grid.Column="1"
-                                                  IsVisible="{Binding IsBool}"
-                                                  VerticalAlignment="Center" />
-                                        <TextBox Text="{Binding ValueString, Mode=TwoWay}"
-                                                 Grid.Column="1"
-                                                 IsVisible="{Binding !IsBool}"
-                                                 BorderBrush="{Binding HasError, Converter={x:Static store:ErrorBrushConverter.Instance}}"
-                                                 Watermark="{Binding TypeName}" />
-                                        <TextBlock Text="{Binding TypeName}"
-                                                   Foreground="#999" FontSize="11"
-                                                   VerticalAlignment="Center"
-                                                   HorizontalAlignment="Center"
-                                                   Grid.Column="2" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-
-            <!-- 真实模式内容 -->
-            <StackPanel IsVisible="{Binding !IsMockMode}" Spacing="12">
-                <TextBlock Text="插件选择（勾选以启用）"
-                           FontWeight="SemiBold" FontSize="14" />
-
-                <!-- 插件多选列表 -->
-                <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12">
-                    <ItemsControl ItemsSource="{Binding AvailablePlugins}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="store:SelectablePluginItem">
-                                <CheckBox Content="{Binding DisplayName}"
-                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                          Margin="0,4" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Border>
-
-                <!-- 当前编辑插件 -->
-                <forms:FormItem Label="当前编辑插件">
+                <!-- 模式选择 -->
+                <forms:FormItem Label="存储模式">
                     <ComboBox HorizontalAlignment="Stretch"
-                              ItemsSource="{Binding SelectedPlugins}"
-                              SelectedItem="{Binding CurrentEditPlugin, Mode=TwoWay}">
+                              ItemsSource="{Binding Runtimes}"
+                              SelectedItem="{Binding Runtime, Mode=TwoWay}">
                         <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="store:SelectablePluginItem">
-                                <TextBlock Text="{Binding DisplayName}" />
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                 </forms:FormItem>
 
-                <!-- 未选择插件提示 -->
-                <TextBlock Text="请先勾选上方的插件以进行配置"
-                           Foreground="#888"
-                           IsVisible="{Binding ShowSelectPluginHint}" />
+                <!-- 模拟模式内容 -->
+                <StackPanel IsVisible="{Binding IsMockMode}" Spacing="12">
+                    <Border Background="#E8F5E9" CornerRadius="4" Padding="12">
+                        <TextBlock Text="当前为模拟模式，系统将进行模拟上传。"
+                                   Foreground="#2E7D32" TextWrapping="Wrap" />
+                    </Border>
 
-                <!-- 配置项编辑器 -->
-                <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12"
-                        IsVisible="{Binding HasCurrentPlugin}">
-                    <StackPanel Spacing="10">
-                        <TextBlock Text="{Binding CurrentEditPlugin.DisplayName, StringFormat='插件配置：{0}'}"
-                                   FontWeight="SemiBold" FontSize="14" />
+                    <!-- Mock 配置项编辑器 -->
+                    <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12"
+                            IsVisible="{Binding MockProperties.Count, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="模拟插件配置"
+                                       FontWeight="SemiBold" FontSize="14" />
 
-                        <ScrollViewer MaxHeight="400">
-                            <ItemsControl ItemsSource="{Binding Properties}">
+                            <ItemsControl ItemsSource="{Binding MockProperties}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="store:OptionPropertyItem">
                                         <Grid ColumnDefinitions="200,*,60" Margin="0,4">
-                                            <!-- 属性名：两行显示 -->
                                             <StackPanel VerticalAlignment="Center" Grid.Column="0" Spacing="1">
                                                 <TextBlock Text="{Binding DisplayName}"
                                                            FontSize="13" TextWrapping="Wrap" />
@@ -140,18 +65,15 @@
                                                            FontSize="11" Foreground="#888"
                                                            TextWrapping="Wrap" />
                                             </StackPanel>
-                                            <!-- Bool 用 CheckBox -->
                                             <CheckBox IsChecked="{Binding BoolValue, Mode=TwoWay}"
                                                       Grid.Column="1"
                                                       IsVisible="{Binding IsBool}"
                                                       VerticalAlignment="Center" />
-                                            <!-- 其他用 TextBox -->
                                             <TextBox Text="{Binding ValueString, Mode=TwoWay}"
                                                      Grid.Column="1"
                                                      IsVisible="{Binding !IsBool}"
                                                      BorderBrush="{Binding HasError, Converter={x:Static store:ErrorBrushConverter.Instance}}"
                                                      Watermark="{Binding TypeName}" />
-                                            <!-- 类型标签 -->
                                             <TextBlock Text="{Binding TypeName}"
                                                        Foreground="#999" FontSize="11"
                                                        VerticalAlignment="Center"
@@ -161,49 +83,129 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                        </ScrollViewer>
-                    </StackPanel>
-                </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
 
-                <!-- 无插件提示 -->
-                <TextBlock Text="暂无可用的插件"
-                           Foreground="#888"
-                           IsVisible="{Binding !HasAvailablePlugins}" />
+                <!-- 真实模式内容：左右布局 -->
+                <Grid ColumnDefinitions="Auto,1*">
+                    <!-- 左侧：插件列表（仅勾选） -->
+                    <Border Grid.Column="0" BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12"
+                            Margin="0,0,12,0" MinWidth="180">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="存储插件" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8" />
+                            <ScrollViewer MaxHeight="600">
+                                <ItemsControl ItemsSource="{Binding AvailablePlugins}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="store:SelectablePluginItem">
+                                            <CheckBox Content="{Binding Metadata.Name}"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                      Margin="0,4" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <TextBlock Text="暂无可用插件" Foreground="#888" FontSize="12"
+                                       IsVisible="{Binding !HasAvailablePlugins}" />
+
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 右侧：当前选中插件的业务类型 + 配置 -->
+                    <Border Grid.Column="1" BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="16">
+                        <StackPanel Spacing="16">
+                            <!-- 插件选择 -->
+                            <forms:FormItem Label="当前编辑插件">
+                                <ComboBox HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding SelectedPlugins}"
+                                          SelectedItem="{Binding CurrentEditPlugin, Mode=TwoWay}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="store:SelectablePluginItem">
+                                            <TextBlock Text="{Binding Metadata.Name}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </forms:FormItem>
+
+                            <!-- 未选择插件提示 -->
+                            <TextBlock Text="请先在左侧勾选插件以进行配置"
+                                       Foreground="#888" FontSize="13"
+                                       IsVisible="{Binding ShowSelectPluginHint}" />
+
+                            <!-- 业务类型分配（选中插件后显示） -->
+                            <StackPanel IsVisible="{Binding HasCurrentPlugin}" Spacing="8">
+                                <TextBlock Text="适用业务类型" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="勾选需要该插件进行照片存储的业务类型" FontSize="11" Foreground="#888" />
+                                <ItemsControl ItemsSource="{Binding CurrentEditPlugin.BusinessTypeItems}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="store:PluginBusinessTypeItem">
+                                            <CheckBox Content="{Binding DisplayName}"
+                                                      IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                      Margin="0,0,16,4" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <!-- 分隔线 -->
+                            <Border Height="1" Background="#E0E0E0" IsVisible="{Binding HasCurrentPlugin}" />
+
+                            <!-- 配置项编辑器 -->
+                            <StackPanel IsVisible="{Binding HasCurrentPlugin}" Spacing="10">
+                                <TextBlock Text="{Binding CurrentEditPlugin.Metadata.Name, StringFormat='插件配置：{0}'}"
+                                           FontWeight="SemiBold" FontSize="13" />
+
+                                <ScrollViewer MaxHeight="450">
+                                    <ItemsControl ItemsSource="{Binding Properties}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="store:OptionPropertyItem">
+                                                <Grid ColumnDefinitions="200,*,60" Margin="0,4">
+                                                    <!-- 属性名：两行显示 -->
+                                                    <StackPanel VerticalAlignment="Center" Grid.Column="0" Spacing="1">
+                                                        <TextBlock Text="{Binding DisplayName}"
+                                                                   FontSize="13" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   FontSize="11" Foreground="#888"
+                                                                   TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                    <!-- Bool 用 CheckBox -->
+                                                    <CheckBox IsChecked="{Binding BoolValue, Mode=TwoWay}"
+                                                              Grid.Column="1"
+                                                              IsVisible="{Binding IsBool}"
+                                                              VerticalAlignment="Center" />
+                                                    <!-- 其他用 TextBox -->
+                                                    <TextBox Text="{Binding ValueString, Mode=TwoWay}"
+                                                             Grid.Column="1"
+                                                             IsVisible="{Binding !IsBool}"
+                                                             BorderBrush="{Binding HasError, Converter={x:Static store:ErrorBrushConverter.Instance}}"
+                                                             Watermark="{Binding TypeName}" />
+                                                    <!-- 类型标签 -->
+                                                    <TextBlock Text="{Binding TypeName}"
+                                                               Foreground="#999" FontSize="11"
+                                                               VerticalAlignment="Center"
+                                                               HorizontalAlignment="Center"
+                                                               Grid.Column="2" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
             </StackPanel>
 
             <!-- 状态消息 -->
             <TextBlock Text="{Binding StatusMessage}"
                        Foreground="Green" FontSize="12"
                        IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-
-            <!-- 业务类型存储配置 -->
-            <TextBlock Text="业务类型存储配置"
-                       FontWeight="SemiBold" FontSize="14" />
-
-            <ItemsControl ItemsSource="{Binding BusinessTypePhotoStoreItems}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="store:PhotoStoreBusinessTypeItem">
-                        <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,4">
-                            <StackPanel Spacing="8">
-                                <CheckBox Content="{Binding DisplayName}"
-                                          IsChecked="{Binding PhotoStoreEnabled, Mode=TwoWay}" />
-                                <StackPanel IsVisible="{Binding PhotoStoreEnabled}" Spacing="4" Margin="24,0,0,0">
-                                    <TextBlock Text="选择存储插件：" FontSize="12" Foreground="#666" />
-                                    <ItemsControl ItemsSource="{Binding PluginSelections}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="store:PluginSelectionItem">
-                                                <CheckBox Content="{Binding DisplayName}"
-                                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                          Margin="0,2" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
 
             <!-- 保存按钮 -->
             <Button Width="100" HorizontalContentAlignment="Center"

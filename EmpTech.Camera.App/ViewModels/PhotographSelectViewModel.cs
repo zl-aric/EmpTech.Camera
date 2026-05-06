@@ -325,7 +325,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
         // 检查选中业务类型中是否有任一开启了照片存储
         return _photoStoreOption!.CurrentValue.PhotoStoreConfigs
-            .Any(c => c.PhotoStoreEnabled && FlowData!.SelectedBusinessType.HasFlag(c.BusinessType));
+            .Any(c => c.SelectedPluginKeys.Count > 0 && FlowData!.SelectedBusinessType.HasFlag(c.BusinessType));
     }
     
     /// <summary>

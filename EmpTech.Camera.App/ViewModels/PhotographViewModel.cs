@@ -233,7 +233,7 @@ public partial class PhotographViewModel : ViewModelBase
             return false;
 
         return _photoStoreOption?.CurrentValue.PhotoStoreConfigs
-            .Any(c => c.PhotoStoreEnabled && c.SelectedPluginKeys.Contains(PluginConstants.CSJPlugin)) == true;
+            .Any(c => c.SelectedPluginKeys.Contains(PluginConstants.CSJPlugin)) == true;
     }
 
     /// <summary>

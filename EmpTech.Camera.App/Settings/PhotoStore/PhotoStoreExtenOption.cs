@@ -38,10 +38,10 @@ public class PhotoStoreExtenOption : BaseOption<PhotoStoreExtenOption>
         // 各业务类型的默认照片存储配置
         this.PhotoStoreConfigs =
         [
-            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.ExitAndEntry, PhotoStoreEnabled = false, SelectedPluginKeys = [] },
-            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.IDCard, PhotoStoreEnabled = false, SelectedPluginKeys = [] },
-            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.SocialSecurity, PhotoStoreEnabled = false, SelectedPluginKeys = [] },
-            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.DriverLicense, PhotoStoreEnabled = false, SelectedPluginKeys = [] }
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.ExitAndEntry, SelectedPluginKeys = [] },
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.IDCard, SelectedPluginKeys = [] },
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.SocialSecurity, SelectedPluginKeys = [] },
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.DriverLicense, SelectedPluginKeys = [] }
         ];
     }
 }

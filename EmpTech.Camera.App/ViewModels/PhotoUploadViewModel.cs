@@ -140,7 +140,7 @@ public partial class PhotoUploadViewModel : ViewModelBase
 
             var config = _photoStoreOption!.CurrentValue.PhotoStoreConfigs
                 .FirstOrDefault(c => c.BusinessType == bt);
-            if (config is not { PhotoStoreEnabled: true }) continue;
+            if (config is not { SelectedPluginKeys.Count: > 0 }) continue;
 
             // 根据运行时模式确定插件 Key 列表
             var pluginKeys = _photoStoreOption!.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock

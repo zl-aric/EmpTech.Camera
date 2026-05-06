@@ -1,4 +1,5 @@
 using System;
+using EmpTech.Camera.App.Settings;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -28,6 +29,7 @@ public partial class PhotoStoreSettingModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsMockMode))]
+    [NotifyPropertyChangedFor(nameof(IsRealMode))]
     private PeripheralDeviceRuntime _runtime;
 
     /// <summary>
@@ -40,6 +42,11 @@ public partial class PhotoStoreSettingModel : ObservableObject
     /// 是否为模拟模式
     /// </summary>
     public bool IsMockMode => Runtime == PeripheralDeviceRuntime.Mock;
+
+    /// <summary>
+    /// 是否为真实模式
+    /// </summary>
+    public bool IsRealMode => Runtime != PeripheralDeviceRuntime.Mock;
 
     /// <summary>
     /// MockPlugin 的配置项列表（模拟模式下显示）
@@ -81,7 +88,7 @@ public partial class PhotoStoreSettingModel : ObservableObject
     /// <summary>
     /// 是否有当前编辑的插件
     /// </summary>
-    public bool HasCurrentPlugin => CurrentEditPlugin is { IsSelected: true };
+    public bool HasCurrentPlugin => CurrentEditPlugin != null && CurrentEditPlugin.IsSelected;
 
     /// <summary>
     /// 当前插件的配置项列表
@@ -100,11 +107,6 @@ public partial class PhotoStoreSettingModel : ObservableObject
     [ObservableProperty]
     private string _statusMessage = "";
 
-    /// <summary>
-    /// 业务类型存储配置列表
-    /// </summary>
-    public ObservableCollection<PhotoStoreBusinessTypeItem> BusinessTypePhotoStoreItems { get; } = new();
-
     public PhotoStoreSettingModel()
     {
         _extenOption = BaseOption<PhotoStoreExtenOption>.LoadFromFile();
@@ -119,8 +121,12 @@ public partial class PhotoStoreSettingModel : ObservableObject
             plugin.PropertyChanged += OnPluginPropertyChanged;
         }
 
+        // 初始化每个插件的业务类型列表
+        InitializePluginBusinessTypes();
+
         // 恢复之前选中的插件状态（此时 OnPluginPropertyChanged 已订阅，IsSelected=true 会自动添加到 SelectedPlugins）
-        foreach (var plugin in _extenOption.SelectedPluginKeys.Select(key => AvailablePlugins.FirstOrDefault(p => p.Key == key)).OfType<SelectablePluginItem>())
+        foreach (var plugin in _extenOption.SelectedPluginKeys
+                     .Select(key => AvailablePlugins.FirstOrDefault(p => p.Key == key)).OfType<SelectablePluginItem>())
         {
             plugin.IsSelected = true;
         }
@@ -139,8 +145,6 @@ public partial class PhotoStoreSettingModel : ObservableObject
         {
             LoadMockPluginOptions();
         }
-
-        LoadPhotoStoreConfigs();
     }
 
     private void OnPluginPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -166,13 +170,11 @@ public partial class PhotoStoreSettingModel : ObservableObject
     {
         if (value == PeripheralDeviceRuntime.Mock)
         {
-            // 切换到模拟模式时清空真实插件编辑，加载 Mock 配置
             CurrentEditPlugin = null;
             LoadMockPluginOptions();
         }
         else
         {
-            // 切换到真实模式时清空 Mock 配置
             MockProperties.Clear();
         }
     }
@@ -291,19 +293,8 @@ public partial class PhotoStoreSettingModel : ObservableObject
                 .Select(p => p.Key)
                 .ToList();
 
-            // 保存业务类型存储配置
-            foreach (var item in BusinessTypePhotoStoreItems)
-            {
-                var config = _extenOption.PhotoStoreConfigs.FirstOrDefault(c => c.BusinessType == item.BusinessType);
-                if (config != null)
-                {
-                    config.PhotoStoreEnabled = item.PhotoStoreEnabled;
-                    config.SelectedPluginKeys = item.PluginSelections
-                        .Where(p => p.IsSelected)
-                        .Select(p => p.Key)
-                        .ToList();
-                }
-            }
+            // 保存业务类型存储配置（从插件维度推导）
+            _extenOption.PhotoStoreConfigs = BuildBusinessTypeConfigs();
 
             _extenOption.SaveToFile();
 
@@ -418,81 +409,100 @@ public partial class PhotoStoreSettingModel : ObservableObject
             .FirstOrDefault(t => t.IsSubclassOf(typeof(BaseOption<>).MakeGenericType(t)));
     }
 
-    private void LoadPhotoStoreConfigs()
+    /// <summary>
+    /// 从插件的 BusinessTypeItems 推导出业务类型存储配置
+    /// </summary>
+    private List<BusinessTypePhotoStoreConfig> BuildBusinessTypeConfigs()
     {
-        BusinessTypePhotoStoreItems.Clear();
-
-        foreach (BusinessTypeEnum type in Enum.GetValues(typeof(BusinessTypeEnum)))
-        {
-            var field = type.GetType().GetField(type.ToString());
-            var desc = field?.GetCustomAttributes(typeof(DescriptionAttribute), false)
-                .OfType<DescriptionAttribute>()
-                .FirstOrDefault();
-            var displayName = desc?.Description ?? type.ToString();
-
-            var config = _extenOption.PhotoStoreConfigs.FirstOrDefault(c => c.BusinessType == type);
-            var selectedKeys = config?.SelectedPluginKeys ?? new List<string>();
-
-            var item = new PhotoStoreBusinessTypeItem
+        return Enum.GetValues(typeof(BusinessTypeEnum))
+            .Cast<BusinessTypeEnum>()
+            .Select(bt =>
             {
-                BusinessType = type,
-                DisplayName = displayName,
-                PhotoStoreEnabled = config?.PhotoStoreEnabled ?? false
-            };
+                var pluginKeys = AvailablePlugins
+                    .Where(p => p.IsSelected && p.BusinessTypeItems.Any(bti => bti.BusinessType == bt && bti.IsChecked))
+                    .Select(p => p.Key)
+                    .ToList();
 
-            foreach (var plugin in AvailablePlugins)
-            {
-                item.PluginSelections.Add(new PluginSelectionItem
+                return new BusinessTypePhotoStoreConfig
                 {
-                    Key = plugin.Key,
-                    DisplayName = plugin.DisplayName,
-                    IsSelected = selectedKeys.Contains(plugin.Key)
-                });
-            }
+                    BusinessType = bt,
+                    SelectedPluginKeys = pluginKeys
+                };
+            })
+            .ToList();
+    }
 
-            BusinessTypePhotoStoreItems.Add(item);
+    /// <summary>
+    /// 初始化每个插件的业务类型复选框列表
+    /// </summary>
+    private void InitializePluginBusinessTypes()
+    {
+        // 构建查找表：业务类型 → 已选插件 Key 集合
+        var businessTypePluginKeys = new Dictionary<BusinessTypeEnum, HashSet<string>>();
+        foreach (var config in _extenOption.PhotoStoreConfigs)
+        {
+            var keys = config.SelectedPluginKeys ?? [];
+            businessTypePluginKeys[config.BusinessType] = new HashSet<string>(keys);
+        }
+
+        foreach (var plugin in AvailablePlugins)
+        {
+            foreach (BusinessTypeEnum type in Enum.GetValues(typeof(BusinessTypeEnum)))
+            {
+                var field = type.GetType().GetField(type.ToString());
+                var desc = field?.GetCustomAttributes(typeof(DescriptionAttribute), false)
+                    .OfType<DescriptionAttribute>()
+                    .FirstOrDefault();
+                var displayName = desc?.Description ?? type.ToString();
+
+                var isChecked = businessTypePluginKeys.TryGetValue(type, out var keys) && keys.Contains(plugin.Key);
+
+                plugin.BusinessTypeItems.Add(new PluginBusinessTypeItem(type, displayName, isChecked));
+            }
         }
     }
 }
 
 /// <summary>
-/// 业务类型存储配置项
+/// 插件维度的业务类型复选项
 /// </summary>
-public partial class PhotoStoreBusinessTypeItem : ObservableObject
+public partial class PluginBusinessTypeItem : ObservableObject
 {
-    public BusinessTypeEnum BusinessType { get; set; }
-    public string DisplayName { get; set; } = string.Empty;
+    public BusinessTypeEnum BusinessType { get; }
+    public string DisplayName { get; }
 
-    [ObservableProperty]
-    private bool _photoStoreEnabled;
+    [ObservableProperty] private bool _isChecked;
 
-    public ObservableCollection<PluginSelectionItem> PluginSelections { get; } = new();
-}
-
-/// <summary>
-/// 插件选择项
-/// </summary>
-public partial class PluginSelectionItem : ObservableObject
-{
-    public string Key { get; set; } = string.Empty;
-    public string DisplayName { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    private bool _isSelected;
+    public PluginBusinessTypeItem(BusinessTypeEnum businessType, string displayName, bool isChecked = false)
+    {
+        BusinessType = businessType;
+        DisplayName = displayName;
+        _isChecked = isChecked;
+    }
 }
 
 /// <summary>
 /// 可选中的插件列表项
 /// </summary>
-public partial class SelectablePluginItem(string key, PluginMetadata metadata) : ObservableObject
+public partial class SelectablePluginItem : ObservableObject
 {
-    public string Key { get; } = key;
-    public PluginMetadata Metadata { get; } = metadata;
+    public string Key { get; }
+    public PluginMetadata Metadata { get; }
 
-    [ObservableProperty]
-    private bool _isSelected;
+    [ObservableProperty] private bool _isSelected;
 
     public string DisplayName => $"{Metadata.Name}  ({Metadata.Description})  v{Metadata.Version}";
+
+    /// <summary>
+    /// 该插件负责的业务类型列表
+    /// </summary>
+    public ObservableCollection<PluginBusinessTypeItem> BusinessTypeItems { get; } = [];
+
+    public SelectablePluginItem(string key, PluginMetadata metadata)
+    {
+        Key = key;
+        Metadata = metadata;
+    }
 }
 
 /// <summary>
@@ -512,7 +522,8 @@ public partial class OptionPropertyItem : ObservableObject
     public string DisplayName { get; }
 
     public string TypeName => FriendlyTypeName(PropertyInfo.PropertyType);
-    public bool IsBool => (Nullable.GetUnderlyingType(PropertyInfo.PropertyType) ?? PropertyInfo.PropertyType) == typeof(bool);
+    public bool IsBool => (Nullable.GetUnderlyingType(PropertyInfo.PropertyType) ?? PropertyInfo.PropertyType) ==
+                          typeof(bool);
 
     /// <summary>
     /// Bool 类型专用属性，用于 CheckBox 双向绑定
@@ -562,6 +573,7 @@ public class ErrorBrushConverter : Avalonia.Data.Converters.IValueConverter
         return new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.Gray);
     }
 
-    public object? ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+    public object? ConvertBack(object? value, Type targetType, object? parameter,
+        System.Globalization.CultureInfo culture)
         => Avalonia.Data.BindingNotification.UnsetValue;
 }

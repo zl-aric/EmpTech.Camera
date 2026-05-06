@@ -14,12 +14,7 @@ public class BusinessTypePhotoStoreConfig
     public BusinessTypeEnum BusinessType { get; set; }
 
     /// <summary>
-    /// 是否开启照片存储
-    /// </summary>
-    public bool PhotoStoreEnabled { get; set; }
-
-    /// <summary>
-    /// 选中的照片存储插件 Key 列表
+    /// 选中的照片存储插件 Key 列表（列表非空即表示该业务类型启用了照片存储）
     /// </summary>
     public List<string> SelectedPluginKeys { get; set; } = [];
 }
