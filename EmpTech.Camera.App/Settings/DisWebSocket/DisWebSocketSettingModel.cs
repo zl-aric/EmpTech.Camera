@@ -4,7 +4,7 @@ using EmpTech.DisService;
 
 namespace EmpTech.Camera.App.Settings.DisWebSocket;
 
-[Menu(2, Name = "DisWebSocket")]
+[Menu(2)]
 public partial class DisWebSocketSettingModel : SettingModelBase<DisWebSocketOption, DisWebSocketExtenOption>
 {
     [ObservableProperty] private string _DisAppName;

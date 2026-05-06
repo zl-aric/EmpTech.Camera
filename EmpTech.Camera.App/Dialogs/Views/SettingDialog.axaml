@@ -17,7 +17,7 @@
     </Design.DataContext>
     <Grid ColumnDefinitions="300,*">
         <!-- 左侧导航 -->
-        <Grid Grid.Column="0" Margin="0,15" 
+        <Grid Grid.Column="0" Margin="0,15"
               Background="#FFFFFF" RowDefinitions="Auto,*">
             <!-- 轻量返回入口 -->
             <Button Background="#F2F3F5"
@@ -33,7 +33,7 @@
                     HorizontalAlignment="Stretch"
                     Cursor="Hand" />
             <ListBox Grid.Row="1"
-                     ItemsSource="{Binding MenuItems}"
+                     ItemsSource="{Binding VisibleMenuItems}"
                      SelectedItem="{Binding SelectedMenuItem, Mode=TwoWay}"
                      Background="Transparent"
                      BorderThickness="0"
@@ -47,24 +47,29 @@
                 </Interaction.Behaviors>
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Title}"
-                                   Padding="16 12"
-                                   FontSize="15"
-                                   Classes.groupHeader="{Binding IsGroupHeader}"
-                                   Classes.subItem="{Binding IsSubItem}">
-                            <TextBlock.Styles>
-                                <Style Selector="TextBlock.groupHeader">
-                                    <Setter Property="FontWeight" Value="Bold" />
-                                    <Setter Property="Foreground" Value="#1F2329" />
-                                    <Setter Property="Background" Value="#F2F3F5" />
-                                    <Setter Property="Padding" Value="16 8" />
-                                    <Setter Property="FontSize" Value="14" />
-                                </Style>
-                                <Style Selector="TextBlock.subItem">
-                                    <Setter Property="Padding" Value="32 10" />
-                                </Style>
-                            </TextBlock.Styles>
-                        </TextBlock>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="{Binding Title}"
+                                       FontSize="15"
+                                       Classes.subItem="{Binding IsSubItem}">
+                                <TextBlock.Styles>
+                                    <Style Selector="TextBlock.subItem">
+                                        <Setter Property="Padding" Value="32 10" />
+                                    </Style>
+                                </TextBlock.Styles>
+                            </TextBlock>
+                            <!-- 展开/收缩指示器（仅组头显示，在最右侧） -->
+                            <Panel Grid.Column="1"
+                                   IsVisible="{Binding IsGroupHeader}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,12,0" Width="16" Height="16">
+                                <TextBlock Text="&#x25B8;" FontSize="20"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center"
+                                           IsVisible="{Binding !IsExpanded}" />
+                                <TextBlock Text="&#x25BE;" FontSize="20"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center"
+                                           IsVisible="{Binding IsExpanded}" />
+                            </Panel>
+                        </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
                 <ListBox.Styles>

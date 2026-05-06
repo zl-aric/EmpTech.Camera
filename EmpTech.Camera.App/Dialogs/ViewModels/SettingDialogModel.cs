@@ -25,13 +25,16 @@ public partial class SettingDialogModel : DialogModelBase
     private readonly IServiceProvider? _serviceProvider;
 
     public ObservableCollection<SettingMenuItem> MenuItems { get; private set; } = [];
+    public ObservableCollection<SettingMenuItem> VisibleMenuItems { get; } = [];
 
     [ObservableProperty] private SettingMenuItem? selectedMenuItem;
 
     [ObservableProperty] private object? currentSettingPage;
-    
 
-    public SettingDialogModel(IServiceProvider provider) 
+    private SettingMenuItem? _currentContentMenuItem;
+    private bool _isProcessingSelection;
+
+    public SettingDialogModel(IServiceProvider provider)
     {
         _serviceProvider = provider;
         _localizationService = provider.GetRequiredService<ILocalizationService>();
@@ -47,9 +50,41 @@ public partial class SettingDialogModel : DialogModelBase
     [RelayCommand]
     public void SelectItemChanged(SettingMenuItem item)
     {
-        if (item.IsGroupHeader)
-            return;
-        CurrentSettingPage = CreatePageControl(item);
+        if (_isProcessingSelection || item == null) return;
+        _isProcessingSelection = true;
+        try
+        {
+            if (item.IsGroupHeader)
+            {
+                item.IsExpanded = !item.IsExpanded;
+                SyncVisibleMenuItems();
+
+                // 恢复之前的内容页选中状态
+                if (_currentContentMenuItem != null && VisibleMenuItems.Contains(_currentContentMenuItem))
+                {
+                    SelectedMenuItem = _currentContentMenuItem;
+                }
+                else
+                {
+                    var firstVisible = VisibleMenuItems.FirstOrDefault(x => !x.IsGroupHeader);
+                    if (firstVisible != null)
+                    {
+                        _currentContentMenuItem = firstVisible;
+                        SelectedMenuItem = firstVisible;
+                        CurrentSettingPage = CreatePageControl(firstVisible);
+                    }
+                }
+
+                return;
+            }
+
+            _currentContentMenuItem = item;
+            CurrentSettingPage = CreatePageControl(item);
+        }
+        finally
+        {
+            _isProcessingSelection = false;
+        }
     }
 
     [RelayCommand]
@@ -104,6 +139,9 @@ public partial class SettingDialogModel : DialogModelBase
             control = (Control)Activator.CreateInstance(viewType)!;
         }
 
+        if (control == null)
+            return null;
+
         control.DataContext = viewModel;
 
         return control;
@@ -133,8 +171,9 @@ public partial class SettingDialogModel : DialogModelBase
             var attr = entry.Attr!;
             var groupName = attr.GroupName;
             var title = !string.IsNullOrEmpty(attr.Name)
-                ? attr.Name
-                : _localizationService?.GetString("Menu." + entry.Type.Name.Replace("SettingModel", "Setting")) ?? entry.Type.Name;
+                ? _localizationService?.GetString("Menu." + attr.Name)
+                : _localizationService?.GetString("Menu." + entry.Type.Name.Replace("SettingModel", "Setting")) ??
+                  entry.Type.Name;
 
             if (!string.IsNullOrEmpty(groupName))
             {
@@ -161,7 +200,73 @@ public partial class SettingDialogModel : DialogModelBase
 
         MenuItems = new ObservableCollection<SettingMenuItem>(items);
 
-        SelectedMenuItem = MenuItems.FirstOrDefault(x => !x.IsGroupHeader);
+        // 初始化时全量填充 VisibleMenuItems
+        VisibleMenuItems.Clear();
+        foreach (var item in MenuItems)
+        {
+            if (item.IsGroupHeader || string.IsNullOrEmpty(item.GroupName))
+            {
+                VisibleMenuItems.Add(item);
+            }
+        }
+
+        SelectedMenuItem = VisibleMenuItems.FirstOrDefault(x => !x.IsGroupHeader);
+        _currentContentMenuItem = SelectedMenuItem;
         CurrentSettingPage = CreatePageControl(SelectedMenuItem!);
+    }
+
+    /// <summary>
+    /// 增量同步 VisibleMenuItems：根据展开状态添加/移除子项，避免替换集合导致绑定重置。
+    /// </summary>
+    private void SyncVisibleMenuItems()
+    {
+        var expandedGroups = MenuItems
+            .Where(x => x.IsGroupHeader && x.IsExpanded)
+            .Select(x => x.GroupName)
+            .ToHashSet();
+
+        // 1. 移除不应可见的子项（倒序遍历安全移除）
+        for (int i = VisibleMenuItems.Count - 1; i >= 0; i--)
+        {
+            var item = VisibleMenuItems[i];
+            if (!item.IsGroupHeader
+                && !string.IsNullOrEmpty(item.GroupName)
+                && !expandedGroups.Contains(item.GroupName))
+            {
+                VisibleMenuItems.RemoveAt(i);
+            }
+        }
+
+        // 2. 添加应可见但尚未在集合中的子项（保持 MenuItems 中的顺序）
+        foreach (var item in MenuItems)
+        {
+            bool shouldBeVisible = item.IsGroupHeader
+                                   || string.IsNullOrEmpty(item.GroupName)
+                                   || expandedGroups.Contains(item.GroupName);
+
+            if (shouldBeVisible && !VisibleMenuItems.Contains(item))
+            {
+                int insertIndex = FindInsertIndex(item);
+                VisibleMenuItems.Insert(insertIndex, item);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 根据 MenuItems 中的顺序，找到 item 在 VisibleMenuItems 中的正确插入位置。
+    /// </summary>
+    private int FindInsertIndex(SettingMenuItem item)
+    {
+        int menuIndex = MenuItems.IndexOf(item);
+        for (int i = menuIndex - 1; i >= 0; i--)
+        {
+            int visibleIndex = VisibleMenuItems.IndexOf(MenuItems[i]);
+            if (visibleIndex >= 0)
+            {
+                return visibleIndex + 1;
+            }
+        }
+
+        return 0;
     }
 }
