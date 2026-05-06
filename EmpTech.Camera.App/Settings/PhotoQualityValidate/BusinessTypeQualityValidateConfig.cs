@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using BusinessTypeEnum = EmpTech.Camera.Data.Enums.BusinessType;
 
 namespace EmpTech.Camera.App.Settings.PhotoQualityValidate;
@@ -13,12 +14,7 @@ public class BusinessTypeQualityValidateConfig
     public BusinessTypeEnum BusinessType { get; set; }
 
     /// <summary>
-    /// 是否开启照片质量检测
+    /// 选中的照片质量检测插件 Key 列表（列表非空即表示该业务类型启用了质检）
     /// </summary>
-    public bool QualityValidateEnabled { get; set; }
-
-    /// <summary>
-    /// 选中的照片质量检测插件 Key
-    /// </summary>
-    public string? SelectedPluginKey { get; set; }
+    public List<string> SelectedPluginKeys { get; set; } = [];
 }

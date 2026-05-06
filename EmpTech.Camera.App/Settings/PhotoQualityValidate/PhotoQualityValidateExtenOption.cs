@@ -38,10 +38,10 @@ public class PhotoQualityValidateExtenOption : BaseOption<PhotoQualityValidateEx
         // 各业务类型的默认质检配置
         this.BusinessTypeConfigs =
         [
-            new BusinessTypeQualityValidateConfig { BusinessType = BusinessTypeEnum.ExitAndEntry, QualityValidateEnabled = false, SelectedPluginKey = null },
-            new BusinessTypeQualityValidateConfig { BusinessType = BusinessTypeEnum.IDCard, QualityValidateEnabled = false, SelectedPluginKey = null },
-            new BusinessTypeQualityValidateConfig { BusinessType = BusinessTypeEnum.SocialSecurity, QualityValidateEnabled = false, SelectedPluginKey = null },
-            new BusinessTypeQualityValidateConfig { BusinessType = BusinessTypeEnum.DriverLicense, QualityValidateEnabled = false, SelectedPluginKey = null }
+            new BusinessTypeQualityValidateConfig { BusinessType = BusinessTypeEnum.ExitAndEntry, SelectedPluginKeys = [] },
+            new BusinessTypeQualityValidateConfig { BusinessType = BusinessTypeEnum.IDCard, SelectedPluginKeys = [] },
+            new BusinessTypeQualityValidateConfig { BusinessType = BusinessTypeEnum.SocialSecurity, SelectedPluginKeys = [] },
+            new BusinessTypeQualityValidateConfig { BusinessType = BusinessTypeEnum.DriverLicense, SelectedPluginKeys = [] }
         ];
     }
 }

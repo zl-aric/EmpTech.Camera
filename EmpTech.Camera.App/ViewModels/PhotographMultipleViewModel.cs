@@ -288,7 +288,7 @@ public partial class PhotographMultipleViewModel : ViewModelBase
 
             var config = this._photoQualityValidateOption!.CurrentValue.BusinessTypeConfigs
                 .FirstOrDefault(c => c.BusinessType == bt);
-            if (config is not { QualityValidateEnabled: true }) continue;
+            if (config is not { SelectedPluginKeys.Count: > 0 }) continue;
 
             var photoItem = this.BusinessTypePhotos.FirstOrDefault(p => p.BusinessType == bt);
             if (photoItem is not { IsAvailable: true }) continue;
@@ -296,14 +296,17 @@ public partial class PhotographMultipleViewModel : ViewModelBase
             // 已验证通过的项跳过
             if (photoItem.HasValidated && photoItem.ValidateResult) continue;
 
-            var pluginKey = this._photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
-                ? PluginConstants.MockPlugin
-                : config.SelectedPluginKey ?? PluginConstants.MockPlugin;
-            var plugin = this.ServiceProvider!.GetRequiredKeyedService<IPhotoQualityValidate>(pluginKey);
+            var pluginKeys = this._photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
+                ? [PluginConstants.MockPlugin]
+                : config.SelectedPluginKeys;
 
             var photoType = MapBusinessTypeToPhotoTypeKey(bt);
 
-            validationItems.Add((bt, photoItem, plugin, photoType));
+            foreach (var pluginKey in pluginKeys)
+            {
+                var plugin = this.ServiceProvider!.GetRequiredKeyedService<IPhotoQualityValidate>(pluginKey);
+                validationItems.Add((bt, photoItem, plugin, photoType));
+            }
         }
 
         if (validationItems.Count == 0) return true;

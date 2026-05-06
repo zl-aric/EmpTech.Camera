@@ -3,7 +3,6 @@ using EmpTech.Camera.App.Settings;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -28,16 +27,14 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
     /// <summary>
     /// 运行时模式
     /// </summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsMockMode))]
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsMockMode))]
     private PeripheralDeviceRuntime _runtime;
-    
+
     /// <summary>
     /// 是否启用插件
     /// </summary>
-    [ObservableProperty]
-    private bool _enabled;
-    
+    [ObservableProperty] private bool _enabled;
+
 
     /// <summary>
     /// 是否为模拟模式
@@ -77,8 +74,7 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
     /// <summary>
     /// 当前正在编辑配置的插件
     /// </summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasCurrentPlugin))]
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasCurrentPlugin))]
     private SelectablePluginItem? _currentEditPlugin;
 
     /// <summary>
@@ -98,15 +94,14 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
     private readonly Dictionary<string, List<OptionPropertyItem>> _pluginOptionsCache = new();
 
     /// <summary>
-    /// 状态消息
+    /// 防止业务类型互斥逻辑引发重入
     /// </summary>
-    [ObservableProperty]
-    private string _statusMessage = "";
+    private bool _isApplyingBusinessTypeMutualExclusion;
 
     /// <summary>
-    /// 业务类型质检配置列表
+    /// 状态消息
     /// </summary>
-    public ObservableCollection<QualityValidateBusinessTypeItem> BusinessTypeQualityValidateItems { get; } = new();
+    [ObservableProperty] private string _statusMessage = "";
 
     public PhotoQualityValidateSettingModel()
     {
@@ -122,8 +117,13 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
             plugin.PropertyChanged += OnPluginPropertyChanged;
         }
 
+        // 初始化每个插件的业务类型列表，并订阅互斥事件
+        InitializePluginBusinessTypes();
+        SubscribeBusinessTypeItemChanges();
+
         // 恢复之前选中的插件状态（此时 OnPluginPropertyChanged 已订阅，IsSelected=true 会自动添加到 SelectedPlugins）
-        foreach (var plugin in _extenOption.SelectedPluginKeys.Select(key => AvailablePlugins.FirstOrDefault(p => p.Key == key)).OfType<SelectablePluginItem>())
+        foreach (var plugin in _extenOption.SelectedPluginKeys
+                     .Select(key => AvailablePlugins.FirstOrDefault(p => p.Key == key)).OfType<SelectablePluginItem>())
         {
             plugin.IsSelected = true;
         }
@@ -136,14 +136,7 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
 
         // 默认选中第一个已选中的插件作为当前编辑插件
         CurrentEditPlugin = SelectedPlugins.FirstOrDefault();
-
-        // 如果初始即为模拟模式，加载 Mock 配置
-        if (IsMockMode)
-        {
-            LoadMockPluginOptions();
-        }
-
-        LoadBusinessTypeConfigs();
+        LoadMockPluginOptions();
     }
 
     private void OnPluginPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -165,20 +158,20 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
         }
     }
 
-    partial void OnRuntimeChanged(PeripheralDeviceRuntime value)
-    {
-        if (value == PeripheralDeviceRuntime.Mock)
-        {
-            // 切换到模拟模式时清空真实插件编辑，加载 Mock 配置
-            CurrentEditPlugin = null;
-            LoadMockPluginOptions();
-        }
-        else
-        {
-            // 切换到真实模式时清空 Mock 配置
-            MockProperties.Clear();
-        }
-    }
+    // partial void OnRuntimeChanged(PeripheralDeviceRuntime value)
+    // {
+    //     if (value == PeripheralDeviceRuntime.Mock)
+    //     {
+    //         // 切换到模拟模式时清空真实插件编辑，加载 Mock 配置
+    //         CurrentEditPlugin = null;
+    //         LoadMockPluginOptions();
+    //     }
+    //     else
+    //     {
+    //         // 切换到真实模式时清空 Mock 配置
+    //         MockProperties.Clear();
+    //     }
+    // }
 
     partial void OnCurrentEditPluginChanged(SelectablePluginItem? oldValue, SelectablePluginItem? newValue)
     {
@@ -240,7 +233,7 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
 
         var props = optionType
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.CanRead && p.CanWrite && p.Name != "ConfigFilePath")
+            .Where(p => p is { CanRead: true, CanWrite: true } && p.Name != "ConfigFilePath")
             .ToList();
 
         foreach (var prop in props)
@@ -294,15 +287,8 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
                 .Select(p => p.Key)
                 .ToList();
 
-            // 保存业务类型质检配置
-            _extenOption.BusinessTypeConfigs = BusinessTypeQualityValidateItems
-                .Select(item => new BusinessTypeQualityValidateConfig
-                {
-                    BusinessType = item.BusinessType,
-                    QualityValidateEnabled = item.QualityValidateEnabled,
-                    SelectedPluginKey = item.SelectedPlugin?.Key
-                })
-                .ToList();
+            // 保存业务类型质检配置（从插件维度推导）
+            _extenOption.BusinessTypeConfigs = BuildBusinessTypeConfigs();
 
             _extenOption.SaveToFile();
 
@@ -417,46 +403,120 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
             .FirstOrDefault(t => t.IsSubclassOf(typeof(BaseOption<>).MakeGenericType(t)));
     }
 
-    private void LoadBusinessTypeConfigs()
+    /// <summary>
+    /// 从插件的 BusinessTypeItems 推导出业务类型质检配置
+    /// </summary>
+    private List<BusinessTypeQualityValidateConfig> BuildBusinessTypeConfigs()
     {
-        BusinessTypeQualityValidateItems.Clear();
-
-        foreach (BusinessTypeEnum type in Enum.GetValues(typeof(BusinessTypeEnum)))
-        {
-            var field = type.GetType().GetField(type.ToString());
-            var desc = field?.GetCustomAttributes(typeof(DescriptionAttribute), false)
-                .OfType<DescriptionAttribute>()
-                .FirstOrDefault();
-            var displayName = desc?.Description ?? type.ToString();
-
-            var config = _extenOption.BusinessTypeConfigs.FirstOrDefault(c => c.BusinessType == type);
-            var selectedKey = config?.SelectedPluginKey;
-            var selectedPlugin = string.IsNullOrEmpty(selectedKey) ? null : AvailablePlugins.FirstOrDefault(p => p.Key == selectedKey);
-
-            BusinessTypeQualityValidateItems.Add(new QualityValidateBusinessTypeItem
+        return Enum.GetValues(typeof(BusinessTypeEnum))
+            .Cast<BusinessTypeEnum>()
+            .Select(bt =>
             {
-                BusinessType = type,
-                DisplayName = displayName,
-                QualityValidateEnabled = config?.QualityValidateEnabled ?? false,
-                SelectedPlugin = selectedPlugin
-            });
+                var pluginKeys = AvailablePlugins
+                    .Where(p => p.IsSelected && p.BusinessTypeItems.Any(bti => bti.BusinessType == bt && bti.IsChecked))
+                    .Select(p => p.Key)
+                    .ToList();
+
+                return new BusinessTypeQualityValidateConfig
+                {
+                    BusinessType = bt,
+                    SelectedPluginKeys = pluginKeys
+                };
+            })
+            .ToList();
+    }
+
+    /// <summary>
+    /// 订阅每个插件中业务类型复选项的变化事件，用于实现互斥校验
+    /// </summary>
+    private void SubscribeBusinessTypeItemChanges()
+    {
+        foreach (var plugin in AvailablePlugins)
+        {
+            foreach (var bti in plugin.BusinessTypeItems)
+            {
+                bti.PropertyChanged += OnBusinessTypeItemChanged;
+            }
+        }
+    }
+
+    /// <summary>
+    /// 业务类型复选项变化时的互斥处理：同一业务类型只能分配给一个插件
+    /// </summary>
+    private void OnBusinessTypeItemChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (_isApplyingBusinessTypeMutualExclusion) return;
+        if (e.PropertyName != nameof(PluginBusinessTypeItem.IsChecked)) return;
+        if (sender is not PluginBusinessTypeItem { IsChecked: true } changedItem) return;
+
+        _isApplyingBusinessTypeMutualExclusion = true;
+        try
+        {
+            // 找到所有其他插件中相同业务类型的项，取消勾选
+            foreach (var plugin in AvailablePlugins)
+            {
+                foreach (var bti in plugin.BusinessTypeItems)
+                {
+                    if (bti.BusinessType == changedItem.BusinessType && bti != changedItem && bti.IsChecked)
+                    {
+                        bti.IsChecked = false;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            _isApplyingBusinessTypeMutualExclusion = false;
+        }
+    }
+
+    /// <summary>
+    /// 初始化每个插件的业务类型复选框列表
+    /// </summary>
+    private void InitializePluginBusinessTypes()
+    {
+        // 构建查找表：业务类型 → 已选插件 Key 集合
+        var businessTypePluginKeys = new Dictionary<BusinessTypeEnum, HashSet<string>>();
+        foreach (var config in _extenOption.BusinessTypeConfigs)
+        {
+            var keys = config.SelectedPluginKeys ?? [];
+            businessTypePluginKeys[config.BusinessType] = new HashSet<string>(keys);
+        }
+
+        foreach (var plugin in AvailablePlugins)
+        {
+            foreach (BusinessTypeEnum type in Enum.GetValues(typeof(BusinessTypeEnum)))
+            {
+                var field = type.GetType().GetField(type.ToString());
+                var desc = field?.GetCustomAttributes(typeof(DescriptionAttribute), false)
+                    .OfType<DescriptionAttribute>()
+                    .FirstOrDefault();
+                var displayName = desc?.Description ?? type.ToString();
+
+                var isChecked = businessTypePluginKeys.TryGetValue(type, out var keys) && keys.Contains(plugin.Key);
+
+                plugin.BusinessTypeItems.Add(new PluginBusinessTypeItem(type, displayName, isChecked));
+            }
         }
     }
 }
 
 /// <summary>
-/// 业务类型质检配置项
+/// 插件维度的业务类型复选项
 /// </summary>
-public partial class QualityValidateBusinessTypeItem : ObservableObject
+public partial class PluginBusinessTypeItem : ObservableObject
 {
-    public BusinessTypeEnum BusinessType { get; set; }
-    public string DisplayName { get; set; } = string.Empty;
+    public BusinessTypeEnum BusinessType { get; }
+    public string DisplayName { get; }
 
-    [ObservableProperty]
-    private bool _qualityValidateEnabled;
+    [ObservableProperty] private bool _isChecked;
 
-    [ObservableProperty]
-    private SelectablePluginItem? _selectedPlugin;
+    public PluginBusinessTypeItem(BusinessTypeEnum businessType, string displayName, bool isChecked = false)
+    {
+        BusinessType = businessType;
+        DisplayName = displayName;
+        _isChecked = isChecked;
+    }
 }
 
 /// <summary>
@@ -467,10 +527,14 @@ public partial class SelectablePluginItem : ObservableObject
     public string Key { get; }
     public PluginMetadata Metadata { get; }
 
-    [ObservableProperty]
-    private bool _isSelected;
+    [ObservableProperty] private bool _isSelected;
 
     public string DisplayName => $"{Metadata.Name}  ({Metadata.Description})  v{Metadata.Version}";
+
+    /// <summary>
+    /// 该插件负责的业务类型列表
+    /// </summary>
+    public ObservableCollection<PluginBusinessTypeItem> BusinessTypeItems { get; } = [];
 
     public SelectablePluginItem(string key, PluginMetadata metadata)
     {
@@ -496,7 +560,9 @@ public partial class OptionPropertyItem : ObservableObject
     public string DisplayName { get; }
 
     public string TypeName => FriendlyTypeName(PropertyInfo.PropertyType);
-    public bool IsBool => (Nullable.GetUnderlyingType(PropertyInfo.PropertyType) ?? PropertyInfo.PropertyType) == typeof(bool);
+
+    public bool IsBool => (Nullable.GetUnderlyingType(PropertyInfo.PropertyType) ?? PropertyInfo.PropertyType) ==
+                          typeof(bool);
 
     /// <summary>
     /// Bool 类型专用属性，用于 CheckBox 双向绑定
@@ -546,6 +612,7 @@ public class ErrorBrushConverter : Avalonia.Data.Converters.IValueConverter
         return new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.Gray);
     }
 
-    public object? ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+    public object? ConvertBack(object? value, Type targetType, object? parameter,
+        System.Globalization.CultureInfo culture)
         => Avalonia.Data.BindingNotification.UnsetValue;
 }

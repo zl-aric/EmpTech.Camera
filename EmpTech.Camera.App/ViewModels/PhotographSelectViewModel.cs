@@ -57,10 +57,11 @@ public partial class PhotographSelectViewModel : ViewModelBase
         var currentBusinessType = FlowData?.BusinessType ?? BusinessType.ExitAndEntry;
         var pluginConfig = _photoQualityValidateOption?.CurrentValue.BusinessTypeConfigs
             .FirstOrDefault(c => c.BusinessType == currentBusinessType);
-        var manualCheckKey = _photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
-            ? PluginConstants.MockPlugin
-            : pluginConfig?.SelectedPluginKey ?? PluginConstants.MockPlugin;
-        _iPhotoQualityValidate = provider.GetRequiredKeyedService<IPhotoQualityValidate>(manualCheckKey);
+        var pluginKeys = _photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
+            ? [PluginConstants.MockPlugin]
+            : pluginConfig?.SelectedPluginKeys ?? [];
+        var firstPluginKey = pluginKeys.FirstOrDefault() ?? PluginConstants.MockPlugin;
+        _iPhotoQualityValidate = provider.GetRequiredKeyedService<IPhotoQualityValidate>(firstPluginKey);
 
         this._photoPrintOption = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();
         this._entrySlipOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
@@ -214,10 +215,9 @@ public partial class PhotographSelectViewModel : ViewModelBase
         //进行人检
         if (!this._photoQualityValidateOption!.CurrentValue.Enable) return true;
         //当前业务类型是否需要进行质检
-        var subEnable =
-            this._photoQualityValidateOption!.CurrentValue.BusinessTypeConfigs.First(r =>
-                r.BusinessType == this.FlowData!.BusinessType).QualityValidateEnabled;
-        if (!subEnable) return true;
+        var config = this._photoQualityValidateOption!.CurrentValue.BusinessTypeConfigs
+            .FirstOrDefault(c => c.BusinessType == this.FlowData!.BusinessType);
+        if (config is not { SelectedPluginKeys.Count: > 0 }) return true;
 
         if (this._photoQualityValidateOption!.CurrentValue.BusinessTypeConfigs.All(c => c.BusinessType != this.FlowData!.BusinessType))
             return true;
