@@ -8,10 +8,9 @@
         x:DataType="dvm:SettingDialogModel"
         Background="#F5F7FA"
         ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner"
+        WindowStartupLocation="Manual"
         SystemDecorations="None"
-        CanResize="False"
-        WindowState="FullScreen">
+        CanResize="False">
     <Design.DataContext>
         <dvm:SettingDialogModel />
     </Design.DataContext>

@@ -112,7 +112,7 @@ public partial class ElectronicSlipViewModel : ViewModelBase
         {
             EmpTechUnity.RunOnUIThread(() =>
             {
-                var readText = GetLocalizedString("Button.GetSlip2");
+                var readText = GetLocalizedString("Button.GetSlip");
                 ButtonReadContent = readText;
                 CanNextStep = true;
             });

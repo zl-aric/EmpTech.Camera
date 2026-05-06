@@ -10,8 +10,6 @@ namespace EmpTech.Camera.App.Settings.General;
 public class GeneralOption : BaseOption<GeneralOption>
 {
     public CaptureMode CaptureMode { get; set; }
-    
-    public PeripheralDeviceRuntime HXWebServiceRuntime { get; set; }
 
     public PeripheralDeviceRuntime IOControlRuntime { get; set; }
 
@@ -28,6 +26,5 @@ public class GeneralOption : BaseOption<GeneralOption>
         this.DeviceNo = "EMP2931A-0001";
         this.Organization = "东新分局出入境";
         this.IOControlRuntime = PeripheralDeviceRuntime.Mock;
-        this.HXWebServiceRuntime = PeripheralDeviceRuntime.Mock;
     }
 }
