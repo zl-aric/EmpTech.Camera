@@ -5,7 +5,7 @@ using System;
 
 namespace EmpTech.Camera.App.Settings.OCR;
 
-[Menu(8)]
+[Menu(6, GroupName = "外设配置")]
 public partial class OCRSettingModel : SettingModelBase<OCROption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));

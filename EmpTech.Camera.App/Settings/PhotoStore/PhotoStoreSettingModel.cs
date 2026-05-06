@@ -15,7 +15,7 @@ namespace EmpTech.Camera.App.Settings.PhotoStore;
 /// <summary>
 /// 照片存储配置页面的 ViewModel
 /// </summary>
-[Menu(5)]
+[Menu(10, GroupName = "第三方接口")]
 public partial class PhotoStoreSettingModel : ObservableObject
 {
     private readonly PhotoStoreExtenOption _extenOption;

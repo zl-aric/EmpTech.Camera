@@ -7,7 +7,7 @@ using System;
 
 namespace EmpTech.Camera.App.Settings.A4Print;
 
-[Menu(13)]
+[Menu(6, GroupName = "外设配置")]
 public partial class A4PrintSettingModel : SettingModelBase<A4PrinterOption, A4PrinterExtenOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));

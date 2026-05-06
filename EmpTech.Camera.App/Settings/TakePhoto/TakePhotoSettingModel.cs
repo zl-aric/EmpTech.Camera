@@ -5,7 +5,7 @@ using System;
 
 namespace EmpTech.Camera.App.Settings.TakePhoto;
 
-[Menu(2)]
+[Menu(4)]
 public partial class TakePhotoSettingModel : SettingModelBase<TakePhotoOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));

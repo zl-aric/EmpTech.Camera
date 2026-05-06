@@ -7,7 +7,7 @@ using EmpTech.Core.Enums;
 
 namespace EmpTech.Camera.App.Settings.General;
 
-[Menu(10)]
+[Menu(3, Name = "General")]
 public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
 {
     public Array CaptureModes { get; } = Enum.GetValues(typeof(CaptureMode));

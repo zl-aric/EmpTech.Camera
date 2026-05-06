@@ -18,7 +18,7 @@ namespace EmpTech.Camera.App.Settings.BType;
 /// <summary>
 /// 业务类型配置页面的 ViewModel
 /// </summary>
-[Menu(12)]
+[Menu(11, GroupName = "第三方接口")]
 public partial class BTypeSettingModel : ObservableObject
 {
     public ObservableCollection<BTypeItem> BusinessTypeOptions { get; } = [];

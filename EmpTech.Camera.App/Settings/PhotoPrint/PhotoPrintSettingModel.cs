@@ -6,7 +6,7 @@ using System;
 
 namespace EmpTech.Camera.App.Settings.PhotoPrint;
 
-[Menu(7)]
+[Menu(7, GroupName = "外设配置")]
 public partial class PhotoPrintSettingModel : SettingModelBase<PhotoPrinterOption, PhotoPrinterExtenOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));

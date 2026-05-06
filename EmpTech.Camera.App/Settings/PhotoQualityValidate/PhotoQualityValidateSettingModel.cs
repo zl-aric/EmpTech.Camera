@@ -16,7 +16,7 @@ namespace EmpTech.Camera.App.Settings.PhotoQualityValidate;
 /// <summary>
 /// 照片质量检测配置页面的 ViewModel
 /// </summary>
-[Menu(6)]
+[Menu(9, GroupName = "第三方接口")]
 public partial class PhotoQualityValidateSettingModel : ObservableObject
 {
     private readonly PhotoQualityValidateExtenOption _extenOption;

@@ -6,7 +6,7 @@ using System;
 
 namespace EmpTech.Camera.App.Settings.SlipPrint;
 
-[Menu(4)]
+[Menu(8, GroupName = "外设配置")]
 public partial class EntrySlipSettingModel : SettingModelBase<EntrySlipOption, EntrySlipExtenOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));
