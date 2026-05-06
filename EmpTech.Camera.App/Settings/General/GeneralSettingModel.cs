@@ -125,6 +125,8 @@ public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
         }
 
         Option.DefaultBusinessType = DefaultBusinessType;
+        
+        StatusMessage = "配置已保存";
     }
 }
 
