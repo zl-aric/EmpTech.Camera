@@ -204,7 +204,7 @@
 
             <!-- 状态消息 -->
             <TextBlock Text="{Binding StatusMessage}"
-                       Foreground="Green" FontSize="12"
+                       Foreground="{Binding StatusMessageForeground}" FontSize="12"
                        IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
             <!-- 保存按钮 -->

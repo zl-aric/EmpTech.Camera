@@ -42,12 +42,6 @@ public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
     [ObservableProperty]
     private BusinessTypeEnum _defaultBusinessType;
 
-    /// <summary>
-    /// 状态消息
-    /// </summary>
-    [ObservableProperty]
-    private string _statusMessage = "";
-
     public GeneralSettingModel()
     {
         CopyFromOption();
@@ -125,8 +119,6 @@ public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
         }
 
         Option.DefaultBusinessType = DefaultBusinessType;
-        
-        StatusMessage = "配置已保存";
     }
 }
 

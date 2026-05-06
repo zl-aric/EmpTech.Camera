@@ -1,6 +1,8 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Avalonia.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Core.Option;
+using System;
 using System.Linq;
 using System.Reflection;
 
@@ -8,9 +10,26 @@ namespace EmpTech.Camera.App.Settings;
 
 public partial class SettingModelBase : ObservableObject
 {
+    /// <summary>
+    /// 状态消息
+    /// </summary>
+    [ObservableProperty]
+    private string _statusMessage = "";
+
+    /// <summary>
+    /// 保存是否成功
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusMessageForeground))]
+    private bool _isSaveSuccess = true;
+
+    /// <summary>
+    /// 状态消息前景色（成功绿色，失败红色）
+    /// </summary>
+    public IBrush StatusMessageForeground => IsSaveSuccess ? Brushes.Green : Brushes.Red;
 }
 
-public partial class SettingModelBase<T> : ObservableObject
+public partial class SettingModelBase<T> : SettingModelBase
     where T : BaseOption<T>, new()
 {
     protected T Option { get; set; }
@@ -27,8 +46,18 @@ public partial class SettingModelBase<T> : ObservableObject
     [RelayCommand]
     private void SaveSettings()
     {
-        OnSaveSettings();
-        Option.SaveToFile();
+        try
+        {
+            OnSaveSettings();
+            Option.SaveToFile();
+            StatusMessage = "配置已保存";
+            IsSaveSuccess = true;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"保存失败：{ex.Message}";
+            IsSaveSuccess = false;
+        }
     }
 
     protected void CopyFromOption()
@@ -62,7 +91,7 @@ public partial class SettingModelBase<T> : ObservableObject
     }
 }
 
-public partial class SettingModelBase<T1, T2> : ObservableObject
+public partial class SettingModelBase<T1, T2> : SettingModelBase
     where T1 : BaseOption<T1>, new()
     where T2 : BaseOption<T2>, new()
 {
@@ -82,9 +111,19 @@ public partial class SettingModelBase<T1, T2> : ObservableObject
     [RelayCommand]
     private void SaveSettings()
     {
-        OnSaveSettings();
-        Option1.SaveToFile();
-        Option2.SaveToFile();
+        try
+        {
+            OnSaveSettings();
+            Option1.SaveToFile();
+            Option2.SaveToFile();
+            StatusMessage = "配置已保存";
+            IsSaveSuccess = true;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"保存失败：{ex.Message}";
+            IsSaveSuccess = false;
+        }
     }
 
     protected void CopyFromOption()

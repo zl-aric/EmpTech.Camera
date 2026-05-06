@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Reflection;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Core.Option;
@@ -15,7 +16,15 @@ public partial class PluginOptionViewModel : ViewModelBase
 {
     [ObservableProperty] private string _pluginName = "";
     [ObservableProperty] private string _statusMessage = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusMessageForeground))]
+    private bool _isSaveSuccess = true;
     [ObservableProperty] private bool _hasPlugin;
+
+    /// <summary>
+    /// 状态消息前景色（成功绿色，失败红色）
+    /// </summary>
+    public IBrush StatusMessageForeground => IsSaveSuccess ? Brushes.Green : Brushes.Red;
 
     public ObservableCollection<OptionPropertyItem> Properties { get; } = new();
 
@@ -40,6 +49,7 @@ public partial class PluginOptionViewModel : ViewModelBase
             HasPlugin = false;
             PluginName = pluginKey;
             StatusMessage = "该插件没有配置项";
+            IsSaveSuccess = false;
             return;
         }
 
@@ -93,6 +103,7 @@ public partial class PluginOptionViewModel : ViewModelBase
             if (Properties.Any(p => p.HasError))
             {
                 StatusMessage = "保存失败：存在格式错误的配置项，请检查红色标记的字段";
+                IsSaveSuccess = false;
                 return;
             }
 
@@ -100,10 +111,12 @@ public partial class PluginOptionViewModel : ViewModelBase
             var saveMethod = instance.GetType().GetMethod("SaveToFile", BindingFlags.Public | BindingFlags.Instance)!;
             saveMethod.Invoke(instance, null);
             StatusMessage = $"配置已保存到 Configs/{optionType.Name}.json";
+            IsSaveSuccess = true;
         }
         catch (Exception ex)
         {
             StatusMessage = $"保存失败：{ex.Message}";
+            IsSaveSuccess = false;
         }
     }
 

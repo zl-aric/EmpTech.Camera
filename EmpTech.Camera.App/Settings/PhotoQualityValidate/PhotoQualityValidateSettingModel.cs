@@ -1,4 +1,5 @@
 using System;
+using Avalonia.Media;
 using EmpTech.Camera.App.Settings;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -102,6 +103,18 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
     /// 状态消息
     /// </summary>
     [ObservableProperty] private string _statusMessage = "";
+
+    /// <summary>
+    /// 保存是否成功
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusMessageForeground))]
+    private bool _isSaveSuccess = true;
+
+    /// <summary>
+    /// 状态消息前景色（成功绿色，失败红色）
+    /// </summary>
+    public IBrush StatusMessageForeground => IsSaveSuccess ? Brushes.Green : Brushes.Red;
 
     public PhotoQualityValidateSettingModel()
     {
@@ -306,6 +319,7 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
                 if (kvp.Value.Any(p => p.HasError))
                 {
                     StatusMessage = $"保存失败：插件 {kvp.Key} 存在格式错误的配置项，请检查红色标记的字段";
+                    IsSaveSuccess = false;
                     return;
                 }
             }
@@ -317,10 +331,12 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
             }
 
             StatusMessage = "配置已保存";
+            IsSaveSuccess = true;
         }
         catch (Exception ex)
         {
             StatusMessage = $"保存失败：{ex.Message}";
+            IsSaveSuccess = false;
         }
     }
 

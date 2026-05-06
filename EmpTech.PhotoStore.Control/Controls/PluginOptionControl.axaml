@@ -18,7 +18,7 @@
 
             <!-- 无插件或无配置项提示 -->
             <TextBlock Text="{Binding StatusMessage}"
-                       Foreground="Green" FontSize="12"
+                       Foreground="{Binding StatusMessageForeground}" FontSize="12"
                        IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
             <TextBlock Text="请先在上方选择插件" Foreground="#888"
