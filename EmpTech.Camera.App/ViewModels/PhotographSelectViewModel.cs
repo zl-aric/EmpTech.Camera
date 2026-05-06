@@ -53,9 +53,9 @@ public partial class PhotographSelectViewModel : ViewModelBase
         this._photoQualityValidateOption =
             provider.GetRequiredService<IOptionsMonitor<PhotoQualityValidateExtenOption>>();
 
-        // 根据当前业务类型从 BTypeOption 配置中读取对应的质检插件 Key
+        // 根据当前业务类型从 PhotoQualityValidateExtenOption 配置中读取对应的质检插件 Key
         var currentBusinessType = FlowData?.BusinessType ?? BusinessType.ExitAndEntry;
-        var pluginConfig = BTypeOption?.CurrentValue.BusinessTypeConfigs
+        var pluginConfig = _photoQualityValidateOption?.CurrentValue.BusinessTypeConfigs
             .FirstOrDefault(c => c.BusinessType == currentBusinessType);
         var manualCheckKey = _photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
             ? PluginConstants.MockPlugin
@@ -215,11 +215,11 @@ public partial class PhotographSelectViewModel : ViewModelBase
         if (!this._photoQualityValidateOption!.CurrentValue.Enable) return true;
         //当前业务类型是否需要进行质检
         var subEnable =
-            this.BTypeOption!.CurrentValue.BusinessTypeConfigs.First(r =>
+            this._photoQualityValidateOption!.CurrentValue.BusinessTypeConfigs.First(r =>
                 r.BusinessType == this.FlowData!.BusinessType).QualityValidateEnabled;
         if (!subEnable) return true;
 
-        if (this.BTypeOption!.CurrentValue.BusinessTypeConfigs.All(c => c.BusinessType != this.FlowData!.BusinessType))
+        if (this._photoQualityValidateOption!.CurrentValue.BusinessTypeConfigs.All(c => c.BusinessType != this.FlowData!.BusinessType))
             return true;
         var dialog = await DialogService!.ShowNonInteractiveDialogAsync<ManualCheckDialogModel>();
         try
@@ -324,7 +324,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         if (!_photoStoreOption!.CurrentValue.Enable) return false;
 
         // 检查选中业务类型中是否有任一开启了照片存储
-        return BTypeOption!.CurrentValue.PhotoStoreConfigs
+        return _photoStoreOption!.CurrentValue.PhotoStoreConfigs
             .Any(c => c.PhotoStoreEnabled && FlowData!.SelectedBusinessType.HasFlag(c.BusinessType));
     }
     

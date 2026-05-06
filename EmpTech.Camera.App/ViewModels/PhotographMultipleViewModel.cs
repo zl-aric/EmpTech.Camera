@@ -121,7 +121,7 @@ public partial class PhotographMultipleViewModel : ViewModelBase
 
         //默认选中主业务
         var mainBusiness = this.BusinessTypePhotos.FirstOrDefault(p =>
-            p.IsAvailable && p.BusinessType == this.BTypeOption!.CurrentValue.DefaultBusinessType);
+            p.IsAvailable && p.BusinessType == this.GeneralOption!.CurrentValue.DefaultBusinessType);
         if (mainBusiness != null)
         {
             mainBusiness.IsSelected = true;
@@ -286,7 +286,7 @@ public partial class PhotographMultipleViewModel : ViewModelBase
         {
             if (bt == (BusinessType)0 || !selectedBusinessType.HasFlag(bt)) continue;
 
-            var config = this.BTypeOption!.CurrentValue.BusinessTypeConfigs
+            var config = this._photoQualityValidateOption!.CurrentValue.BusinessTypeConfigs
                 .FirstOrDefault(c => c.BusinessType == bt);
             if (config is not { QualityValidateEnabled: true }) continue;
 
@@ -418,7 +418,7 @@ public partial class PhotographMultipleViewModel : ViewModelBase
         if (!_photoStoreOption!.CurrentValue.Enable) return false;
 
         // 检查选中业务类型中是否有任一开启了照片存储
-        return BTypeOption!.CurrentValue.PhotoStoreConfigs
+        return _photoStoreOption!.CurrentValue.PhotoStoreConfigs
             .Any(c => c.PhotoStoreEnabled && FlowData!.SelectedBusinessType.HasFlag(c.BusinessType));
     }
 

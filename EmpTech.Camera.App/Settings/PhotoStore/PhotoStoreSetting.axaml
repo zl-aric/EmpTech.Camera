@@ -176,6 +176,35 @@
                        Foreground="Green" FontSize="12"
                        IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
+            <!-- 业务类型存储配置 -->
+            <TextBlock Text="业务类型存储配置"
+                       FontWeight="SemiBold" FontSize="14" />
+
+            <ItemsControl ItemsSource="{Binding BusinessTypePhotoStoreItems}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="store:PhotoStoreBusinessTypeItem">
+                        <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,4">
+                            <StackPanel Spacing="8">
+                                <CheckBox Content="{Binding DisplayName}"
+                                          IsChecked="{Binding PhotoStoreEnabled, Mode=TwoWay}" />
+                                <StackPanel IsVisible="{Binding PhotoStoreEnabled}" Spacing="4" Margin="24,0,0,0">
+                                    <TextBlock Text="选择存储插件：" FontSize="12" Foreground="#666" />
+                                    <ItemsControl ItemsSource="{Binding PluginSelections}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="store:PluginSelectionItem">
+                                                <CheckBox Content="{Binding DisplayName}"
+                                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                          Margin="0,2" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
             <!-- 保存按钮 -->
             <Button Width="100" HorizontalContentAlignment="Center"
                     Background="#027BF7" Foreground="#FFFFFF"

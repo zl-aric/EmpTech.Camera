@@ -187,7 +187,7 @@ public partial class PhotographViewModel : ViewModelBase
             else
             {
                 // 多功能照相：采集所有已启用的业务类型
-                var enabledTypes = this.BTypeOption!.CurrentValue.BusinessType;
+                var enabledTypes = this.GeneralOption!.CurrentValue.BusinessType;
                 foreach (BusinessType bt in Enum.GetValues(typeof(BusinessType)))
                 {
                     if (enabledTypes.HasFlag(bt))
@@ -232,7 +232,7 @@ public partial class PhotographViewModel : ViewModelBase
         if (_photoStoreOption?.CurrentValue.Enable != true)
             return false;
 
-        return BTypeOption?.CurrentValue.PhotoStoreConfigs
+        return _photoStoreOption?.CurrentValue.PhotoStoreConfigs
             .Any(c => c.PhotoStoreEnabled && c.SelectedPluginKeys.Contains(PluginConstants.CSJPlugin)) == true;
     }
 

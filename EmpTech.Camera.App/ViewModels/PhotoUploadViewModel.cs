@@ -138,7 +138,7 @@ public partial class PhotoUploadViewModel : ViewModelBase
         {
             if (bt == (BusinessType)0 || !effectiveBusinessType.HasFlag(bt)) continue;
 
-            var config = BTypeOption!.CurrentValue.PhotoStoreConfigs
+            var config = _photoStoreOption!.CurrentValue.PhotoStoreConfigs
                 .FirstOrDefault(c => c.BusinessType == bt);
             if (config is not { PhotoStoreEnabled: true }) continue;
 

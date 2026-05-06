@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using EmpTech.Camera.Data.Enums;
 using EmpTech.Core.Enums;
 using EmpTech.Core.Option;
+using BusinessTypeEnum = EmpTech.Camera.Data.Enums.BusinessType;
 
 namespace EmpTech.Camera.App.Settings.PhotoStore;
 
@@ -24,8 +26,22 @@ public class PhotoStoreExtenOption : BaseOption<PhotoStoreExtenOption>
     /// </summary>
     public List<string> SelectedPluginKeys { get; set; } = [];
 
+    /// <summary>
+    /// 各业务类型的照片存储配置
+    /// </summary>
+    public List<BusinessTypePhotoStoreConfig> PhotoStoreConfigs { get; set; } = [];
+
     public PhotoStoreExtenOption()
     {
         Runtime = PeripheralDeviceRuntime.Mock;
+
+        // 各业务类型的默认照片存储配置
+        this.PhotoStoreConfigs =
+        [
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.ExitAndEntry, PhotoStoreEnabled = false, SelectedPluginKeys = [] },
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.IDCard, PhotoStoreEnabled = false, SelectedPluginKeys = [] },
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.SocialSecurity, PhotoStoreEnabled = false, SelectedPluginKeys = [] },
+            new BusinessTypePhotoStoreConfig { BusinessType = BusinessTypeEnum.DriverLicense, PhotoStoreEnabled = false, SelectedPluginKeys = [] }
+        ];
     }
 }

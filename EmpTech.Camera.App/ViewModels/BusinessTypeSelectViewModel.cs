@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.Input;
@@ -47,14 +47,14 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
 
     private void ChangeBusinessType()
     {
-        if (this.BTypeOption == null) return;
-        if (this.BTypeOption.CurrentValue.BusinessType.HasFlag(BusinessType.ExitAndEntry))
+        if (this.GeneralOption == null) return;
+        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.ExitAndEntry))
             ShowExitAndEntry = true;
-        if (this.BTypeOption.CurrentValue.BusinessType.HasFlag(BusinessType.DriverLicense))
+        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.DriverLicense))
             ShowDrivingLicence = true;
-        if (this.BTypeOption.CurrentValue.BusinessType.HasFlag(BusinessType.IDCard))
+        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.IDCard))
             ShowIDCard = true;
-        if (this.BTypeOption.CurrentValue.BusinessType.HasFlag(BusinessType.SocialSecurity))
+        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.SocialSecurity))
             ShowSocialSecurity = true;
     }
 
@@ -123,8 +123,8 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     private async Task<(bool successed, string businessNo)> GenBusinessNo()
     {
         var businessNo = Guid.NewGuid().ToString().Split('-').Last();
-        if (this.BTypeOption == null) return (false, businessNo);
-        switch (this.BTypeOption.CurrentValue.BusinessNoType)
+        if (this.GeneralOption == null) return (false, businessNo);
+        switch (this.GeneralOption.CurrentValue.BusinessNoType)
         {
             case BusinessNoType.Custom:
                 var key = DateTime.Now.ToString("yyMMdd");
@@ -136,8 +136,8 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
                 return (false, businessNo);
             // case BusinessNoType.GetByHx:
             //     //调用航信接口
-            //     businessNo = await _hxWebService!.GetBusinessNoAsync(this.BTypeOption.CurrentValue.Prefix,
-            //         this.BTypeOption.CurrentValue.AreaCode);
+            //     businessNo = await _hxWebService!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
+            //         this.GeneralOption.CurrentValue.AreaCode);
             //     return (true, businessNo);
             default:
                 throw new ArgumentOutOfRangeException();

@@ -1,7 +1,7 @@
 using System;
-using EmpTech.Camera.App.Settings;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,13 +9,14 @@ using CommunityToolkit.Mvvm.Input;
 using EmpTech.Core.Enums;
 using EmpTech.Core.Option;
 using EmpTech.PhotoStore.Bases;
+using BusinessTypeEnum = EmpTech.Camera.Data.Enums.BusinessType;
 
 namespace EmpTech.Camera.App.Settings.PhotoStore;
 
 /// <summary>
 /// 照片存储配置页面的 ViewModel
 /// </summary>
-[Menu(10, GroupName = "第三方接口")]
+[Menu(10)]
 public partial class PhotoStoreSettingModel : ObservableObject
 {
     private readonly PhotoStoreExtenOption _extenOption;
@@ -80,7 +81,7 @@ public partial class PhotoStoreSettingModel : ObservableObject
     /// <summary>
     /// 是否有当前编辑的插件
     /// </summary>
-    public bool HasCurrentPlugin => CurrentEditPlugin != null && CurrentEditPlugin.IsSelected;
+    public bool HasCurrentPlugin => CurrentEditPlugin is { IsSelected: true };
 
     /// <summary>
     /// 当前插件的配置项列表
@@ -98,6 +99,11 @@ public partial class PhotoStoreSettingModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     private string _statusMessage = "";
+
+    /// <summary>
+    /// 业务类型存储配置列表
+    /// </summary>
+    public ObservableCollection<PhotoStoreBusinessTypeItem> BusinessTypePhotoStoreItems { get; } = new();
 
     public PhotoStoreSettingModel()
     {
@@ -133,9 +139,11 @@ public partial class PhotoStoreSettingModel : ObservableObject
         {
             LoadMockPluginOptions();
         }
+
+        LoadPhotoStoreConfigs();
     }
 
-    private void OnPluginPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private void OnPluginPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(SelectablePluginItem.IsSelected) && sender is SelectablePluginItem item)
         {
@@ -229,7 +237,7 @@ public partial class PhotoStoreSettingModel : ObservableObject
 
         var props = optionType
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.CanRead && p.CanWrite && p.Name != "ConfigFilePath")
+            .Where(p => p is { CanRead: true, CanWrite: true } && p.Name != "ConfigFilePath")
             .ToList();
 
         foreach (var prop in props)
@@ -260,7 +268,7 @@ public partial class PhotoStoreSettingModel : ObservableObject
 
         var props = optionType
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.CanRead && p.CanWrite && p.Name != "ConfigFilePath")
+            .Where(p => p is { CanRead: true, CanWrite: true } && p.Name != "ConfigFilePath")
             .ToList();
 
         foreach (var prop in props)
@@ -282,6 +290,21 @@ public partial class PhotoStoreSettingModel : ObservableObject
                 .Where(p => p.IsSelected)
                 .Select(p => p.Key)
                 .ToList();
+
+            // 保存业务类型存储配置
+            foreach (var item in BusinessTypePhotoStoreItems)
+            {
+                var config = _extenOption.PhotoStoreConfigs.FirstOrDefault(c => c.BusinessType == item.BusinessType);
+                if (config != null)
+                {
+                    config.PhotoStoreEnabled = item.PhotoStoreEnabled;
+                    config.SelectedPluginKeys = item.PluginSelections
+                        .Where(p => p.IsSelected)
+                        .Select(p => p.Key)
+                        .ToList();
+                }
+            }
+
             _extenOption.SaveToFile();
 
             // 2. 缓存当前正在编辑的插件配置
@@ -394,26 +417,82 @@ public partial class PhotoStoreSettingModel : ObservableObject
             .Select(t => t.GetGenericArguments()[0])
             .FirstOrDefault(t => t.IsSubclassOf(typeof(BaseOption<>).MakeGenericType(t)));
     }
+
+    private void LoadPhotoStoreConfigs()
+    {
+        BusinessTypePhotoStoreItems.Clear();
+
+        foreach (BusinessTypeEnum type in Enum.GetValues(typeof(BusinessTypeEnum)))
+        {
+            var field = type.GetType().GetField(type.ToString());
+            var desc = field?.GetCustomAttributes(typeof(DescriptionAttribute), false)
+                .OfType<DescriptionAttribute>()
+                .FirstOrDefault();
+            var displayName = desc?.Description ?? type.ToString();
+
+            var config = _extenOption.PhotoStoreConfigs.FirstOrDefault(c => c.BusinessType == type);
+            var selectedKeys = config?.SelectedPluginKeys ?? new List<string>();
+
+            var item = new PhotoStoreBusinessTypeItem
+            {
+                BusinessType = type,
+                DisplayName = displayName,
+                PhotoStoreEnabled = config?.PhotoStoreEnabled ?? false
+            };
+
+            foreach (var plugin in AvailablePlugins)
+            {
+                item.PluginSelections.Add(new PluginSelectionItem
+                {
+                    Key = plugin.Key,
+                    DisplayName = plugin.DisplayName,
+                    IsSelected = selectedKeys.Contains(plugin.Key)
+                });
+            }
+
+            BusinessTypePhotoStoreItems.Add(item);
+        }
+    }
+}
+
+/// <summary>
+/// 业务类型存储配置项
+/// </summary>
+public partial class PhotoStoreBusinessTypeItem : ObservableObject
+{
+    public BusinessTypeEnum BusinessType { get; set; }
+    public string DisplayName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    private bool _photoStoreEnabled;
+
+    public ObservableCollection<PluginSelectionItem> PluginSelections { get; } = new();
+}
+
+/// <summary>
+/// 插件选择项
+/// </summary>
+public partial class PluginSelectionItem : ObservableObject
+{
+    public string Key { get; set; } = string.Empty;
+    public string DisplayName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    private bool _isSelected;
 }
 
 /// <summary>
 /// 可选中的插件列表项
 /// </summary>
-public partial class SelectablePluginItem : ObservableObject
+public partial class SelectablePluginItem(string key, PluginMetadata metadata) : ObservableObject
 {
-    public string Key { get; }
-    public PluginMetadata Metadata { get; }
+    public string Key { get; } = key;
+    public PluginMetadata Metadata { get; } = metadata;
 
     [ObservableProperty]
     private bool _isSelected;
 
     public string DisplayName => $"{Metadata.Name}  ({Metadata.Description})  v{Metadata.Version}";
-
-    public SelectablePluginItem(string key, PluginMetadata metadata)
-    {
-        Key = key;
-        Metadata = metadata;
-    }
 }
 
 /// <summary>

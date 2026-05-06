@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using BusinessTypeEnum = EmpTech.Camera.Data.Enums.BusinessType;
 
-namespace EmpTech.Camera.App.Settings.BType;
+namespace EmpTech.Camera.App.Settings.PhotoStore;
 
 /// <summary>
 /// 业务类型的照片存储配置（支持多选多个存储插件）

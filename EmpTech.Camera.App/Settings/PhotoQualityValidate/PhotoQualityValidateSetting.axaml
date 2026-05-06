@@ -85,7 +85,7 @@
             </StackPanel>
 
             <!-- 真实模式内容 -->
-            <StackPanel IsVisible="{Binding !IsMockMode}" Spacing="12">
+            <StackPanel Spacing="12">
                 <TextBlock Text="插件选择（勾选以启用）"
                            FontWeight="SemiBold" FontSize="14" />
 
@@ -175,6 +175,36 @@
             <TextBlock Text="{Binding StatusMessage}"
                        Foreground="Green" FontSize="12"
                        IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+            <!-- 业务类型质检配置 -->
+            <TextBlock Text="业务类型质检配置"
+                       FontWeight="SemiBold" FontSize="14" />
+
+            <ItemsControl x:Name="BusinessTypeList" ItemsSource="{Binding BusinessTypeQualityValidateItems}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="check:QualityValidateBusinessTypeItem">
+                        <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,4">
+                            <Grid ColumnDefinitions="Auto,*,200">
+                                <CheckBox Grid.Column="0"
+                                          Content="{Binding DisplayName}"
+                                          IsChecked="{Binding QualityValidateEnabled, Mode=TwoWay}"
+                                          VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="2"
+                                          ItemsSource="{Binding $parent[ItemsControl].DataContext.AvailablePlugins}"
+                                          SelectedItem="{Binding SelectedPlugin, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Center">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="check:SelectablePluginItem">
+                                            <TextBlock Text="{Binding DisplayName}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
             <!-- 保存按钮 -->
             <Button Width="100" HorizontalContentAlignment="Center"

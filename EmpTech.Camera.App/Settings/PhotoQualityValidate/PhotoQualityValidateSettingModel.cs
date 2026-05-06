@@ -2,6 +2,7 @@ using System;
 using EmpTech.Camera.App.Settings;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -10,13 +11,14 @@ using CommunityToolkit.Mvvm.Input;
 using EmpTech.Core.Enums;
 using EmpTech.Core.Option;
 using EmpTech.QualityValidate.Bases;
+using BusinessTypeEnum = EmpTech.Camera.Data.Enums.BusinessType;
 
 namespace EmpTech.Camera.App.Settings.PhotoQualityValidate;
 
 /// <summary>
 /// 照片质量检测配置页面的 ViewModel
 /// </summary>
-[Menu(9, GroupName = "第三方接口")]
+[Menu(9)]
 public partial class PhotoQualityValidateSettingModel : ObservableObject
 {
     private readonly PhotoQualityValidateExtenOption _extenOption;
@@ -101,6 +103,11 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
     [ObservableProperty]
     private string _statusMessage = "";
 
+    /// <summary>
+    /// 业务类型质检配置列表
+    /// </summary>
+    public ObservableCollection<QualityValidateBusinessTypeItem> BusinessTypeQualityValidateItems { get; } = new();
+
     public PhotoQualityValidateSettingModel()
     {
         _extenOption = BaseOption<PhotoQualityValidateExtenOption>.LoadFromFile();
@@ -135,6 +142,8 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
         {
             LoadMockPluginOptions();
         }
+
+        LoadBusinessTypeConfigs();
     }
 
     private void OnPluginPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -284,6 +293,17 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
                 .Where(p => p.IsSelected)
                 .Select(p => p.Key)
                 .ToList();
+
+            // 保存业务类型质检配置
+            _extenOption.BusinessTypeConfigs = BusinessTypeQualityValidateItems
+                .Select(item => new BusinessTypeQualityValidateConfig
+                {
+                    BusinessType = item.BusinessType,
+                    QualityValidateEnabled = item.QualityValidateEnabled,
+                    SelectedPluginKey = item.SelectedPlugin?.Key
+                })
+                .ToList();
+
             _extenOption.SaveToFile();
 
             // 2. 缓存当前正在编辑的插件配置
@@ -396,6 +416,47 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
             .Select(t => t.GetGenericArguments()[0])
             .FirstOrDefault(t => t.IsSubclassOf(typeof(BaseOption<>).MakeGenericType(t)));
     }
+
+    private void LoadBusinessTypeConfigs()
+    {
+        BusinessTypeQualityValidateItems.Clear();
+
+        foreach (BusinessTypeEnum type in Enum.GetValues(typeof(BusinessTypeEnum)))
+        {
+            var field = type.GetType().GetField(type.ToString());
+            var desc = field?.GetCustomAttributes(typeof(DescriptionAttribute), false)
+                .OfType<DescriptionAttribute>()
+                .FirstOrDefault();
+            var displayName = desc?.Description ?? type.ToString();
+
+            var config = _extenOption.BusinessTypeConfigs.FirstOrDefault(c => c.BusinessType == type);
+            var selectedKey = config?.SelectedPluginKey;
+            var selectedPlugin = string.IsNullOrEmpty(selectedKey) ? null : AvailablePlugins.FirstOrDefault(p => p.Key == selectedKey);
+
+            BusinessTypeQualityValidateItems.Add(new QualityValidateBusinessTypeItem
+            {
+                BusinessType = type,
+                DisplayName = displayName,
+                QualityValidateEnabled = config?.QualityValidateEnabled ?? false,
+                SelectedPlugin = selectedPlugin
+            });
+        }
+    }
+}
+
+/// <summary>
+/// 业务类型质检配置项
+/// </summary>
+public partial class QualityValidateBusinessTypeItem : ObservableObject
+{
+    public BusinessTypeEnum BusinessType { get; set; }
+    public string DisplayName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    private bool _qualityValidateEnabled;
+
+    [ObservableProperty]
+    private SelectablePluginItem? _selectedPlugin;
 }
 
 /// <summary>
