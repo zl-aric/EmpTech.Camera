@@ -170,22 +170,7 @@ public partial class PhotoQualityValidateSettingModel : ObservableObject
             }
         }
     }
-
-    // partial void OnRuntimeChanged(PeripheralDeviceRuntime value)
-    // {
-    //     if (value == PeripheralDeviceRuntime.Mock)
-    //     {
-    //         // 切换到模拟模式时清空真实插件编辑，加载 Mock 配置
-    //         CurrentEditPlugin = null;
-    //         LoadMockPluginOptions();
-    //     }
-    //     else
-    //     {
-    //         // 切换到真实模式时清空 Mock 配置
-    //         MockProperties.Clear();
-    //     }
-    // }
-
+    
     partial void OnCurrentEditPluginChanged(SelectablePluginItem? oldValue, SelectablePluginItem? newValue)
     {
         // 切换前，将旧插件的编辑内容缓存

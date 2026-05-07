@@ -98,7 +98,7 @@
                                 <ItemsControl ItemsSource="{Binding AvailablePlugins}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="store:SelectablePluginItem">
-                                            <CheckBox Content="{Binding Metadata.Name}"
+                                            <CheckBox Content="{Binding Metadata.Description}"
                                                       IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                       Margin="0,4" />
                                         </DataTemplate>
@@ -121,7 +121,7 @@
                                           SelectedItem="{Binding CurrentEditPlugin, Mode=TwoWay}">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate x:DataType="store:SelectablePluginItem">
-                                            <TextBlock Text="{Binding Metadata.Name}" />
+                                            <TextBlock Text="{Binding Metadata.Description}" />
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
@@ -157,7 +157,7 @@
 
                             <!-- 配置项编辑器 -->
                             <StackPanel IsVisible="{Binding HasCurrentPlugin}" Spacing="10">
-                                <TextBlock Text="{Binding CurrentEditPlugin.Metadata.Name, StringFormat='插件配置：{0}'}"
+                                <TextBlock Text="{Binding CurrentEditPlugin.Metadata.Description, StringFormat='插件配置：{0}'}"
                                            FontWeight="SemiBold" FontSize="13" />
 
                                 <ScrollViewer MaxHeight="450">
