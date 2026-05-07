@@ -1,4 +1,6 @@
+using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Reflection;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -6,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using EmpTech.Core.Option;
 using EmpTech.PhotoStore.Bases;
 
-namespace EmpTech.PhotoStore.Control.ViewModels;
+namespace EmpTech.PhotoStore.TestApp.ViewModels;
 
 /// <summary>
 /// 配置项编辑控件的 ViewModel。

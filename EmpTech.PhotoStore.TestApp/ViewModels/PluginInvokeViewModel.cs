@@ -1,12 +1,16 @@
+using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.PhotoStore.Bases;
 using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
 
-namespace EmpTech.PhotoStore.Control.ViewModels;
+namespace EmpTech.PhotoStore.TestApp.ViewModels;
 
 /// <summary>
 /// 调用插件控件的 ViewModel。
@@ -24,8 +28,7 @@ public partial class PluginInvokeViewModel : ViewModelBase
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string? _selectedFunc;
 
-    public ObservableCollection<string> SupportedFunctions { get; } = new();
-
+    
     /// <summary>
     /// 由宿主在启动时注入 ServiceProvider，使控件能够从 DI 容器解析插件实例
     /// </summary>
@@ -39,7 +42,6 @@ public partial class PluginInvokeViewModel : ViewModelBase
     /// </summary>
     public void LoadPlugin(string? pluginKey)
     {
-        SupportedFunctions.Clear();
         ResultText = "";
 
         if (string.IsNullOrEmpty(pluginKey))
@@ -53,15 +55,7 @@ public partial class PluginInvokeViewModel : ViewModelBase
         _currentPluginKey = pluginKey;
         PluginName = pluginKey;
         HasPlugin = true;
-
-        // 读取插件元数据里的 Functions
-        var metadata = GetMetadata(pluginKey);
-        if (metadata is not null)
-        {
-            foreach (var f in metadata.Functions)
-                SupportedFunctions.Add(f);
-        }
-
+        
         // 生成默认 Args JSON 提示
         UpdateArgsTemplate();
     }
@@ -113,9 +107,7 @@ public partial class PluginInvokeViewModel : ViewModelBase
                 ?? new UploadArgs { DocumentNo = "", PhotoType = "" };
 
             var result = await plugin.UploadAsync(uploadArgs);
-            ResultText = result.Successed
-                ? $"成功\n消息：{result.ErrorMessage}"
-                : $"失败\n消息：{result.ErrorMessage}";
+            ResultText = JsonConvert.SerializeObject(result, Formatting.Indented);
         }
         catch (Exception ex)
         {

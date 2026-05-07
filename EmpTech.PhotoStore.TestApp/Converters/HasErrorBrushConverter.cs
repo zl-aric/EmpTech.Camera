@@ -1,8 +1,9 @@
+using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 
-namespace EmpTech.PhotoStore.Control.Converters;
+namespace EmpTech.PhotoStore.TestApp.Converters;
 
 /// <summary>
 /// bool HasError → Brush：true 返回红色边框，false 返回默认灰色边框

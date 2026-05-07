@@ -1,7 +1,10 @@
+using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Avalonia.Data.Converters;
 
-namespace EmpTech.PhotoStore.Control.Converters;
+namespace EmpTech.PhotoStore.TestApp.Converters;
 
 /// <summary>
 /// 将 List&lt;string&gt; 转换为逗号分隔字符串，空列表显示为"支持所有类型"

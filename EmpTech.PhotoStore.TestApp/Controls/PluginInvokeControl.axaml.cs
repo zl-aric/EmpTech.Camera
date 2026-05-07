@@ -1,7 +1,7 @@
 using Avalonia.Controls;
-using EmpTech.PhotoStore.Control.ViewModels;
+using EmpTech.PhotoStore.TestApp.ViewModels;
 
-namespace EmpTech.PhotoStore.Control.Controls;
+namespace EmpTech.PhotoStore.TestApp.Controls;
 
 public partial class PluginInvokeControl : UserControl
 {

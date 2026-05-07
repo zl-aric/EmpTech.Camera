@@ -1,7 +1,8 @@
+using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
 
-namespace EmpTech.PhotoStore.Control.Converters;
+namespace EmpTech.PhotoStore.TestApp.Converters;
 
 /// <summary>
 /// 在 bool 和 字符串"True"/"False" 之间互转，用于 OptionPropertyItem.ValueString 与 CheckBox.IsChecked 的绑定

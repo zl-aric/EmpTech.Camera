@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:EmpTech.PhotoStore.Control.ViewModels"
-             xmlns:conv="using:EmpTech.PhotoStore.Control.Converters"
-             x:Class="EmpTech.PhotoStore.Control.Controls.PluginOptionControl"
+             xmlns:vm="using:EmpTech.PhotoStore.TestApp.ViewModels"
+             xmlns:conv="using:EmpTech.PhotoStore.TestApp.Converters"
+             x:Class="EmpTech.PhotoStore.TestApp.Controls.PluginOptionControl"
              x:DataType="vm:PluginOptionViewModel">
 
     <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12">

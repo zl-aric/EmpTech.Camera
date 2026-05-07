@@ -1,9 +1,11 @@
+using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmpTech.PhotoStore.Bases;
 
-namespace EmpTech.PhotoStore.Control.ViewModels;
+namespace EmpTech.PhotoStore.TestApp.ViewModels;
 
 /// <summary>
 /// 插件选择控件的 ViewModel，负责扫描所有插件并暴露下拉列表数据

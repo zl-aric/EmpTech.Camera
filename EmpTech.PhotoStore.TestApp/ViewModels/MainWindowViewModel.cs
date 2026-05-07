@@ -1,6 +1,4 @@
-using EmpTech.PhotoStore.Control.Controls;
 using EmpTech.PhotoStore.TestApp.ViewModels;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.PhotoStore.TestApp.ViewModels;
 

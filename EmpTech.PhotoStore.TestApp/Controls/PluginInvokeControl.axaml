@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:EmpTech.PhotoStore.Control.ViewModels"
-             x:Class="EmpTech.PhotoStore.Control.Controls.PluginInvokeControl"
+             xmlns:vm="using:EmpTech.PhotoStore.TestApp.ViewModels"
+             x:Class="EmpTech.PhotoStore.TestApp.Controls.PluginInvokeControl"
              x:DataType="vm:PluginInvokeViewModel">
 
     <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12">
@@ -13,15 +13,6 @@
                        IsVisible="{Binding !HasPlugin}" />
 
             <StackPanel IsVisible="{Binding HasPlugin}" Spacing="8">
-                <!-- 功能选择 -->
-                <Grid ColumnDefinitions="80,*">
-                    <TextBlock Text="功能：" VerticalAlignment="Center" Grid.Column="0" />
-                    <ComboBox ItemsSource="{Binding SupportedFunctions}"
-                              SelectedItem="{Binding SelectedFunc}"
-                              HorizontalAlignment="Stretch"
-                              Grid.Column="1" />
-                </Grid>
-
                 <!-- Args JSON 编辑器 -->
                 <Grid ColumnDefinitions="80,*">
                     <TextBlock Text="参数(JSON)：" VerticalAlignment="Top"

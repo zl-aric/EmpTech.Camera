@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:EmpTech.PhotoStore.TestApp.ViewModels"
-        xmlns:controls="using:EmpTech.PhotoStore.Control.Controls"
+        xmlns:controls="using:EmpTech.PhotoStore.TestApp.Controls"
         mc:Ignorable="d"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
