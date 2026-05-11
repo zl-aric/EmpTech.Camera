@@ -1,10 +1,8 @@
-﻿using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Markup.Xaml;
 
 namespace EmpTech.Camera.App.Dialogs.Views;
 
-public partial class PhotoManualDialog : UserControl
+public partial class PhotoManualDialog : Window
 {
     public PhotoManualDialog()
     {

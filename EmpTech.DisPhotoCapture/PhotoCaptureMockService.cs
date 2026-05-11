@@ -1,4 +1,4 @@
-﻿using EmpTech.DisService;
+using EmpTech.DisService;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -203,44 +203,59 @@ public class PhotoCaptureMockService : IPhotoCaptureService, IDisposable
         // 最后返回数据（拍照完成）
         var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DefaultTestImageName);
         await Task.Delay(ProcessingDelayMs, cancellationToken);
+
+        // 解析照片类型
+        var types = startCaptureParam.PhotoType.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        var mainType = types.Length > 0 ? types[0].Trim() : "ExitAndEntry";
+        var cropTypes = types.Length > 1 ? types[1..].Select(t => t.Trim()).ToArray() : Array.Empty<string>();
+
+        // 确定照片数量：2个类型时返回2张主照片，其他情况返回1张主照片
+        var photoCount = types.Length == 2 ? 2 : 1;
+
+        var photos = new JArray();
+        for (var i = 0; i < photoCount; i++)
+        {
+            photos.Add(CreatePhotoJObject(path, mainType, cropTypes));
+        }
+
         yield return CreateResponse(seq, DisResponseCode.Success, new JObject()
         {
             ["type"] = PhotoCaptureConstants.CaptureFinish,
-            ["Result"] = "true",
-            ["photos"] = new JArray()
-            {
-                new JObject()
-                {
-                    ["passed"] = "true",
-                    ["photoPath_Org"] = path,
-                    ["photoPath"] = path,
-                    ["nopassReason"] = "错误1",
-                    ["needChangeClothes"] = "false",
-                    ["otherCropPhotos"] = new JArray()
-                    {
-                        new JObject()
-                        {
-                            ["photoPath"] = path
-                        }
-                    }
-                },
-                new JObject()
-                {
-                    ["passed"] = "true",
-                    ["photoPath_Org"] = path,
-                    ["photoPath"] = path,
-                    ["nopassReason"] = "错误2",
-                    ["needChangeClothes"] = "false",
-                    ["otherCropPhotos"] = new JArray()
-                    {
-                        new JObject()
-                        {
-                            ["photoPath"] = path
-                        }
-                    }
-                }
-            }
+            ["result"] = "True",
+            ["photos"] = photos
         }, timeout);
+    }
+
+    private static JObject CreatePhotoJObject(string path, string mainType, string[] cropTypes)
+    {
+        var otherCropPhotos = new JArray();
+        foreach (var cropType in cropTypes)
+        {
+            otherCropPhotos.Add(new JObject()
+            {
+                ["passed"] = "True",
+                ["photoPath_Org"] = path,
+                ["photoPath"] = path,
+                ["nopassReason"] = "",
+                ["needChangeClothes"] = "False",
+                ["errorPhotoPath"] = path,
+                ["allowManualPass"] = "False",
+                ["photoType"] = cropType
+            });
+        }
+
+        return new JObject()
+        {
+            ["passed"] = "True",
+            ["photoPath_Org"] = path,
+            ["photoPath"] = path,
+            ["nopassReason"] = "",
+            ["needChangeClothes"] = "False",
+            ["errorPhotoPath"] = "",
+            ["allowManualPass"] = "False",
+            ["photoType"] = mainType,
+            ["otherCropPhotos"] = otherCropPhotos
+        };
     }
 
     public async Task<bool> StopCaptureAsync(int? timeout = null, CancellationToken cancellationToken = default)

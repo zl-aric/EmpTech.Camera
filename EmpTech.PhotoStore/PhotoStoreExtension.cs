@@ -1,7 +1,6 @@
 using System.Reflection;
 using EmpTech.Core.Option;
 using EmpTech.PhotoStore.Bases;
-using EmpTech.PhotoStore.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -56,7 +55,7 @@ public static class PhotoStoreExtension
                 // 复用 OptionExtension.RegisterOption 完成配置加载 + 热更新监听
                 OptionExtension.RegisterOption(services, optionType);
             }
-
+            
             // services.AddKeyedSingleton<IPhotoStorePlugin, TService>(key)
             var addKeyedMethod = typeof(ServiceCollectionServiceExtensions)
                 .GetMethods(BindingFlags.Public | BindingFlags.Static)

@@ -1,103 +1,139 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using EmpTech.Camera.App.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Enums;
-using EmpTech.Camera.Data.Enums;
+using EmpTech.Camera.Utils;
 using EmpTech.Core.Enums;
+using EmpTech.Core.Option;
+using BusinessTypeEnum = EmpTech.Camera.Data.Enums.BusinessType;
 
 namespace EmpTech.Camera.App.Settings.General;
 
+[Menu(3)]
 public partial class GeneralSettingModel : SettingModelBase<GeneralOption>
 {
+    public Array CaptureModes { get; } = Enum.GetValues(typeof(CaptureMode));
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));
     public Array DeviceTypes { get; } = Enum.GetValues(typeof(IdentityDeviceType));
-    public Array BusinessTypes { get; } = Enum.GetValues(typeof(BusinessType));
-    
     public Array BusinessNoTypes { get; } = Enum.GetValues(typeof(BusinessNoType));
 
-    [ObservableProperty] private BusinessNoType _businessNoType;
+    [ObservableProperty] private CaptureMode _captureMode;
     [ObservableProperty] private string _deviceNo;
     [ObservableProperty] private IdentityDeviceType _deviceType;
-    [ObservableProperty] private string _areaCode;
-    [ObservableProperty] private string _prefix;
     [ObservableProperty] private string _organization;
     [ObservableProperty] private PeripheralDeviceRuntime _iOControlRuntime;
     [ObservableProperty] private PeripheralDeviceRuntime _hXWebServiceRuntime;
-    
-    public ObservableCollection<BusinessType> SelectedBusinessTypes { get; } = [];
-    
-    public ObservableCollection<BusinessTypeOption> BusinessTypeOptions { get; } = [];
+    [ObservableProperty] private BusinessNoType _businessNoType;
+
+    public ObservableCollection<BusinessTypeItem> BusinessTypeOptions { get; } = [];
+
+    /// <summary>
+    /// 已启用的业务类型列表（供默认主业务类型 ComboBox 选择）
+    /// </summary>
+    public ObservableCollection<BusinessTypeEnum> EnabledBusinessTypes { get; } = [];
+
+    /// <summary>
+    /// 默认的主业务类型
+    /// </summary>
+    [ObservableProperty]
+    private BusinessTypeEnum _defaultBusinessType;
 
     public GeneralSettingModel()
     {
         CopyFromOption();
-        // 初始化选中的业务类型
-        LoadSelectedBusinessTypesFromOption();
-        // 初始化业务类型选项
         InitializeBusinessTypeOptions();
+        InitEnabledBusinessTypes();
     }
 
-    private void LoadSelectedBusinessTypesFromOption()
+    private void InitEnabledBusinessTypes()
     {
-        SelectedBusinessTypes.Clear();
-        var businessTypeValue = (int)Option.BusinessType;
-        
-        // 遍历所有业务类型并检查哪些被选中
-        foreach (BusinessType type in Enum.GetValues(typeof(BusinessType)))
+        foreach (var item in BusinessTypeOptions.Where(i => i.IsChecked))
         {
-            if ((businessTypeValue & (int)type) != 0)
+            EnabledBusinessTypes.Add(item.Type);
+        }
+
+        if (EnabledBusinessTypes.Count > 0 && !EnabledBusinessTypes.Contains(DefaultBusinessType))
+        {
+            DefaultBusinessType = EnabledBusinessTypes[0];
+        }
+    }
+
+    private void RefreshEnabledBusinessTypes(BusinessTypeItem changedItem)
+    {
+        if (changedItem.IsChecked)
+        {
+            if (!EnabledBusinessTypes.Contains(changedItem.Type))
+                EnabledBusinessTypes.Add(changedItem.Type);
+        }
+        else
+        {
+            EnabledBusinessTypes.Remove(changedItem.Type);
+            if (EnabledBusinessTypes.Count > 0 && !EnabledBusinessTypes.Contains(DefaultBusinessType))
             {
-                SelectedBusinessTypes.Add(type);
+                DefaultBusinessType = EnabledBusinessTypes[0];
             }
         }
     }
-    
+
     private void InitializeBusinessTypeOptions()
     {
         BusinessTypeOptions.Clear();
         var businessTypeValue = (int)Option.BusinessType;
-        
-        foreach (BusinessType type in Enum.GetValues(typeof(BusinessType)))
+
+        foreach (BusinessTypeEnum type in Enum.GetValues(typeof(BusinessTypeEnum)))
         {
             var field = type.GetType().GetField(type.ToString());
             var desc = field?.GetCustomAttributes(typeof(DescriptionAttribute), false)
                 .OfType<DescriptionAttribute>()
                 .FirstOrDefault();
             var displayName = desc?.Description ?? type.ToString();
-            
-            BusinessTypeOptions.Add(new BusinessTypeOption
+
+            var item = new BusinessTypeItem
             {
                 Type = type,
                 DisplayName = displayName,
                 IsChecked = (businessTypeValue & (int)type) != 0
-            });
+            };
+
+            item.IsCheckedChanged += RefreshEnabledBusinessTypes;
+            BusinessTypeOptions.Add(item);
         }
     }
 
     protected override void OnSaveSettings()
     {
-        // 将选中的业务类型保存回选项
-        Option.BusinessType = (BusinessType)0;  // 使用0表示没有选择任何业务类型
-        foreach (var option in BusinessTypeOptions)
+        CopyToOption();
+
+        // 保存选中的业务类型
+        Option.BusinessType = (BusinessTypeEnum)0;
+        foreach (var item in BusinessTypeOptions)
         {
-            if (option.IsChecked)
+            if (item.IsChecked)
             {
-                Option.BusinessType |= option.Type;
+                Option.BusinessType |= item.Type;
             }
         }
-        CopyToOption();
+
+        Option.DefaultBusinessType = DefaultBusinessType;
     }
 }
 
-public class BusinessTypeOption : ObservableObject
+/// <summary>
+/// 业务类型选项（UI项）
+/// </summary>
+public partial class BusinessTypeItem : ObservableObject
 {
-    private BusinessType _type;
+    private BusinessTypeEnum _type;
     private string _displayName = string.Empty;
     private bool _isChecked;
 
-    public BusinessType Type
+    public event Action<BusinessTypeItem>? IsCheckedChanged;
+
+    public BusinessTypeEnum Type
     {
         get => _type;
         set => SetProperty(ref _type, value);
@@ -112,6 +148,27 @@ public class BusinessTypeOption : ObservableObject
     public bool IsChecked
     {
         get => _isChecked;
-        set => SetProperty(ref _isChecked, value);
+        set
+        {
+            if (SetProperty(ref _isChecked, value))
+            {
+                IsCheckedChanged?.Invoke(this);
+            }
+        }
     }
+}
+
+public class CheckedToBackgroundConverter : Avalonia.Data.Converters.IValueConverter
+{
+    public static CheckedToBackgroundConverter Instance { get; } = new();
+
+    public object? Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+    {
+        if (value is true)
+            return new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.FromArgb(0xFF, 0xE3, 0xF2, 0xFD));
+        return new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.White);
+    }
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+        => Avalonia.Data.BindingNotification.UnsetValue;
 }

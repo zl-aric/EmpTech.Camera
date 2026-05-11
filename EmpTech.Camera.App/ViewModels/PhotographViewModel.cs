@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Exceptions;
 using EmpTech.Camera.App.Settings.TakePhoto;
@@ -26,8 +26,10 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.App.Settings.PhotoStore;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Data.Enums;
+using EmpTech.PhotoStore.Bases;
 
 namespace EmpTech.Camera.App.ViewModels;
 
@@ -35,6 +37,7 @@ public partial class PhotographViewModel : ViewModelBase
 {
     private long _eventId;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
+    private readonly IOptionsMonitor<PhotoStoreExtenOption>? _photoStoreOption;
     private readonly IPhotoCaptureService? _photoCaptureService;
 
     private ClientWebSocket? _videoWSClient;
@@ -53,6 +56,7 @@ public partial class PhotographViewModel : ViewModelBase
     {
         this._cts = new CancellationTokenSource();
         this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
+        this._photoStoreOption = provider.GetRequiredService<IOptionsMonitor<PhotoStoreExtenOption>>();
         var key = PhotoCaptureConstants.GetServiceKey(_option.CurrentValue.Runtime);
         this._photoCaptureService = provider.GetRequiredKeyedService<IPhotoCaptureService>(key);
 
@@ -157,6 +161,85 @@ public partial class PhotographViewModel : ViewModelBase
         await StartCapture();
     }
 
+    private StartCaptureParam BuildCaptureParam()
+    {
+        var lang = "zh-CN";
+        if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
+            lang = "en";
+
+        var parts = new List<string>();
+
+        // 长三角插件要求采集出入境+身份证+驾驶证+母片
+        if (IsCSJPluginConfigured())
+        {
+            parts.Add(MapBusinessTypeToPhotoTypeKey(BusinessType.ExitAndEntry));
+            parts.Add(MapBusinessTypeToPhotoTypeKey(BusinessType.IDCard));
+            parts.Add(MapBusinessTypeToPhotoTypeKey(BusinessType.DriverLicense));
+        }
+        else
+        {
+            var isSingleCapture = JudgeIsSingleCapture();
+            if (isSingleCapture)
+            {
+                // 单功能照相：仅采集当前业务类型
+                parts.Add(MapBusinessTypeToPhotoTypeKey(this.FlowData!.BusinessType));
+            }
+            else
+            {
+                // 多功能照相：采集所有已启用的业务类型
+                var enabledTypes = this.GeneralOption!.CurrentValue.BusinessType;
+                foreach (BusinessType bt in Enum.GetValues(typeof(BusinessType)))
+                {
+                    if (enabledTypes.HasFlag(bt))
+                        parts.Add(MapBusinessTypeToPhotoTypeKey(bt));
+                }
+            }
+        }
+
+        // 母片都是必须的
+        parts.Add(EmpTechUnity.MasterPhotoType);
+        var photoType = string.Join(",", parts);
+
+        return new StartCaptureParam()
+        {
+            PhotoType = photoType,
+            Language = lang
+        };
+    }
+
+    /// <summary>
+    /// 将业务类型映射为照片类型 Key（考虑蓝底配置）
+    /// </summary>
+    private string MapBusinessTypeToPhotoTypeKey(BusinessType businessType)
+    {
+        return businessType switch
+        {
+            BusinessType.ExitAndEntry => _option!.CurrentValue.PhotoBackgroundIsBlue
+                ? EmpTechUnity.ExitAndEntryBluePhotoType
+                : EmpTechUnity.ExitAndEntryPhotoType,
+            BusinessType.IDCard => EmpTechUnity.IDCardPhotoType,
+            BusinessType.DriverLicense => EmpTechUnity.DriverLicensePhotoType,
+            BusinessType.SocialSecurity => EmpTechUnity.SocialSecurityPhotoType,
+            _ => throw new ArgumentOutOfRangeException(nameof(businessType))
+        };
+    }
+
+    /// <summary>
+    /// 判断配置中是否启用了长三角插件（任一业务类型的照片存储配置中包含 CSJPlugin）
+    /// </summary>
+    private bool IsCSJPluginConfigured()
+    {
+        if (_photoStoreOption?.CurrentValue.Enable != true)
+            return false;
+
+        return _photoStoreOption?.CurrentValue.PhotoStoreConfigs
+            .Any(c => c.SelectedPluginKeys.Contains(PluginConstants.CSJPlugin)) == true;
+    }
+
+    /// <summary>
+    /// 单功能拍照
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"></exception>
     public async Task StartCapture()
     {
         try
@@ -170,33 +253,7 @@ public partial class PhotographViewModel : ViewModelBase
                     this.Logger?.LogInformation("照相服务初始化完成");
                     var video_url = await this._photoCaptureService.OpenAsync(cancellationToken: token);
                     this.Logger?.LogInformation("照相服务打开完成,发送拍照指令");
-                    //母片的类型 CSJOrgPhoto
-                    var lang = "zh-CN";
-                    if (LocalizationService!.CurrentCulture.Name.StartsWith("en"))
-                        lang = "en";
-                    var photoType = this.FlowData!.BusinessType switch
-                    {
-                        BusinessType.DriverLicense => "DriverLicense",
-                        BusinessType.ExitAndEntry => "ExitAndEntry",
-                        BusinessType.IDCard => "IDCard",
-                        BusinessType.SocialInsuranceCard => "SocialInsuranceCard",
-                        _ => throw new ArgumentOutOfRangeException()
-                    };
-
-                    if (this.FlowData.BusinessType == BusinessType.ExitAndEntry &&
-                        _option.CurrentValue.PhotoBackgroundIsBlue)
-                    {
-                        photoType = "ExitAndEntry_Blue";
-                    }
-
-                    if (this.FlowData.BusinessType == BusinessType.ExitAndEntry)
-                        photoType += ",CSJOrgPhoto";
-
-                    var results = this._photoCaptureService.StartCaptureAsync(new StartCaptureParam()
-                    {
-                        PhotoType = photoType,
-                        Language = lang
-                    }, 1800000, token);
+                    var results = this._photoCaptureService.StartCaptureAsync(BuildCaptureParam(), 1800000, token);
                     await foreach (var subReponse in results)
                     {
                         if (!subReponse.IsFinished)
@@ -227,7 +284,7 @@ public partial class PhotographViewModel : ViewModelBase
                                     this.Logger?.LogInformation("照相服务响应：NotifyCameraClosed");
                                     _videoWSClient?.Dispose();
                                     EmpTechUnity.RunOnUIThread(() => { CanTakePhoto = false; });
-                                    MockPhotoHangding();
+                                    _ = MockPhotoHangdingAsync();
                                     break;
 
                                 case PhotoCaptureConstants.NotifyButtonStatus:
@@ -254,44 +311,73 @@ public partial class PhotographViewModel : ViewModelBase
                             this.Logger?.LogInformation("拍照成功,进入下一步");
                             //拍照成功,进入下一步
                             EmpTechUnity.RunOnUIThread(() => { CanCancel = false; });
-                            FlowData.Photos = [];
-                            List<PhotoItem> tempPhotos = [];
+                            FlowData.PhotoRecord = new PhotoRecord();
                             if (subReponse.Data["photos"] is JArray photos)
                             {
                                 foreach (var photo in photos)
                                 {
                                     var photoItem = new PhotoItem
                                     {
+                                        PhotoType = photo["photoType"].ToString(),
                                         NotValidatedReason = photo["nopassReason"].ToString(),
                                         OriginalPath = photo["photoPath_Org"].ToString(),
                                         Validated = bool.Parse(photo["passed"].ToString())
                                     };
-
-                                    //只有出入境才有母片
-                                    if (this.FlowData!.BusinessType == BusinessType.ExitAndEntry)
-                                        photoItem.MasterPhotoPath =
-                                            photo["otherCropPhotos"]![0]!["photoPath"].ToString();
-
                                     //2025-10-30 裁切图失败时，显示原图。但是原图有被强制通过，上传到航信接口的风险，但是原图没有打标，上传预计会失败
                                     var photoPath = photo["photoPath"].ToString();
                                     photoItem.PhotoPath = !string.IsNullOrEmpty(photoPath)
                                         ? photoPath
                                         : photoItem.OriginalPath;
                                     photoItem.PhotoPathExists = !string.IsNullOrEmpty(photoPath);
-                                    tempPhotos.Add(photoItem);
+
+                                    FlowData.PhotoRecord.AddCropPhoto(photoItem);
+
+                                    //其他裁切图
+                                    if (photo["otherCropPhotos"] is not JArray otherPhotos) continue;
+                                    foreach (var otherPhoto in otherPhotos)
+                                    {
+                                        var otherPhotoItem = new PhotoItem
+                                        {
+                                            PhotoType = otherPhoto["photoType"].ToString(),
+                                            NotValidatedReason = otherPhoto["nopassReason"].ToString(),
+                                            OriginalPath = otherPhoto["photoPath_Org"].ToString(),
+                                            Validated = bool.Parse(otherPhoto["passed"].ToString())
+                                        };
+
+                                        var otherPhotoPath = otherPhoto["photoPath"].ToString();
+                                        otherPhotoItem.PhotoPath = !string.IsNullOrEmpty(otherPhotoPath)
+                                            ? otherPhotoPath
+                                            : otherPhotoItem.OriginalPath;
+                                        otherPhotoItem.PhotoPathExists = !string.IsNullOrEmpty(otherPhotoPath);
+
+                                        if (otherPhotoItem.PhotoType == EmpTechUnity.MasterPhotoType)
+                                            FlowData.PhotoRecord.SetMasterPhotoPath(otherPhotoItem.PhotoPath);
+                                        else
+                                            FlowData.PhotoRecord.AddCropPhoto(otherPhotoItem);
+                                    }
                                 }
                             }
 
-                            FlowData.Photos = tempPhotos;
                             //添加一个拍照成功的记录
-                            if (FlowData is { Photos: not null } && FlowData.Photos.Any(r => r.Validated))
+                            if (FlowData.PhotoRecord.CropPhotos.Values.SelectMany(r => r).Any(r => r.Validated))
                             {
                                 this.Logger?.LogInformation("拍照成功,添加拍照记录");
                                 await this.TakePhotoRecordService?.AddAsync(FlowData.No)!;
                             }
 
                             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
-                            await this.NavigationService!.NavigateToAsync<PhotographSelectViewModel>();
+
+                            if (IsCSJPluginConfigured())
+                            {
+                                await this.NavigationService!.NavigateToAsync<PhotographMultipleViewModel>();
+                            }
+                            else
+                            {
+                                if (JudgeIsSingleCapture())
+                                    await this.NavigationService!.NavigateToAsync<PhotographSelectViewModel>();
+                                else
+                                    await this.NavigationService!.NavigateToAsync<PhotographMultipleViewModel>();
+                            }
                         }
                         else
                         {
@@ -331,7 +417,7 @@ public partial class PhotographViewModel : ViewModelBase
         }
     }
 
-    private async Task MockPhotoHangding()
+    private async Task MockPhotoHangdingAsync()
     {
         this.State = CameraState.Closed;
         var text = LocalizationService?.GetString("Photograph.PhotoHanding");

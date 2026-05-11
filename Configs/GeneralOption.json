@@ -2,10 +2,6 @@
   "HXWebServiceRuntime": 0,
   "IOControlRuntime": 0,
   "DeviceType": 0,
-  "BusinessType": 11,
-  "BusinessNoType": 0,
-  "Prefix": "test",
-  "AreaCode": "123456",
   "DeviceNo": "EMP2931A-0001",
   "Organization": "东新分局出入境"
 }

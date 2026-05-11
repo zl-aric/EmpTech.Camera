@@ -1,4 +1,4 @@
-﻿using Avalonia.Controls;
+using Avalonia.Controls;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
 using EmpTech.Camera.App.Localization;
@@ -11,7 +11,6 @@ using EmpTech.DisIDCardReader;
 using EmpTech.DisIOControl;
 using EmpTech.DisPhotoCapture;
 using EmpTech.DisService;
-using EmpTech.HXWebService;
 using EmpTech.Printer.DisA4Print;
 using EmpTech.Printer.DisPhotoPrint;
 using Microsoft.Extensions.Configuration;
@@ -22,8 +21,9 @@ using System.IO;
 using EmpTech.Audio;
 using EmpTech.DisOCRReader;
 using EmpTech.LicenseVerification.Extensions;
-using EmpTech.ManualCheck.ChengDu;
+using EmpTech.PhotoStore;
 using EmpTech.Printer.DisEntrySlipPrint;
+using EmpTech.QualityValidate;
 
 namespace EmpTech.Camera.App.Extensions
 {
@@ -75,7 +75,7 @@ namespace EmpTech.Camera.App.Extensions
             //添加导航服务
             collection.AddSingleton<INavigationService, NavigationService>();
 
-            collection.AddSingleton<IDialogService, OverlayDialogService>();
+            collection.AddSingleton<IDialogService, DialogService>();
 
             //注册配置文件
             collection.AddAutoOptions();
@@ -85,11 +85,11 @@ namespace EmpTech.Camera.App.Extensions
             collection.AddDisIdCardReader();
             collection.AddDisOCRReader();
             collection.AddPhotoCapture();
-            collection.AddHXWebService();
             collection.AddA4Printer();
             collection.AddEntrySlipPrinter();
             collection.AddPhotoPrinter();
-            collection.AddManualCheck();
+            collection.AddPhotoStore();
+            collection.AddPhotoQualityValidate();
             
             // 注册数据层服务
             collection.AddDatabaseModule();

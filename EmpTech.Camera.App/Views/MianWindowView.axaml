@@ -1,4 +1,4 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -7,7 +7,7 @@
         x:Class="EmpTech.Camera.App.Views.MianWindowView"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/icon.png"
-        Topmost="True"
+        Topmost="False"
         SystemDecorations="None"
         WindowState="FullScreen">
     <Grid>
@@ -39,11 +39,7 @@
             </TextBlock>
         </WrapPanel>
 
-        <!-- 弹窗 Overlay -->
-        <Grid x:Name="Overlay" Background="#80000000" IsVisible="False" ZIndex="1000">
-            <ContentControl x:Name="OverlayContent"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center" />
-        </Grid>
+        <!-- 弹框遮罩层 -->
+        <Grid Background="#80000000" IsVisible="{Binding IsOverlayVisible}" ZIndex="1000" />
     </Grid>
 </Window>

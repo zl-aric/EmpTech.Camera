@@ -1,39 +1,28 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:general="clr-namespace:EmpTech.Camera.App.Settings.General"
              xmlns:forms="clr-namespace:EmpTech.Camera.App.Controls.Forms"
              xmlns:converters="clr-namespace:EmpTech.Camera.App.Converters"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
              x:Class="EmpTech.Camera.App.Settings.General.GeneralSetting"
              x:DataType="general:GeneralSettingModel">
     <UserControl.Resources>
         <converters:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
+        <converters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
     </UserControl.Resources>
     <Design.DataContext>
         <general:GeneralSettingModel />
     </Design.DataContext>
-    <ScrollViewer>
-        <StackPanel VerticalAlignment="Top" Spacing="10" Margin="20">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel VerticalAlignment="Top" Spacing="16" Margin="20">
             <forms:FormItem Label="设备编号" Tip="一般由系统自动配置,非专业人员不要修改">
                 <TextBox Text="{Binding DeviceNo}" />
             </forms:FormItem>
-            
+
             <forms:FormItem Label="组织机构" >
                 <TextBox Text="{Binding Organization}" />
-            </forms:FormItem>
-            
-            <forms:FormItem Label="航信接口运行时">
-                <ComboBox HorizontalAlignment="Stretch"
-                          ItemsSource="{Binding Runtimes}"
-                          SelectedItem="{Binding HXWebServiceRuntime, Mode=TwoWay}" >
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
             </forms:FormItem>
             
             <forms:FormItem Label="IO控制板运行时">
@@ -47,7 +36,7 @@
                     </ComboBox.ItemTemplate>
                 </ComboBox>
             </forms:FormItem>
-            
+
             <forms:FormItem Label="身份认证设备类型">
                 <ComboBox HorizontalAlignment="Stretch"
                           ItemsSource="{Binding DeviceTypes}"
@@ -59,7 +48,7 @@
                     </ComboBox.ItemTemplate>
                 </ComboBox>
             </forms:FormItem>
-
+            
             <forms:FormItem Label="可选业务类型">
                 <ItemsControl ItemsSource="{Binding BusinessTypeOptions}">
                     <ItemsControl.ItemTemplate>
@@ -70,7 +59,32 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </forms:FormItem>
-
+            
+            <forms:FormItem Label="拍照模式">
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding CaptureModes}"
+                          SelectedItem="{Binding CaptureMode, Mode=TwoWay}" >
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </forms:FormItem>
+            
+            <forms:FormItem Label="默认主业务类型" Tip="多功能拍照模式下的默认业务类型，只能从已启用的类型中选择"
+                            IsVisible="{Binding CaptureMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Multi}">
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding EnabledBusinessTypes}"
+                          SelectedItem="{Binding DefaultBusinessType, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </forms:FormItem>
+            
             <forms:FormItem Label="业务编码生成规则">
                 <ComboBox HorizontalAlignment="Stretch"
                           ItemsSource="{Binding BusinessNoTypes}"
@@ -83,16 +97,11 @@
                 </ComboBox>
             </forms:FormItem>
             
-            <forms:FormItem Label="前缀" Tip="业务编码生成规则为'通过航信接口生成'时使用">
-                <TextBox Text="{Binding Prefix}">
-                </TextBox>
-            </forms:FormItem>
-            
-            <forms:FormItem Label="行政区划代码" Tip="业务编码生成规则为'通过航信接口生成'时使用">
-                <TextBox Text="{Binding AreaCode}">
-                </TextBox>
-            </forms:FormItem>
-            
+            <!-- 状态消息 -->
+            <TextBlock Text="{Binding StatusMessage}"
+                       Foreground="{Binding StatusMessageForeground}" FontSize="12"
+                       IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
             <Button Width="100" HorizontalContentAlignment="Center"
                     Background="#027BF7"
                     Foreground="#FFFFFF"

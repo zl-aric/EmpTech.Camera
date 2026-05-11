@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.Input;
@@ -12,7 +12,6 @@ using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
-using EmpTech.HXWebService;
 using EmpTech.Printer.Abstractions;
 using EmpTech.Printer.DisEntrySlipPrint;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,7 +21,6 @@ namespace EmpTech.Camera.App.ViewModels;
 public partial class BusinessTypeSelectViewModel : ViewModelBase
 {
     private readonly IPrinter? _entrySlipPrinter;
-    private readonly IHXWebService? _hxWebService;
     private readonly BusinessNoRecordService? _noRecordService;
 
     protected IOptionsMonitor<EntrySlipExtenOption>? EntrySlipExtenOption { get; private set; }
@@ -32,7 +30,7 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
         NeedRecorded = false;
         ShowExitAndEntry = true;
         ShowIDCard = true;
-        ShowSocialInsuranceCard = true;
+        ShowSocialSecurity = true;
         ShowDrivingLicence = true;
     }
 
@@ -40,8 +38,6 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
     {
         NeedRecorded = false;
         EntrySlipExtenOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
-        var hXKey = HXWebServiceConstants.GetServiceKey(GeneralOption!.CurrentValue.HXWebServiceRuntime);
-        _hxWebService = provider.GetRequiredKeyedService<IHXWebService>(hXKey);
         var entrySlipKey = EntrySlipPrinterConstants.GetEntrySlipServiceKey(EntrySlipExtenOption.CurrentValue.Runtime);
         this._entrySlipPrinter = provider.GetRequiredKeyedService<IPrinter>(entrySlipKey);
         _noRecordService = provider.GetRequiredService<BusinessNoRecordService>();
@@ -58,13 +54,13 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
             ShowDrivingLicence = true;
         if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.IDCard))
             ShowIDCard = true;
-        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.SocialInsuranceCard))
-            ShowSocialInsuranceCard = true;
+        if (this.GeneralOption.CurrentValue.BusinessType.HasFlag(BusinessType.SocialSecurity))
+            ShowSocialSecurity = true;
     }
 
     public bool ShowExitAndEntry { get; set; }
     public bool ShowIDCard { get; set; }
-    public bool ShowSocialInsuranceCard { get; set; }
+    public bool ShowSocialSecurity { get; set; }
 
     public bool ShowDrivingLicence { get; set; }
 
@@ -133,21 +129,19 @@ public partial class BusinessTypeSelectViewModel : ViewModelBase
             case BusinessNoType.Custom:
                 var key = DateTime.Now.ToString("yyMMdd");
                 businessNo =
-                    $"X{this.GeneralOption.CurrentValue.DeviceNo[^4..]}{key}{await _noRecordService!.GetNewNoAsync(key):D4}";
+                    $"X{this.GeneralOption!.CurrentValue.DeviceNo[^4..]}{key}{await _noRecordService!.GetNewNoAsync(key):D4}";
                 return (true, businessNo);
             case BusinessNoType.DocumentNo:
                 //通过输入的证件号码替换业务编号
                 return (false, businessNo);
-            case BusinessNoType.GetByHx:
-                //调用航信接口
-                businessNo = await _hxWebService!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
-                    this.GeneralOption.CurrentValue.AreaCode);
-                return (true, businessNo);
+            // case BusinessNoType.GetByHx:
+            //     //调用航信接口
+            //     businessNo = await _hxWebService!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
+            //         this.GeneralOption.CurrentValue.AreaCode);
+            //     return (true, businessNo);
             default:
                 throw new ArgumentOutOfRangeException();
         }
-
-        return (false, businessNo);
     }
 
     [RelayCommand]

@@ -102,8 +102,8 @@
     "IDCardDescription": "Mainland resident ID card photos can be taken",
     "DrivingLicence": "Driver License",
     "DrivingLicenceDescription": "Vehicle driver license photos can be taken",
-    "SocialInsuranceCard": "Social Security Card",
-    "SocialInsuranceCardDescription": "Social Security Card (SS Card) photos can be taken",
+    "SocialSecurity": "Social Security Card",
+    "SocialSecurityDescription": "Social Security Card (SS Card) photos can be taken",
     "ChangeLangTip": "如需切换语言，请点击按钮",
     "ChangeLangButtonText": "语言"
   },
@@ -160,6 +160,9 @@
     "TakePhotoSetting": "Camera Config",
     "HXSetting": "HX Config",
     "ManualCheckSetting": "ManualCheck Config",
+    "PhotoQualityValidateSetting": "Photo Quality Config",
+    "PhotoStoreSetting": "Photo Store Config",
+    "BTypeSetting": "Business Type Config",
     "StatisticsSetting": "Statistics"
   },
   "Photograph": {
@@ -183,6 +186,18 @@
     "NoLimitedTipText": "Not satisfied? Please retake",
     "ManualCheckTip": "MManual Review in Progress, Please Wait..."
   },
+  "PhotographMultiple": {
+    "SubTitle": "Select the photo for your business type",
+    "IDCardPhoto": "ID Card Photo",
+    "IDCardWarning": "This will overwrite your existing ID card photo",
+    "ExitAndEntryPhoto": "Immigration Photo",
+    "ExitAndEntryWarning": "This will overwrite your existing passport photo",
+    "DriverLicensePhoto": "Driver License Photo",
+    "DriverLicenseWarning": "This will overwrite your existing driver license photo",
+    "SocialSecurityPhoto": "Social Security Card Photo",
+    "SocialSecurityWarning": "This will overwrite your existing social security card photo",
+    "NoSelectionTip": "Please select at least one business type"
+  },
   "PhotoTemplate": {
     "SubTitle": "Select photo print size",
     "TypeA": "1-inch photo",
@@ -202,7 +217,7 @@
     "UnKnownUser": "Anonymous",
     "ExitAndEntry": "ExitAndEntry",
     "IDCard": "IDCard",
-    "SocialInsuranceCard": "SocialInsuranceCard",
+    "SocialSecurity": "SocialSecurity",
     "DrivingLicence": "DrivingLicence"
   },
   "PhotoUpload": {

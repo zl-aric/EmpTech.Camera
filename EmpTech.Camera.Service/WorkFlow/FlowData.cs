@@ -112,12 +112,17 @@ public class FlowData : IScopedService
     public int ReTakeTimes { get; set; } = 1;
 
     /// <summary>
-    /// 拍摄后的照片
+    /// 拍照后的数据存储模型
     /// </summary>
-    public List<PhotoItem> Photos { get; set; }
+    public PhotoRecord PhotoRecord { get; set; }
 
     /// <summary>
-    /// 用户最终选择的照片
+    /// 用户最终选择的业务类型,多功能拍照模式下使用
+    /// </summary>
+    public BusinessType SelectedBusinessType { get; set; }
+
+    /// <summary>
+    /// 用户最终选择的照片，如果是多功能拍照,将为默认主业务类型的照片
     /// </summary>
     public PhotoItem SelectedPhoto { get; set; }
 

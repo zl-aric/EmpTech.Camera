@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Dialogs;
 using EmpTech.Camera.App.Dialogs.ViewModels;
@@ -8,28 +8,39 @@ using EmpTech.Camera.Service.WorkFlow;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using EmpTech.Camera.App.Exceptions;
-using EmpTech.Camera.App.Settings.ManualCheck;
+using EmpTech.Camera.App.Settings.PhotoPrint;
+using EmpTech.Camera.App.Settings.PhotoQualityValidate;
+using EmpTech.Camera.App.Settings.PhotoStore;
+using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.App.Timer;
 using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Utils;
+using EmpTech.Core.Enums;
 using EmpTech.Core.Exceptions;
-using EmpTech.ManualCheck.ChengDu;
+using EmpTech.QualityValidate.Bases;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmpTech.Camera.App.ViewModels;
 
+/// <summary>
+/// 照片选择页面-只有单功能照相才会进入到这个页面
+/// </summary>
 public partial class PhotographSelectViewModel : ViewModelBase
 {
     private long _eventId;
     private MessengerCountdownTimer? _autoSelectPhotoTimer;
     private readonly IOptionsMonitor<TakePhotoOption>? _option;
-    private readonly IOptionsMonitor<ManualCheckExtenOption>? _manualCheckOption;
-    private readonly IManualCheckService? _manualCheckService;
+    private readonly IOptionsMonitor<PhotoPrinterExtenOption>? _photoPrintOption;
+    private readonly IOptionsMonitor<EntrySlipExtenOption>? _entrySlipOption;
+    private readonly IOptionsMonitor<PhotoStoreExtenOption>? _photoStoreOption;
+    private readonly IOptionsMonitor<PhotoQualityValidateExtenOption>? _photoQualityValidateOption;
+    private readonly IPhotoQualityValidate? _iPhotoQualityValidate;
     public ObservableCollection<PhotoItem> Photos { get; } = [];
 
     public PhotographSelectViewModel()
@@ -39,10 +50,22 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
     public PhotographSelectViewModel(IServiceProvider provider) : base(provider)
     {
-        this._manualCheckOption = provider.GetRequiredService<IOptionsMonitor<ManualCheckExtenOption>>();
-        var manualCheckKey = ManualCheckConstants.GetServiceKey(_manualCheckOption.CurrentValue.Runtime);
-        _manualCheckService = provider.GetRequiredKeyedService<IManualCheckService>(manualCheckKey);
+        this._photoQualityValidateOption =
+            provider.GetRequiredService<IOptionsMonitor<PhotoQualityValidateExtenOption>>();
 
+        // 根据当前业务类型从 PhotoQualityValidateExtenOption 配置中读取对应的质检插件 Key
+        var currentBusinessType = FlowData?.BusinessType ?? BusinessType.ExitAndEntry;
+        var pluginConfig = _photoQualityValidateOption?.CurrentValue.BusinessTypeConfigs
+            .FirstOrDefault(c => c.BusinessType == currentBusinessType);
+        var pluginKeys = _photoQualityValidateOption.CurrentValue.Runtime == PeripheralDeviceRuntime.Mock
+            ? [PluginConstants.MockPlugin]
+            : pluginConfig?.SelectedPluginKeys ?? [];
+        var firstPluginKey = pluginKeys.FirstOrDefault() ?? PluginConstants.MockPlugin;
+        _iPhotoQualityValidate = provider.GetRequiredKeyedService<IPhotoQualityValidate>(firstPluginKey);
+
+        this._photoPrintOption = provider.GetRequiredService<IOptionsMonitor<PhotoPrinterExtenOption>>();
+        this._entrySlipOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
+        this._photoStoreOption = provider.GetRequiredService<IOptionsMonitor<PhotoStoreExtenOption>>();
         this._option = provider.GetRequiredService<IOptionsMonitor<TakePhotoOption>>();
         this.Init();
     }
@@ -77,7 +100,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
     {
         this.CanConfirm = false;
         this.Photos.Clear();
-        foreach (var photo in this.FlowData!.Photos)
+        foreach (var photo in this.FlowData!.PhotoRecord.CropPhotos.Values.SelectMany(r => r))
             this.Photos.Add(photo);
         RecalculateSelectable();
         this.SelectedPhoto = this.Photos.FirstOrDefault(r => r.Validated);
@@ -159,8 +182,8 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
         if (this.SelectedPhoto.Validated)
         {
-            var manualCheckResult = await GoManualCheckAsync();
-            if (manualCheckResult)
+            var validateResult = await PhotoQualityValidateAsync();
+            if (validateResult)
             {
                 this.Logger?.LogInformation("照片检测通过,进入下一步");
                 GotoNext();
@@ -187,53 +210,58 @@ public partial class PhotographSelectViewModel : ViewModelBase
         }
     }
 
-    private async Task<bool> GoManualCheckAsync()
+    private async Task<bool> PhotoQualityValidateAsync()
     {
         //进行人检
-        if (!this._manualCheckOption!.CurrentValue.Enabled) return true;
+        if (!this._photoQualityValidateOption!.CurrentValue.Enable) return true;
+        //当前业务类型是否需要进行质检
+        var config = this._photoQualityValidateOption!.CurrentValue.BusinessTypeConfigs
+            .FirstOrDefault(c => c.BusinessType == this.FlowData!.BusinessType);
+        if (config is not { SelectedPluginKeys.Count: > 0 }) return true;
+
+        if (this._photoQualityValidateOption!.CurrentValue.BusinessTypeConfigs.All(c => c.BusinessType != this.FlowData!.BusinessType))
+            return true;
         var dialog = await DialogService!.ShowNonInteractiveDialogAsync<ManualCheckDialogModel>();
         try
         {
-            var filename = Path.GetFileName(SelectedPhoto!.PhotoPath);
-            var imageBytes = await File.ReadAllBytesAsync(SelectedPhoto.PhotoPath);
-            var imageBase64Str = Convert.ToBase64String(imageBytes);
-            var args = new UploadParameters
+            var photoType = this.FlowData!.BusinessType switch
             {
-                FileBaseInfo = imageBase64Str,
-                FileName = filename,
-                Sfzhm = FlowData!.No
+                BusinessType.ExitAndEntry => _option!.CurrentValue.PhotoBackgroundIsBlue
+                    ? EmpTechUnity.ExitAndEntryBluePhotoType
+                    : EmpTechUnity.ExitAndEntryPhotoType,
+                BusinessType.IDCard => EmpTechUnity.IDCardPhotoType,
+                BusinessType.DriverLicense => EmpTechUnity.DriverLicensePhotoType,
+                _ => EmpTechUnity.ExitAndEntryPhotoType
             };
 
-            //照片使用类型：成都只有出入境业务，身份证，驾驶证其实用不上
-            args.UseType = this.FlowData.BusinessType switch
+            var args = new ValidateArgs
             {
-                BusinessType.ExitAndEntry => _option!.CurrentValue.PhotoBackgroundIsBlue ? 1 : 2,
-                BusinessType.IDCard => 0,
-                BusinessType.DriverLicense => 4,
-                _ => args.UseType
+                DocumentNo = FlowData!.No,
+                PhotoType = photoType,
+                PhotoPath = SelectedPhoto!.PhotoPath
             };
 
             _eventId = await BusinessFlowService!.RecordEventStartAsync(PageId, "ManualCheck");
-            var result = await _manualCheckService!.UploadPhotoForCheckAsync(args);
+            var result = await _iPhotoQualityValidate!.ValidateAsync(args);
             await BusinessFlowService!.UpdateEventEndAsync(_eventId, EventState.Success);
-            if (result.Success)
+            if (result is { Successed: true, Data.DetectType: DetectType.OK })
             {
-                //将文件保存到本地
-                var newPath = EmpTechUnity.SaveBase64Image(result.Content,
-                    this._manualCheckOption!.CurrentValue.StoragePath, result.FileId);
-                SelectedPhoto.PhotoPath = newPath;
-                dialog.CancelCommand?.Execute(null);
+                if (!string.IsNullOrEmpty(result.Data.PhotoReceivePath))
+                {
+                    SelectedPhoto.PhotoPath = result.Data.PhotoReceivePath;
+                }
 
+                await dialog.CloseAsync();
                 return true;
             }
             else
             {
-                var errorMessage = result.Content;
+                var errorMessage = result.ErrorMessage;
                 var reason = this.LocalizationService!.GetErrorString("ManualCheckFailed");
                 SelectedPhoto.NotValidatedReason = string.IsNullOrEmpty(errorMessage) ? reason : errorMessage;
                 SelectedPhoto.Validated = false;
-                this.NavigationService!.RefreshAsync();
-                dialog.CancelCommand?.Execute(null);
+                await this.NavigationService!.RefreshAsync();
+                await dialog.CloseAsync();
                 return false;
             }
         }
@@ -263,9 +291,43 @@ public partial class PhotographSelectViewModel : ViewModelBase
 
     private void GotoNext()
     {
-        NextStepCommand.Execute(typeof(PhotoUploadViewModel));
+        // 从配置判断是否需要照片存储（上传）
+        if (IsPhotoStoreEnabled())
+        {
+            NextStepCommand.Execute(typeof(PhotoUploadViewModel));
+            return;
+        }
+
+        // 不需要上传，跳过上传页面，直接进入下一步
+        if (_photoPrintOption!.CurrentValue.Enabled)
+        {
+            NextStepCommand.Execute(typeof(PhotoTemplateSelectViewModel));
+        }
+        else if (_entrySlipOption!.CurrentValue.Enabled)
+        {
+            NextStepCommand.Execute(FlowData!.EntrySlipEnablePrint
+                ? typeof(EntrySlipPrinterViewModel)
+                : typeof(ElectronicSlipViewModel));
+        }
+        else
+        {
+            NextStepCommand.Execute(typeof(FinishedViewModel));
+        }
     }
 
+    /// <summary>
+    /// 判断选中业务类型是否需要照片存储（上传）
+    /// </summary>
+    private bool IsPhotoStoreEnabled()
+    {
+        // 全局照片存储开关
+        if (!_photoStoreOption!.CurrentValue.Enable) return false;
+
+        // 检查选中业务类型中是否有任一开启了照片存储
+        return _photoStoreOption!.CurrentValue.PhotoStoreConfigs
+            .Any(c => c.SelectedPluginKeys.Count > 0 && FlowData!.SelectedBusinessType.HasFlag(c.BusinessType));
+    }
+    
     /// <summary>
     /// 计算照片是否可以选择
     /// </summary>
@@ -324,7 +386,7 @@ public partial class PhotographSelectViewModel : ViewModelBase
         };
         _autoSelectPhotoTimer.Expired += async (_, _) =>
         {
-            var manualCheck = await GoManualCheckAsync();
+            var manualCheck = await PhotoQualityValidateAsync();
             if (manualCheck)
                 GotoNext();
         };

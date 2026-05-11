@@ -1,10 +1,12 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Settings;
 using EmpTech.Core.Enums;
 using EmpTech.Printer.DisEntrySlipPrint;
 using System;
 
 namespace EmpTech.Camera.App.Settings.SlipPrint;
 
+[Menu(8, GroupName = "外设配置")]
 public partial class EntrySlipSettingModel : SettingModelBase<EntrySlipOption, EntrySlipExtenOption>
 {
     public Array Runtimes { get; } = Enum.GetValues(typeof(PeripheralDeviceRuntime));

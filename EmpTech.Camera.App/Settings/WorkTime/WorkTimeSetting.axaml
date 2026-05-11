@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -46,6 +46,10 @@
                             Margin="0,10,0,0" HorizontalAlignment="Left" />
                 </StackPanel>
             </forms:FormItem>
+
+            <TextBlock Text="{Binding StatusMessage}"
+                       Foreground="{Binding StatusMessageForeground}" FontSize="12"
+                       IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
             <Button Width="100" HorizontalContentAlignment="Center"
                     Background="#027BF7"

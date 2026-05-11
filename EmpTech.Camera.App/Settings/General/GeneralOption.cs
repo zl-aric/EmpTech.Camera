@@ -1,42 +1,49 @@
-﻿using EmpTech.Camera.App.Enums;
-using EmpTech.Camera.Data.Enums;
+using EmpTech.Camera.App.Enums;
+using EmpTech.Camera.Utils;
 using EmpTech.Core;
 using EmpTech.Core.Enums;
 using EmpTech.Core.Extension;
 using EmpTech.Core.Option;
+using BusinessTypeEnum = EmpTech.Camera.Data.Enums.BusinessType;
 
 namespace EmpTech.Camera.App.Settings.General;
 
 public class GeneralOption : BaseOption<GeneralOption>
 {
-    public PeripheralDeviceRuntime HXWebServiceRuntime { get; set; }
+    public CaptureMode CaptureMode { get; set; }
 
     public PeripheralDeviceRuntime IOControlRuntime { get; set; }
 
     public IdentityDeviceType DeviceType { get; set; }
 
-    public BusinessType BusinessType { get; set; }
-
-    public BusinessNoType BusinessNoType { get; set; }
-
-    public string Prefix { get; set; }
-
-    public string AreaCode { get; set; }
-
     public string DeviceNo { get; set; }
 
     public string Organization { get; set; }
+
+    /// <summary>
+    /// 业务编码生成规则
+    /// </summary>
+    public BusinessNoType BusinessNoType { get; set; }
     
+    /// <summary>
+    /// 启用的业务类型（Flags 枚举）
+    /// </summary>
+    public BusinessTypeEnum BusinessType { get; set; }
+
+    /// <summary>
+    /// 默认的主业务类型
+    /// </summary>
+    public BusinessTypeEnum DefaultBusinessType { get; set; }
+
     public GeneralOption()
     {
+        this.CaptureMode = CaptureMode.Single;
         this.DeviceType = IdentityDeviceType.IdCardReader;
-        this.BusinessType = BusinessType.ExitAndEntry | BusinessType.IDCard | BusinessType.DriverLicense;
         this.DeviceNo = "EMP2931A-0001";
-        this.BusinessNoType = BusinessNoType.Custom;
-        this.AreaCode = "123456";
-        this.Prefix = "test";
         this.Organization = "东新分局出入境";
         this.IOControlRuntime = PeripheralDeviceRuntime.Mock;
-        this.HXWebServiceRuntime = PeripheralDeviceRuntime.Mock;
+        this.BusinessNoType = BusinessNoType.Custom;
+        this.BusinessType = BusinessTypeEnum.ExitAndEntry | BusinessTypeEnum.IDCard | BusinessTypeEnum.DriverLicense;
+        this.DefaultBusinessType = BusinessTypeEnum.ExitAndEntry;
     }
 }

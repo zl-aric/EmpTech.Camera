@@ -102,8 +102,8 @@
     "IDCardDescription": "可拍摄大陆居民二代身份证照片",
     "DrivingLicence": "驾驶证",
     "DrivingLicenceDescription": "可拍摄机动车驾驶证照片",
-    "SocialInsuranceCard": "社保卡",
-    "SocialInsuranceCardDescription": "可拍摄社会保障卡照片",
+    "SocialSecurity": "社保卡",
+    "SocialSecurityDescription": "可拍摄社会保障卡照片",
     "ChangeLangTip": "To change the language, please click the button",
     "ChangeLangButtonText": "Language"
   },
@@ -160,6 +160,9 @@
     "TakePhotoSetting": "拍照配置",
     "HXSetting": "航信接口配置",
     "ManualCheckSetting": "人检接口配置",
+    "PhotoQualityValidateSetting": "照片质量检测配置",
+    "PhotoStoreSetting": "照片存储配置",
+    "BTypeSetting": "业务类型配置",
     "StatisticsSetting": "统计信息"
   },
   "Photograph": {
@@ -183,6 +186,18 @@
     "NoLimitedTipText": "对照片不满意？请重拍",
     "ManualCheckTip": "人工复核中，请稍后..."
   },
+  "PhotographMultiple": {
+    "SubTitle": "请根据您需办理的业务，选择对应的照片",
+    "IDCardPhoto": "身份证照片",
+    "IDCardWarning": "将会覆盖您的原有身份证照片",
+    "ExitAndEntryPhoto": "出入境照片",
+    "ExitAndEntryWarning": "将会覆盖您的原有护照照片",
+    "DriverLicensePhoto": "驾驶证照片",
+    "DriverLicenseWarning": "将会覆盖您的原有驾驶证照片",
+    "SocialSecurityPhoto": "社保卡照片",
+    "SocialSecurityWarning": "将会覆盖您的原有社保卡照片",
+    "NoSelectionTip": "请至少选择一个业务类型"
+  },
   "PhotoTemplate": {
     "SubTitle": "请选择照片打印尺寸",
     "TypeA": "一寸照片",
@@ -202,7 +217,7 @@
     "UnKnownUser": "佚名",
     "ExitAndEntry": "出入境",
     "IDCard": "身份证",
-    "SocialInsuranceCard": "社保卡",
+    "SocialSecurity": "社保卡",
     "DrivingLicence": "驾驶证"
   },
   "PhotoUpload": {

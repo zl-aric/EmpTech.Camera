@@ -1,8 +1,10 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using EmpTech.Camera.App.Settings;
 using EmpTech.DisService;
 
 namespace EmpTech.Camera.App.Settings.DisWebSocket;
 
+[Menu(2)]
 public partial class DisWebSocketSettingModel : SettingModelBase<DisWebSocketOption, DisWebSocketExtenOption>
 {
     [ObservableProperty] private string _DisAppName;

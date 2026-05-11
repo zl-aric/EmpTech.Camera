@@ -30,11 +30,13 @@
         <PackageReference Include="Serilog.Settings.Configuration" Version="9.0.0" />
         <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
         <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.10" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\EmpTech.PhotoStore.Control\EmpTech.PhotoStore.Control.csproj" />
         <ProjectReference Include="..\EmpTech.PhotoStore\EmpTech.PhotoStore.csproj" />
+        <ProjectReference Include="..\EmpTech.Core\EmpTech.Core.csproj" />
     </ItemGroup>
 
     <ItemGroup>

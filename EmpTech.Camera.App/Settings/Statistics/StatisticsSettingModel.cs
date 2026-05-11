@@ -2,21 +2,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.Service.Logic;
 using System;
-using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
-using System.Collections.Generic;
-using System.Linq;
 
 // 添加对 StatisticsService 命名空间中定义的类的引用
 using AggregatedStatistics = EmpTech.Camera.Service.Logic.AggregatedStatistics;
-using FlowStatistics = EmpTech.Camera.Service.Logic.FlowStatistics;
-using PageDurationStats = EmpTech.Camera.Service.Logic.PageDurationStats;
-using EventDurationStats = EmpTech.Camera.Service.Logic.EventDurationStats;
-using AuthBusinessTypeStatistics = EmpTech.Camera.Service.Logic.AuthBusinessTypeStatistics;
 
 namespace EmpTech.Camera.App.Settings.Statistics
 {
+    [Menu(12)]
     public partial class StatisticsSettingModel : ObservableObject
     {
         private StatisticsService _statisticsService;

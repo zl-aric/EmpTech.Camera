@@ -13,9 +13,9 @@ public enum BusinessNoType
     /// 证件号码
     /// </summary>
     [Description("证件号码")] DocumentNo = 1,
-
-    /// <summary>
-    /// 通过航信生成
-    /// </summary>
-    [Description("通过航信接口生成")] GetByHx = 2,
+    //
+    // /// <summary>
+    // /// 通过航信生成
+    // /// </summary>
+    // [Description("通过航信接口生成")] GetByHx = 2,
 }

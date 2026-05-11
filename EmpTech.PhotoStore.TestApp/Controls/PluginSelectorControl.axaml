@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EmpTech.PhotoStore.TestApp.ViewModels"
+             xmlns:conv="using:EmpTech.PhotoStore.TestApp.Converters"
+             x:Class="EmpTech.PhotoStore.TestApp.Controls.PluginSelectorControl"
+             x:DataType="vm:PluginSelectorViewModel">
+
+    <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Padding="12">
+        <StackPanel Spacing="10">
+            <TextBlock Text="选择照片存储插件" FontWeight="SemiBold" FontSize="14" />
+
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" >
+                <!-- 插件下拉框 -->
+                <TextBlock Text="插件：" VerticalAlignment="Center"
+                           Grid.Row="0" Grid.Column="0" Margin="0,0,8,0" />
+                <ComboBox ItemsSource="{Binding Plugins}"
+                          SelectedItem="{Binding SelectedPlugin}"
+                          HorizontalAlignment="Stretch"
+                          Grid.Row="0" Grid.Column="1">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PluginItem">
+                            <TextBlock Text="{Binding DisplayName}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <!-- 元数据展示（当有选中时） -->
+                <TextBlock Text="版本：" VerticalAlignment="Center"
+                           Grid.Row="1" Grid.Column="0" Margin="0,6,8,0"
+                           IsVisible="{Binding SelectedMetadata, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Text="{Binding SelectedMetadata.Version}"
+                           VerticalAlignment="Center"
+                           Grid.Row="1" Grid.Column="1" Margin="0,6,0,0"
+                           IsVisible="{Binding SelectedMetadata, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                <TextBlock Text="描述：" VerticalAlignment="Center"
+                           Grid.Row="2" Grid.Column="0" Margin="0,4,8,0"
+                           IsVisible="{Binding SelectedMetadata, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Text="{Binding SelectedMetadata.Description}"
+                           VerticalAlignment="Center" TextWrapping="Wrap"
+                           Grid.Row="2" Grid.Column="1" Margin="0,4,0,0"
+                           IsVisible="{Binding SelectedMetadata, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                <TextBlock Text="功能：" VerticalAlignment="Top"
+                           Grid.Row="3" Grid.Column="0" Margin="0,4,8,0"
+                           IsVisible="{Binding SelectedMetadata, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ItemsControl ItemsSource="{Binding SelectedMetadata.Functions}"
+                              Grid.Row="3" Grid.Column="1" Margin="0,4,0,0"
+                              IsVisible="{Binding SelectedMetadata, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#E3F2FD" CornerRadius="3" Padding="6,2" Margin="0,0,4,4">
+                                <TextBlock Text="{Binding}" FontSize="12" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="照片类型：" VerticalAlignment="Top"
+                           Grid.Row="4" Grid.Column="0" Margin="0,4,8,0"
+                           IsVisible="{Binding SelectedMetadata, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Grid.Row="4" Grid.Column="1" Margin="0,4,0,0"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding SelectedMetadata, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock.Text>
+                        <Binding Path="SelectedMetadata.PhotoTypes"
+                                 Converter="{x:Static conv:ListToStringConverter.Instance}" />
+                    </TextBlock.Text>
+                </TextBlock>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

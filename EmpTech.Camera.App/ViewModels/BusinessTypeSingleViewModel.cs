@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using CommunityToolkit.Mvvm.Input;
 using EmpTech.Camera.App.Dialogs;
@@ -12,7 +12,6 @@ using EmpTech.Camera.App.Settings.SlipPrint;
 using EmpTech.Camera.Data.Enums;
 using EmpTech.Camera.Service.Logic;
 using EmpTech.Camera.Utils;
-using EmpTech.HXWebService;
 using EmpTech.Printer.Abstractions;
 using EmpTech.Printer.DisEntrySlipPrint;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,7 +22,6 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
 {
     private readonly IPrinter? _entrySlipPrinter;
     private readonly BusinessNoRecordService? _noRecordService;
-    private readonly IHXWebService? _hxWebService;
 
     protected IOptionsMonitor<EntrySlipExtenOption>? EntrySlipExtenOption { get; private set; }
 
@@ -36,8 +34,6 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
     {
         NeedRecorded = false;
         EntrySlipExtenOption = provider.GetRequiredService<IOptionsMonitor<EntrySlipExtenOption>>();
-        var hXKey = HXWebServiceConstants.GetServiceKey(GeneralOption!.CurrentValue.HXWebServiceRuntime);
-        _hxWebService = provider.GetRequiredKeyedService<IHXWebService>(hXKey);
         var entrySlipKey = EntrySlipPrinterConstants.GetEntrySlipServiceKey(EntrySlipExtenOption.CurrentValue.Runtime);
         this._entrySlipPrinter = provider.GetRequiredKeyedService<IPrinter>(entrySlipKey);
         _noRecordService = provider.GetRequiredService<BusinessNoRecordService>();
@@ -63,8 +59,8 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
             case BusinessType.DriverLicense:
                 key = "BusinessType.DrivingLicenceDescription";
                 break;
-            case BusinessType.SocialInsuranceCard:
-                key = "BusinessType.SocialInsuranceCardDescription";
+            case BusinessType.SocialSecurity:
+                key = "BusinessType.SocialSecurityDescription";
                 break;
             default:
                 break;
@@ -101,8 +97,17 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
                 return;
         }
 
-        this.Logger?.LogInformation("用户选择: {S}", this.GeneralOption!.CurrentValue.BusinessType.ToString());
-        this.FlowData!.BusinessType = this.GeneralOption!.CurrentValue.BusinessType;
+        if (this.GeneralOption!.CurrentValue.CaptureMode == CaptureMode.Single)
+        {
+            this.Logger?.LogInformation("单功能照相,用户选择: {S}", this.GeneralOption!.CurrentValue.BusinessType.ToString());
+            this.FlowData!.BusinessType = this.GeneralOption!.CurrentValue.BusinessType;
+        }
+        else
+        {
+            this.Logger?.LogInformation("多功能照相,使用默认主业务类型: {S}", this.GeneralOption!.CurrentValue.DefaultBusinessType.ToString());
+            this.FlowData!.BusinessType = this.GeneralOption!.CurrentValue.DefaultBusinessType;
+        }
+
         this.FlowData!.FlowId =
             await this.BusinessFlowService!.StartFlowAsync(AuthType.None,
                 this.GeneralOption!.CurrentValue.BusinessType);
@@ -147,11 +152,11 @@ public partial class BusinessTypeSingleViewModel : ViewModelBase
             case BusinessNoType.DocumentNo:
                 //通过输入的证件号码替换业务编号
                 return (false, businessNo);
-            case BusinessNoType.GetByHx:
-                //调用航信接口
-                businessNo = await _hxWebService!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
-                    this.GeneralOption.CurrentValue.AreaCode);
-                return (true, businessNo);
+            // case BusinessNoType.GetByHx:
+            //     //调用航信接口
+            //     businessNo = await _hxWebService!.GetBusinessNoAsync(this.GeneralOption.CurrentValue.Prefix,
+            //         this.GeneralOption.CurrentValue.AreaCode);
+            //     return (true, businessNo);
         }
 
         return (false, businessNo);
